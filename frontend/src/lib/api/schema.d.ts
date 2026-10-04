@@ -937,6 +937,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/floor/suggest-table": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Ranked tables for a party seated now, with reasons (fit, section balance, bookings). */
+        get: operations["floor_suggest_table"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/floor/tables/{table_id}/clean": {
         parameters: {
             query?: never;
@@ -948,6 +965,23 @@ export interface paths {
         put?: never;
         /** @description The busser taps the table: Needs cleaning → Available (J-01 step 8). */
         post: operations["floor_tables_mark_clean"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/floor/turn-times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Predicted table turn by party size and daypart, and what each prediction is based on. */
+        get: operations["floor_turn_times"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1460,6 +1494,57 @@ export interface paths {
         post?: never;
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
         delete: operations["inventory_zones_archive"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/kitchen/cook-times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Rolling median cook time per menu item (AI-NEXUS cook-time tracking). */
+        get: operations["kitchen_cook_times"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/kitchen/load": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Station load and tickets projected to miss their target (KDS-07, for KDS and expo). */
+        get: operations["kitchen_load"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/kitchen/pacing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description When to fire each open check's next course (KDS-07 course pacing), soonest first. */
+        get: operations["kitchen_pacing"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2177,6 +2262,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/reservations/no-show-risk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description No-show risk (0–100 with reasons) for a business day's open bookings. */
+        get: operations["reservations_no_show_risk"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/reservations/settings": {
         parameters: {
             query?: never;
@@ -2785,6 +2887,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/waitlist/eta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Live ETA for each waiting party from predicted turns and upcoming bookings. */
+        get: operations["waitlist_eta"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications": {
         parameters: {
             query?: never;
@@ -2952,6 +3071,13 @@ export interface components {
          * @enum {string}
          */
         BaseUnitEnum: "g" | "ml" | "each";
+        /**
+         * @description * `party_daypart` - party_daypart
+         *     * `party` - party
+         *     * `default` - default
+         * @enum {string}
+         */
+        BasisEnum: "party_daypart" | "party" | "default";
         Board: {
             station: components["schemas"]["Station"];
             /** Format: date-time */
@@ -3300,6 +3426,22 @@ export interface components {
         };
         ConnectionToken: {
             secret: string;
+        };
+        CookTime: {
+            /** Format: uuid */
+            item_id: string;
+            name: string;
+            median_seconds: number;
+            samples: number;
+            used_for_estimates: boolean;
+        };
+        CookTimes: {
+            history_days: number;
+            min_samples: number;
+            default_seconds: {
+                [key: string]: number;
+            };
+            items: components["schemas"]["CookTime"][];
         };
         CostLine: {
             /** Format: uuid */
@@ -3879,6 +4021,12 @@ export interface components {
             /** @default false */
             send: boolean;
         };
+        KitchenLoad: {
+            /** Format: date-time */
+            server_time: string;
+            model_version: string;
+            stations: components["schemas"]["StationLoad"][];
+        };
         LaborSettings: {
             /** Format: decimal */
             weekly_overtime_hours: string;
@@ -3917,9 +4065,31 @@ export interface components {
                 [key: string]: number;
             };
         };
+        LateTicket: {
+            /** Format: uuid */
+            ticket_id: string;
+            /** Format: uuid */
+            check_id: string;
+            check_number: number;
+            table_label: string;
+            /** Format: date-time */
+            fired_at: string;
+            /** Format: date-time */
+            estimated_done_at: string;
+            /** Format: date-time */
+            target_at: string;
+            minutes_over: number;
+        };
         LayoutWriteRequest: {
             tables: components["schemas"]["TableRequest"][];
         };
+        /**
+         * @description * `low` - low
+         *     * `medium` - medium
+         *     * `high` - high
+         * @enum {string}
+         */
+        LevelEnum: "low" | "medium" | "high";
         Location: {
             /** Format: uuid */
             id: string;
@@ -4079,6 +4249,17 @@ export interface components {
          * @enum {string}
          */
         MovementKindEnum: "receive" | "sale" | "sale_reversal" | "waste" | "transfer_in" | "transfer_out" | "count" | "prep_produced" | "prep_used";
+        NoShowRisk: {
+            /** Format: uuid */
+            reservation_id: string;
+            party_size: number;
+            /** Format: date-time */
+            starts_at: string;
+            status: string;
+            score: number;
+            level: components["schemas"]["LevelEnum"];
+            reasons: components["schemas"]["RiskFactor"][];
+        };
         Notification: {
             /** Format: uuid */
             id: string;
@@ -4217,6 +4398,29 @@ export interface components {
             expected_on?: string | null;
             notes?: string;
             lines: components["schemas"]["POLineWriteRequest"][];
+        };
+        Pacing: {
+            /** Format: date-time */
+            server_time: string;
+            model_version: string;
+            suggestions: components["schemas"]["PacingSuggestion"][];
+        };
+        PacingSuggestion: {
+            /** Format: uuid */
+            check_id: string;
+            check_number: number;
+            table_label: string;
+            course: string;
+            after_course: string;
+            /** Format: date-time */
+            current_ready_at: string;
+            eat_seconds: number;
+            next_cook_seconds: number;
+            /** Format: date-time */
+            fire_at: string;
+            due: boolean;
+            items: number;
+            explanation: string;
         };
         PasswordResetConfirmRequest: {
             uid: string;
@@ -4753,6 +4957,11 @@ export interface components {
             tags?: string[];
             table_ids?: string[];
         };
+        RiskFactor: {
+            factor: string;
+            points: number;
+            detail: string;
+        };
         /**
          * @description * `grill` - grill
          *     * `fry` - fry
@@ -4981,6 +5190,16 @@ export interface components {
          * @enum {string}
          */
         StationEnum: "grill" | "fry" | "saute" | "cold" | "pastry" | "bar" | "none";
+        StationLoad: {
+            /** Format: uuid */
+            station_id: string;
+            name: string;
+            target_minutes: number;
+            open_tickets: number;
+            pending_items: number;
+            estimated_minutes: number;
+            late_tickets: components["schemas"]["LateTicket"][];
+        };
         StationRequest: {
             name: string;
             routes?: components["schemas"]["RoutesEnum"][];
@@ -5010,6 +5229,12 @@ export interface components {
             par_level?: string;
             /** Format: decimal */
             reorder_point?: string;
+        };
+        Suggestions: {
+            party_size: number;
+            predicted_turn: components["schemas"]["Turn"];
+            tables: components["schemas"]["TableSuggestion"][];
+            message: string;
         };
         Summary: {
             open: number;
@@ -5096,6 +5321,20 @@ export interface components {
             state: string;
             seating: components["schemas"]["Seating"] | null;
             upcoming: components["schemas"]["Upcoming"] | null;
+        };
+        TableSuggestion: {
+            /** Format: uuid */
+            table_id: string;
+            name: string;
+            /** Format: uuid */
+            section_id: string | null;
+            section_name: string;
+            seats_min: number;
+            seats_max: number;
+            score: number;
+            /** Format: date-time */
+            free_until: string | null;
+            reasons: string[];
         };
         TaxCategory: {
             /** Format: uuid */
@@ -5350,6 +5589,18 @@ export interface components {
             target_check_id: string;
             item_ids: string[];
         };
+        Turn: {
+            minutes: number;
+            samples: number;
+            basis: components["schemas"]["BasisEnum"];
+        };
+        TurnRow: {
+            party: string;
+            daypart: string;
+            minutes: number;
+            samples: number;
+            basis: string;
+        };
         Upcoming: {
             /** Format: uuid */
             id: string;
@@ -5416,6 +5667,22 @@ export interface components {
             };
             /** Format: date */
             effective_from: string;
+        };
+        WaitEta: {
+            /** Format: uuid */
+            entry_id: string;
+            party_size: number;
+            position: number;
+            status: string;
+            quoted_minutes: number;
+            waited_minutes: number;
+            eta_minutes: number | null;
+            /** Format: date-time */
+            eta_at: string | null;
+            /** Format: uuid */
+            table_id: string | null;
+            table_name: string;
+            explanation: string;
         };
         /**
          * @description * `notify` - notify
@@ -7135,6 +7402,29 @@ export interface operations {
             };
         };
     };
+    floor_suggest_table: {
+        parameters: {
+            query: {
+                party_size: number;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Suggestions"];
+                };
+            };
+        };
+    };
     floor_tables_mark_clean: {
         parameters: {
             query?: never;
@@ -7153,6 +7443,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Floor"];
+                };
+            };
+        };
+    };
+    floor_turn_times: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TurnRow"][];
                 };
             };
         };
@@ -8304,6 +8615,71 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    kitchen_cook_times: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CookTimes"];
+                };
+            };
+        };
+    };
+    kitchen_load: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenLoad"];
+                };
+            };
+        };
+    };
+    kitchen_pacing: {
+        parameters: {
+            query?: {
+                check_id?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pacing"];
+                };
             };
         };
     };
@@ -9674,6 +10050,29 @@ export interface operations {
             };
         };
     };
+    reservations_no_show_risk: {
+        parameters: {
+            query?: {
+                day?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoShowRisk"][];
+                };
+            };
+        };
+    };
     reservation_settings_retrieve: {
         parameters: {
             query?: never;
@@ -10861,6 +11260,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WaitlistEntry"];
+                };
+            };
+        };
+    };
+    waitlist_eta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitEta"][];
                 };
             };
         };

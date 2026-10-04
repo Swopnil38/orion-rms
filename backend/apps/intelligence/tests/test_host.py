@@ -147,9 +147,12 @@ def test_host_suggest_table_api(tenant_a, tenant_b, client_for) -> None:
     assert client_for(tenant_b.user("owner")).get(url, {"party_size": 2}).status_code == 404
     turns = hostess.get(f"/api/v1/locations/{tenant_a.location.id}/floor/turn-times")
     assert turns.status_code == 200 and len(turns.json()) == 12
-    assert client_for(tenant_a.user("cook")).get(
-        f"/api/v1/locations/{tenant_a.location.id}/floor/turn-times"
-    ).status_code == 403
+    assert (
+        client_for(tenant_a.user("cook"))
+        .get(f"/api/v1/locations/{tenant_a.location.id}/floor/turn-times")
+        .status_code
+        == 403
+    )
 
 
 # --- Waitlist ETA ------------------------------------------------------------------------------
@@ -236,7 +239,10 @@ def test_host_no_show_score_from_history_and_lead_time(tenant_a) -> None:
         floor.confirm(reservation=confirmed)
         confirmed.refresh_from_db()
         far = book(tenant_a, NOW + timedelta(days=5), 2, "5550006000")
-    scores = {r.reservation_id: r for r in host.no_show_risk(tenant_a.location, [risky, fresh, confirmed, far])}
+    scores = {
+        r.reservation_id: r
+        for r in host.no_show_risk(tenant_a.location, [risky, fresh, confirmed, far])
+    }
     r = scores[risky.id]
     factors = {f.factor: f.points for f in r.reasons}
     # base 10 + 2 no-shows (50) + booked 20 days ahead (15) + party of 8 (5)
