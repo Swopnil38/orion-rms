@@ -47,3 +47,15 @@ class CsrfSerializer(serializers.Serializer):
 
 class DetailSerializer(serializers.Serializer):
     detail = serializers.CharField()
+
+
+class ApprovalRequestSerializer(serializers.Serializer):
+    pin = serializers.RegexField(r"^\d{4,6}$")
+    action = serializers.CharField(max_length=64)
+
+
+class ApprovalSerializer(serializers.Serializer):
+    token = serializers.CharField()
+    approver_name = serializers.CharField()
+    action = serializers.CharField()
+    expires_at = serializers.DateTimeField()

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
+from datetime import timedelta
 from typing import Any
 
 from django.conf import settings
@@ -10,17 +12,18 @@ from django.core.cache import cache
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 
 from apps.core import errors
-from apps.core.crypto import keyed_digest
+from apps.core.crypto import keyed_digest, new_token
 from apps.core.events import publish
 
 from . import selectors
 from .events import PinChanged, RoleGranted
-from .models import Membership, StaffPin, User
-from .permissions import Role
+from .models import ApprovalToken, Membership, StaffPin, User
+from .permissions import ALL_PERMISSIONS, Role, permissions_for_roles
 
 PIN_MAX_FAILURES_PER_DEVICE = 10
 PIN_WINDOW_SECONDS = 5 * 60
@@ -177,3 +180,87 @@ def confirm_password_reset(*, uid: str, token: str, new_password: str) -> User:
     user.set_password(new_password)
     user.save(update_fields=["password"])
     return user
+
+
+# --- Manager approvals (J-03) --------------------------------------------------------------------
+
+APPROVAL_TTL_SECONDS = 120
+
+
+@dataclass(frozen=True)
+class IssuedApproval:
+    token: str
+    approver: User
+    expires_at: Any
+
+
+@transaction.atomic
+def issue_approval(*, location: Any, pin: str, action: str, requested_by: Any) -> IssuedApproval:
+    """A manager enters their PIN on someone else's device to approve one action.
+
+    The approver must hold ``action`` as a permission at the location. Wrong PINs count toward a
+    per-location lockout, like PIN login.
+    """
+    if action not in ALL_PERMISSIONS:
+        raise errors.ValidationError(fields={"action": ["Unknown action."]})
+    key = f"approval-failures:{location.pk}"
+    if cache.get(key, 0) >= PIN_MAX_FAILURES_PER_DEVICE:
+        raise errors.RateLimited("Too many wrong PINs. Wait 5 minutes.", code="too_many_attempts")
+    digest = keyed_digest(f"{location.organization_id}:{pin}", purpose="staff-pin")
+    staff_pin = (
+        StaffPin.objects.select_related("user")
+        .filter(organization_id=location.organization_id, pin_digest=digest, user__is_active=True)
+        .first()
+    )
+    if staff_pin is None:
+        _bump_failures(key, PIN_WINDOW_SECONDS)
+        raise errors.ValidationError("Wrong PIN. Try again.", code="invalid_pin")
+    cache.delete(key)
+    approver = staff_pin.user
+    roles = selectors.roles_at_location(approver, location)
+    if action not in permissions_for_roles(roles):
+        raise errors.PermissionDenied(
+            f"{approver.full_name} cannot approve this.", code="approver_not_allowed"
+        )
+    token = new_token()
+    expires_at = timezone.now() + timedelta(seconds=APPROVAL_TTL_SECONDS)
+    ApprovalToken.objects.create(
+        organization_id=location.organization_id,
+        location=location,
+        approver=approver,
+        requested_by=requested_by if getattr(requested_by, "pk", None) else None,
+        action=action,
+        token_digest=keyed_digest(token, purpose="approval"),
+        expires_at=expires_at,
+    )
+    return IssuedApproval(token=token, approver=approver, expires_at=expires_at)
+
+
+def authorize(*, location: Any, actor: Any, action: str, approval_token: str | None) -> User:
+    """Who authorized ``action``: the actor if they hold the permission, else the approver of a
+    valid, unused approval token for this action and location (consumed here)."""
+    if isinstance(actor, User) and action in permissions_for_roles(
+        selectors.roles_at_location(actor, location)
+    ):
+        return actor
+    if not approval_token:
+        raise errors.PermissionDenied("A manager needs to approve this.", code="approval_required")
+    approval = (
+        ApprovalToken.objects.select_for_update()
+        .select_related("approver")
+        .filter(
+            token_digest=keyed_digest(approval_token, purpose="approval"),
+            location=location,
+            action=action,
+            used_at__isnull=True,
+            expires_at__gt=timezone.now(),
+        )
+        .first()
+    )
+    if approval is None:
+        raise errors.PermissionDenied(
+            "That approval has expired or was already used. Ask again.", code="approval_invalid"
+        )
+    approval.used_at = timezone.now()
+    approval.save(update_fields=["used_at", "updated_at"])
+    return approval.approver

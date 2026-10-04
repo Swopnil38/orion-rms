@@ -13,6 +13,7 @@ api_v1 = [
     path("", include("apps.inventory.api.urls")),
     path("", include("apps.guests.api.urls")),
     path("", include("apps.floor.api.urls")),
+    path("", include("apps.orders.api.urls")),
 ]
 
 urlpatterns = [

@@ -68,3 +68,18 @@ Architectural decisions live in `docs/adr/`.
 - **GST-06**: export returns JSON (guest, visits, plus every registered provider); delete anonymizes in place (name becomes "Deleted guest", contact, notes, allergies and tags cleared) so reservations and checks keep their numbers. Both are owner/GM only and audited. Apps that store guest-linked data register an exporter and anonymizer in `apps.guests.registry`.
 - **Realtime**: `core.realtime.broadcast` sends after commit to `loc.<id>.<topic>`; clients subscribe on `/ws/` per topic, and the server checks the topic's permission at that location (404-style error otherwise). Floor changes go out on the `host` topic; clients refetch.
 - **Guests sit below floor** in the layering (floor, orders and later apps use guest services directly).
+
+## R1 — Orders (POS-01..03, POS-05, POS-06; J-02 and J-03 backend)
+
+- **The server prices everything.** Adding an item snapshots the location price, chosen modifiers (validated against min/max) and the item's tax rate; clients never send prices. After every change `price_check()` recomputes lines and totals from those snapshots.
+- **Check math order** (`orders/pricing.py`, tested against JSON fixtures): line gross → item discounts/comps → check discounts (percent per line; fixed amounts spread across lines by largest remainder so parts add up exactly) → service charge on the discounted subtotal → tax per line, rounded half-up per line. Tax-inclusive locations take the tax out of the price (`price − price ÷ (1 + rate)`, half-up).
+- **Auto-gratuity** applies when covers ≥ the location's party size (0 = off), at 18% by default, untaxed unless the location says otherwise.
+- **Approvals**: a manager enters their PIN on the server's device (`POST /locations/{id}/approvals`) and gets a single-use token valid for 2 minutes for one action; the service consumes it. Wrong PINs count toward the same lockout as PIN login. Anyone who holds the permission themselves needs no token.
+- **Who needs approval**: voiding a sent item (with a reason) needs `orders.void_sent_item`; comps need `orders.comp`; discounts need `orders.discount` unless they are a percentage at or below the location's no-approval limit (default 0%) and not flagged as requiring approval; reopening a closed check needs `orders.reopen`. Shift managers, GMs and owners hold these. All of them are audited with before/after values.
+- **Removing an unsent item** needs no approval and is not audited (nothing reached the kitchen). A void marked "not made" puts the ingredients back.
+- **Closing**: payments must equal the total (enforced in the service). Table checks with unsent items cannot close; counter checks send unsent items on close (paid before sent, J-02), and the daily check number is the order number.
+- **Check numbers** restart at 1 each business day per location.
+- **Offline replays**: checks and items accept client UUIDs; replaying an id returns the existing row, and every mutation endpoint requires an Idempotency-Key.
+- **Seating link**: opening a check for a seating takes its tables, covers and guest, and copies the reservation's occasion/notes and the guest's allergies into the check notes (J-05). Sending moves the table to "ordered", printing to "check dropped", full payment to "paid", and closing the last open check closes the seating (which records the guest visit).
+- **Inventory depletion** runs in a Celery task after commit (retried with backoff; idempotent per item and ingredient), so a send never fails because of stock bookkeeping.
+- **Fire-at-time**: holding a course can set a time; a beat task fires due courses every 30 seconds.
