@@ -5191,6 +5191,8 @@ export interface components {
             /** Format: date-time */
             sent_at: string | null;
             /** Format: date-time */
+            made_at: string | null;
+            /** Format: date-time */
             voided_at: string | null;
             void_reason: string;
         };
