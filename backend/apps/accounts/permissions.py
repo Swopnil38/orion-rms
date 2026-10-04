@@ -25,6 +25,8 @@ LOCATION_VIEW = "location.view"
 LOCATION_MANAGE = "location.manage"
 # Devices (PLT-04)
 DEVICES_MANAGE = "devices.manage"
+# Reset another user's MFA (PLT-02 R2)
+ACCOUNTS_RESET_MFA = "accounts.reset_mfa"
 # Staff self-service
 SELF_PROFILE = "self.profile"
 # Menu (MNU-01..05, POS-06 tax setup)
@@ -39,6 +41,7 @@ INVENTORY_COUNT = "inventory.count"
 INVENTORY_APPROVE_COUNT = "inventory.approve_count"
 INVENTORY_PURCHASE = "inventory.purchase"
 INVENTORY_PREP = "inventory.prep"
+INVENTORY_TRANSFER = "inventory.transfer"  # INV-07, checked at each side of a transfer
 # Guests (GST-01, GST-06)
 GUESTS_VIEW = "guests.view"
 GUESTS_EDIT = "guests.edit"
@@ -61,6 +64,8 @@ PAYMENTS_TAKE = "payments.take"
 PAYMENTS_REFUND = "payments.refund"
 PAYMENTS_CASH_DRAWER = "payments.cash_drawer"
 PAYMENTS_CASH_VARIANCE = "payments.cash_variance"
+PAYMENTS_HOUSE_CHARGE = "payments.house_charge"  # charge a check to a house account (POS-04)
+PAYMENTS_HOUSE_ACCOUNTS = "payments.house_accounts"  # manage accounts, settle, statements
 
 KITCHEN_VIEW = "kitchen.view"
 KITCHEN_BUMP = "kitchen.bump"
@@ -70,6 +75,13 @@ AUDIT_VIEW = "audit.view"
 ALERTS_VIEW = "alerts.view"  # the feed itself; each alert also needs its own view permission
 REPORTS_VIEW = "reports.view"
 REPORTS_SELF = "reports.self"  # own shift report: sales, tips, cash owed
+# ATLAS demand forecast (covers and item counts, no money detail): managers and the chef (prep)
+FORECAST_VIEW = "forecast.view"
+REPORTS_FOOD_COST = "reports.food_cost"  # FIN-04 theoretical vs actual food cost
+
+# Finance (FIN-05)
+FINANCE_VIEW = "finance.view"  # P&L by location and org roll-up
+FINANCE_EXPENSES = "finance.expenses"  # enter and edit operating expenses
 
 STAFF_SELF = "staff.self"  # own schedule, availability, time off, swaps, clock
 STAFF_VIEW = "staff.view"
@@ -79,12 +91,15 @@ STAFF_DOCUMENTS = "staff.documents"
 STAFF_SCHEDULE = "staff.schedule"
 STAFF_APPROVE_TIME = "staff.approve_time"
 
+ASSISTANT_USE = "assistant.use"  # AI-ASSIST-01: chat with the ORION Assistant
+
 ALL_ROLES = frozenset(Role.values)
 
 PERMISSION_ROLES: dict[str, frozenset[str]] = {
     LOCATION_VIEW: ALL_ROLES,
     LOCATION_MANAGE: frozenset({Role.OWNER, Role.GM}),
     DEVICES_MANAGE: frozenset({Role.OWNER, Role.GM}),
+    ACCOUNTS_RESET_MFA: frozenset({Role.OWNER}),
     SELF_PROFILE: ALL_ROLES,
     MENU_VIEW: ALL_ROLES,
     MENU_EDIT: frozenset({Role.OWNER, Role.GM, Role.CHEF}),
@@ -98,6 +113,7 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     INVENTORY_APPROVE_COUNT: frozenset({Role.OWNER, Role.GM, Role.CHEF}),
     INVENTORY_PURCHASE: frozenset({Role.OWNER, Role.GM, Role.CHEF}),
     INVENTORY_PREP: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF, Role.COOK}),
+    INVENTORY_TRANSFER: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
     GUESTS_VIEW: frozenset(
         {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.HOST, Role.SERVER, Role.CASHIER}
     ),
@@ -126,6 +142,8 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     PAYMENTS_REFUND: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
     PAYMENTS_CASH_DRAWER: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CASHIER}),
     PAYMENTS_CASH_VARIANCE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
+    PAYMENTS_HOUSE_CHARGE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
+    PAYMENTS_HOUSE_ACCOUNTS: frozenset({Role.OWNER, Role.GM}),
     KITCHEN_VIEW: frozenset(
         {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF, Role.COOK, Role.SERVER}
     ),
@@ -135,6 +153,11 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     ALERTS_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
     REPORTS_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
     REPORTS_SELF: ALL_ROLES,
+    FORECAST_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
+    # Architecture §6: chefs see food cost (not other financials).
+    REPORTS_FOOD_COST: frozenset({Role.OWNER, Role.GM, Role.CHEF}),
+    FINANCE_VIEW: frozenset({Role.OWNER, Role.GM}),
+    FINANCE_EXPENSES: frozenset({Role.OWNER, Role.GM}),
     STAFF_SELF: ALL_ROLES,
     STAFF_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
     STAFF_MANAGE: frozenset({Role.OWNER, Role.GM}),
@@ -142,6 +165,7 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     STAFF_DOCUMENTS: frozenset({Role.OWNER, Role.GM}),
     STAFF_SCHEDULE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
     STAFF_APPROVE_TIME: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
+    ASSISTANT_USE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
 }
 
 ALL_PERMISSIONS = frozenset(PERMISSION_ROLES)

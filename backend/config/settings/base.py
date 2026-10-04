@@ -44,6 +44,8 @@ INSTALLED_APPS = [
     "apps.staff",
     "apps.reporting",
     "apps.intelligence",
+    "apps.finance",
+    "apps.assistant",
 ]
 
 MIDDLEWARE = [
@@ -124,9 +126,21 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.intelligence.tasks.run_daily_rules",
         "schedule": 1800,
     },
+    "atlas-nightly": {
+        "task": "apps.intelligence.tasks.run_atlas",
+        "schedule": 1800,
+    },
+    "vanguard-weekly-draft": {
+        "task": "apps.intelligence.tasks.run_weekly_schedule",
+        "schedule": 3600,
+    },
     "expire-recommendations": {
         "task": "apps.intelligence.tasks.expire_recommendations",
         "schedule": 900,
+    },
+    "intelligence-live-rules": {
+        "task": "apps.intelligence.tasks.run_live_rules",
+        "schedule": 60,
     },
 }
 CELERY_TIMEZONE = "UTC"
@@ -160,6 +174,13 @@ ORION_DEVICE_CODE_TTL = timedelta(minutes=15)
 # Login lockout (PLT-02): 5 failures per 15 minutes per account + IP.
 ORION_LOGIN_MAX_FAILURES = 5
 ORION_LOGIN_WINDOW_SECONDS = 15 * 60
+# MFA (TOTP) step-up on password login (PLT-02 R2) for anyone holding one of these roles
+# anywhere. PIN device sign-in is never affected.
+MFA_REQUIRED_ROLES = env.list("MFA_REQUIRED_ROLES", default=["owner", "gm"])
+MFA_ISSUER = env("MFA_ISSUER", default="ORION")
+# Wrong TOTP / recovery codes: 5 per 15 minutes per user, then locked for the window.
+MFA_MAX_FAILURES = 5
+MFA_WINDOW_SECONDS = 15 * 60
 ORION_IDEMPOTENCY_TTL = timedelta(hours=48)
 ORION_FRONTEND_URL = env("ORION_FRONTEND_URL", default="http://localhost:3000")
 
@@ -208,8 +229,20 @@ TWILIO_AUTH_TOKEN = env("TWILIO_AUTH_TOKEN", default="")
 TWILIO_FROM_NUMBER = env("TWILIO_FROM_NUMBER", default="")
 STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", default="")
 STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", default="")
+# ORION Assistant (AI-ASSIST-01) on the Anthropic Claude API (INT-06).
+ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY", default="")
+ANTHROPIC_MODEL = env("ANTHROPIC_MODEL", default="claude-sonnet-5-5")
+ANTHROPIC_TIMEOUT_SECONDS = env.int("ANTHROPIC_TIMEOUT_SECONDS", default=30)
+ASSISTANT_MONTHLY_TOKEN_BUDGET = env.int("ASSISTANT_MONTHLY_TOKEN_BUDGET", default=2_000_000)
+ASSISTANT_MAX_TOOL_ROUNDS = env.int("ASSISTANT_MAX_TOOL_ROUNDS", default=5)
+ASSISTANT_MAX_TOKENS = env.int("ASSISTANT_MAX_TOKENS", default=8000)
+ASSISTANT_TURN_SECONDS = env.int("ASSISTANT_TURN_SECONDS", default=90)
 # Staging: only these email addresses / phone numbers receive real messages (comma-separated).
 ORION_OUTBOUND_ALLOWLIST = env.list("ORION_OUTBOUND_ALLOWLIST", default=[])
+# ATLAS holiday adjustment (apps/intelligence/atlas/holidays.py): "us" or "none", and
+# per-holiday demand multipliers overriding the built-in ones, e.g. {"thanksgiving": "0.4"}.
+ATLAS_HOLIDAY_CALENDAR = env("ATLAS_HOLIDAY_CALENDAR", default="us")
+ATLAS_HOLIDAY_FACTORS: dict[str, str] = {}
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["apps.accounts.authentication.SessionAuthentication"],
@@ -225,6 +258,7 @@ REST_FRAMEWORK = {
         "device_register": "10/min",
         "webhook": "600/min",
         "public": "60/min",
+        "assistant": "20/min",
     },
 }
 
@@ -241,6 +275,8 @@ SPECTACULAR_SETTINGS = {
         "MovementKindEnum": "apps.inventory.models.MovementKind",
         "DiscountKindEnum": "apps.orders.models.DiscountKind",
         "ReasonKindEnum": "apps.orders.models.ReasonKind",
+        "ExpenseCategoryEnum": "apps.finance.models.ExpenseCategory",
+        "IngredientCategoryEnum": "apps.inventory.models.IngredientCategory",
     },
 }
 

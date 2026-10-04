@@ -22,6 +22,7 @@ COUNT = "inventory.count"
 APPROVE = "inventory.approve_count"
 PURCHASE = "inventory.purchase"
 PREP = "inventory.prep"
+TRANSFER = "inventory.transfer"
 
 
 class InventoryBase(LocationAPIView):
@@ -602,3 +603,152 @@ class PrepBatchView(InventoryBase):
             location=self.location, actor=self.actor, **self.validated(s.PrepBatchWriteSerializer)
         )
         return Response(s.PrepBatchSerializer(batch).data, status=status.HTTP_201_CREATED)
+
+
+# --- Transfers (INV-07) --------------------------------------------------------------------------
+
+STATUS_PARAM = OpenApiParameter("status", str, required=False)
+
+
+class TransferBase(InventoryBase):
+    def transfer_body(self, transfer_id: Any) -> dict[str, Any]:
+        transfer = selectors.get_transfer(self.location, transfer_id)
+        return s.TransferSerializer(transfer, context=self.ctx()).data
+
+
+class TransferDestinationsView(InventoryBase):
+    """Other locations of this organization a transfer can go to (commissaries flagged)."""
+
+    required_permissions = {"get": TRANSFER}
+
+    @extend_schema(
+        responses=s.TransferLocationSerializer(many=True),
+        operation_id="inventory_transfer_destinations",
+    )
+    def get(self, request: Request, location_id: str) -> Response:
+        rows = selectors.transfer_destinations(self.location)
+        return Response(s.TransferLocationSerializer(rows, many=True).data)
+
+
+class TransferListView(TransferBase):
+    """Create a draft transfer from this location (the sender)."""
+
+    required_permissions = {"post": TRANSFER}
+    idempotency_required = True
+
+    @extend_schema(
+        request=s.TransferWriteSerializer,
+        responses={201: s.TransferSerializer},
+        operation_id="inventory_transfers_create",
+    )
+    def post(self, request: Request, location_id: str) -> Response:
+        data = self.validated(s.TransferWriteSerializer)
+        transfer = services.create_transfer(
+            from_location=self.location,
+            to_location_id=data["to_location_id"],
+            lines=data["lines"],
+            notes=data.get("notes", ""),
+            actor=self.actor,
+        )
+        return Response(self.transfer_body(transfer.id), status=status.HTTP_201_CREATED)
+
+
+class TransferOutgoingView(TransferBase):
+    required_permissions = {"get": VIEW}
+
+    @extend_schema(
+        parameters=[STATUS_PARAM],
+        responses=s.TransferSerializer(many=True),
+        operation_id="inventory_transfers_outgoing",
+    )
+    def get(self, request: Request, location_id: str) -> Response:
+        rows = selectors.outgoing_transfers(
+            self.location, status=request.query_params.get("status")
+        )[:100]
+        return Response(s.TransferSerializer(rows, many=True, context=self.ctx()).data)
+
+
+class TransferIncomingView(TransferBase):
+    required_permissions = {"get": VIEW}
+
+    @extend_schema(
+        parameters=[STATUS_PARAM],
+        responses=s.TransferSerializer(many=True),
+        operation_id="inventory_transfers_incoming",
+    )
+    def get(self, request: Request, location_id: str) -> Response:
+        rows = selectors.incoming_transfers(
+            self.location, status=request.query_params.get("status")
+        )[:100]
+        return Response(s.TransferSerializer(rows, many=True, context=self.ctx()).data)
+
+
+class TransferDetailView(TransferBase):
+    required_permissions = {"get": VIEW, "patch": TRANSFER}
+
+    @extend_schema(responses=s.TransferSerializer, operation_id="inventory_transfers_retrieve")
+    def get(self, request: Request, location_id: str, transfer_id: str) -> Response:
+        return Response(self.transfer_body(transfer_id))
+
+    @extend_schema(
+        request=s.TransferUpdateSerializer,
+        responses=s.TransferSerializer,
+        operation_id="inventory_transfers_update",
+    )
+    def patch(self, request: Request, location_id: str, transfer_id: str) -> Response:
+        transfer = selectors.get_transfer(self.location, transfer_id, side="from")
+        services.update_transfer(
+            transfer=transfer, data=self.validated(s.TransferUpdateSerializer, partial=True)
+        )
+        return Response(self.transfer_body(transfer.id))
+
+
+class TransferSendView(TransferBase):
+    """The sending location dispatches the transfer (stock leaves it now)."""
+
+    required_permissions = {"post": TRANSFER}
+    idempotency_required = True
+
+    @extend_schema(
+        request=None, responses=s.TransferSerializer, operation_id="inventory_transfers_send"
+    )
+    def post(self, request: Request, location_id: str, transfer_id: str) -> Response:
+        transfer = selectors.get_transfer(self.location, transfer_id, side="from")
+        services.send_transfer(transfer=transfer, actor=self.actor)
+        return Response(self.transfer_body(transfer.id))
+
+
+class TransferReceiveView(TransferBase):
+    """The receiving location checks in what arrived; differences are kept as variance."""
+
+    required_permissions = {"post": TRANSFER}
+    idempotency_required = True
+
+    @extend_schema(
+        request=s.TransferReceiveSerializer,
+        responses=s.TransferSerializer,
+        operation_id="inventory_transfers_receive",
+    )
+    def post(self, request: Request, location_id: str, transfer_id: str) -> Response:
+        transfer = selectors.get_transfer(self.location, transfer_id, side="to")
+        data = self.validated(s.TransferReceiveSerializer)
+        services.receive_transfer(
+            transfer=transfer,
+            lines=data["lines"],
+            notes=data.get("notes", ""),
+            actor=self.actor,
+        )
+        return Response(self.transfer_body(transfer.id))
+
+
+class TransferCancelView(TransferBase):
+    required_permissions = {"post": TRANSFER}
+    idempotency_required = True
+
+    @extend_schema(
+        request=None, responses=s.TransferSerializer, operation_id="inventory_transfers_cancel"
+    )
+    def post(self, request: Request, location_id: str, transfer_id: str) -> Response:
+        transfer = selectors.get_transfer(self.location, transfer_id, side="from")
+        services.cancel_transfer(transfer=transfer, actor=self.actor)
+        return Response(self.transfer_body(transfer.id))

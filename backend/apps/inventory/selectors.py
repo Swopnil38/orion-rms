@@ -9,11 +9,12 @@ from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
-from django.db.models import Prefetch, QuerySet, Sum
+from django.db.models import DecimalField, ExpressionWrapper, F, Prefetch, Q, QuerySet, Sum
 
 from apps.core.lookups import get_or_404
 from apps.core.money import round_half_up
 from apps.menu import selectors as menu_selectors
+from apps.tenancy import selectors as tenancy_selectors
 
 from .models import (
     Ingredient,
@@ -30,6 +31,8 @@ from .models import (
     StockMovement,
     StorageZone,
     Supplier,
+    Transfer,
+    TransferLine,
     WasteEntry,
 )
 
@@ -422,6 +425,60 @@ def modifier_adjustments(option: Any) -> list[dict[str, Any]]:
     ]
 
 
+@dataclass(frozen=True)
+class PrepRecipe:
+    yield_quantity: Decimal  # base units of the prep item one batch makes
+    lines: tuple[tuple[UUID, Decimal], ...]  # (ingredient id, gross base units per batch)
+
+
+def item_recipe_usage(org: Any, item_ids: Iterable[UUID]) -> dict[UUID, dict[UUID, Decimal]]:
+    """Menu item id → {ingredient id → base units used per portion} (ATLAS).
+
+    Same arithmetic as sale depletion (recipe quantity ÷ yield factor), without modifiers.
+    Prep ingredients appear as themselves, not exploded."""
+    usage: dict[UUID, dict[UUID, Decimal]] = defaultdict(lambda: defaultdict(Decimal))
+    for item_id, ing_id, qty, yield_factor in RecipeLine.objects.filter(
+        organization=org, recipe__item_id__in=list(item_ids)
+    ).values_list("recipe__item_id", "ingredient_id", "quantity", "yield_factor"):
+        usage[item_id][ing_id] += qty / yield_factor
+    return {k: dict(v) for k, v in usage.items()}
+
+
+def prep_recipes(org: Any) -> dict[UUID, PrepRecipe]:
+    """Prep ingredient id → its batch recipe (ATLAS prep lists and purchasing)."""
+    lines: dict[UUID, list[tuple[UUID, Decimal]]] = defaultdict(list)
+    yields: dict[UUID, Decimal] = {}
+    for prep_id, yield_qty, ing_id, qty, yield_factor in RecipeLine.objects.filter(
+        organization=org, recipe__prep_ingredient__isnull=False
+    ).values_list(
+        "recipe__prep_ingredient_id",
+        "recipe__yield_quantity",
+        "ingredient_id",
+        "quantity",
+        "yield_factor",
+    ):
+        yields[prep_id] = yield_qty
+        lines[prep_id].append((ing_id, qty / yield_factor))
+    return {
+        pid: PrepRecipe(yield_quantity=yields[pid], lines=tuple(ls)) for pid, ls in lines.items()
+    }
+
+
+def open_order_quantities(location: Any) -> dict[UUID, Decimal]:
+    """Ingredient id → base units still to arrive on draft, sent or part-received POs."""
+    out: dict[UUID, Decimal] = defaultdict(Decimal)
+    for line in PurchaseOrderLine.objects.filter(
+        order__location=location,
+        order__organization_id=location.organization_id,
+        order__status__in=["draft", "sent", "partially_received"],
+    ).select_related("purchase_unit"):
+        per = line.purchase_unit.base_quantity if line.purchase_unit else Decimal(1)
+        remaining = line.quantity - line.received_quantity
+        if remaining > 0:
+            out[line.ingredient_id] += remaining * per
+    return dict(out)
+
+
 def movements_between(
     location: Any, kinds: Iterable[str], since: Any, until: Any
 ) -> QuerySet[StockMovement]:
@@ -433,3 +490,108 @@ def movements_between(
         created_at__gte=since,
         created_at__lt=until,
     ).select_related("ingredient")
+
+
+@dataclass
+class LedgerTotal:
+    ingredient_id: UUID
+    ingredient_name: str
+    base_unit: str
+    kind: str
+    quantity: Decimal  # signed sum, base units
+    value: Decimal  # signed sum of quantity x the unit cost stamped on each movement (minor units)
+
+
+def ledger_totals(location: Any, kinds: Iterable[str], since: Any, until: Any) -> list[LedgerTotal]:
+    """Per ingredient and movement kind: summed quantity and value over [since, until) (FIN-04).
+
+    Each movement is valued at the unit cost recorded on it (the weighted-average cost at the
+    time), so later cost changes never rewrite history.
+    """
+    rows = (
+        StockMovement.objects.filter(
+            organization_id=location.organization_id,
+            location=location,
+            kind__in=list(kinds),
+            created_at__gte=since,
+            created_at__lt=until,
+        )
+        .values("ingredient_id", "ingredient__name", "ingredient__base_unit", "kind")
+        .annotate(
+            qty=Sum("quantity"),
+            value=Sum(
+                ExpressionWrapper(
+                    F("quantity") * F("unit_cost"),
+                    output_field=DecimalField(max_digits=32, decimal_places=10),
+                )
+            ),
+        )
+        .order_by()
+    )
+    return [
+        LedgerTotal(
+            ingredient_id=r["ingredient_id"],
+            ingredient_name=r["ingredient__name"],
+            base_unit=r["ingredient__base_unit"],
+            kind=r["kind"],
+            quantity=r["qty"] or ZERO,
+            value=r["value"] or ZERO,
+        )
+        for r in rows
+    ]
+
+
+# --- Transfers (INV-07) --------------------------------------------------------------------------
+
+
+def _transfers(org_id: Any) -> QuerySet[Transfer]:
+    return (
+        Transfer.objects.filter(organization_id=org_id)
+        .select_related("from_location", "to_location")
+        .prefetch_related(
+            Prefetch(
+                "lines",
+                queryset=TransferLine.objects.select_related("ingredient").order_by(
+                    "ingredient__name"
+                ),
+            )
+        )
+    )
+
+
+def outgoing_transfers(location: Any, *, status: str | None = None) -> QuerySet[Transfer]:
+    qs = _transfers(location.organization_id).filter(from_location=location)
+    if status:
+        qs = qs.filter(status=status)
+    return qs.order_by("-created_at")
+
+
+def incoming_transfers(location: Any, *, status: str | None = None) -> QuerySet[Transfer]:
+    """What other locations sent (drafts are the sender's business and stay hidden)."""
+    qs = _transfers(location.organization_id).filter(to_location=location).exclude(status="draft")
+    if status:
+        qs = qs.filter(status=status)
+    return qs.order_by("-created_at")
+
+
+def get_transfer(location: Any, transfer_id: UUID | str, *, side: str | None = None) -> Transfer:
+    """A transfer this location sends (``side="from"``), receives (``"to"``) or either."""
+    if side == "from":
+        qs = outgoing_transfers(location)
+    elif side == "to":
+        qs = incoming_transfers(location)
+    else:
+        qs = _transfers(location.organization_id).filter(
+            Q(from_location=location) | (Q(to_location=location) & ~Q(status="draft"))
+        )
+    return get_or_404(qs, transfer_id)
+
+
+def transfer_destinations(location: Any) -> list[Any]:
+    return [
+        loc
+        for loc in tenancy_selectors.locations_for_scopes(
+            org_ids=[location.organization_id], location_ids=[]
+        )
+        if loc.id != location.id
+    ]

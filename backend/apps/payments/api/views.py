@@ -4,7 +4,7 @@ from datetime import date
 from typing import Any
 
 from django.utils import timezone
-from drf_spectacular.utils import OpenApiParameter, extend_schema
+from drf_spectacular.utils import OpenApiParameter, OpenApiTypes, extend_schema
 from rest_framework import status
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -27,6 +27,7 @@ ORDERS_VIEW = "orders.view"
 TAKE = "payments.take"
 DRAWER = "payments.cash_drawer"
 VARIANCE = "payments.cash_variance"
+HOUSE_ACCOUNTS = "payments.house_accounts"
 
 
 class PaymentsBase(LocationAPIView):
@@ -73,6 +74,12 @@ class CheckPaymentsView(PaymentsBase):
         }
         if data["tender"] == "card":
             payment = services.start_card_payment(reader_id=data["reader_id"], **common)
+        elif data["tender"] == "house":
+            payment = services.charge_house_account(
+                account_id=data["house_account_id"],
+                approval_token=data.get("approval_token") or None,
+                **common,
+            )
         else:
             payment = services.pay_cash(
                 tendered=data["tendered"], drawer_id=data.get("drawer_id"), **common
@@ -320,6 +327,117 @@ class DrawerCloseView(DrawerBase):
             actor=self.actor,
         )
         return Response(self.session_body(selectors.get_session(self.location, session.id)))
+
+
+# --- House accounts (POS-04 [R2]) --------------------------------------------------------------
+
+
+class HouseAccountBase(PaymentsBase):
+    def account_body(self, account: Any, *, many: bool = False) -> Any:
+        ctx = self.ctx(full=self.has_perm(HOUSE_ACCOUNTS))
+        return s.HouseAccountSerializer(account, many=many, context=ctx).data
+
+
+class HouseAccountListView(HouseAccountBase):
+    """POS lists active accounts to charge (names only); managers see balances and all accounts."""
+
+    required_permissions = {"get": TAKE, "post": HOUSE_ACCOUNTS}
+
+    @extend_schema(
+        responses=s.HouseAccountSerializer(many=True), operation_id="house_accounts_list"
+    )
+    def get(self, request: Request, location_id: str) -> Response:
+        accounts = selectors.house_accounts(
+            self.organization, active_only=not self.has_perm(HOUSE_ACCOUNTS)
+        )
+        return Response(self.account_body(accounts, many=True))
+
+    @extend_schema(
+        request=s.HouseAccountWriteSerializer,
+        responses={201: s.HouseAccountSerializer},
+        operation_id="house_accounts_create",
+    )
+    def post(self, request: Request, location_id: str) -> Response:
+        account = services.save_house_account(
+            organization=self.organization,
+            data=self.validated(s.HouseAccountWriteSerializer),
+            actor=self.actor,
+        )
+        return Response(self.account_body(account), status=status.HTTP_201_CREATED)
+
+
+class HouseAccountDetailView(HouseAccountBase):
+    required_permissions = {"patch": HOUSE_ACCOUNTS}
+
+    @extend_schema(
+        request=s.HouseAccountWriteSerializer,
+        responses=s.HouseAccountSerializer,
+        operation_id="house_accounts_update",
+    )
+    def patch(self, request: Request, location_id: str, account_id: str) -> Response:
+        account = selectors.get_house_account(self.organization, account_id)
+        account = services.save_house_account(
+            organization=self.organization,
+            account=account,
+            data=self.validated(s.HouseAccountWriteSerializer, partial=True),
+            actor=self.actor,
+        )
+        return Response(self.account_body(account))
+
+
+class HouseAccountStatementView(HouseAccountBase):
+    required_permissions = {"get": HOUSE_ACCOUNTS}
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("start", OpenApiTypes.DATE, required=False),
+            OpenApiParameter("end", OpenApiTypes.DATE, required=False),
+        ],
+        responses=s.HouseStatementSerializer,
+        operation_id="house_accounts_statement",
+    )
+    def get(self, request: Request, location_id: str, account_id: str) -> Response:
+        account = selectors.get_house_account(self.organization, account_id)
+        today = business_day(self.location, timezone.now())
+        raw_start = request.query_params.get("start")
+        raw_end = request.query_params.get("end")
+        try:
+            start = date.fromisoformat(raw_start) if raw_start else today.replace(day=1)
+            end = date.fromisoformat(raw_end) if raw_end else today
+        except ValueError:
+            raise errors.ValidationError("Use YYYY-MM-DD dates.") from None
+        if end < start:
+            raise errors.ValidationError(fields={"end": ["The end is before the start."]})
+        statement = selectors.house_statement(account, start, end)
+        ctx = self.ctx(full=True)
+        return Response(s.HouseStatementSerializer(statement, context=ctx).data)
+
+
+class HouseSettlementView(HouseAccountBase):
+    """Record money received against an account's balance."""
+
+    required_permissions = {"post": HOUSE_ACCOUNTS}
+    idempotency_required = True
+
+    @extend_schema(
+        request=s.HouseSettlementCreateSerializer,
+        responses={201: s.HouseEntrySerializer},
+        operation_id="house_accounts_settle",
+    )
+    def post(self, request: Request, location_id: str, account_id: str) -> Response:
+        data = self.validated(s.HouseSettlementCreateSerializer)
+        entry = services.record_house_payment(
+            location=self.location,
+            account_id=account_id,
+            amount=data["amount"],
+            method=data["method"],
+            reference=data.get("reference", ""),
+            actor=self.actor,
+            client_id=data.get("id"),
+        )
+        return Response(
+            s.HouseEntrySerializer(entry, context=self.ctx()).data, status=status.HTTP_201_CREATED
+        )
 
 
 # --- Stripe webhook ----------------------------------------------------------------------------

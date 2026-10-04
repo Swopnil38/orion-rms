@@ -1,4 +1,4 @@
-"""Payments, refunds and cash drawers (POS-04, POS-07, POS-08).
+"""Payments, refunds, cash drawers and house accounts (POS-04, POS-07, POS-08).
 
 Card payments are three steps so no database transaction is held open across a network call:
 record a pending payment (reserving that part of the balance), call the gateway with the payment
@@ -12,7 +12,7 @@ import logging
 from typing import Any
 from uuid import UUID
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.accounts import permissions as perms
@@ -20,6 +20,7 @@ from apps.accounts import services as accounts
 from apps.audit import services as audit
 from apps.core import errors, realtime
 from apps.core.events import publish
+from apps.core.ids import uuid7
 from apps.core.time import business_day
 from apps.integrations import registry
 from apps.integrations.stripe_gateway import Intent
@@ -37,11 +38,15 @@ from .models import (
     DrawerSession,
     DrawerStatus,
     EntryKind,
+    HouseAccount,
+    HouseAccountEntry,
+    HouseEntryKind,
     Payment,
     PaymentEntry,
     PaymentStatus,
     Refund,
     RefundStatus,
+    SettlementMethod,
     Tender,
 )
 
@@ -470,6 +475,18 @@ def _complete_refund(refund_id: UUID, *, provider_id: str, actor: Any) -> Refund
         staff=_actor(actor),
         dedupe_key=f"refund:{done.id}",
     )
+    if payment.tender == Tender.HOUSE and payment.house_account_id:
+        _post_house_entry(
+            account=HouseAccount.objects.select_for_update().get(pk=payment.house_account_id),
+            location=location,
+            kind=HouseEntryKind.REFUND,
+            amount=-(int(done.amount) + int(done.tip_amount)),
+            business_day=day,
+            dedupe_key=f"refund:{done.id}",
+            actor=actor,
+            payment=payment,
+            refund=done,
+        )
     if done.drawer_session_id:
         DrawerMovement.objects.create(
             organization_id=payment.organization_id,
@@ -516,7 +533,258 @@ def _complete_refund(refund_id: UUID, *, provider_id: str, actor: Any) -> Refund
     return done
 
 
-# --- Cash drawers (POS-08) ---------------------------------------------------------------------
+# --- House accounts (POS-04 [R2]) ---------------------------------------------------------------
+
+HOUSE_ACCOUNT_FIELDS = (
+    "name",
+    "contact_name",
+    "email",
+    "phone",
+    "credit_limit",
+    "is_active",
+    "notes",
+)
+
+
+def _house_audit_view(account: HouseAccount) -> dict[str, Any]:
+    """What the audit log keeps about an account (no contact details: PII stays out of logs)."""
+    return {
+        "name": account.name,
+        "credit_limit": int(account.credit_limit),
+        "is_active": account.is_active,
+    }
+
+
+@transaction.atomic
+def save_house_account(
+    *, organization: Any, data: dict[str, Any], actor: Any, account: HouseAccount | None = None
+) -> HouseAccount:
+    """Create or edit a house account. Audited. Lowering the limit below the balance only blocks
+    new charges; it never changes what is owed."""
+    if account is not None:
+        account = HouseAccount.objects.select_for_update().get(pk=account.pk)
+    before = _house_audit_view(account) if account is not None else None
+    target = account or HouseAccount(organization=organization, created_by=_actor(actor))
+    for key in HOUSE_ACCOUNT_FIELDS:
+        if key in data:
+            setattr(target, key, data[key])
+    target.name = str(target.name or "").strip()[:120]
+    if not target.name:
+        raise errors.ValidationError(fields={"name": ["Give the account a name."]})
+    _money(target.credit_limit, "credit_limit")
+    duplicate = HouseAccount.objects.filter(organization=organization, name__iexact=target.name)
+    if account is not None:
+        duplicate = duplicate.exclude(pk=account.pk)
+    if duplicate.exists():
+        raise errors.ValidationError(fields={"name": ["Another account already has this name."]})
+    try:
+        with transaction.atomic():
+            target.save()
+    except IntegrityError:
+        raise errors.ValidationError(
+            fields={"name": ["Another account already has this name."]}
+        ) from None
+    audit.record(
+        organization_id=organization.id,
+        actor_id=getattr(actor, "pk", None),
+        action="payments.house_account_updated" if before else "payments.house_account_created",
+        object_type="house_account",
+        object_id=str(target.id),
+        before=before,
+        after=_house_audit_view(target),
+    )
+    return target
+
+
+def _post_house_entry(
+    *,
+    account: HouseAccount,
+    location: Any,
+    kind: str,
+    amount: int,
+    business_day: Any,
+    dedupe_key: str,
+    actor: Any,
+    payment: Payment | None = None,
+    refund: Refund | None = None,
+    method: str = "",
+    reference: str = "",
+    entry_id: UUID | None = None,
+) -> HouseAccountEntry:
+    """Append one ledger row and move the cached balance. ``account`` must be locked."""
+    entry = HouseAccountEntry.objects.create(
+        id=entry_id or uuid7(),
+        organization_id=account.organization_id,
+        account=account,
+        location=location,
+        kind=kind,
+        amount=amount,
+        payment=payment,
+        refund=refund,
+        method=method,
+        reference=reference[:80],
+        business_day=business_day,
+        dedupe_key=dedupe_key,
+        created_by=_actor(actor),
+    )
+    account.balance = int(account.balance) + amount
+    account.save(update_fields=["balance", "updated_at"])
+    return entry
+
+
+def charge_house_account(
+    *,
+    location: Any,
+    check_id: UUID | str,
+    account_id: UUID | str,
+    amount: int,
+    actor: Any,
+    tip: int = 0,
+    seat: int | None = None,
+    approval_token: str | None = None,
+    client_id: UUID | None = None,
+) -> Payment:
+    """Charge (part of) a check to a house account (POS-04 [R2]).
+
+    Needs ``payments.house_charge`` or a manager's single-use approval token. The credit limit
+    (balance + amount + tip <= limit) is enforced with the account row locked, so concurrent
+    charges cannot overshoot it. Audited. A replay with the same ``client_id`` returns the
+    original payment.
+    """
+    _money(amount, "amount", minimum=1)
+    _money(tip, "tip")
+    with transaction.atomic():
+        existing = _replayed(location, client_id)
+        if existing is not None:
+            return existing
+        approver = accounts.authorize(
+            location=location,
+            actor=actor,
+            action=perms.PAYMENTS_HOUSE_CHARGE,
+            approval_token=approval_token,
+        )
+        check = _reserve(location, check_id, amount)
+        account = selectors.get_house_account(location.organization, account_id, lock=True)
+        if not account.is_active:
+            raise errors.BusinessRuleViolation(
+                "This house account is closed.", code="house_account_inactive"
+            )
+        charge = amount + tip
+        available = int(account.credit_limit) - int(account.balance)
+        if charge > available:
+            raise errors.BusinessRuleViolation(
+                "This would go over the account's credit limit.",
+                code="credit_limit_exceeded",
+                fields={"available_credit": [str(max(available, 0))]},
+            )
+        day = business_day(location, timezone.now())
+        kwargs: dict[str, Any] = {"pk": client_id} if client_id else {}
+        payment = Payment.objects.create(
+            **kwargs,
+            organization_id=location.organization_id,
+            location=location,
+            check_ref=check,
+            tender=Tender.HOUSE,
+            amount=amount,
+            tip=tip,
+            seat=seat,
+            house_account=account,
+            external_label=account.name[:40],
+            business_day=day,
+            created_by=_actor(actor),
+        )
+        _post_house_entry(
+            account=account,
+            location=location,
+            kind=HouseEntryKind.CHARGE,
+            amount=charge,
+            business_day=day,
+            dedupe_key=f"charge:{payment.id}",
+            actor=actor,
+            payment=payment,
+        )
+        audit.record(
+            organization_id=location.organization_id,
+            location_id=location.id,
+            actor_id=getattr(actor, "pk", None),
+            action="payments.house_charged",
+            object_type="house_account",
+            object_id=str(account.id),
+            before={"balance": int(account.balance) - charge},
+            after={
+                "balance": int(account.balance),
+                "payment_id": str(payment.id),
+                "check_id": str(check.id),
+                "amount": amount,
+                "tip": tip,
+                "approved_by": approver.pk,
+            },
+        )
+        return _succeed(payment, actor=actor)
+
+
+@transaction.atomic
+def record_house_payment(
+    *,
+    location: Any,
+    account_id: UUID | str,
+    amount: int,
+    method: str,
+    actor: Any,
+    reference: str = "",
+    client_id: UUID | None = None,
+) -> HouseAccountEntry:
+    """The customer pays (part of) what they owe; the balance cannot go below zero. Audited.
+
+    Settlements are not sales: they never touch checks, the payment ledger or a cash drawer
+    (cash taken at the counter goes into a drawer with a pay-in).
+    """
+    _money(amount, "amount", minimum=1)
+    if method not in SettlementMethod.values:
+        raise errors.ValidationError(fields={"method": ["Unknown payment method."]})
+    if client_id is not None:
+        existing = HouseAccountEntry.objects.filter(pk=client_id).first()
+        if existing is not None:
+            if (
+                str(existing.account_id) != str(account_id)
+                or existing.organization_id != location.organization_id
+            ):
+                raise errors.Conflict("That id is already used.", code="id_conflict")
+            return existing
+    account = selectors.get_house_account(location.organization, account_id, lock=True)
+    if amount > int(account.balance):
+        raise errors.BusinessRuleViolation(
+            "That is more than the account owes.",
+            code="overpayment",
+            fields={"balance": [str(max(int(account.balance), 0))]},
+        )
+    entry_id = client_id or uuid7()
+    entry = _post_house_entry(
+        account=account,
+        location=location,
+        kind=HouseEntryKind.PAYMENT,
+        amount=-amount,
+        business_day=business_day(location, timezone.now()),
+        dedupe_key=f"payment:{entry_id}",
+        actor=actor,
+        method=method,
+        reference=reference,
+        entry_id=entry_id,
+    )
+    audit.record(
+        organization_id=location.organization_id,
+        location_id=location.id,
+        actor_id=getattr(actor, "pk", None),
+        action="payments.house_payment_received",
+        object_type="house_account",
+        object_id=str(account.id),
+        before={"balance": int(account.balance) + amount},
+        after={"balance": int(account.balance), "amount": amount, "method": method},
+    )
+    return entry
+
+
+# --- Cash drawers (POS-08)---------------------------------------------------------------------
 
 
 @transaction.atomic

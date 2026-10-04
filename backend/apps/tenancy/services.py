@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import time
+from decimal import Decimal
 from typing import Any
 
 from django.conf import settings
@@ -49,6 +50,7 @@ def create_location(
     currency: str | None = None,
     business_day_cutoff: time | None = None,
     prices_include_tax: bool = False,
+    is_commissary: bool = False,
     actor: Any = None,
 ) -> Location:
     return Location.objects.create(
@@ -60,8 +62,27 @@ def create_location(
         currency=currency or settings.ORION_DEFAULT_CURRENCY,
         business_day_cutoff=business_day_cutoff or time(4, 0),
         prices_include_tax=prices_include_tax,
+        is_commissary=is_commissary,
         created_by=actor,
     )
+
+
+@transaction.atomic
+def set_location_coordinates(
+    *, location: Location, latitude: Decimal | None, longitude: Decimal | None
+) -> Location:
+    """Where the location is, for local weather (INT-05). Both or neither."""
+    if (latitude is None) != (longitude is None):
+        raise errors.ValidationError(fields={"latitude": ["Set both latitude and longitude."]})
+    if (
+        latitude is not None
+        and longitude is not None
+        and not (-90 <= latitude <= 90 and -180 <= longitude <= 180)
+    ):
+        raise errors.ValidationError(fields={"latitude": ["Coordinates are out of range."]})
+    location.latitude, location.longitude = latitude, longitude
+    location.save(update_fields=["latitude", "longitude", "updated_at"])
+    return location
 
 
 @transaction.atomic
