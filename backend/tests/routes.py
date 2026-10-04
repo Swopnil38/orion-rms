@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any
@@ -22,6 +23,13 @@ class Route:
     @property
     def params(self) -> list[str]:
         return [m.group("name") for m in PARAM.finditer(self.pattern)]
+
+    def sample_values(self) -> dict[str, Any]:
+        """A random value per path parameter that matches its converter."""
+        return {
+            m.group("name"): 987_654_321 if m.group("conv") == "int" else uuid.uuid4()
+            for m in PARAM.finditer(self.pattern)
+        }
 
     def path(self, **values: Any) -> str:
         return "/" + PARAM.sub(lambda m: str(values[m.group("name")]), self.pattern)

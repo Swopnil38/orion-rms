@@ -40,11 +40,11 @@ Update this file in the same PR as the work.
 | POS-07 | R1 | Receipts | In progress (receipt data, text and email done; browser printer drivers next) | #6 |
 | POS-08 | R1 | Cash management | In progress (backend API done; POS screens next) | #6 |
 | POS-09 | R1 | Offline resilience | Not started |  |
-| KDS-01 | R1 | Station routing | In progress (backend API + realtime done; KDS screen next) | kitchen PR |
-| KDS-02 | R1 | Live tickets | In progress (backend API + realtime done; KDS screen next) | kitchen PR |
-| KDS-03 | R1 | Ticket aging | In progress (backend API + realtime done; KDS screen next) | kitchen PR |
-| KDS-04 | R1 | Allergy acknowledgement | In progress (backend API + realtime done; KDS screen next) | kitchen PR |
-| KDS-05 | R1 | Bump, recall, all-day view | In progress (backend API + realtime done; KDS screen next) | kitchen PR |
+| KDS-01 | R1 | Station routing | In progress (backend API + realtime done; KDS screen next) | #7 |
+| KDS-02 | R1 | Live tickets | In progress (backend API + realtime done; KDS screen next) | #7 |
+| KDS-03 | R1 | Ticket aging | In progress (backend API + realtime done; KDS screen next) | #7 |
+| KDS-04 | R1 | Allergy acknowledgement | In progress (backend API + realtime done; KDS screen next) | #7 |
+| KDS-05 | R1 | Bump, recall, all-day view | In progress (backend API + realtime done; KDS screen next) | #7 |
 | KDS-06 | R1 | Prep list & waste log | In progress (prep list + waste API done; KDS screen next) | #3 |
 | FOH-01 | R1 | Floor plan editor | In progress (backend API + realtime done; host and manager screens next) | #4 |
 | FOH-02 | R1 | Live floor map | In progress (backend API + realtime done; host and manager screens next) | #4 |
@@ -56,12 +56,12 @@ Update this file in the same PR as the work.
 | INV-04 | R1 | Suppliers & purchase orders | In progress (backend API done; screens next) | #3 |
 | INV-05 | R1 | Stock counts | In progress (backend API done; screens next) | #3 |
 | INV-06 | R1 | Prep production | In progress (backend API done; screens next) | #3 |
-| STF-01 | R1 | Employees | Not started |  |
-| STF-02 | R1 | Availability & time off | Not started |  |
-| STF-03 | R1 | Schedule builder | Not started |  |
-| STF-04 | R1 | Shift swaps & open shifts | Not started |  |
-| STF-05 | R1 | Time clock | Not started |  |
-| STF-06 | R1 | Timesheets & tips | Not started |  |
+| STF-01 | R1 | Employees | In progress (backend: profiles, wages, certifications, encrypted documents; screens next) | staff PR |
+| STF-02 | R1 | Availability & time off | In progress (backend done; screens next) | staff PR |
+| STF-03 | R1 | Schedule builder | In progress (backend: week grid, conflicts, labor %, copy/templates, publish; screens next) | staff PR |
+| STF-04 | R1 | Shift swaps & open shifts | In progress (backend done; screens next) | staff PR |
+| STF-05 | R1 | Time clock | In progress (backend: PIN and geofenced app clock-in, breaks, audited edits; screens next) | staff PR |
+| STF-06 | R1 | Timesheets & tips | In progress (timesheets with overtime done; tip pooling and payroll export with reporting) | staff PR |
 | GST-01 | R1 | Guest records | In progress (backend API done; screens next) | #4 |
 | GST-06 | R1 | Privacy | In progress (export + anonymize API with provider registry; screen next) | #4 |
 | FIN-01 | R1 | End-of-day report | Not started |  |

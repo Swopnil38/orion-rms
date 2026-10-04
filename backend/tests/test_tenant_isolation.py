@@ -27,7 +27,7 @@ def test_other_org_gets_404_on_every_location_route(  # type: ignore[no-untyped-
     route, tenant_a, tenant_b, client_for
 ) -> None:
     client = client_for(tenant_b.user("owner"))
-    values = {p: uuid.uuid4() for p in route.params}
+    values = route.sample_values()
     values["location_id"] = tenant_a.location.id
     response = getattr(client, route.method)(
         route.path(**values), {}, format="json", HTTP_IDEMPOTENCY_KEY=str(uuid.uuid4())
@@ -47,7 +47,7 @@ def test_location_list_only_shows_own_org(tenant_a, tenant_b, client_for) -> Non
 @pytest.mark.django_db
 def test_unauthenticated_location_routes_return_401(tenant_a, api) -> None:  # type: ignore[no-untyped-def]
     for route in _location_routes():
-        values = {p: uuid.uuid4() for p in route.params}
+        values = route.sample_values()
         values["location_id"] = tenant_a.location.id
         response = getattr(api, route.method)(
             route.path(**values), {}, format="json", HTTP_IDEMPOTENCY_KEY=str(uuid.uuid4())

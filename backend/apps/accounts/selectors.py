@@ -77,3 +77,26 @@ def get_staff_member(location: Any, user_id: int) -> User:
     if user is None or not is_member_at_location(user, location):
         raise errors.NotFound("That person does not work here.")
     return user
+
+
+@dataclass(frozen=True)
+class StaffMember:
+    user: User
+    roles: frozenset[str]
+
+
+def staff_at_location(location: Any) -> list[StaffMember]:
+    """Everyone with a role at ``location`` (location-specific or org-wide memberships)."""
+    rows: dict[int, set[str]] = {}
+    users: dict[int, User] = {}
+    for m in (
+        Membership.objects.filter(organization_id=location.organization_id, user__is_active=True)
+        .filter(Q(location=location) | Q(location__isnull=True))
+        .select_related("user")
+    ):
+        rows.setdefault(m.user_id, set()).add(m.role)
+        users[m.user_id] = m.user
+    return sorted(
+        (StaffMember(user=users[uid], roles=frozenset(r)) for uid, r in rows.items()),
+        key=lambda s: s.user.full_name,
+    )
