@@ -45,7 +45,7 @@ from .models import (
 FIELD_LIMITS = {"notes": 200, "allergy": 200}
 
 
-# --- Helpers -------------------------------------------------------------------------------------
+# --- Helpers -----------------------------------------------------------------------------------
 
 
 def _actor_id(actor: Any) -> int | None:
@@ -110,7 +110,7 @@ def update_settings(*, location: Any, data: dict[str, Any], actor: Any = None) -
     return current
 
 
-# --- Pricing (POS-06) ----------------------------------------------------------------------------
+# --- Pricing (POS-06) --------------------------------------------------------------------------
 
 
 def price_check(check: Check) -> Check:
@@ -192,7 +192,7 @@ def price_check(check: Check) -> Check:
     return check
 
 
-# --- Opening checks (POS-01, POS-02) -------------------------------------------------------------
+# --- Opening checks (POS-01, POS-02) -----------------------------------------------------------
 
 
 def _next_number(location: Any, day: Any) -> int:
@@ -281,7 +281,7 @@ def update_check(*, check: Check, data: dict[str, Any]) -> Check:
     return _touch(check)
 
 
-# --- Items (POS-01) ------------------------------------------------------------------------------
+# --- Items (POS-01) ----------------------------------------------------------------------------
 
 
 def _price_snapshot(
@@ -399,7 +399,7 @@ def update_item(*, item: OrderItem, data: dict[str, Any]) -> Check:
     return _touch(check)
 
 
-# --- Sending and courses (POS-03) ----------------------------------------------------------------
+# --- Sending and courses (POS-03) --------------------------------------------------------------
 
 
 def _release(check: Check, items: list[OrderItem]) -> list[OrderItem]:
@@ -522,7 +522,7 @@ def mark_mains_out(*, location: Any, check_id: UUID) -> None:
         floor.set_seating_status(seating_id=check.seating_id, location=location, status="mains_out")
 
 
-# --- Voids (POS-05, J-03) ------------------------------------------------------------------------
+# --- Voids (POS-05, J-03) ----------------------------------------------------------------------
 
 
 @transaction.atomic
@@ -603,7 +603,7 @@ def void_item(
     return check
 
 
-# --- Discounts and comps (POS-05) ----------------------------------------------------------------
+# --- Discounts and comps (POS-05) --------------------------------------------------------------
 
 
 @transaction.atomic
@@ -719,7 +719,7 @@ def remove_discount(*, check: Check, applied_id: UUID | str, actor: Any) -> Chec
     return _touch(check)
 
 
-# --- Moving things around (POS-02) ---------------------------------------------------------------
+# --- Moving things around (POS-02) -------------------------------------------------------------
 
 
 def _lock_pair(a: Check, b: Check) -> tuple[Check, Check]:
@@ -797,7 +797,7 @@ def transfer_check(*, check: Check, server_id: int, actor: Any) -> Check:
     return _touch(check)
 
 
-# --- Printing, paying and closing ----------------------------------------------------------------
+# --- Printing, paying and closing --------------------------------------------------------------
 
 
 @transaction.atomic
@@ -814,15 +814,19 @@ def print_check(*, check: Check) -> Check:
 
 
 @transaction.atomic
-def apply_payment(*, check: Check, amount: int, tip: int = 0) -> Check:
+def apply_payment(
+    *, check: Check, amount: int, tip: int = 0, confirmed_by_gateway: bool = False
+) -> Check:
     """Called by payments when a payment succeeds (positive) or is refunded (negative).
 
-    Payments may not exceed the balance due; tips are tracked separately.
+    Payments may not exceed the balance due; tips are tracked separately. Money the card gateway
+    already captured is always recorded (``confirmed_by_gateway``) even if the check changed in
+    the meantime: the check then shows a negative balance and needs a refund before it can close.
     """
     check = _lock(check)
     if not isinstance(amount, int) or not isinstance(tip, int):
         raise TypeError("Money must be integer minor units.")
-    if amount > 0:
+    if amount > 0 and not confirmed_by_gateway:
         _require_open(check)
         if amount > check.balance_due:
             raise errors.BusinessRuleViolation(
@@ -994,7 +998,7 @@ def void_check(
     return _touch(check)
 
 
-# --- Configuration -------------------------------------------------------------------------------
+# --- Configuration -----------------------------------------------------------------------------
 
 
 @transaction.atomic

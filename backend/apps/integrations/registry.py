@@ -12,6 +12,7 @@ from django.conf import settings
 
 from .email import DjangoEmail, EmailSender
 from .sms import FakeSms, SmsSender, TwilioSms
+from .stripe_gateway import FakeGateway, PaymentGateway, StripeGateway
 
 
 def live() -> bool:
@@ -38,3 +39,19 @@ def fake_sms() -> FakeSms:
 
 def email() -> EmailSender:
     return DjangoEmail()
+
+
+@cache
+def _fake_gateway() -> FakeGateway:
+    return FakeGateway(secret=settings.ORION_FAKE_WEBHOOK_SECRET)
+
+
+def payments() -> PaymentGateway:
+    if live():
+        return StripeGateway(settings.STRIPE_SECRET_KEY, settings.STRIPE_WEBHOOK_SECRET)
+    return _fake_gateway()
+
+
+def fake_gateway() -> FakeGateway:
+    """The in-memory card gateway (tests and local only)."""
+    return _fake_gateway()

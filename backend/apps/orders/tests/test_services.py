@@ -32,7 +32,7 @@ def menu(tenant_a):
     return make_menu(tenant_a)
 
 
-# --- POS-01 order entry ---------------------------------------------------------------------------
+# --- POS-01 order entry ------------------------------------------------------------------------
 
 
 def test_pos01_server_prices_items_ignoring_client(tenant_a, menu) -> None:
@@ -111,7 +111,7 @@ def test_unsent_items_can_change_sent_items_cannot(tenant_a, menu) -> None:
         services.update_item(item=item, data={"quantity": 1})
 
 
-# --- POS-02 tables and checks ---------------------------------------------------------------------
+# --- POS-02 tables and checks ------------------------------------------------------------------
 
 
 def _seat(tenant, tables, covers=2, **kwargs):
@@ -163,7 +163,7 @@ def test_transfer_to_someone_outside_location_is_not_found(tenant_a, tenant_b, m
         )
 
 
-# --- POS-03 courses -------------------------------------------------------------------------------
+# --- POS-03 courses ----------------------------------------------------------------------------
 
 
 def test_pos03_send_hold_and_fire_course(tenant_a, menu) -> None:
@@ -211,7 +211,7 @@ def test_sending_depletes_inventory_and_seating_shows_ordered(
     assert Seating.objects.get(pk=seating.id).status == "ordered"
 
 
-# --- POS-05 voids, discounts, comps (J-03) --------------------------------------------------------
+# --- POS-05 voids, discounts, comps (J-03) -----------------------------------------------------
 
 
 def test_j03_void_sent_item_needs_reason_and_manager_pin(
@@ -318,7 +318,7 @@ def test_comp_requires_reason(tenant_a, menu) -> None:
         services.apply_discount(check=check, actor=tenant_a.user("gm"), comp=True)
 
 
-# --- POS-06 taxes and service charges -------------------------------------------------------------
+# --- POS-06 taxes and service charges ----------------------------------------------------------
 
 
 def test_pos06_auto_gratuity_for_large_parties(tenant_a, menu) -> None:
@@ -339,7 +339,7 @@ def test_pos06_tax_inclusive_location(tenant_a, menu) -> None:
     assert check.total == 595 and check.tax_total == 48  # 595 - 595/1.0875 = 47.9
 
 
-# --- Closing, reopening (POS-04 AC at the check level) --------------------------------------------
+# --- Closing, reopening (POS-04 AC at the check level) -----------------------------------------
 
 
 def test_pos04_cannot_close_until_payments_equal_total(tenant_a, menu) -> None:

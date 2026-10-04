@@ -731,6 +731,144 @@ paths:
               schema:
                 $ref: '#/components/schemas/Check'
           description: ''
+  /api/v1/locations/{location_id}/checks/{check_id}/payments:
+    get:
+      operationId: check_payments_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: check_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckPayments'
+          description: ''
+    post:
+      operationId: check_payments_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: check_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentCreateRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: ''
+  /api/v1/locations/{location_id}/checks/{check_id}/receipt:
+    get:
+      operationId: check_receipt
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: check_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckReceipt'
+          description: ''
+  /api/v1/locations/{location_id}/checks/{check_id}/receipt/email:
+    post:
+      operationId: check_receipt_email
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: check_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailReceiptRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailReceiptRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailReceiptRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmailReceiptResult'
+          description: ''
   /api/v1/locations/{location_id}/checks/{check_id}/send:
     post:
       operationId: checks_send
@@ -811,6 +949,54 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Check'
+          description: ''
+  /api/v1/locations/{location_id}/checks/{check_id}/split:
+    get:
+      operationId: check_split
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: by
+        schema:
+          type: string
+          enum:
+          - even
+          - items
+          - seat
+      - in: path
+        name: check_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: item_ids
+        schema:
+          type: string
+        description: Comma-separated
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: ways
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SplitPart'
           description: ''
   /api/v1/locations/{location_id}/checks/{check_id}/transfer:
     post:
@@ -1035,6 +1221,247 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Discount'
+          description: ''
+  /api/v1/locations/{location_id}/drawer-sessions:
+    get:
+      operationId: drawer_sessions_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: day
+        schema:
+          type: string
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DrawerSession'
+          description: ''
+  /api/v1/locations/{location_id}/drawer-sessions/{session_id}/close:
+    post:
+      operationId: drawer_sessions_close
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: session_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DrawerCloseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DrawerCloseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DrawerCloseRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DrawerSession'
+          description: ''
+  /api/v1/locations/{location_id}/drawer-sessions/{session_id}/movements:
+    get:
+      operationId: drawer_movements_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: session_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DrawerMovement'
+          description: ''
+    post:
+      operationId: drawer_movements_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: session_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DrawerMovementCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DrawerMovementCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DrawerMovementCreateRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DrawerMovement'
+          description: ''
+  /api/v1/locations/{location_id}/drawers:
+    get:
+      operationId: drawers_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Drawer'
+          description: ''
+    post:
+      operationId: drawers_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DrawerRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DrawerRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DrawerRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Drawer'
+          description: ''
+  /api/v1/locations/{location_id}/drawers/{drawer_id}/open:
+    post:
+      operationId: drawers_open
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: drawer_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DrawerOpenRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DrawerOpenRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DrawerOpenRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DrawerSession'
           description: ''
   /api/v1/locations/{location_id}/floor:
     get:
@@ -3784,6 +4211,99 @@ paths:
               schema:
                 $ref: '#/components/schemas/OrderSettings'
           description: ''
+  /api/v1/locations/{location_id}/payments/{payment_id}/cancel:
+    post:
+      operationId: payments_cancel
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: payment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: ''
+  /api/v1/locations/{location_id}/payments/{payment_id}/refunds:
+    post:
+      operationId: payments_refund
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: payment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RefundCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RefundCreateRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+          description: ''
+  /api/v1/locations/{location_id}/payments/terminal/connection-token:
+    post:
+      operationId: terminal_token
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionToken'
+          description: ''
   /api/v1/locations/{location_id}/reason-codes:
     get:
       operationId: reason_codes_list
@@ -4882,6 +5402,303 @@ components:
         notes:
           type: string
           maxLength: 1000
+    CheckPayments:
+      type: object
+      properties:
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+        total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        paid_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        balance_due:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        pending:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tip_options:
+          type: array
+          items:
+            $ref: '#/components/schemas/TipOption'
+      required:
+      - balance_due
+      - paid_total
+      - payments
+      - pending
+      - tip_options
+      - total
+    CheckReceipt:
+      type: object
+      properties:
+        check_id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+        location_name:
+          type: string
+        table:
+          type: string
+        server:
+          type: string
+        opened_at:
+          type: string
+          format: date-time
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CheckReceiptLine'
+        discounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/CheckReceiptDiscount'
+        subtotal:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        discount_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        service_charge_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tax_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        prices_include_tax:
+          type: boolean
+        total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tip_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        paid_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        balance_due:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/CheckReceiptPayment'
+        text:
+          type: string
+      required:
+      - balance_due
+      - check_id
+      - closed_at
+      - discount_total
+      - discounts
+      - lines
+      - location_name
+      - number
+      - opened_at
+      - paid_total
+      - payments
+      - prices_include_tax
+      - server
+      - service_charge_total
+      - subtotal
+      - table
+      - tax_total
+      - text
+      - tip_total
+      - total
+    CheckReceiptDiscount:
+      type: object
+      properties:
+        name:
+          type: string
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - amount
+      - name
+    CheckReceiptLine:
+      type: object
+      properties:
+        name:
+          type: string
+        quantity:
+          type: integer
+        modifiers:
+          type: array
+          items:
+            type: string
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        comp:
+          type: boolean
+      required:
+      - amount
+      - comp
+      - modifiers
+      - name
+      - quantity
+    CheckReceiptPayment:
+      type: object
+      properties:
+        tender:
+          type: string
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tip:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        card:
+          type: string
+        change:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        refunded:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - amount
+      - card
+      - change
+      - refunded
+      - tender
+      - tip
     CheckSummary:
       type: object
       properties:
@@ -4975,6 +5792,13 @@ components:
       - table_label
       - total
       - version
+    ConnectionToken:
+      type: object
+      properties:
+        secret:
+          type: string
+      required:
+      - secret
     CostLine:
       type: object
       properties:
@@ -5378,6 +6202,189 @@ components:
       - kind
       - name
       - value
+    Drawer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 40
+      required:
+      - id
+      - name
+    DrawerCloseRequest:
+      type: object
+      properties:
+        counted_cash:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - counted_cash
+    DrawerMovement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        reason:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - amount
+      - created_at
+      - id
+      - kind
+      - reason
+    DrawerMovementCreateKindEnum:
+      enum:
+      - pay_in
+      - pay_out
+      type: string
+      description: |-
+        * `pay_in` - pay_in
+        * `pay_out` - pay_out
+    DrawerMovementCreateRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/DrawerMovementCreateKindEnum'
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 80
+      required:
+      - amount
+      - kind
+      - reason
+    DrawerOpenRequest:
+      type: object
+      properties:
+        opening_float:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - opening_float
+    DrawerRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 40
+      required:
+      - name
+    DrawerSession:
+      type: object
+      description: '``expected_cash`` and ``over_short`` are null unless the viewer
+        may see cash variance.'
+      properties:
+        id:
+          type: string
+          format: uuid
+        drawer_id:
+          type: string
+          format: uuid
+        drawer_name:
+          type: string
+        status:
+          type: string
+        business_day:
+          type: string
+          format: date
+        opened_by_name:
+          type: string
+        opened_at:
+          type: string
+          format: date-time
+        opening_float:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        counted_cash:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+          nullable: true
+        expected_cash:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+        over_short:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+      required:
+      - business_day
+      - closed_at
+      - counted_cash
+      - drawer_id
+      - drawer_name
+      - expected_cash
+      - id
+      - opened_at
+      - opened_by_name
+      - opening_float
+      - over_short
+      - status
     EightySixEntry:
       type: object
       properties:
@@ -5403,6 +6410,20 @@ components:
           type: boolean
       required:
       - is_86d
+    EmailReceiptRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+    EmailReceiptResult:
+      type: object
+      properties:
+        queued:
+          type: boolean
+      required:
+      - queued
     Floor:
       type: object
       properties:
@@ -7088,6 +8109,173 @@ components:
             minimum: 0
         notes:
           type: string
+    Payment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        check_id:
+          type: string
+          format: uuid
+        tender:
+          type: string
+        status:
+          type: string
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tip:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        refunded_amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        refunded_tip:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        cash_tendered:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+          nullable: true
+        change_given:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+          nullable: true
+        card_brand:
+          type: string
+        card_last4:
+          type: string
+        failure_code:
+          type: string
+        failure_message:
+          type: string
+        seat:
+          type: integer
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        succeeded_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - amount
+      - card_brand
+      - card_last4
+      - cash_tendered
+      - change_given
+      - check_id
+      - created_at
+      - failure_code
+      - failure_message
+      - id
+      - refunded_amount
+      - refunded_tip
+      - seat
+      - status
+      - succeeded_at
+      - tender
+      - tip
+    PaymentCreateRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Client-generated UUIDv7 (offline cash).
+        tender:
+          $ref: '#/components/schemas/TenderEnum'
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tip:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+          default:
+            amount: 0
+            currency: USD
+        seat:
+          type: integer
+          minimum: 0
+          nullable: true
+        reader_id:
+          type: string
+          maxLength: 64
+        tendered:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        drawer_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - amount
+      - tender
     PinLoginRequest:
       type: object
       properties:
@@ -7459,6 +8647,86 @@ components:
             $ref: '#/components/schemas/RecipeLineRequest'
       required:
       - lines
+    Refund:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        payment_id:
+          type: string
+          format: uuid
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tip_amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        reason:
+          type: string
+        status:
+          type: string
+      required:
+      - amount
+      - id
+      - payment_id
+      - reason
+      - status
+      - tip_amount
+    RefundCreateRequest:
+      type: object
+      properties:
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tip_amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+          default:
+            amount: 0
+            currency: USD
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 80
+        approval_token:
+          type: string
+          maxLength: 200
+        drawer_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - amount
+      - reason
     Reservation:
       type: object
       properties:
@@ -7881,6 +9149,28 @@ components:
         * `rect` - Rectangle
         * `booth` - Booth
         * `bar` - Bar seat
+    SplitPart:
+      type: object
+      properties:
+        label:
+          type: string
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        seat:
+          type: integer
+          nullable: true
+      required:
+      - amount
+      - label
+      - seat
     StationEnum:
       enum:
       - grill
@@ -8171,6 +9461,32 @@ components:
       required:
       - name
       - rate_bp
+    TenderEnum:
+      enum:
+      - card
+      - cash
+      type: string
+      description: |-
+        * `card` - card
+        * `cash` - cash
+    TipOption:
+      type: object
+      properties:
+        percent_bp:
+          type: integer
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - amount
+      - percent_bp
     TransferRequest:
       type: object
       properties:

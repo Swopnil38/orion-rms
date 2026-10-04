@@ -57,6 +57,11 @@ ORDERS_COMP = "orders.comp"
 ORDERS_REOPEN = "orders.reopen"
 ORDERS_MANAGE_SETTINGS = "orders.manage_settings"
 
+PAYMENTS_TAKE = "payments.take"
+PAYMENTS_REFUND = "payments.refund"
+PAYMENTS_CASH_DRAWER = "payments.cash_drawer"
+PAYMENTS_CASH_VARIANCE = "payments.cash_variance"
+
 ALL_ROLES = frozenset(Role.values)
 
 PERMISSION_ROLES: dict[str, frozenset[str]] = {
@@ -100,6 +105,10 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     ORDERS_COMP: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
     ORDERS_REOPEN: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
     ORDERS_MANAGE_SETTINGS: frozenset({Role.OWNER, Role.GM}),
+    PAYMENTS_TAKE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.SERVER, Role.CASHIER}),
+    PAYMENTS_REFUND: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
+    PAYMENTS_CASH_DRAWER: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CASHIER}),
+    PAYMENTS_CASH_VARIANCE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
 }
 
 ALL_PERMISSIONS = frozenset(PERMISSION_ROLES)
