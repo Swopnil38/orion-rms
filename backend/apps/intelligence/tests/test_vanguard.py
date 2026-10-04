@@ -37,8 +37,12 @@ def more_servers(tenant, n):  # type: ignore[no-untyped-def]
     out = []
     for _ in range(n):
         i = next(_n)
-        u = accounts.create_user(email=f"srv{i}@x.test", full_name=f"Server {i}", password="pw-pw-pw-pw-1")
-        accounts.grant_role(user=u, organization=tenant.org, role="server", location=tenant.location)
+        u = accounts.create_user(
+            email=f"srv{i}@x.test", full_name=f"Server {i}", password="pw-pw-pw-pw-1"
+        )
+        accounts.grant_role(
+            user=u, organization=tenant.org, role="server", location=tenant.location
+        )
         out.append(u)
     return out
 
@@ -75,7 +79,9 @@ def test_stf07_never_schedules_during_approved_time_off(tenant_a) -> None:
     dinner(tenant_a, TUE, 10)
     more_servers(tenant_a, 1)
     server = tenant_a.user("server")
-    req = staff.request_time_off(location=tenant_a.location, user=server, starts_on=TUE, ends_on=TUE)
+    req = staff.request_time_off(
+        location=tenant_a.location, user=server, starts_on=TUE, ends_on=TUE
+    )
     staff.decide_time_off(request=req, approve=True, actor=tenant_a.user("gm"))
     (slot,) = draft(tenant_a)
     assert slot.user_id is not None and slot.user_id != server.pk
@@ -116,17 +122,24 @@ def test_stf07_respects_the_weekly_overtime_cap(tenant_a) -> None:
 def test_stf07_required_certification_must_be_held_and_unexpired(tenant_a) -> None:
     dinner(tenant_a, TUE, 10)
     rules = dict(staff_selectors.labor_settings(tenant_a.location).labor_standards)
-    rules["roles"] = {**rules["roles"], "server": {**rules["roles"]["server"], "certification": "Alcohol"}}
+    rules["roles"] = {
+        **rules["roles"],
+        "server": {**rules["roles"]["server"], "certification": "Alcohol"},
+    }
     settings(tenant_a, labor_standards=rules)
     server = tenant_a.user("server")
     (slot,) = draft(tenant_a)
     assert slot.user_id is None and "no valid Alcohol" in slot.why_open
     staff.save_certification(
-        location=tenant_a.location, user_id=server.pk, data={"name": "Alcohol", "expires_on": TUE - timedelta(days=1)}
+        location=tenant_a.location,
+        user_id=server.pk,
+        data={"name": "Alcohol", "expires_on": TUE - timedelta(days=1)},
     )
     assert draft(tenant_a)[0].user_id is None  # expired
     staff.save_certification(
-        location=tenant_a.location, user_id=server.pk, data={"name": "Alcohol", "expires_on": TUE + timedelta(days=30)}
+        location=tenant_a.location,
+        user_id=server.pk,
+        data={"name": "Alcohol", "expires_on": TUE + timedelta(days=30)},
     )
     assert draft(tenant_a)[0].user_id == server.pk
 
@@ -143,7 +156,9 @@ def test_stf07_draft_recommendation_explains_itself_and_dedupes(tenant_a) -> Non
     vanguard.generate_draft_schedule(tenant_a.location, WEEK)
     rec = Recommendation.objects.get(kind="vanguard.draft_schedule")
     assert Recommendation.objects.filter(kind="vanguard.draft_schedule").count() == 1
-    assert rec.view_permission == perms.STAFF_SCHEDULE and rec.model_version == vanguard.MODEL_VERSION
+    assert (
+        rec.view_permission == perms.STAFF_SCHEDULE and rec.model_version == vanguard.MODEL_VERSION
+    )
     assert "covers" in rec.explanation and "left open" in rec.explanation
     assert rec.dedupe_key == f"vanguard:draft:{WEEK.isoformat()}"
     assert {s["role"] for s in rec.payload["shifts"]} >= {"server", "cook"}
@@ -172,14 +187,18 @@ def test_stf07_no_draft_for_a_published_week(tenant_a) -> None:
     assert vanguard.generate_draft_schedule(tenant_a.location, WEEK) == 0
 
 
-def test_stf07_draft_api_is_tenant_isolated_and_permissioned(tenant_a, tenant_b, client_for) -> None:  # type: ignore[no-untyped-def]
+def test_stf07_draft_api_is_tenant_isolated_and_permissioned(
+    tenant_a, tenant_b, client_for
+) -> None:  # type: ignore[no-untyped-def]
     dinner(tenant_a, TUE, 10)
     vanguard.generate_draft_schedule(tenant_a.location, WEEK)
     url = f"/api/v1/locations/{tenant_a.location.id}/alerts"
     mine = client_for(tenant_a.user("gm")).get(url)
     assert mine.status_code == 200 and "vanguard.draft_schedule" in str(mine.json())
     assert client_for(tenant_b.user("gm")).get(url).status_code in (403, 404)
-    assert "vanguard.draft_schedule" not in str(client_for(tenant_a.user("server")).get(url).content)
+    assert "vanguard.draft_schedule" not in str(
+        client_for(tenant_a.user("server")).get(url).content
+    )
 
 
 def published_week(tenant, servers):  # type: ignore[no-untyped-def]
@@ -187,7 +206,12 @@ def published_week(tenant, servers):  # type: ignore[no-untyped-def]
         user = tenant.user("server") if i == 0 else more_servers(tenant, 1)[0]
         staff.save_shift(
             location=tenant.location,
-            data={"user_id": user.pk, "role": "server", "starts_at": at(tenant, 1, 17), "ends_at": at(tenant, 1, 22)},
+            data={
+                "user_id": user.pk,
+                "role": "server",
+                "starts_at": at(tenant, 1, 17),
+                "ends_at": at(tenant, 1, 22),
+            },
             actor=tenant.user("gm"),
         )
     staff.publish_week(location=tenant.location, week_start=WEEK, actor=tenant.user("gm"))
@@ -199,7 +223,9 @@ def test_stf07_warns_when_published_schedule_is_20_percent_under_need(tenant_a) 
     assert vanguard.staffing_warnings(tenant_a.location, WEEK) >= 1
     rec = Recommendation.objects.get(kind="vanguard.understaffed", dedupe_key__endswith=":dinner")
     assert "understaffed" in rec.title and rec.severity == "warning"
-    assert rec.evidence["short_bp"] >= 2000 and "server 1.0 scheduled vs 3 needed" in rec.explanation
+    assert (
+        rec.evidence["short_bp"] >= 2000 and "server 1.0 scheduled vs 3 needed" in rec.explanation
+    )
     assert f"vanguard:understaffed:{TUE.isoformat()}:dinner" == rec.dedupe_key
 
 
@@ -219,5 +245,3 @@ def test_stf07_beat_tasks_are_guarded_per_location_and_day(tenant_a) -> None:
         tasks.run_weekly_schedule()
         assert tasks.run_weekly_schedule() == 0
     assert first >= 0
-
-

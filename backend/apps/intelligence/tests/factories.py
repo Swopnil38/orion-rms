@@ -7,20 +7,9 @@ from decimal import Decimal
 from typing import Any
 from zoneinfo import ZoneInfo
 
-import pytest
-
-from apps.integrations import registry
 from apps.intelligence.atlas.forecast import MODEL_VERSION
 from apps.intelligence.models import Forecast
 from apps.orders.models import Check, OrderItem
-
-
-@pytest.fixture
-def weather():  # type: ignore[no-untyped-def]
-    fake = registry.fake_weather()
-    fake.reset()
-    yield fake
-    fake.reset()
 
 
 def sold(
