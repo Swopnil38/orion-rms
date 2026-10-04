@@ -2978,8 +2978,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
-        post: operations["v1_locations_staff_schedule_copy_create"];
+        /** @description Same behaviour as ``ScheduleActionView``; declares the copy request shape in the schema. */
+        post: operations["staff_schedule_copy"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2995,8 +2995,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
-        post: operations["v1_locations_staff_schedule_forecast_create"];
+        /** @description Same behaviour as ``ScheduleActionView``; declares the forecast request shape. */
+        post: operations["staff_schedule_forecast"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3115,7 +3115,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        /** @description Claim and cancel take no body; this only declares that in the schema. */
         post: operations["v1_locations_staff_swaps_cancel_create"];
         delete?: never;
         options?: never;
@@ -3132,7 +3132,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        /** @description Claim and cancel take no body; this only declares that in the schema. */
         post: operations["v1_locations_staff_swaps_claim_create"];
         delete?: never;
         options?: never;
@@ -3966,6 +3966,12 @@ export interface components {
             };
             items: components["schemas"]["CookTime"][];
         };
+        CopyWeekRequest: {
+            /** Format: date */
+            from_week: string;
+            /** Format: date */
+            to_week: string;
+        };
         CostLine: {
             /** Format: uuid */
             ingredient_id: string;
@@ -4486,6 +4492,14 @@ export interface components {
             covers_by_hour: components["schemas"]["HourEstimate"][];
             top_items: components["schemas"]["ItemEstimate"][];
             inputs: unknown;
+        };
+        ForecastRequest: {
+            /** Format: date */
+            week: string;
+            forecast_sales: {
+                amount: number;
+                currency: string;
+            };
         };
         Guest: {
             /** Format: uuid */
@@ -7546,8 +7560,12 @@ export interface operations {
             query?: {
                 action?: string;
                 actor_id?: number;
+                /** @description From next/previous */
+                cursor?: string;
                 object_id?: string;
                 object_type?: string;
+                /** @description Up to 200 */
+                page_size?: number;
                 since?: string;
                 until?: string;
             };
@@ -12434,7 +12452,7 @@ export interface operations {
             };
         };
     };
-    v1_locations_staff_schedule_copy_create: {
+    staff_schedule_copy: {
         parameters: {
             query?: never;
             header?: never;
@@ -12445,9 +12463,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["WeekRefRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["WeekRefRequest"];
-                "multipart/form-data": components["schemas"]["WeekRefRequest"];
+                "application/json": components["schemas"]["CopyWeekRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CopyWeekRequest"];
+                "multipart/form-data": components["schemas"]["CopyWeekRequest"];
             };
         };
         responses: {
@@ -12461,7 +12479,7 @@ export interface operations {
             };
         };
     };
-    v1_locations_staff_schedule_forecast_create: {
+    staff_schedule_forecast: {
         parameters: {
             query?: never;
             header?: never;
@@ -12472,9 +12490,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["WeekRefRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["WeekRefRequest"];
-                "multipart/form-data": components["schemas"]["WeekRefRequest"];
+                "application/json": components["schemas"]["ForecastRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ForecastRequest"];
+                "multipart/form-data": components["schemas"]["ForecastRequest"];
             };
         };
         responses: {
@@ -12666,13 +12684,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DecisionRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["DecisionRequest"];
-                "multipart/form-data": components["schemas"]["DecisionRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
@@ -12694,13 +12706,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DecisionRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["DecisionRequest"];
-                "multipart/form-data": components["schemas"]["DecisionRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
