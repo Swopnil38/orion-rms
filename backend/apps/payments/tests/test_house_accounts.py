@@ -370,7 +370,10 @@ def test_pos04_house_api_manage_charge_settle_statement(tenant_a, menu, client_f
     )
     assert patched.status_code == 200
     assert patched.json()["available_credit"] == {"amount": 0, "currency": "USD"}
-    assert server.patch(url(tenant_a, f"house-accounts/{acct_id}"), {}, format="json").status_code == 403
+    assert (
+        server.patch(url(tenant_a, f"house-accounts/{acct_id}"), {}, format="json").status_code
+        == 403
+    )
 
 
 def test_pos04_house_api_other_org_account_is_404(tenant_a, tenant_b, client_for) -> None:
