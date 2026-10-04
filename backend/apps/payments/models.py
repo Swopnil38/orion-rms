@@ -1,12 +1,13 @@
-"""Payments, refunds and cash drawers (POS-04, POS-08).
+"""Payments, refunds, cash drawers and house accounts (POS-04, POS-08).
 
 Card data never touches ORION: payments store Stripe PaymentIntent IDs, brand and last 4 only.
-``PaymentEntry`` and ``DrawerMovement`` are append-only ledgers (CLAUDE.md §3).
+``PaymentEntry``, ``DrawerMovement`` and ``HouseAccountEntry`` are append-only ledgers
+(CLAUDE.md §3).
 """
 
 from django.db import models
 
-from apps.core.models import AppendOnlyModel, LocationModel
+from apps.core.models import AppendOnlyModel, LocationModel, TenantModel
 from apps.core.money import MoneyField
 
 
@@ -14,6 +15,7 @@ class Tender(models.TextChoices):
     CARD = "card", "Card"
     CASH = "cash", "Cash"
     EXTERNAL = "external", "Other"
+    HOUSE = "house", "House account"
 
 
 class PaymentStatus(models.TextChoices):
@@ -69,6 +71,30 @@ class DrawerSession(LocationModel):
         ]
 
 
+class HouseAccount(TenantModel):
+    """A customer (company, regular) allowed to charge checks and pay later (POS-04 [R2]).
+
+    Org-wide: usable at every location. ``balance`` (what the customer owes) is a cache of the
+    sum of its ``HouseAccountEntry`` ledger, changed only under ``select_for_update``.
+    """
+
+    name = models.CharField(max_length=120)
+    contact_name = models.CharField(max_length=120, blank=True)
+    email = models.EmailField(blank=True)
+    phone = models.CharField(max_length=32, blank=True)
+    credit_limit = MoneyField(default=0)
+    balance = MoneyField(default=0)
+    is_active = models.BooleanField(default=True)
+    notes = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "name"], name="houseaccount_unique_name"
+            )
+        ]
+
+
 class Payment(LocationModel):
     check_ref = models.ForeignKey(
         "orders.Check", on_delete=models.PROTECT, related_name="+", db_column="check_id"
@@ -93,6 +119,9 @@ class Payment(LocationModel):
     seat = models.PositiveSmallIntegerField(null=True, blank=True)
     drawer_session = models.ForeignKey(
         DrawerSession, on_delete=models.PROTECT, null=True, blank=True, related_name="payments"
+    )
+    house_account = models.ForeignKey(
+        HouseAccount, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
     )
     business_day = models.DateField(db_index=True)
     succeeded_at = models.DateTimeField(null=True, blank=True)
@@ -170,3 +199,39 @@ class DrawerMovement(LocationModel, AppendOnlyModel):
         "accounts.User", on_delete=models.PROTECT, null=True, blank=True, related_name="+"
     )
     dedupe_key = models.CharField(max_length=120, null=True, blank=True, unique=True)
+
+
+class HouseEntryKind(models.TextChoices):
+    CHARGE = "charge", "Charge"  # a check charged to the account (+)
+    REFUND = "refund", "Refund"  # a refunded house payment (-)
+    PAYMENT = "payment", "Payment received"  # the customer settles (-)
+
+
+class SettlementMethod(models.TextChoices):
+    CASH = "cash", "Cash"
+    CHECK = "check", "Check"
+    CARD = "card", "Card"
+    BANK_TRANSFER = "bank_transfer", "Bank transfer"
+    OTHER = "other", "Other"
+
+
+class HouseAccountEntry(TenantModel, AppendOnlyModel):
+    """House account ledger. Balance owed = sum(amount); charges are positive."""
+
+    account = models.ForeignKey(HouseAccount, on_delete=models.PROTECT, related_name="entries")
+    location = models.ForeignKey("tenancy.Location", on_delete=models.PROTECT, related_name="+")
+    kind = models.CharField(max_length=8, choices=HouseEntryKind.choices)
+    amount = MoneyField()  # signed
+    payment = models.ForeignKey(
+        Payment, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    refund = models.ForeignKey(
+        Refund, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    method = models.CharField(max_length=16, choices=SettlementMethod.choices, blank=True)
+    reference = models.CharField(max_length=80, blank=True)
+    business_day = models.DateField(db_index=True)
+    dedupe_key = models.CharField(max_length=120, unique=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["account", "business_day"])]

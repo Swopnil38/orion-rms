@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "apps.staff",
     "apps.reporting",
     "apps.intelligence",
+    "apps.finance",
 ]
 
 MIDDLEWARE = [
@@ -257,6 +258,8 @@ SPECTACULAR_SETTINGS = {
         "MovementKindEnum": "apps.inventory.models.MovementKind",
         "DiscountKindEnum": "apps.orders.models.DiscountKind",
         "ReasonKindEnum": "apps.orders.models.ReasonKind",
+        "ExpenseCategoryEnum": "apps.finance.models.ExpenseCategory",
+        "IngredientCategoryEnum": "apps.inventory.models.IngredientCategory",
     },
 }
 
