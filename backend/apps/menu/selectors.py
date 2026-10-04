@@ -28,7 +28,7 @@ from .models import (
     TaxCategory,
 )
 
-# --- Plain queries ---------------------------------------------------------------------------
+# --- Plain queries -------------------------------------------------------------------------------
 
 
 def menus(org: Any) -> QuerySet[Menu]:
@@ -119,7 +119,7 @@ def eighty_six_list(location: Any) -> QuerySet[ItemLocation]:
     )
 
 
-# --- Effective values per location ------------------------------------------------------------
+# --- Effective values per location ---------------------------------------------------------------
 
 
 def effective_price(item: Item, settings: ItemLocation | None) -> int:
@@ -146,7 +146,7 @@ def menu_is_available(menu_windows: list[MenuAvailability], at_local: datetime) 
     return False
 
 
-# --- POS catalog -----------------------------------------------------------------------------
+# --- POS catalog ---------------------------------------------------------------------------------
 
 
 @dataclass
@@ -287,7 +287,7 @@ def catalog_for_location(location: Any, *, at: datetime) -> Catalog:
     return catalog
 
 
-# --- Modifier validation (MNU-03) --------------------------------------------------------------
+# --- Modifier validation (MNU-03) ----------------------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -376,7 +376,7 @@ def _reachable_group_ids(item: Item) -> set[UUID]:
     return top | {c for c in children if c}
 
 
-# --- Manager views ---------------------------------------------------------------------------
+# --- Manager views -------------------------------------------------------------------------------
 
 
 def menu_rows(location: Any) -> list[dict[str, Any]]:
@@ -460,3 +460,7 @@ def modifier_group_rows(org: Any) -> list[dict[str, Any]]:
         }
         for g in modifier_groups(org)
     ]
+
+
+def get_modifier_option(org: Any, option_id: UUID | str) -> ModifierOption:
+    return get_or_404(ModifierOption.objects.filter(organization=org), option_id)

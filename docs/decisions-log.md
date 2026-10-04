@@ -37,3 +37,20 @@ Architectural decisions live in `docs/adr/`.
 - **Who can 86**: owner, GM, shift manager, chef, cook, server and cashier (the people who find out first). Only owner, GM and chef edit the menu.
 - **Money in the API** is `{"amount": <minor units>, "currency": "USD"}` on output; inputs take plain integers (or the same object). Floats are rejected.
 - **Recipes (MNU-04) live in the `inventory` app**, not `menu`: a recipe is a list of ingredient quantities, and `inventory` sits above `menu` in the layering, so it can reference items while `menu` never needs to import inventory.
+
+## R1 — Notifications and inventory (PLT-06, MNU-04, INV-01..06, KDS-06)
+
+- **Adapters**: `apps/integrations` holds an email adapter (Django mail: Mailpit locally) and SMS adapters (in-memory fake; Twilio when `INTEGRATIONS_MODE=live`). With `ORION_OUTBOUND_ALLOWLIST` set, live mode only sends to listed addresses/numbers (staging). Outbound messages are stored (`OutboundMessage`), delivered by a Celery task with exponential backoff, and deduplicated by a key so a retried event never sends twice.
+- **Inbound webhooks** use a `WEBHOOK` permission marker: no session, no CSRF, and the view must verify the provider's signature (Twilio HMAC; a shared secret for the fake).
+- **Units and costs**: each ingredient has one base unit (g, ml or each). Quantities are decimals in base units; purchase units convert ("5 kg case" = 5000 g). Unit costs are decimal cents per base unit (a gram can cost a fraction of a cent); amounts of money stay integer cents. This is the one place costs are not integers, and they are rounded half-up to cents whenever they become money (plate cost, waste cost, variance value).
+- **Weighted average cost** updates on every receipt and prep batch: `(on_hand × avg + qty × cost) ÷ (on_hand + qty)`, treating negative on-hand as zero.
+- **On-hand** is cached on `IngredientStock` and updated in the same transaction as each ledger row; `on_hand_from_ledger` recomputes it from the ledger (INV-02 AC test). The ledger is append-only in code and by a database trigger.
+- **Depletion is idempotent** per (order item, ingredient) via a unique `dedupe_key` on movements; a void reversal is idempotent the same way. Stock rows are locked in ingredient order to avoid deadlocks between concurrent sends.
+- **Prep items are stock**, not exploded at sale time: selling a burger depletes "burger sauce" stock; producing a batch of sauce depleted its ingredients earlier (INV-06). Plate cost does follow sub-recipes when a prep item has no stock cost yet.
+- **Yield factor** is "usable fraction" (0 < y ≤ 1): 180 g of beef at 0.9 yield depletes 200 g.
+- **Auto-86 (MNU-05)**: when an ingredient's on-hand reaches zero, every item whose recipe uses it is 86'd with reason `out_of_stock`; when it is restocked, only those auto-86'd items come back (a manual 86 stays). Inventory calls `menu.services.set_86` directly (it sits above menu), per the Architecture §5.4 direction rule.
+- **Low stock**: crossing the reorder point publishes `StockBelowReorderPoint` and notifies everyone at the location who can purchase (owner, GM, chef).
+- **Counts** capture the ledger quantity when each line is counted, and approval posts `counted − expected`, so sales during a count do not distort it. Approval is audited (PLT-05).
+- **Purchase order numbers** are sequential per location. Sending emails the supplier a PDF (reportlab) when they have an email address. Receiving accepts partial quantities, substitutions and price changes; the order becomes `partially_received` until every line is fully received.
+- **Who does what**: inventory view for kitchen and managers (not servers/hosts); receiving and counting by shift managers and kitchen; count approval, purchasing and ingredient edits by owner, GM and chef.
+- **Recipes and waste/prep live in `inventory`**; the KDS screens call these endpoints.

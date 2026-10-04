@@ -1,11 +1,11 @@
 """PLT-03 AC: every API endpoint declares the permission it requires."""
 
 from apps.accounts.permissions import ALL_PERMISSIONS
-from apps.core.access import AUTHENTICATED, PUBLIC
+from apps.core.access import AUTHENTICATED, PUBLIC, WEBHOOK
 
 from .routes import api_routes
 
-VALID = ALL_PERMISSIONS | {PUBLIC, AUTHENTICATED}
+VALID = ALL_PERMISSIONS | {PUBLIC, AUTHENTICATED, WEBHOOK}
 
 
 def test_routes_are_discovered() -> None:

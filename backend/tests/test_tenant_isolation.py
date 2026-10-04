@@ -29,7 +29,9 @@ def test_other_org_gets_404_on_every_location_route(  # type: ignore[no-untyped-
     client = client_for(tenant_b.user("owner"))
     values = {p: uuid.uuid4() for p in route.params}
     values["location_id"] = tenant_a.location.id
-    response = getattr(client, route.method)(route.path(**values), {}, format="json")
+    response = getattr(client, route.method)(
+        route.path(**values), {}, format="json", HTTP_IDEMPOTENCY_KEY=str(uuid.uuid4())
+    )
     assert response.status_code == 404, (route.pattern, response.status_code, response.content)
     assert response.json()["error"]["code"] == "not_found"
 
@@ -47,5 +49,7 @@ def test_unauthenticated_location_routes_return_401(tenant_a, api) -> None:  # t
     for route in _location_routes():
         values = {p: uuid.uuid4() for p in route.params}
         values["location_id"] = tenant_a.location.id
-        response = getattr(api, route.method)(route.path(**values), {}, format="json")
+        response = getattr(api, route.method)(
+            route.path(**values), {}, format="json", HTTP_IDEMPOTENCY_KEY=str(uuid.uuid4())
+        )
         assert response.status_code == 401, route.pattern
