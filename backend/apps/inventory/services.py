@@ -55,6 +55,11 @@ def _actor_id(actor: Any) -> int | None:
     return getattr(actor, "pk", None)
 
 
+def _user(actor: Any) -> Any:
+    """The acting user, or None for a device-only KDS session (AnonymousUser has no pk)."""
+    return actor if getattr(actor, "pk", None) else None
+
+
 def _positive(value: Decimal, field_name: str) -> Decimal:
     value = Decimal(value)
     if value <= 0:
@@ -484,7 +489,7 @@ def log_waste(
         reason=reason,
         quantity=quantity,
         note=note,
-        created_by=actor,
+        created_by=_user(actor),
     )
     if ingredient_id is not None:
         entry.ingredient = selectors.get_ingredient(org, ingredient_id)
@@ -539,7 +544,7 @@ def add_prep_task(
         ingredient=ingredient,
         quantity=_positive(quantity, "quantity"),
         note=note,
-        created_by=actor,
+        created_by=_user(actor),
     )
 
 
@@ -547,7 +552,7 @@ def add_prep_task(
 def set_prep_task_done(*, task: PrepTask, done: bool, actor: Any = None) -> PrepTask:
     task = PrepTask.objects.select_for_update().get(pk=task.pk)
     task.done_at = timezone.now() if done else None
-    task.done_by = actor if done else None
+    task.done_by = _user(actor) if done else None
     task.save()
     return task
 
@@ -575,7 +580,7 @@ def produce_batch(
         ingredient=prep,
         quantity=quantity,
         task=task,
-        created_by=actor,
+        created_by=_user(actor),
     )
     if prep.shelf_life_days:
         batch.expires_at = timezone.now() + timedelta(days=prep.shelf_life_days)
