@@ -17,8 +17,8 @@ from apps.accounts.permissions import Role
 from apps.tenancy import services as tenancy_services
 from apps.tenancy.models import Brand, Location, Organization
 
-from ..seed.finance import seed_finance
 from ..seed.assistant import seed_assistant
+from ..seed.finance import seed_finance
 from ..seed.floor import seed_floor
 from ..seed.intelligence import seed_intelligence
 from ..seed.inventory import seed_inventory

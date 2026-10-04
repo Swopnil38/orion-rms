@@ -142,3 +142,33 @@ Architectural decisions live in `docs/adr/`.
 - **Approve runs the owning domain as the approver**, after checking the approver holds the domain's permission (e.g. a suggested order needs `inventory.purchase`). Alerts with no executor can only be dismissed or snoozed.
 - **VAULT v1 is rule-based** and explains every flag with its numbers. Thresholds (conservative, module constants for now): a server's comp/discount/void rate at least 2× the location's and 3 points above it over 28 days, with at least $500 of sales and 3 events; a drawer $20+ over or short, or the same person short 3+ times in 14 days; a refund recorded on a later business day than its sale; count losses beyond logged waste over $50 in 14 days.
 - **Daily reconciliation** compares closed checks' paid and tip totals with the payment ledger for the previous business day and raises a critical alert on any gap. A beat task runs the daily rules once per location and day.
+
+## R2 — Intelligence, finance, assistant, transfers and MFA (backend)
+
+**ATLAS and VANGUARD**
+- **Forecast** is the weighted mean of the last 8 same weekdays (weights 8 down to 1, newest first). Holidays are left out of the baseline and adjusted for separately (settings-driven US list). The band is the weighted mean absolute deviation, at least ±10%. Rain (≥60% chance) × 0.90, cold (max below 5 °C) × 0.92. With no coordinates, or when the weather service is down, there is no weather adjustment and the forecast still runs. Location coordinates fall back to the labor geofence.
+- **Suggested purchase orders**: need = forecast usage over the supplier's lead time (at least one day) + par − on hand − quantity already on open orders. Prep items are exploded to raw ingredients for the part not already prepped. Quantities round up to the purchase unit; price is the last cost paid. One recommendation per supplier per day; approving creates a draft order.
+- **Prep list**: only direct use by menu items counts, shortfalls round up to whole batches, and a re-run replaces open ATLAS tasks only (never done or manual ones).
+- **Labor standards** are per location: dayparts (lunch 11–15, dinner 17–22 by default) with covers per hour, minimum staff and an optional certification for each role. Headcount is the busiest forecast hour's covers ÷ covers per hour, rounded up. Draft assignment is greedy (fewest hours that week first) within availability, time off, minimum rest and the overtime cap; slots nobody can take become open shifts with the reason in the explanation. Approving creates DRAFT shifts only; publishing stays a manager action. The understaffed warning fires at 20% or more under need (person-hours) on a published week.
+- `forecast.view` is separate from `reports.view` so a chef can see covers and items for prep without sales money.
+
+**NEXUS and HOST**
+- Cook time is the rolling median of ticket item sent→done per item per location, with course defaults when there are too few samples.
+- Pacing fires the next course so it lands as the current one finishes; it never touches courses that already have a fire time. Fire-course recommendations are short-lived and take the check and course from the recommendation, not from the approver.
+- Late-ticket alerts are warnings for anyone with `kitchen.view`, one per ticket, and expire when the ticket is bumped.
+- Turn time is the median by party-size bucket and daypart (reservation defaults as fallback). Waitlist ETA is computed live from those and from reservation holds on tables. No-show risk is rule-based (0–100, with the factors listed): guest history and lead time. Only high-risk large parties booked for today raise an alert.
+
+**Finance**
+- **Food cost** comes from the stock ledger, each movement valued at the unit cost stamped on it. Theoretical = sales (and sale reversals); actual = theoretical + waste + count adjustments. Receipts, transfers and prep move stock rather than consume it and are excluded. Percentages are of net sales, in basis points, and are empty when net sales are zero. Chefs see food cost through `reports.food_cost` (Architecture §6).
+- **Operating expenses** are entered for a calendar month or a date range and spread evenly per day; proration rounds the running total so adjacent periods add up exactly. Expenses are voided, never deleted. **P&L**: COGS = actual food cost, labor = wages for worked time, prime cost = COGS + labor, net operating income = revenue − prime cost − operating expenses. The org roll-up refuses locations with mixed currencies (no conversion).
+- **House accounts** are org-scoped with a balance from an append-only ledger. A charge needs `payments.house_charge` or a manager approval token, the credit limit is enforced under a row lock (concurrent charges cannot overshoot), tips are charged to the account too, refunds credit it, and a settlement cannot exceed the balance. Lowering a limit below the balance only blocks new charges.
+- Multi-location: `org/overview` and `org/pnl` cover only locations where the caller holds the permission.
+
+**ORION Assistant**
+- Defaults to a fake model when no API key is configured, so development works without one. The token budget is per organization per month; over budget the assistant answers politely without calling the model.
+- Tools the user lacks permission for are not offered to the model at all, and a forced call returns an error. Every tool result carries the data range used, and guest-authored text is delimited as untrusted data. Guest details appear only with the guest permission and are redacted in the logged tool summaries.
+- The model cannot write: shift-change and purchase-order drafts are recommendations that a person approves, and approval runs as that person.
+
+**Transfers and MFA**
+- Transfers cost lines at the sender's average cost. Sending posts the outgoing movements; receiving posts incoming ones, and any shortfall is a recorded variance on the transfer, not a silent loss. A receipt must cover every line. Cancelling a sent transfer reverses the sender's movements. A destination in another organization is treated as not existing. The commissary flag is a label only.
+- MFA (TOTP) is enforced through a session flag set only by password login, so PIN device logins and test sessions are unaffected. Owners and GMs (setting `MFA_REQUIRED_ROLES`) who have not enrolled can only reach the enrollment screens. The TOTP secret is encrypted, recovery codes are hashed and single-use, a used code cannot be replayed, and wrong codes are limited to 5 per 15 minutes. Enrollment shows the secret and an otpauth link as text (no QR image yet).
