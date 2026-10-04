@@ -25,11 +25,11 @@ Update this file in the same PR as the work.
 | PLT-03 | R0 | Roles and permissions | Done | #1 |
 | PLT-04 | R0 | Device registration | Done | #1 |
 | PLT-05 | R1 | Audit log | In progress (append-only model, DB trigger, device and role events audited in R0) | R0 PR |
-| PLT-06 | R1 | Notifications | In progress (in-app center, email + SMS behind adapters with fakes, inbound SMS webhook; UI next) | inventory PR |
+| PLT-06 | R1 | Notifications | In progress (in-app center, email + SMS behind adapters with fakes, inbound SMS webhook; UI next) | #3 |
 | MNU-01 | R1 | Menu structure | In progress (backend API done; manager UI next) | #2 |
 | MNU-02 | R1 | Items | In progress (backend API done; manager UI next) | #2 |
 | MNU-03 | R1 | Modifiers | In progress (backend API done; manager UI next) | #2 |
-| MNU-04 | R1 | Recipes | In progress (backend: recipes, sub-recipes, cycle check, plate cost; UI next) | inventory PR |
+| MNU-04 | R1 | Recipes | In progress (backend: recipes, sub-recipes, cycle check, plate cost; UI next) | #3 |
 | MNU-05 | R1 | 86 list | In progress (backend API done; manager UI next) | #2 |
 | POS-01 | R1 | Order entry | Not started |  |
 | POS-02 | R1 | Tables and checks | Not started |  |
@@ -45,25 +45,25 @@ Update this file in the same PR as the work.
 | KDS-03 | R1 | Ticket aging | Not started |  |
 | KDS-04 | R1 | Allergy acknowledgement | Not started |  |
 | KDS-05 | R1 | Bump, recall, all-day view | Not started |  |
-| KDS-06 | R1 | Prep list & waste log | In progress (prep list + waste API done; KDS screen next) | inventory PR |
-| FOH-01 | R1 | Floor plan editor | Not started |  |
-| FOH-02 | R1 | Live floor map | Not started |  |
-| FOH-03 | R1 | Reservations | Not started |  |
-| FOH-04 | R1 | Waitlist | Not started |  |
-| INV-01 | R1 | Ingredients | In progress (backend API done; screens next) | inventory PR |
-| INV-02 | R1 | Stock ledger | In progress (backend API done; screens next) | inventory PR |
-| INV-03 | R1 | Real-time depletion | In progress (backend API done; screens next) | inventory PR |
-| INV-04 | R1 | Suppliers & purchase orders | In progress (backend API done; screens next) | inventory PR |
-| INV-05 | R1 | Stock counts | In progress (backend API done; screens next) | inventory PR |
-| INV-06 | R1 | Prep production | In progress (backend API done; screens next) | inventory PR |
+| KDS-06 | R1 | Prep list & waste log | In progress (prep list + waste API done; KDS screen next) | #3 |
+| FOH-01 | R1 | Floor plan editor | In progress (backend API + realtime done; host and manager screens next) | floor PR |
+| FOH-02 | R1 | Live floor map | In progress (backend API + realtime done; host and manager screens next) | floor PR |
+| FOH-03 | R1 | Reservations | In progress (backend API + realtime done; host and manager screens next) | floor PR |
+| FOH-04 | R1 | Waitlist | In progress (backend API + realtime done; host and manager screens next) | floor PR |
+| INV-01 | R1 | Ingredients | In progress (backend API done; screens next) | #3 |
+| INV-02 | R1 | Stock ledger | In progress (backend API done; screens next) | #3 |
+| INV-03 | R1 | Real-time depletion | In progress (backend API done; screens next) | #3 |
+| INV-04 | R1 | Suppliers & purchase orders | In progress (backend API done; screens next) | #3 |
+| INV-05 | R1 | Stock counts | In progress (backend API done; screens next) | #3 |
+| INV-06 | R1 | Prep production | In progress (backend API done; screens next) | #3 |
 | STF-01 | R1 | Employees | Not started |  |
 | STF-02 | R1 | Availability & time off | Not started |  |
 | STF-03 | R1 | Schedule builder | Not started |  |
 | STF-04 | R1 | Shift swaps & open shifts | Not started |  |
 | STF-05 | R1 | Time clock | Not started |  |
 | STF-06 | R1 | Timesheets & tips | Not started |  |
-| GST-01 | R1 | Guest records | Not started |  |
-| GST-06 | R1 | Privacy | Not started |  |
+| GST-01 | R1 | Guest records | In progress (backend API done; screens next) | floor PR |
+| GST-06 | R1 | Privacy | In progress (export + anonymize API with provider registry; screen next) | floor PR |
 | FIN-01 | R1 | End-of-day report | Not started |  |
 | FIN-02 | R1 | Live dashboard | Not started |  |
 | FIN-03 | R1 | Report exports | Not started |  |

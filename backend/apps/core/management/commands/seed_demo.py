@@ -17,6 +17,7 @@ from apps.accounts.permissions import Role
 from apps.tenancy import services as tenancy_services
 from apps.tenancy.models import Brand, Location, Organization
 
+from ..seed.floor import seed_floor
 from ..seed.inventory import seed_inventory
 from ..seed.menu import seed_menu
 
@@ -88,6 +89,7 @@ class Command(BaseCommand):
 
         items = seed_menu(org, location)
         seed_inventory(org, location, items)
+        seed_floor(location)
 
         codes = {
             kind: tenancy_services.issue_device_code(location=location, kind=kind, actor=None)

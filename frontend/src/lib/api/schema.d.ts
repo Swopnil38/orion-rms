@@ -232,6 +232,248 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/floor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The live floor (FOH-02): every table with its state, party, server and next booking. */
+        get: operations["floor_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/floor/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["floor_plans_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/floor/plans/{plan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["floor_plans_update"];
+        post?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["floor_plans_archive"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/floor/plans/{plan_id}/layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["floor_plans_save_layout"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/floor/seatings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["floor_seat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/floor/seatings/{seating_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["floor_seatings_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/floor/seatings/{seating_id}/clear": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The party left without a check (or the host clears the table). */
+        post: operations["floor_seatings_clear"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/floor/sections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["floor_sections_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/floor/sections/{section_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["floor_sections_update"];
+        post?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["floor_sections_archive"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/floor/tables/{table_id}/clean": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The busser taps the table: Needs cleaning → Available (J-01 step 8). */
+        post: operations["floor_tables_mark_clean"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/guests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["guests_search"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["guests_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/guests/{guest_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["guests_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["guests_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/guests/{guest_id}/anonymize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description GST-06: delete a guest's personal data; financial records are kept without the name. */
+        post: operations["guests_anonymize"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/guests/{guest_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description GST-06: everything ORION holds about a guest, as JSON (audited). */
+        post: operations["guests_export"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/inventory/counts": {
         parameters: {
             query?: never;
@@ -938,6 +1180,129 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/reservations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["reservations_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["reservations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/reservations/{reservation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["reservations_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["reservations_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/reservations/{reservation_id}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["reservations_action"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/reservations/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["reservations_availability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/reservations/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["reservation_settings_retrieve"];
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["reservation_settings_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/waitlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["waitlist_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["waitlist_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/waitlist/{entry_id}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["waitlist_action"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications": {
         parameters: {
             query?: never;
@@ -1011,6 +1376,12 @@ export interface components {
          * @enum {string}
          */
         AllergensEnum: "celery" | "gluten" | "crustaceans" | "eggs" | "fish" | "lupin" | "milk" | "molluscs" | "mustard" | "tree_nuts" | "peanuts" | "sesame" | "soy" | "sulphites";
+        AnonymizeRequest: {
+            reason?: string;
+        };
+        Availability: {
+            tables: components["schemas"]["Table"][];
+        };
         /**
          * @description * `g` - Gram
          *     * `ml` - Millilitre
@@ -1227,6 +1598,85 @@ export interface components {
         EightySixWriteRequest: {
             is_86d: boolean;
         };
+        Floor: {
+            plans: components["schemas"]["FloorPlan"][];
+            sections: components["schemas"]["Section"][];
+            tables: components["schemas"]["TableState"][];
+        };
+        FloorPlan: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /** @default 0 */
+            sort_order: number;
+        };
+        FloorPlanRequest: {
+            name: string;
+            /** @default 0 */
+            sort_order: number;
+        };
+        Guest: {
+            /** Format: uuid */
+            id: string;
+            first_name: string;
+            last_name: string;
+            display_name: string;
+            phone: string;
+            email: string;
+            notes: string;
+            allergies: string[];
+            tags: string[];
+            visit_count: number;
+            no_show_count: number;
+            /** Format: date-time */
+            last_visit_at: string | null;
+            marketing_consent: boolean;
+        };
+        GuestDetail: {
+            /** Format: uuid */
+            id: string;
+            first_name: string;
+            last_name: string;
+            display_name: string;
+            phone: string;
+            email: string;
+            notes: string;
+            allergies: string[];
+            tags: string[];
+            visit_count: number;
+            no_show_count: number;
+            /** Format: date-time */
+            last_visit_at: string | null;
+            marketing_consent: boolean;
+            visits: components["schemas"]["GuestVisit"][];
+        };
+        GuestExport: {
+            guest: {
+                [key: string]: unknown;
+            };
+            visits: {
+                [key: string]: unknown;
+            }[];
+        };
+        GuestVisit: {
+            /** Format: uuid */
+            id: string;
+            location_name: string;
+            source: string;
+            /** Format: date-time */
+            visited_at: string;
+            covers: number;
+        };
+        GuestWriteRequest: {
+            first_name?: string;
+            last_name?: string;
+            phone?: string;
+            email?: string;
+            notes?: string;
+            allergies?: string[];
+            tags?: string[];
+            marketing_consent?: boolean;
+        };
         Ingredient: {
             /** Format: uuid */
             id: string;
@@ -1340,6 +1790,9 @@ export interface components {
             sort_order?: number;
             is_active?: boolean;
             modifier_group_ids?: string[];
+        };
+        LayoutWriteRequest: {
+            tables: components["schemas"]["TableRequest"][];
         };
         Location: {
             /** Format: uuid */
@@ -1555,6 +2008,16 @@ export interface components {
             sort_order?: number;
             color_index?: number;
         };
+        PatchedGuestWriteRequest: {
+            first_name?: string;
+            last_name?: string;
+            phone?: string;
+            email?: string;
+            notes?: string;
+            allergies?: string[];
+            tags?: string[];
+            marketing_consent?: boolean;
+        };
         PatchedIngredientWriteRequest: {
             name?: string;
             category?: components["schemas"]["CategoryEnum"];
@@ -1598,6 +2061,22 @@ export interface components {
         };
         PatchedPrepTaskDoneRequest: {
             done?: boolean;
+        };
+        PatchedReservationUpdateRequest: {
+            party_size?: number;
+            /** Format: date-time */
+            starts_at?: string;
+            duration_minutes?: number;
+            notes?: string;
+            occasion?: string;
+            tags?: string[];
+            table_ids?: string[];
+        };
+        PatchedSeatingUpdateRequest: {
+            table_ids?: string[];
+            server_id?: number | null;
+            /** Format: uuid */
+            merge_seating_id?: string;
         };
         PatchedSupplierWriteRequest: {
             name?: string;
@@ -1761,6 +2240,140 @@ export interface components {
             yield_quantity: string;
             lines: components["schemas"]["RecipeLineRequest"][];
         };
+        Reservation: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            guest_id: string;
+            guest_name: string;
+            guest_phone: string;
+            guest_notes: string;
+            guest_allergies: string[];
+            guest_visit_count: number;
+            guest_no_show_count: number;
+            party_size: number;
+            /** Format: date-time */
+            starts_at: string;
+            duration_minutes: number;
+            status: components["schemas"]["ReservationStatusEnum"];
+            notes: string;
+            occasion: string;
+            tags: string[];
+            source: string;
+            is_late: boolean;
+            /** Format: date-time */
+            arrived_at: string | null;
+            readonly table_ids: string[];
+        };
+        /**
+         * @description * `confirm` - confirm
+         *     * `arrive` - arrive
+         *     * `cancel` - cancel
+         *     * `no_show` - no_show
+         * @enum {string}
+         */
+        ReservationActionActionEnum: "confirm" | "arrive" | "cancel" | "no_show";
+        ReservationActionRequest: {
+            action: components["schemas"]["ReservationActionActionEnum"];
+            reason?: string;
+        };
+        ReservationSettings: {
+            max_covers_per_slot: number;
+            durations: {
+                [key: string]: number;
+            };
+            default_duration_minutes: number;
+            reminder_hours: number;
+            late_after_minutes: number;
+            upcoming_window_minutes: number;
+        };
+        ReservationSettingsRequest: {
+            max_covers_per_slot: number;
+            durations: {
+                [key: string]: number;
+            };
+            default_duration_minutes: number;
+            reminder_hours: number;
+            late_after_minutes: number;
+            upcoming_window_minutes: number;
+        };
+        /**
+         * @description * `booked` - Booked
+         *     * `confirmed` - Confirmed
+         *     * `arrived` - Arrived
+         *     * `seated` - Seated
+         *     * `completed` - Completed
+         *     * `canceled` - Canceled
+         *     * `no_show` - No-show
+         * @enum {string}
+         */
+        ReservationStatusEnum: "booked" | "confirmed" | "arrived" | "seated" | "completed" | "canceled" | "no_show";
+        ReservationWriteRequest: {
+            /** Format: uuid */
+            guest_id?: string | null;
+            guest_name?: string;
+            guest_phone?: string;
+            guest_email?: string;
+            party_size: number;
+            /** Format: date-time */
+            starts_at: string;
+            duration_minutes?: number | null;
+            notes?: string;
+            occasion?: string;
+            tags?: string[];
+            table_ids?: string[];
+        };
+        SeatWriteRequest: {
+            table_ids: string[];
+            covers: number;
+            /** Format: uuid */
+            reservation_id?: string | null;
+            /** Format: uuid */
+            waitlist_entry_id?: string | null;
+            /** Format: uuid */
+            guest_id?: string | null;
+            server_id?: number | null;
+            notes?: string;
+        };
+        Seating: {
+            /** Format: uuid */
+            id: string;
+            readonly table_ids: string[];
+            covers: number;
+            status: components["schemas"]["SeatingStatusEnum"];
+            /** Format: date-time */
+            seated_at: string;
+            /** Format: uuid */
+            guest_id: string | null;
+            readonly guest_name: string;
+            /** Format: uuid */
+            reservation_id: string | null;
+            server_id: number | null;
+            readonly server_name: string;
+            notes: string;
+        };
+        /**
+         * @description * `seated` - Seated
+         *     * `ordered` - Ordered
+         *     * `mains_out` - Mains out
+         *     * `check_dropped` - Check dropped
+         *     * `paid` - Paid
+         *     * `closed` - Closed
+         * @enum {string}
+         */
+        SeatingStatusEnum: "seated" | "ordered" | "mains_out" | "check_dropped" | "paid" | "closed";
+        Section: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /** @default 0 */
+            color_index: number;
+        };
+        SectionRequest: {
+            name: string;
+            /** @default 0 */
+            color_index: number;
+        };
         Session: {
             user: components["schemas"]["User"];
             session_kind: components["schemas"]["SessionKindEnum"];
@@ -1773,6 +2386,15 @@ export interface components {
          * @enum {string}
          */
         SessionKindEnum: "password" | "pin";
+        /**
+         * @description * `round` - Round
+         *     * `square` - Square
+         *     * `rect` - Rectangle
+         *     * `booth` - Booth
+         *     * `bar` - Bar seat
+         * @enum {string}
+         */
+        ShapeEnum: "round" | "square" | "rect" | "booth" | "bar";
         /**
          * @description * `grill` - Grill
          *     * `fry` - Fry
@@ -1828,6 +2450,51 @@ export interface components {
             order_days?: number[];
             notes?: string;
         };
+        Table: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            readonly floor_plan_id: string;
+            /** Format: uuid */
+            section_id?: string | null;
+            name: string;
+            shape?: components["schemas"]["ShapeEnum"];
+            zone?: components["schemas"]["ZoneEnum"];
+            seats_min?: number;
+            seats_max?: number;
+            x?: number;
+            y?: number;
+            width?: number;
+            height?: number;
+            rotation?: number;
+            combinable?: boolean;
+            reservable?: boolean;
+        };
+        TableRequest: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            section_id?: string | null;
+            name: string;
+            shape?: components["schemas"]["ShapeEnum"];
+            zone?: components["schemas"]["ZoneEnum"];
+            seats_min?: number;
+            seats_max?: number;
+            x?: number;
+            y?: number;
+            width?: number;
+            height?: number;
+            rotation?: number;
+            combinable?: boolean;
+            reservable?: boolean;
+        };
+        TableState: {
+            table: components["schemas"]["Table"];
+            readonly section_name: string;
+            state: string;
+            seating: components["schemas"]["Seating"] | null;
+            upcoming: components["schemas"]["Upcoming"] | null;
+        };
         TaxCategory: {
             /** Format: uuid */
             id: string;
@@ -1837,6 +2504,14 @@ export interface components {
         TaxCategoryWriteRequest: {
             name: string;
             rate_bp: number;
+        };
+        Upcoming: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            starts_at: string;
+            party_size: number;
+            guest_name: string;
         };
         User: {
             /** Format: uuid */
@@ -1860,6 +2535,51 @@ export interface components {
                 amount: number;
                 currency: string;
             };
+        };
+        /**
+         * @description * `notify` - notify
+         *     * `cancel` - cancel
+         *     * `left` - left
+         * @enum {string}
+         */
+        WaitlistActionActionEnum: "notify" | "cancel" | "left";
+        WaitlistActionRequest: {
+            action: components["schemas"]["WaitlistActionActionEnum"];
+        };
+        WaitlistEntry: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            guest_id: string | null;
+            name: string;
+            phone: string;
+            party_size: number;
+            quoted_minutes: number;
+            status: components["schemas"]["WaitlistEntryStatusEnum"];
+            notes: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            notified_at: string | null;
+            /** Format: date-time */
+            seated_at: string | null;
+            actual_wait_minutes: number | null;
+        };
+        /**
+         * @description * `waiting` - Waiting
+         *     * `notified` - Notified
+         *     * `seated` - Seated
+         *     * `canceled` - Canceled
+         *     * `left` - Left
+         * @enum {string}
+         */
+        WaitlistEntryStatusEnum: "waiting" | "notified" | "seated" | "canceled" | "left";
+        WaitlistWriteRequest: {
+            name: string;
+            phone?: string;
+            party_size: number;
+            quoted_minutes: number;
+            notes?: string;
         };
         Waste: {
             /** Format: uuid */
@@ -1897,6 +2617,13 @@ export interface components {
             /** @default 0 */
             sort_order: number;
         };
+        /**
+         * @description * `indoor` - Indoor
+         *     * `patio` - Patio
+         *     * `bar` - Bar
+         * @enum {string}
+         */
+        ZoneEnum: "indoor" | "patio" | "bar";
         ZoneRequest: {
             name: string;
             /** @default 0 */
@@ -2217,6 +2944,455 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeviceCode"];
+                };
+            };
+        };
+    };
+    floor_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Floor"];
+                };
+            };
+        };
+    };
+    floor_plans_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FloorPlanRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["FloorPlanRequest"];
+                "multipart/form-data": components["schemas"]["FloorPlanRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloorPlan"];
+                };
+            };
+        };
+    };
+    floor_plans_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FloorPlanRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["FloorPlanRequest"];
+                "multipart/form-data": components["schemas"]["FloorPlanRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloorPlan"];
+                };
+            };
+        };
+    };
+    floor_plans_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    floor_plans_save_layout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LayoutWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LayoutWriteRequest"];
+                "multipart/form-data": components["schemas"]["LayoutWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Floor"];
+                };
+            };
+        };
+    };
+    floor_seat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeatWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SeatWriteRequest"];
+                "multipart/form-data": components["schemas"]["SeatWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Seating"];
+                };
+            };
+        };
+    };
+    floor_seatings_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                seating_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSeatingUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSeatingUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedSeatingUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Seating"];
+                };
+            };
+        };
+    };
+    floor_seatings_clear: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                seating_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Seating"];
+                };
+            };
+        };
+    };
+    floor_sections_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SectionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SectionRequest"];
+                "multipart/form-data": components["schemas"]["SectionRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Section"];
+                };
+            };
+        };
+    };
+    floor_sections_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SectionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SectionRequest"];
+                "multipart/form-data": components["schemas"]["SectionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Section"];
+                };
+            };
+        };
+    };
+    floor_sections_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    floor_tables_mark_clean: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                table_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Floor"];
+                };
+            };
+        };
+    };
+    guests_search: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Guest"][];
+                };
+            };
+        };
+    };
+    guests_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GuestWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GuestWriteRequest"];
+                "multipart/form-data": components["schemas"]["GuestWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestDetail"];
+                };
+            };
+        };
+    };
+    guests_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                guest_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestDetail"];
+                };
+            };
+        };
+    };
+    guests_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                guest_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedGuestWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedGuestWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedGuestWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestDetail"];
+                };
+            };
+        };
+    };
+    guests_anonymize: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                guest_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AnonymizeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AnonymizeRequest"];
+                "multipart/form-data": components["schemas"]["AnonymizeRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    guests_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                guest_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestExport"];
                 };
             };
         };
@@ -3832,6 +5008,284 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaxCategory"];
+                };
+            };
+        };
+    };
+    reservations_list: {
+        parameters: {
+            query?: {
+                /** @description Business day YYYY-MM-DD; default today */
+                day?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"][];
+                };
+            };
+        };
+    };
+    reservations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReservationWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReservationWriteRequest"];
+                "multipart/form-data": components["schemas"]["ReservationWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    reservations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                reservation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    reservations_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                reservation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedReservationUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedReservationUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedReservationUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    reservations_action: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                reservation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReservationActionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReservationActionRequest"];
+                "multipart/form-data": components["schemas"]["ReservationActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    reservations_availability: {
+        parameters: {
+            query: {
+                duration_minutes?: number;
+                party_size: number;
+                starts_at: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Availability"];
+                };
+            };
+        };
+    };
+    reservation_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationSettings"];
+                };
+            };
+        };
+    };
+    reservation_settings_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReservationSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReservationSettingsRequest"];
+                "multipart/form-data": components["schemas"]["ReservationSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationSettings"];
+                };
+            };
+        };
+    };
+    waitlist_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitlistEntry"][];
+                };
+            };
+        };
+    };
+    waitlist_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaitlistWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["WaitlistWriteRequest"];
+                "multipart/form-data": components["schemas"]["WaitlistWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitlistEntry"];
+                };
+            };
+        };
+    };
+    waitlist_action: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaitlistActionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["WaitlistActionRequest"];
+                "multipart/form-data": components["schemas"]["WaitlistActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitlistEntry"];
                 };
             };
         };
