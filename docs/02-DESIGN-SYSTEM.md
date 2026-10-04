@@ -2,7 +2,7 @@
 
 **Version:** 1.0 · **Date:** 2026-10-04
 **Implements:** PRD v2.0 §6 (accessibility) and the v1.0 brand direction (dark navy + coral, Inter, Radix, Phosphor).
-**Lives in code at:** `frontend/src/styles/tokens.css` (tokens), `frontend/tailwind.config.ts` (Tailwind mapping), `frontend/src/components/ui/` (primitives).
+**Lives in code at:** `frontend/src/styles/tokens.css` (tokens), `frontend/src/app/globals.css` `@theme` block (Tailwind v4 mapping), `frontend/src/components/ui/` (primitives).
 
 This document is the source of truth. If code and this document disagree, fix one of them in the same PR; never let them drift.
 
@@ -200,7 +200,7 @@ Sentence case for all UI text. Verbs on buttons ("Send course", "Approve PO"), n
 
 ## 4. Component styling
 
-Primitives are built on **Radix UI** via **shadcn/ui** (copied into `components/ui/`, then restyled with ORION tokens). Composite components live in `components/<domain>/`. Each component has a Storybook-style example page under `/dev/components` (dev builds only) and states listed below must all be implemented.
+Primitives are built on **Radix UI** via **shadcn/ui** (copied into `components/ui/`, then restyled with ORION tokens). Composite components live in `components/<domain>/`. Each component has an example on the gallery page at `/dev/components` (dev builds only) and states listed below must all be implemented.
 
 Every interactive component supports: default, hover, active/pressed, focus-visible (2 px `--focus-ring`, 2 px offset), disabled, and, where relevant, loading and error.
 
@@ -286,7 +286,7 @@ Recharts. Series colours in order: navy-600, coral-500, green-600, amber-500, vi
 
 ## 6. Implementation notes
 
-- Tokens: `tokens.css` defines primitives and semantics; `tailwind.config.ts` maps semantics to Tailwind theme keys (`bg-surface`, `text-muted`, `bg-primary`, `ring-focus`). Raw palette classes like `bg-red-500` are banned by an ESLint rule outside `tokens.css`.
+- Tokens: `tokens.css` defines primitives and semantics; the `@theme` block in `globals.css` maps semantics to Tailwind v4 theme keys (`bg-surface`, `text-muted`, `bg-primary`, `outline-focus`) and removes Tailwind's default palette, so raw palette classes like `bg-red-500` do not exist. An ESLint rule also reports raw palette classes, inline hex colours and arbitrary pixel values (`frontend/eslint.config.mjs`, tested in `eslint-rules.test.ts`).
 - Density: wrap a surface in `<DensityProvider value="touch|desk">`; components read it to pick size defaults.
 - Theme: `data-theme` attribute on `<html>`; KDS forces `dark`.
 - Adding a token or component variant requires updating this document in the same PR.

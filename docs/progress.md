@@ -1,0 +1,122 @@
+# ORION build progress
+
+Tracks every PRD feature ID (CLAUDE.md §4). Status: Not started · In progress · In review · Done.
+Update this file in the same PR as the work.
+
+## R0 — Foundation
+
+| Item | Status | PR |
+|---|---|---|
+| Monorepo layout (Architecture §3), docs in `docs/` | In review | R0 PR |
+| Docker Compose stack: Postgres, Redis, MinIO, Mailpit, backend, worker, beat, frontend | In review (not yet run with Docker) | R0 PR |
+| Django: core, tenancy, accounts, audit; session + PIN auth, devices, permissions, error shape, idempotency, event bus | In review | R0 PR |
+| Tenant-isolation and permission-coverage test harnesses | In review | R0 PR |
+| Next.js: tokens, Tailwind mapping, density/theme, primitives, Desk + Touch shells, login, location picker, typed API client | In review | R0 PR |
+| CI running `make check`, e2e journeys, image builds; import-linter; ESLint token rules | In review | R0 PR |
+| `seed_demo` with Demo Bistro | In review (sales history lands with R1) | R0 PR |
+| `docs/progress.md`, `docs/decisions-log.md`, ADRs 0001–0009 | In review | R0 PR |
+
+## Feature IDs
+
+| ID | Release | Feature | Status | PR |
+|---|---|---|---|---|
+| PLT-01 | R0 | Organizations, brands, locations | In review | R0 PR |
+| PLT-02 | R0 | Authentication | In review (MFA is R2) | R0 PR |
+| PLT-03 | R0 | Roles and permissions | In review | R0 PR |
+| PLT-04 | R0 | Device registration | In review | R0 PR |
+| PLT-05 | R1 | Audit log | In progress (append-only model, DB trigger, device and role events audited in R0) | R0 PR |
+| PLT-06 | R1 | Notifications | Not started |  |
+| MNU-01 | R1 | Menu structure | Not started |  |
+| MNU-02 | R1 | Items | Not started |  |
+| MNU-03 | R1 | Modifiers | Not started |  |
+| MNU-04 | R1 | Recipes | Not started |  |
+| MNU-05 | R1 | 86 list | Not started |  |
+| POS-01 | R1 | Order entry | Not started |  |
+| POS-02 | R1 | Tables and checks | Not started |  |
+| POS-03 | R1 | Course firing | Not started |  |
+| POS-04 | R1 | Payments | Not started |  |
+| POS-05 | R1 | Discounts, voids, comps | Not started |  |
+| POS-06 | R1 | Taxes and service charges | Not started |  |
+| POS-07 | R1 | Receipts | Not started |  |
+| POS-08 | R1 | Cash management | Not started |  |
+| POS-09 | R1 | Offline resilience | Not started |  |
+| KDS-01 | R1 | Station routing | Not started |  |
+| KDS-02 | R1 | Live tickets | Not started |  |
+| KDS-03 | R1 | Ticket aging | Not started |  |
+| KDS-04 | R1 | Allergy acknowledgement | Not started |  |
+| KDS-05 | R1 | Bump, recall, all-day view | Not started |  |
+| KDS-06 | R1 | Prep list & waste log | Not started |  |
+| FOH-01 | R1 | Floor plan editor | Not started |  |
+| FOH-02 | R1 | Live floor map | Not started |  |
+| FOH-03 | R1 | Reservations | Not started |  |
+| FOH-04 | R1 | Waitlist | Not started |  |
+| INV-01 | R1 | Ingredients | Not started |  |
+| INV-02 | R1 | Stock ledger | Not started |  |
+| INV-03 | R1 | Real-time depletion | Not started |  |
+| INV-04 | R1 | Suppliers & purchase orders | Not started |  |
+| INV-05 | R1 | Stock counts | Not started |  |
+| INV-06 | R1 | Prep production | Not started |  |
+| STF-01 | R1 | Employees | Not started |  |
+| STF-02 | R1 | Availability & time off | Not started |  |
+| STF-03 | R1 | Schedule builder | Not started |  |
+| STF-04 | R1 | Shift swaps & open shifts | Not started |  |
+| STF-05 | R1 | Time clock | Not started |  |
+| STF-06 | R1 | Timesheets & tips | Not started |  |
+| GST-01 | R1 | Guest records | Not started |  |
+| GST-06 | R1 | Privacy | Not started |  |
+| FIN-01 | R1 | End-of-day report | Not started |  |
+| FIN-02 | R1 | Live dashboard | Not started |  |
+| FIN-03 | R1 | Report exports | Not started |  |
+| INT-01 | R1 | Stripe (Terminal + Payment Element + webhooks) | Not started |  |
+| INT-02 | R1 | Email provider (SendGrid or SMTP) | Not started |  |
+| INT-03 | R1 | Twilio | Not started |  |
+| INT-04 | R1 | ESC/POS printers via print bridge | Not started |  |
+| PLT-07 | R2 | Alerts feed | Not started |  |
+| KDS-07 | R2 | Kitchen pacing (NEXUS) | Not started |  |
+| INV-07 | R2 | Transfers | Not started |  |
+| INV-08 | R2 | Suggested purchase orders (ATLAS) | Not started |  |
+| STF-07 | R2 | Assisted scheduling (VANGUARD) | Not started |  |
+| FIN-04 | R2 | Food cost | Not started |  |
+| FIN-05 | R2 | P&L lite | Not started |  |
+| AI-ASSIST-01 | R2 | ORION Assistant | Not started |  |
+| AI-ATLAS | R2 | Demand & inventory | Not started |  |
+| AI-NEXUS | R2 | Kitchen orchestration | Not started |  |
+| AI-HOST | R2 | FOH intelligence | Not started |  |
+| AI-VANGUARD | R2 | Workforce | Not started |  |
+| AI-VAULT | R2 | Money & loss | Not started |  |
+| INT-05 | R2 | Weather API (Open-Meteo) | Not started |  |
+| INT-06 | R2 | Anthropic Claude API | Not started |  |
+| MNU-06 | R3 | Menu engineering (SAGE) | Not started |  |
+| POS-10 | R3 | Upsell suggestions | Not started |  |
+| FOH-05 | R3 | Online booking widget | Not started |  |
+| FOH-06 | R3 | QR table ordering & pay | Not started |  |
+| GST-02 | R3 | Guest DNA | Not started |  |
+| GST-03 | R3 | Loyalty | Not started |  |
+| GST-04 | R3 | Campaigns | Not started |  |
+| GST-05 | R3 | Feedback | Not started |  |
+| AI-SAGE | R3 | Menu & pricing | Not started |  |
+| AI-PULSE | R3 | Guests | Not started |  |
+| FIN-06 | R4 | Accounting sync | Not started |  |
+| INT-07 | R4 | Uber Eats / DoorDash | Not started |  |
+| INT-08 | R4 | QuickBooks Online / Xero | Not started |  |
+| INT-09 | R4 | Google Reserve | Not started |  |
+| INT-10 | R4 | Public REST API + webhooks | Not started |  |
+
+## Journeys (Playwright)
+
+| Journey | Status |
+|---|---|
+| R0 foundation: GM registers a POS tablet, server signs in with PIN (`e2e/r0-foundation.spec.ts`) | In review |
+| J-01 Dine-in service | Not started |
+| J-02 Counter / quick service | Not started |
+| J-03 Void, comp and discount with approval | Not started |
+| J-04 Opening and closing a shift | Not started |
+| J-05 Reservation to seating | Not started |
+| J-06 Walk-in waitlist | Not started |
+| J-07 Receiving and counting stock | Not started |
+| J-08 Building the weekly schedule | Not started |
+| J-09 Clocking in and out | Not started |
+| J-10 Morning briefing with intelligence | Not started |
+| J-11 Asking the ORION Assistant | Not started |
+| J-12 Guest books online and orders at the table | Not started |
+| J-13 Menu engineering review | Not started |

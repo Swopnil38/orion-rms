@@ -1,0 +1,164 @@
+"use client";
+
+import {
+  CaretDoubleLeftIcon,
+  CaretDoubleRightIcon,
+  DeviceTabletIcon,
+  ListIcon,
+  MapPinIcon,
+  SignOutIcon,
+  SunHorizonIcon,
+} from "@phosphor-icons/react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useState, type ReactNode } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Sheet } from "@/components/ui/sheet";
+import { Toaster } from "@/components/ui/toast";
+import { useLogout, type LocationAccess, type Session } from "@/lib/api/hooks";
+import { cn } from "@/lib/cn";
+import { DensityProvider } from "@/lib/density";
+
+import { ThemeToggle } from "./theme-toggle";
+
+interface NavItem {
+  href: string;
+  label: string;
+  icon: typeof ListIcon;
+  permission?: string;
+}
+
+/** Desk shell: 248 px brand sidebar (64 px rail when collapsed), 56 px top bar (§3.2). */
+export function DeskShell({
+  session,
+  access,
+  children,
+}: {
+  session: Session;
+  access: LocationAccess;
+  children: ReactNode;
+}) {
+  const t = useTranslations("nav");
+  const tc = useTranslations("common");
+  const pathname = usePathname();
+  const router = useRouter();
+  const logout = useLogout();
+  const [collapsed, setCollapsed] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const base = `/m/${access.location.id}`;
+
+  const items: NavItem[] = [
+    { href: base, label: t("today"), icon: SunHorizonIcon },
+    { href: `${base}/devices`, label: t("devices"), icon: DeviceTabletIcon, permission: "devices.manage" },
+  ].filter((item) => !item.permission || access.permissions.includes(item.permission));
+
+  const nav = (showLabels: boolean) => (
+    <nav aria-label={t("mainNavigation")} className="flex flex-col gap-1 px-2">
+      {items.map(({ href, label, icon: Icon }) => {
+        const active = pathname === href;
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={active ? "page" : undefined}
+            title={showLabels ? undefined : label}
+            onClick={() => setDrawerOpen(false)}
+            className={cn(
+              "relative flex h-10 items-center gap-3 rounded-sm px-3 text-body font-medium text-brand-fg",
+              "hover:bg-brand-fg/10 focus-visible:outline-2 focus-visible:outline-focus",
+              active &&
+                "bg-brand-fg/10 before:absolute before:inset-y-1 before:left-0 before:w-0.75 before:rounded-full before:bg-primary",
+            )}
+          >
+            <Icon aria-hidden className="size-5 shrink-0" />
+            {showLabels ? <span>{label}</span> : <span className="sr-only">{label}</span>}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+
+  const signOut = () =>
+    logout.mutate(undefined, {
+      onSuccess: () => router.replace("/login"),
+    });
+
+  return (
+    <DensityProvider value="desk">
+      <div className="flex min-h-dvh">
+        <aside
+          className={cn(
+            "sticky top-0 hidden h-dvh shrink-0 flex-col gap-4 bg-brand py-4 lg:flex",
+            collapsed ? "w-16" : "w-62",
+          )}
+        >
+          <div className={cn("flex h-10 items-center px-4", collapsed && "justify-center px-0")}>
+            <span className="text-h3 font-bold tracking-wide text-brand-fg">{collapsed ? "O" : tc("appName")}</span>
+          </div>
+          {nav(!collapsed)}
+          <div className="mt-auto flex flex-col gap-2 px-2">
+            {!collapsed ? <ThemeToggle inverted /> : null}
+            <button
+              type="button"
+              onClick={() => setCollapsed((c) => !c)}
+              aria-label={collapsed ? t("expand") : t("collapse")}
+              className="flex h-10 items-center justify-center rounded-sm text-brand-fg hover:bg-brand-fg/10 focus-visible:outline-2 focus-visible:outline-focus"
+            >
+              {collapsed ? (
+                <CaretDoubleRightIcon aria-hidden className="size-5" />
+              ) : (
+                <CaretDoubleLeftIcon aria-hidden className="size-5" />
+              )}
+            </button>
+          </div>
+        </aside>
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-border bg-surface px-4">
+            <button
+              type="button"
+              className="flex size-10 items-center justify-center rounded-sm hover:bg-surface-sunken lg:hidden"
+              aria-label={t("openMenu")}
+              onClick={() => setDrawerOpen(true)}
+            >
+              <ListIcon aria-hidden className="size-6" />
+            </button>
+            <Link
+              href="/locations"
+              className="flex items-center gap-2 rounded-sm px-2 py-1 text-body font-semibold hover:bg-surface-sunken"
+              title={t("switchLocation")}
+            >
+              <MapPinIcon aria-hidden className="size-5 text-muted" />
+              {access.location.name}
+            </Link>
+            <div className="ml-auto flex items-center gap-3">
+              <span className="hidden text-label text-muted sm:inline">{session.user.full_name}</span>
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={<SignOutIcon aria-hidden className="size-4" />}
+                onClick={signOut}
+                loading={logout.isPending}
+              >
+                {tc("signOut")}
+              </Button>
+            </div>
+          </header>
+          <main className="mx-auto w-full max-w-360 flex-1 p-4 md:p-6">{children}</main>
+        </div>
+      </div>
+
+      <Sheet open={drawerOpen} onOpenChange={setDrawerOpen} title={tc("appName")} closeLabel={tc("close")}>
+        <div className="-m-4 flex h-full flex-col gap-4 bg-brand py-4">
+          {nav(true)}
+          <div className="px-4">
+            <ThemeToggle inverted />
+          </div>
+        </div>
+      </Sheet>
+      <Toaster closeLabel={tc("close")} />
+    </DensityProvider>
+  );
+}
