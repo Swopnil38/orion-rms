@@ -1,0 +1,55 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+from django.db.models import Q, QuerySet
+
+from apps.tenancy import selectors as tenancy_selectors
+
+from .models import Membership, User
+from .permissions import permissions_for_roles
+
+
+@dataclass(frozen=True)
+class LocationAccess:
+    location: Any
+    roles: frozenset[str]
+    permissions: frozenset[str]
+
+
+def memberships_for_user(user: User) -> QuerySet[Membership]:
+    return Membership.objects.filter(user=user, user__is_active=True)
+
+
+def roles_at_location(user: User, location: Any) -> frozenset[str]:
+    """Roles the user holds at ``location``, including org-wide roles in its organization."""
+    roles = (
+        memberships_for_user(user)
+        .filter(organization_id=location.organization_id)
+        .filter(Q(location__isnull=True) | Q(location_id=location.id))
+        .values_list("role", flat=True)
+    )
+    return frozenset(roles)
+
+
+def is_member_at_location(user: User, location: Any) -> bool:
+    return bool(roles_at_location(user, location))
+
+
+def accessible_locations(user: User) -> list[LocationAccess]:
+    memberships = list(memberships_for_user(user).values("organization_id", "location_id", "role"))
+    org_wide = {m["organization_id"] for m in memberships if m["location_id"] is None}
+    direct = {m["location_id"] for m in memberships if m["location_id"] is not None}
+    result: list[LocationAccess] = []
+    for location in tenancy_selectors.locations_for_scopes(org_ids=org_wide, location_ids=direct):
+        roles = frozenset(
+            m["role"]
+            for m in memberships
+            if m["organization_id"] == location.organization_id
+            and m["location_id"] in (None, location.id)
+        )
+        result.append(
+            LocationAccess(location=location, roles=roles, permissions=permissions_for_roles(roles))
+        )
+    return result
