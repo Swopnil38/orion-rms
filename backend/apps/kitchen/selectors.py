@@ -2,11 +2,20 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 from uuid import UUID
 
-from django.db.models import Prefetch, QuerySet
+from django.db.models import (
+    Aggregate,
+    Count,
+    DurationField,
+    ExpressionWrapper,
+    F,
+    Max,
+    Prefetch,
+    QuerySet,
+)
 from django.utils import timezone
 
 from apps.core.lookups import get_or_404
@@ -123,3 +132,82 @@ def ticket_minutes(location: Any, since: Any, until: Any = None) -> list[float]:
         for fired, done in qs.values_list("fired_at", "done_at")
         if done is not None
     ]
+
+
+# --- Pacing inputs (KDS-07, AI-NEXUS) ----------------------------------------------------------
+
+
+class _Median(Aggregate):
+    """Postgres ``percentile_cont(0.5)``; works on intervals as well as numbers."""
+
+    function = "percentile_cont"
+    name = "median"
+    template = "%(function)s(0.5) WITHIN GROUP (ORDER BY %(expressions)s)"
+
+
+@dataclass(frozen=True)
+class CookTime:
+    item_id: UUID  # menu item
+    name: str
+    median_seconds: int
+    samples: int
+
+
+def cook_times(location: Any, *, since: datetime) -> dict[UUID, CookTime]:
+    """Median sent→done seconds per menu item over items bumped at a cooking station since
+    ``since`` (expo and voided items excluded). One grouped query."""
+    rows = (
+        TicketItem.objects.filter(
+            organization_id=location.organization_id,
+            ticket__location=location,
+            ticket__station__is_expo=False,
+            ticket__fired_at__gte=since,
+            status=TicketItemStatus.DONE,
+            done_at__isnull=False,
+        )
+        .annotate(
+            menu_item_id=F("order_item__item_id"),
+            took=ExpressionWrapper(F("done_at") - F("ticket__fired_at"), DurationField()),
+        )
+        .values("menu_item_id")
+        .annotate(
+            median=_Median("took", output_field=DurationField()),
+            samples=Count("id"),
+            item_name=Max("name"),
+        )
+        .order_by()
+    )
+    return {
+        r["menu_item_id"]: CookTime(
+            item_id=r["menu_item_id"],
+            name=r["item_name"],
+            median_seconds=max(int(r["median"].total_seconds()), 0),
+            samples=r["samples"],
+        )
+        for r in rows
+    }
+
+
+def open_cooking_tickets(location: Any) -> list[Ticket]:
+    """Open tickets at cooking (non-expo) stations, oldest first. Each has ``pending_items``
+    (pending ticket items annotated with ``menu_item_id``)."""
+    pending = TicketItem.objects.filter(status=TicketItemStatus.PENDING).annotate(
+        menu_item_id=F("order_item__item_id")
+    )
+    return list(
+        tickets(location)
+        .filter(station__is_expo=False, station__is_active=True)
+        .exclude(status=TicketStatus.DONE)
+        .select_related("station")
+        .prefetch_related(Prefetch("items", queryset=pending, to_attr="pending_items"))
+        .order_by("fired_at", "created_at")
+    )
+
+
+def location_ids_with_open_tickets() -> set[UUID]:
+    """For the pacing beat task: where is the kitchen busy right now?"""
+    return set(
+        Ticket.objects.exclude(status=TicketStatus.DONE)
+        .values_list("location_id", flat=True)
+        .distinct()
+    )

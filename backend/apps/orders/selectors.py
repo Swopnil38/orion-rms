@@ -14,6 +14,7 @@ from .models import (
     Check,
     CheckStatus,
     Discount,
+    ItemStatus,
     OrderItem,
     OrderSettings,
     ReasonCode,
@@ -115,6 +116,17 @@ def order_settings(location: Any) -> OrderSettings:
 
 def checks_for_day(location: Any, business_day: date) -> QuerySet[Check]:
     return checks(location).filter(business_day=business_day)
+
+
+def location_ids_with_waiting_courses() -> set[UUID]:
+    """Locations with an open check that still has unsent or held items (NEXUS pacing)."""
+    return set(
+        OrderItem.objects.filter(
+            check_ref__status=CheckStatus.OPEN, status__in=(ItemStatus.UNSENT, ItemStatus.HELD)
+        )
+        .values_list("check_ref__location_id", flat=True)
+        .distinct()
+    )
 
 
 # --- Reporting reads (FIN-01/02) -----------------------------------------------------------------

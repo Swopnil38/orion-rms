@@ -2117,6 +2117,34 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/locations/{location_id}/floor/suggest-table:
+    get:
+      operationId: floor_suggest_table
+      description: Ranked tables for a party seated now, with reasons (fit, section
+        balance, bookings).
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: party_size
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Suggestions'
+          description: ''
   /api/v1/locations/{location_id}/floor/tables/{table_id}/clean:
     post:
       operationId: floor_tables_mark_clean
@@ -2145,6 +2173,31 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Floor'
+          description: ''
+  /api/v1/locations/{location_id}/floor/turn-times:
+    get:
+      operationId: floor_turn_times
+      description: Predicted table turn by party size and daypart, and what each prediction
+        is based on.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TurnRow'
           description: ''
   /api/v1/locations/{location_id}/forecast:
     get:
@@ -3677,6 +3730,78 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/locations/{location_id}/kitchen/cook-times:
+    get:
+      operationId: kitchen_cook_times
+      description: Rolling median cook time per menu item (AI-NEXUS cook-time tracking).
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CookTimes'
+          description: ''
+  /api/v1/locations/{location_id}/kitchen/load:
+    get:
+      operationId: kitchen_load
+      description: Station load and tickets projected to miss their target (KDS-07,
+        for KDS and expo).
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KitchenLoad'
+          description: ''
+  /api/v1/locations/{location_id}/kitchen/pacing:
+    get:
+      operationId: kitchen_pacing
+      description: When to fire each open check's next course (KDS-07 course pacing),
+        soonest first.
+      parameters:
+      - in: query
+        name: check_id
+        schema:
+          type: string
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pacing'
+          description: ''
   /api/v1/locations/{location_id}/kitchen/stations:
     get:
       operationId: kitchen_stations_list
@@ -5477,6 +5602,34 @@ paths:
               schema:
                 $ref: '#/components/schemas/Availability'
           description: ''
+  /api/v1/locations/{location_id}/reservations/no-show-risk:
+    get:
+      operationId: reservations_no_show_risk
+      description: No-show risk (0–100 with reasons) for a business day's open bookings.
+      parameters:
+      - in: query
+        name: day
+        schema:
+          type: string
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NoShowRisk'
+          description: ''
   /api/v1/locations/{location_id}/reservations/settings:
     get:
       operationId: reservation_settings_retrieve
@@ -7028,6 +7181,31 @@ paths:
               schema:
                 $ref: '#/components/schemas/WaitlistEntry'
           description: ''
+  /api/v1/locations/{location_id}/waitlist/eta:
+    get:
+      operationId: waitlist_eta
+      description: Live ETA for each waiting party from predicted turns and upcoming
+        bookings.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WaitEta'
+          description: ''
   /api/v1/notifications:
     get:
       operationId: notifications_list
@@ -7377,6 +7555,16 @@ components:
         * `g` - Gram
         * `ml` - Millilitre
         * `each` - Each
+    BasisEnum:
+      enum:
+      - party_daypart
+      - party
+      - default
+      type: string
+      description: |-
+        * `party_daypart` - party_daypart
+        * `party` - party
+        * `default` - default
     Board:
       type: object
       properties:
@@ -8275,6 +8463,46 @@ components:
           type: string
       required:
       - secret
+    CookTime:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        median_seconds:
+          type: integer
+        samples:
+          type: integer
+        used_for_estimates:
+          type: boolean
+      required:
+      - item_id
+      - median_seconds
+      - name
+      - samples
+      - used_for_estimates
+    CookTimes:
+      type: object
+      properties:
+        history_days:
+          type: integer
+        min_samples:
+          type: integer
+        default_seconds:
+          type: object
+          additionalProperties:
+            type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CookTime'
+      required:
+      - default_seconds
+      - history_days
+      - items
+      - min_samples
     CostLine:
       type: object
       properties:
@@ -9895,6 +10123,22 @@ components:
           default: false
       required:
       - items
+    KitchenLoad:
+      type: object
+      properties:
+        server_time:
+          type: string
+          format: date-time
+        model_version:
+          type: string
+        stations:
+          type: array
+          items:
+            $ref: '#/components/schemas/StationLoad'
+      required:
+      - model_version
+      - server_time
+      - stations
     LaborSettings:
       type: object
       properties:
@@ -10045,6 +10289,39 @@ components:
       required:
       - dayparts
       - roles
+    LateTicket:
+      type: object
+      properties:
+        ticket_id:
+          type: string
+          format: uuid
+        check_id:
+          type: string
+          format: uuid
+        check_number:
+          type: integer
+        table_label:
+          type: string
+        fired_at:
+          type: string
+          format: date-time
+        estimated_done_at:
+          type: string
+          format: date-time
+        target_at:
+          type: string
+          format: date-time
+        minutes_over:
+          type: integer
+      required:
+      - check_id
+      - check_number
+      - estimated_done_at
+      - fired_at
+      - minutes_over
+      - table_label
+      - target_at
+      - ticket_id
     LayoutWriteRequest:
       type: object
       properties:
@@ -10054,6 +10331,16 @@ components:
             $ref: '#/components/schemas/TableRequest'
       required:
       - tables
+    LevelEnum:
+      enum:
+      - low
+      - medium
+      - high
+      type: string
+      description: |-
+        * `low` - low
+        * `medium` - medium
+        * `high` - high
     Location:
       type: object
       properties:
@@ -10449,6 +10736,35 @@ components:
         * `count` - Count adjustment
         * `prep_produced` - Prep produced
         * `prep_used` - Used in prep
+    NoShowRisk:
+      type: object
+      properties:
+        reservation_id:
+          type: string
+          format: uuid
+        party_size:
+          type: integer
+        starts_at:
+          type: string
+          format: date-time
+        status:
+          type: string
+        score:
+          type: integer
+        level:
+          $ref: '#/components/schemas/LevelEnum'
+        reasons:
+          type: array
+          items:
+            $ref: '#/components/schemas/RiskFactor'
+      required:
+      - level
+      - party_size
+      - reasons
+      - reservation_id
+      - score
+      - starts_at
+      - status
     Notification:
       type: object
       properties:
@@ -10832,6 +11148,65 @@ components:
       required:
       - lines
       - supplier_id
+    Pacing:
+      type: object
+      properties:
+        server_time:
+          type: string
+          format: date-time
+        model_version:
+          type: string
+        suggestions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PacingSuggestion'
+      required:
+      - model_version
+      - server_time
+      - suggestions
+    PacingSuggestion:
+      type: object
+      properties:
+        check_id:
+          type: string
+          format: uuid
+        check_number:
+          type: integer
+        table_label:
+          type: string
+        course:
+          type: string
+        after_course:
+          type: string
+        current_ready_at:
+          type: string
+          format: date-time
+        eat_seconds:
+          type: integer
+        next_cook_seconds:
+          type: integer
+        fire_at:
+          type: string
+          format: date-time
+        due:
+          type: boolean
+        items:
+          type: integer
+        explanation:
+          type: string
+      required:
+      - after_course
+      - check_id
+      - check_number
+      - course
+      - current_ready_at
+      - due
+      - eat_seconds
+      - explanation
+      - fire_at
+      - items
+      - next_cook_seconds
+      - table_label
     PasswordResetConfirmRequest:
       type: object
       properties:
@@ -12148,6 +12523,19 @@ components:
       required:
       - party_size
       - starts_at
+    RiskFactor:
+      type: object
+      properties:
+        factor:
+          type: string
+        points:
+          type: integer
+        detail:
+          type: string
+      required:
+      - detail
+      - factor
+      - points
     RoleStandard:
       type: object
       properties:
@@ -12781,6 +13169,34 @@ components:
         * `pastry` - Pastry
         * `bar` - Bar
         * `none` - No kitchen ticket
+    StationLoad:
+      type: object
+      properties:
+        station_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        target_minutes:
+          type: integer
+        open_tickets:
+          type: integer
+        pending_items:
+          type: integer
+        estimated_minutes:
+          type: integer
+        late_tickets:
+          type: array
+          items:
+            $ref: '#/components/schemas/LateTicket'
+      required:
+      - estimated_minutes
+      - late_tickets
+      - name
+      - open_tickets
+      - pending_items
+      - station_id
+      - target_minutes
     StationRequest:
       type: object
       properties:
@@ -12840,6 +13256,24 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+    Suggestions:
+      type: object
+      properties:
+        party_size:
+          type: integer
+        predicted_turn:
+          $ref: '#/components/schemas/Turn'
+        tables:
+          type: array
+          items:
+            $ref: '#/components/schemas/TableSuggestion'
+        message:
+          type: string
+      required:
+      - message
+      - party_size
+      - predicted_turn
+      - tables
     Summary:
       type: object
       properties:
@@ -13093,6 +13527,44 @@ components:
       - state
       - table
       - upcoming
+    TableSuggestion:
+      type: object
+      properties:
+        table_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        section_id:
+          type: string
+          format: uuid
+          nullable: true
+        section_name:
+          type: string
+        seats_min:
+          type: integer
+        seats_max:
+          type: integer
+        score:
+          type: integer
+        free_until:
+          type: string
+          format: date-time
+          nullable: true
+        reasons:
+          type: array
+          items:
+            type: string
+      required:
+      - free_until
+      - name
+      - reasons
+      - score
+      - seats_max
+      - seats_min
+      - section_id
+      - section_name
+      - table_id
     TaxCategory:
       type: object
       properties:
@@ -13748,6 +14220,38 @@ components:
       required:
       - item_ids
       - target_check_id
+    Turn:
+      type: object
+      properties:
+        minutes:
+          type: integer
+        samples:
+          type: integer
+        basis:
+          $ref: '#/components/schemas/BasisEnum'
+      required:
+      - basis
+      - minutes
+      - samples
+    TurnRow:
+      type: object
+      properties:
+        party:
+          type: string
+        daypart:
+          type: string
+        minutes:
+          type: integer
+        samples:
+          type: integer
+        basis:
+          type: string
+      required:
+      - basis
+      - daypart
+      - minutes
+      - party
+      - samples
     Upcoming:
       type: object
       properties:
@@ -13915,6 +14419,49 @@ components:
       - effective_from
       - hourly_rate
       - role
+    WaitEta:
+      type: object
+      properties:
+        entry_id:
+          type: string
+          format: uuid
+        party_size:
+          type: integer
+        position:
+          type: integer
+        status:
+          type: string
+        quoted_minutes:
+          type: integer
+        waited_minutes:
+          type: integer
+        eta_minutes:
+          type: integer
+          nullable: true
+        eta_at:
+          type: string
+          format: date-time
+          nullable: true
+        table_id:
+          type: string
+          format: uuid
+          nullable: true
+        table_name:
+          type: string
+        explanation:
+          type: string
+      required:
+      - entry_id
+      - eta_at
+      - eta_minutes
+      - explanation
+      - party_size
+      - position
+      - quoted_minutes
+      - status
+      - table_id
+      - table_name
+      - waited_minutes
     WaitlistActionActionEnum:
       enum:
       - notify
