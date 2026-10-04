@@ -124,7 +124,7 @@ def test_nexus_too_few_samples_use_the_default(
 def test_kds07_station_load_counts_open_tickets_items_and_minutes_left(
     tenant_a, menu, django_capture_on_commit_callbacks
 ) -> None:
-    st = make_stations(tenant_a)
+    make_stations(tenant_a)
     cap = django_capture_on_commit_callbacks
     with freeze_time(START) as frozen:
         open_and_send(tenant_a, cap, burger(menu, quantity=2), {"item_id": menu.fries.id})
@@ -175,7 +175,7 @@ def test_kds07_ticket_that_will_miss_its_target_raises_one_alert(
     tenant_a, menu, django_capture_on_commit_callbacks
 ) -> None:
     tight_grill(tenant_a)
-    with freeze_time(START) as frozen:
+    with freeze_time(START):
         check = open_and_send(tenant_a, django_capture_on_commit_callbacks, burger(menu))
         now = timezone.now()
         assert nexus.generate(tenant_a.location, now) == 1
@@ -205,7 +205,7 @@ def test_kds07_late_alert_expires_when_the_ticket_is_bumped(
     tenant_a, menu, django_capture_on_commit_callbacks
 ) -> None:
     grill = tight_grill(tenant_a)
-    with freeze_time(START) as frozen:
+    with freeze_time(START):
         check = open_and_send(tenant_a, django_capture_on_commit_callbacks, burger(menu))
         nexus.generate(tenant_a.location, timezone.now())
         bump_all(check, grill, django_capture_on_commit_callbacks)
@@ -218,7 +218,7 @@ def test_kds07_late_alert_not_visible_without_kitchen_view(
     tenant_a, menu, django_capture_on_commit_callbacks
 ) -> None:
     tight_grill(tenant_a)
-    with freeze_time(START) as frozen:
+    with freeze_time(START):
         open_and_send(tenant_a, django_capture_on_commit_callbacks, burger(menu))
         nexus.generate(tenant_a.location, timezone.now())
         assert not selectors.feed(tenant_a.location, {perms.REPORTS_VIEW}).exists()
@@ -229,16 +229,14 @@ def test_kds07_late_alert_not_visible_without_kitchen_view(
 
 def starter_then_main(tenant, menu, capture):  # type: ignore[no-untyped-def]
     """Fries (starter) sent now; burger (main) held."""
-    return open_and_send(
-        tenant, capture, {"item_id": menu.fries.id}, burger(menu), hold=("main",)
-    )
+    return open_and_send(tenant, capture, {"item_id": menu.fries.id}, burger(menu), hold=("main",))
 
 
 def test_kds07_pacing_suggests_firing_the_next_course_to_land_as_guests_finish(
     tenant_a, menu, django_capture_on_commit_callbacks
 ) -> None:
     make_stations(tenant_a)
-    with freeze_time(START) as frozen:
+    with freeze_time(START):
         check = starter_then_main(tenant_a, menu, django_capture_on_commit_callbacks)
         t0 = timezone.now()
         [s] = nexus.pacing(tenant_a.location, t0)
@@ -271,7 +269,7 @@ def test_kds07_no_pacing_without_a_course_in_flight_or_waiting(
 ) -> None:
     make_stations(tenant_a)
     cap = django_capture_on_commit_callbacks
-    with freeze_time(START) as frozen:
+    with freeze_time(START):
         open_and_send(tenant_a, cap, {"item_id": menu.fries.id}, burger(menu))  # all sent
         server = tenant_a.user("server")
         with cap(execute=True):
@@ -285,7 +283,7 @@ def test_kds07_pacing_skips_a_course_with_a_fire_at_time(
     tenant_a, menu, django_capture_on_commit_callbacks
 ) -> None:
     make_stations(tenant_a)
-    with freeze_time(START) as frozen:
+    with freeze_time(START):
         check = starter_then_main(tenant_a, menu, django_capture_on_commit_callbacks)
         orders.hold_course(
             check=check, course="main", fire_at=timezone.now() + timedelta(minutes=30)
@@ -394,9 +392,7 @@ def test_kds07_api_late_tickets_inline_for_cooks(
 
 
 @pytest.mark.parametrize("path", ["load", "pacing", "cook-times"])
-def test_kds07_api_permissions_and_tenant_isolation(
-    path, tenant_a, tenant_b, client_for
-) -> None:
+def test_kds07_api_permissions_and_tenant_isolation(path, tenant_a, tenant_b, client_for) -> None:
     url = f"/api/v1/locations/{tenant_a.location.id}/kitchen/{path}"
     assert client_for(tenant_a.user("host")).get(url).status_code == 403
     assert client_for(tenant_a.user("cashier")).get(url).status_code == 403
