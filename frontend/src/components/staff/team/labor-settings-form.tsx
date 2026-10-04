@@ -104,6 +104,7 @@ function SettingsForm({ settings }: { settings: LaborSettings }) {
         geofence_radius_m: radius,
         tip_pool_method: v.method,
         tip_pool_role_points: points,
+        labor_standards: settings.labor_standards,
       },
       { onSuccess: () => toast({ tone: "success", title: t("settingsSaved") }) },
     );
