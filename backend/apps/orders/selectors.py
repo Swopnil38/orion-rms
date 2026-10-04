@@ -115,3 +115,28 @@ def order_settings(location: Any) -> OrderSettings:
 
 def checks_for_day(location: Any, business_day: date) -> QuerySet[Check]:
     return checks(location).filter(business_day=business_day)
+
+
+# --- Reporting reads (FIN-01/02) -----------------------------------------------------------------
+
+
+def checks_between(location: Any, start: date, end: date) -> QuerySet[Check]:
+    """Checks with business days in [start, end), any status, with server and live discounts."""
+    return (
+        checks(location)
+        .filter(business_day__gte=start, business_day__lt=end)
+        .select_related("server")
+        .prefetch_related(
+            Prefetch("discounts", queryset=AppliedDiscount.objects.filter(removed_at__isnull=True))
+        )
+    )
+
+
+def items_between(location: Any, start: date, end: date) -> QuerySet[OrderItem]:
+    """Order items on checks with business days in [start, end), any status."""
+    return OrderItem.objects.filter(
+        organization_id=location.organization_id,
+        check_ref__location=location,
+        check_ref__business_day__gte=start,
+        check_ref__business_day__lt=end,
+    ).select_related("check_ref")

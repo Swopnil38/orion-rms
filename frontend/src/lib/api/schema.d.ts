@@ -201,6 +201,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Read-only audit log (PLT-05). There is deliberately no write endpoint. */
+        get: operations["audit_log"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/checks": {
         parameters: {
             query?: never;
@@ -1869,6 +1886,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/reports/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["reports_dashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/reports/eod": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["reports_eod"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/reports/eod.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["reports_eod_csv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/reports/eod.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["reports_eod_pdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/reports/payroll.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["reports_payroll_csv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/reports/shift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Your own shift report. Managers may pass ``user_id`` to see anyone's. */
+        get: operations["reports_shift"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/reports/tips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["reports_tips"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/reservations": {
         parameters: {
             query?: never;
@@ -2659,6 +2795,31 @@ export interface components {
             pin: string;
             action: string;
         };
+        AuditEntry: {
+            /** Format: uuid */
+            id: string;
+            action: string;
+            object_type: string;
+            object_id: string;
+            actor_id: number | null;
+            /** @default  */
+            actor_name: string | null;
+            /** Format: uuid */
+            device_id: string | null;
+            before: unknown;
+            after: unknown;
+            reason: string;
+            request_id: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        AuditPage: {
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["AuditEntry"][];
+        };
         Availability: {
             tables: components["schemas"]["Table"][];
         };
@@ -3128,6 +3289,16 @@ export interface components {
             created_at: string;
             location: components["schemas"]["Location"];
         };
+        Dashboard: {
+            /** Format: date */
+            business_day: string;
+            /** Format: date-time */
+            as_of: string;
+            today: components["schemas"]["Snapshot"];
+            last_week: components["schemas"]["Snapshot"];
+            top_items: components["schemas"]["TopItem"][];
+            eighty_sixed: string[];
+        };
         DecisionRequest: {
             approve: boolean;
         };
@@ -3284,6 +3455,22 @@ export interface components {
         DrawerRequest: {
             name: string;
         };
+        DrawerRow: {
+            drawer: string;
+            opened_by: string;
+            counted: {
+                amount: number;
+                currency: string;
+            } | null;
+            expected: {
+                amount: number;
+                currency: string;
+            } | null;
+            over_short: {
+                amount: number;
+                currency: string;
+            } | null;
+        };
         /** @description ``expected_cash`` and ``over_short`` are null unless the viewer may see cash variance. */
         DrawerSession: {
             /** Format: uuid */
@@ -3341,6 +3528,36 @@ export interface components {
             profile: components["schemas"]["Profile"] | null;
             wage_rates: components["schemas"]["WageRate"][] | null;
             certifications: components["schemas"]["Certification"][];
+        };
+        EndOfDay: {
+            location_name: string;
+            /** Format: date */
+            business_day: string;
+            totals: components["schemas"]["Totals"];
+            by_category: components["schemas"]["SalesRow"][];
+            by_item: components["schemas"]["SalesRow"][];
+            by_server: components["schemas"]["SalesRow"][];
+            by_channel: components["schemas"]["SalesRow"][];
+            by_tender: components["schemas"]["TenderRow"][];
+            voids: components["schemas"]["VoidRow"][];
+            voided_checks: number;
+            voided_checks_amount: {
+                amount: number;
+                currency: string;
+            };
+            comps: components["schemas"]["SalesRow"][];
+            open_checks: number;
+            labor_minutes: number;
+            labor_cost: {
+                amount: number;
+                currency: string;
+            };
+            labor_percent_bp: number | null;
+            drawers: components["schemas"]["DrawerRow"][];
+            over_short_total: {
+                amount: number;
+                currency: string;
+            };
         };
         Floor: {
             plans: components["schemas"]["FloorPlan"][];
@@ -4406,6 +4623,33 @@ export interface components {
          * @enum {string}
          */
         RoutesEnum: "grill" | "fry" | "saute" | "cold" | "pastry" | "bar";
+        SalesRow: {
+            key: string;
+            label: string;
+            quantity: number;
+            checks: number;
+            covers: number;
+            gross: {
+                amount: number;
+                currency: string;
+            };
+            discounts: {
+                amount: number;
+                currency: string;
+            };
+            net: {
+                amount: number;
+                currency: string;
+            };
+            tax: {
+                amount: number;
+                currency: string;
+            };
+            tips: {
+                amount: number;
+                currency: string;
+            };
+        };
         SeatWriteRequest: {
             table_ids: string[];
             covers: number;
@@ -4501,6 +4745,35 @@ export interface components {
             readonly status: string;
             readonly conflicts: string[];
         };
+        ShiftReport: {
+            user_id: number;
+            name: string;
+            /** Format: date */
+            business_day: string;
+            checks: number;
+            covers: number;
+            net: {
+                amount: number;
+                currency: string;
+            };
+            tips: {
+                amount: number;
+                currency: string;
+            };
+            card_tips: {
+                amount: number;
+                currency: string;
+            };
+            cash_collected: {
+                amount: number;
+                currency: string;
+            };
+            cash_owed: {
+                amount: number;
+                currency: string;
+            };
+            open_checks: number;
+        };
         ShiftRequest: {
             user_id?: number | null;
             role: string;
@@ -4512,6 +4785,26 @@ export interface components {
             break_minutes: number;
             /** @default  */
             notes: string;
+        };
+        Snapshot: {
+            net_sales: {
+                amount: number;
+                currency: string;
+            };
+            open_sales: {
+                amount: number;
+                currency: string;
+            };
+            checks: number;
+            covers: number;
+            open_checks: number;
+            /** Format: double */
+            average_ticket_minutes: number | null;
+            labor_cost: {
+                amount: number;
+                currency: string;
+            };
+            labor_percent_bp: number | null;
         };
         SplitPart: {
             label: string;
@@ -4700,6 +4993,22 @@ export interface components {
          * @enum {string}
          */
         TenderEnum: "card" | "cash";
+        TenderRow: {
+            tender: string;
+            count: number;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            tips: {
+                amount: number;
+                currency: string;
+            };
+            refunds: {
+                amount: number;
+                currency: string;
+            };
+        };
         Ticket: {
             /** Format: uuid */
             id: string;
@@ -4814,6 +5123,18 @@ export interface components {
                 currency: string;
             };
         };
+        TipPool: {
+            method: string;
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            pool: {
+                amount: number;
+                currency: string;
+            };
+            shares: components["schemas"]["TipShare"][];
+        };
         /**
          * @description * `none` - none
          *     * `hours` - hours
@@ -4821,6 +5142,65 @@ export interface components {
          * @enum {string}
          */
         TipPoolMethodEnum: "none" | "hours" | "points";
+        TipShare: {
+            user_id: number;
+            name: string;
+            role: string;
+            minutes: number;
+            points: number;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+        };
+        TopItem: {
+            name: string;
+            quantity: number;
+            net: {
+                amount: number;
+                currency: string;
+            };
+        };
+        Totals: {
+            gross: {
+                amount: number;
+                currency: string;
+            };
+            discounts: {
+                amount: number;
+                currency: string;
+            };
+            comps: {
+                amount: number;
+                currency: string;
+            };
+            net: {
+                amount: number;
+                currency: string;
+            };
+            service_charges: {
+                amount: number;
+                currency: string;
+            };
+            tax: {
+                amount: number;
+                currency: string;
+            };
+            tips: {
+                amount: number;
+                currency: string;
+            };
+            checks: number;
+            covers: number;
+            average_check: {
+                amount: number;
+                currency: string;
+            };
+            average_cover: {
+                amount: number;
+                currency: string;
+            };
+        };
         TransferRequest: {
             /** Format: uuid */
             target_check_id: string;
@@ -4862,6 +5242,18 @@ export interface components {
             /** @default  */
             reason: string;
             was_made?: boolean | null;
+        };
+        VoidRow: {
+            check_number: number;
+            name: string;
+            quantity: number;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            reason: string;
+            was_made: boolean | null;
+            server: string;
         };
         WageRate: {
             role: string;
@@ -5267,6 +5659,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Approval"];
+                };
+            };
+        };
+    };
+    audit_log: {
+        parameters: {
+            query?: {
+                action?: string;
+                actor_id?: number;
+                object_id?: string;
+                object_type?: string;
+                since?: string;
+                until?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditPage"];
                 };
             };
         };
@@ -8617,6 +9037,176 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReasonCode"];
+                };
+            };
+        };
+    };
+    reports_dashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+        };
+    };
+    reports_eod: {
+        parameters: {
+            query?: {
+                /** @description Business day */
+                day?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EndOfDay"];
+                };
+            };
+        };
+    };
+    reports_eod_csv: {
+        parameters: {
+            query?: {
+                /** @description Business day */
+                day?: string;
+                section?: "category" | "channel" | "drawers" | "item" | "server" | "summary" | "tender" | "voids";
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    reports_eod_pdf: {
+        parameters: {
+            query?: {
+                /** @description Business day */
+                day?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    reports_payroll_csv: {
+        parameters: {
+            query?: {
+                preset?: "adp" | "generic" | "gusto";
+                /** @description Monday */
+                week?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    reports_shift: {
+        parameters: {
+            query?: {
+                /** @description Business day */
+                day?: string;
+                user_id?: number;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftReport"];
+                };
+            };
+        };
+    };
+    reports_tips: {
+        parameters: {
+            query?: {
+                export?: "csv";
+                /** @description Monday */
+                week?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipPool"];
+                    "text/csv": string;
                 };
             };
         };
