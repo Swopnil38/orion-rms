@@ -39,6 +39,29 @@ export function useLogin() {
   });
 }
 
+export function useMfaVerify() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: Schemas["MfaCodeRequest"]) => unwrap(await api.POST("/api/v1/auth/mfa/verify", { body })),
+    onSuccess: (session) => queryClient.setQueryData(queryKeys.session, session),
+  });
+}
+
+export function useMfaEnroll() {
+  return useMutation({
+    mutationFn: async () => unwrap(await api.POST("/api/v1/auth/mfa/enroll")),
+  });
+}
+
+export function useMfaEnrollConfirm() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: Schemas["MfaConfirmRequest"]) =>
+      unwrap(await api.POST("/api/v1/auth/mfa/enroll/confirm", { body })),
+    onSuccess: (confirmed) => queryClient.setQueryData(queryKeys.session, confirmed.session),
+  });
+}
+
 export function usePinLogin() {
   const queryClient = useQueryClient();
   return useMutation({

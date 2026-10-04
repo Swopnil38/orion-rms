@@ -29,6 +29,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /**
+         * @description Email + password. Owners/GMs (``MFA_REQUIRED_ROLES``) and anyone enrolled then owe a
+         *     second factor: the session reaches only the MFA endpoints until it is given.
+         */
         post: operations["auth_login"];
         delete?: never;
         options?: never;
@@ -46,6 +50,60 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["auth_logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/enroll": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Start (or restart) setting up an authenticator app. Returns the secret and an otpauth://
+         *     URI for the QR code; nothing is active until it is confirmed with a code.
+         */
+        post: operations["auth_mfa_enroll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/enroll/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Confirm the authenticator with a code; returns single-use recovery codes (shown once). */
+        post: operations["auth_mfa_enroll_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Second step of a password sign-in: a TOTP code or one recovery code. */
+        post: operations["auth_mfa_verify"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1411,6 +1469,143 @@ export interface paths {
         patch: operations["inventory_suppliers_update"];
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/inventory/transfer-destinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Other locations of this organization a transfer can go to (commissaries flagged). */
+        get: operations["inventory_transfer_destinations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Create a draft transfer from this location (the sender). */
+        post: operations["inventory_transfers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/transfers/{transfer_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["inventory_transfers_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["inventory_transfers_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/transfers/{transfer_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["inventory_transfers_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/transfers/{transfer_id}/receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The receiving location checks in what arrived; differences are kept as variance. */
+        post: operations["inventory_transfers_receive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/transfers/{transfer_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The sending location dispatches the transfer (stock leaves it now). */
+        post: operations["inventory_transfers_send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/transfers/incoming": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["inventory_transfers_incoming"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/transfers/outgoing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["inventory_transfers_outgoing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/inventory/waste": {
         parameters: {
             query?: never;
@@ -2750,6 +2945,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/users/{user_id}/mfa-reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Another owner resets a person's two-step sign-in (lost phone). Audited. */
+        post: operations["staff_mfa_reset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/waitlist": {
         parameters: {
             query?: never;
@@ -3937,6 +4149,7 @@ export interface components {
             /** Format: time */
             business_day_cutoff: string;
             prices_include_tax: boolean;
+            is_commissary: boolean;
         };
         LocationAccess: {
             location: components["schemas"]["Location"];
@@ -3995,6 +4208,27 @@ export interface components {
         MergeRequest: {
             /** Format: uuid */
             other_check_id: string;
+        };
+        MfaCodeRequest: {
+            code?: string;
+            recovery_code?: string;
+        };
+        MfaConfirmRequest: {
+            code: string;
+        };
+        MfaConfirmed: {
+            recovery_codes: string[];
+            session: components["schemas"]["Session"];
+        };
+        MfaEnrollment: {
+            secret: string;
+            otpauth_uri: string;
+        };
+        MfaState: {
+            pending: (components["schemas"]["PendingEnum"] | components["schemas"]["NullEnum"]) | null;
+            enrolled: boolean;
+            is_required: boolean;
+            recovery_codes_remaining: number;
         };
         /**
          * @description * `table` - Table service
@@ -4097,6 +4331,8 @@ export interface components {
             unread: number;
             results: components["schemas"]["Notification"][];
         };
+        /** @enum {unknown} */
+        NullEnum: null;
         OrderItem: {
             /** Format: uuid */
             id: string;
@@ -4340,6 +4576,10 @@ export interface components {
             role?: string;
             reason?: string;
         };
+        PatchedTransferUpdateRequest: {
+            notes?: string;
+            lines?: components["schemas"]["TransferLineWriteRequest"][];
+        };
         Payment: {
             /** Format: uuid */
             id: string;
@@ -4411,6 +4651,12 @@ export interface components {
             /** Format: uuid */
             drawer_id?: string | null;
         };
+        /**
+         * @description * `verify` - verify
+         *     * `enroll` - enroll
+         * @enum {string}
+         */
+        PendingEnum: "verify" | "enroll";
         PinLoginRequest: {
             pin: string;
         };
@@ -4851,6 +5097,7 @@ export interface components {
             user: components["schemas"]["User"];
             session_kind: components["schemas"]["SessionKindEnum"];
             device: components["schemas"]["CurrentDevice"] | null;
+            mfa: components["schemas"]["MfaState"];
             locations: components["schemas"]["LocationAccess"][];
         };
         /**
@@ -5345,10 +5592,89 @@ export interface components {
                 currency: string;
             };
         };
+        Transfer: {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            status: components["schemas"]["TransferStatusEnum"];
+            from_location: components["schemas"]["TransferLocation"];
+            to_location: components["schemas"]["TransferLocation"];
+            notes: string;
+            receive_notes: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            sent_at: string | null;
+            /** Format: date-time */
+            received_at: string | null;
+            /** Format: date-time */
+            cancelled_at: string | null;
+            lines: components["schemas"]["TransferLine"][];
+        };
+        TransferLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ingredient_id: string;
+            ingredient_name: string;
+            base_unit: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            unit_cost: string;
+            value: {
+                amount: number;
+                currency: string;
+            };
+            /** Format: decimal */
+            received_quantity: string | null;
+            /** Format: decimal */
+            variance: string;
+            variance_value: {
+                amount: number;
+                currency: string;
+            };
+        };
+        TransferLineWriteRequest: {
+            /** Format: uuid */
+            ingredient_id: string;
+            /** Format: decimal */
+            quantity: string;
+        };
+        TransferLocation: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            is_commissary: boolean;
+        };
+        TransferReceiveLineRequest: {
+            /** Format: uuid */
+            line_id: string;
+            /** Format: decimal */
+            received_quantity: string;
+        };
+        TransferReceiveRequest: {
+            notes?: string;
+            lines: components["schemas"]["TransferReceiveLineRequest"][];
+        };
         TransferRequest: {
             /** Format: uuid */
             target_check_id: string;
             item_ids: string[];
+        };
+        /**
+         * @description * `draft` - Draft
+         *     * `sent` - Sent
+         *     * `received` - Received
+         *     * `cancelled` - Cancelled
+         * @enum {string}
+         */
+        TransferStatusEnum: "draft" | "sent" | "received" | "cancelled";
+        TransferWriteRequest: {
+            /** Format: uuid */
+            to_location_id: string;
+            notes?: string;
+            lines: components["schemas"]["TransferLineWriteRequest"][];
         };
         Upcoming: {
             /** Format: uuid */
@@ -5599,6 +5925,75 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    auth_mfa_enroll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaEnrollment"];
+                };
+            };
+        };
+    };
+    auth_mfa_enroll_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaConfirmRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MfaConfirmRequest"];
+                "multipart/form-data": components["schemas"]["MfaConfirmRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaConfirmed"];
+                };
+            };
+        };
+    };
+    auth_mfa_verify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MfaCodeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MfaCodeRequest"];
+                "multipart/form-data": components["schemas"]["MfaCodeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
             };
         };
     };
@@ -8158,6 +8553,222 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Supplier"];
+                };
+            };
+        };
+    };
+    inventory_transfer_destinations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferLocation"][];
+                };
+            };
+        };
+    };
+    inventory_transfers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TransferWriteRequest"];
+                "multipart/form-data": components["schemas"]["TransferWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transfer"];
+                };
+            };
+        };
+    };
+    inventory_transfers_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                transfer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transfer"];
+                };
+            };
+        };
+    };
+    inventory_transfers_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                transfer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTransferUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTransferUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedTransferUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transfer"];
+                };
+            };
+        };
+    };
+    inventory_transfers_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                transfer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transfer"];
+                };
+            };
+        };
+    };
+    inventory_transfers_receive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                transfer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferReceiveRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TransferReceiveRequest"];
+                "multipart/form-data": components["schemas"]["TransferReceiveRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transfer"];
+                };
+            };
+        };
+    };
+    inventory_transfers_send: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                transfer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transfer"];
+                };
+            };
+        };
+    };
+    inventory_transfers_incoming: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transfer"][];
+                };
+            };
+        };
+    };
+    inventory_transfers_outgoing: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transfer"][];
                 };
             };
         };
@@ -10786,6 +11397,27 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TimesheetRow"][];
                 };
+            };
+        };
+    };
+    staff_mfa_reset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
