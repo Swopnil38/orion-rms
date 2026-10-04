@@ -10,13 +10,17 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
+from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
+from django.db.models import Sum
 from django.utils import timezone
 
 from apps.accounts import selectors as accounts
+from apps.core.money import round_half_up
 from apps.core.time import business_day, business_day_bounds
+from apps.inventory import selectors as inventory
 from apps.kitchen import selectors as kitchen
 from apps.menu import selectors as menu
 from apps.orders import selectors as orders
@@ -505,3 +509,154 @@ def payroll(location: Any, week_start: date) -> list[PayrollRow]:
     for uid, amount in tips.items():  # tips for someone with no closed time this week
         rows.append(PayrollRow(uid, "", emails.get(uid, ""), 0, 0, 0, 0, amount))
     return sorted(rows, key=lambda r: r.name)
+
+
+# --- Shared period helpers (FIN-04, FIN-05, multi-location) --------------------------------------
+
+
+def percent_bp(part: int, whole: int) -> int | None:
+    """``part`` as basis points of ``whole`` (1% = 100), rounded half-up; None when whole <= 0."""
+    if whole <= 0:
+        return None
+    return round_half_up(Decimal(part) * 10_000 / Decimal(whole))
+
+
+def net_sales(location: Any, start: date, end: date) -> int:
+    """Net sales of checks closed with business days in [start, end) (same rule as FIN-01)."""
+    totals = (
+        orders.checks_between(location, start, end)
+        .filter(status="closed")
+        .aggregate(t=Sum("total"), s=Sum("service_charge_total"), x=Sum("tax_total"))
+    )
+    return int(totals["t"] or 0) - int(totals["s"] or 0) - int(totals["x"] or 0)
+
+
+def today_snapshot(location: Any, *, now: datetime | None = None) -> Snapshot:
+    """Today's figures so far (the "today" half of the FIN-02 dashboard)."""
+    now = now or timezone.now()
+    return _snapshot(location, business_day(location, now), now)
+
+
+# --- Food cost (FIN-04) --------------------------------------------------------------------------
+
+# Theoretical usage: what recipes say sold items used (sale depletions net of void reversals).
+THEORETICAL_KINDS = ("sale", "sale_reversal")
+# Actual usage: everything that consumed stock. Receipts, transfers and prep (raw ingredients
+# turned into a prep ingredient) move stock without consuming it, so they are excluded.
+WASTE_KINDS = ("waste",)
+COUNT_KINDS = ("count",)
+ACTUAL_KINDS = THEORETICAL_KINDS + WASTE_KINDS + COUNT_KINDS
+
+
+@dataclass
+class FoodCostLine:
+    ingredient_id: UUID
+    ingredient_name: str
+    base_unit: str
+    theoretical_quantity: Decimal = Decimal(0)
+    actual_quantity: Decimal = Decimal(0)
+    waste_quantity: Decimal = Decimal(0)
+    count_adjustment_quantity: Decimal = Decimal(0)
+    theoretical_cost: int = 0
+    actual_cost: int = 0
+    waste_cost: int = 0
+    count_adjustment_cost: int = 0
+
+    @property
+    def variance_quantity(self) -> Decimal:
+        return self.actual_quantity - self.theoretical_quantity
+
+    @property
+    def variance_cost(self) -> int:
+        return self.actual_cost - self.theoretical_cost
+
+
+@dataclass
+class FoodCost:
+    start: date
+    end: date  # inclusive
+    currency: str
+    net_sales: int
+    theoretical_cost: int
+    actual_cost: int
+    lines: list[FoodCostLine]
+
+    @property
+    def variance_cost(self) -> int:
+        return self.actual_cost - self.theoretical_cost
+
+    @property
+    def theoretical_percent_bp(self) -> int | None:
+        return percent_bp(self.theoretical_cost, self.net_sales)
+
+    @property
+    def actual_percent_bp(self) -> int | None:
+        return percent_bp(self.actual_cost, self.net_sales)
+
+    @property
+    def variance_percent_bp(self) -> int | None:
+        return percent_bp(self.variance_cost, self.net_sales)
+
+
+def period_bounds(location: Any, start: date, end: date) -> tuple[datetime, datetime]:
+    """From the start of business day ``start`` to the end of business day ``end``."""
+    return business_day_bounds(location, start)[0], business_day_bounds(location, end)[1]
+
+
+def food_cost(location: Any, start: date, end: date) -> FoodCost:
+    """Theoretical vs actual food cost for business days [start, end] (FIN-04).
+
+    Both come from the append-only stock ledger, valued at the unit cost stamped on each
+    movement. Usage is positive (the ledger stores consumption as negative quantities):
+
+    - theoretical = recipe depletions for sent items, net of "not made" void reversals;
+    - actual = theoretical + waste + count adjustments (shrinkage found by counts).
+
+    With a perpetual ledger this equals opening inventory + purchases - closing inventory,
+    leaving out transfers and in-house prep (which move value, not consume it). Variance per
+    ingredient = actual - theoretical, in quantity and cost. Percentages are of net sales.
+    """
+    since, until = period_bounds(location, start, end)
+    by_ingredient: dict[UUID, FoodCostLine] = {}
+    raw: dict[UUID, dict[str, Decimal]] = defaultdict(lambda: defaultdict(Decimal))
+    for row in inventory.ledger_totals(location, ACTUAL_KINDS, since, until):
+        line = by_ingredient.setdefault(
+            row.ingredient_id,
+            FoodCostLine(
+                ingredient_id=row.ingredient_id,
+                ingredient_name=row.ingredient_name,
+                base_unit=row.base_unit,
+            ),
+        )
+        bucket = raw[row.ingredient_id]
+        if row.kind in THEORETICAL_KINDS:
+            line.theoretical_quantity -= row.quantity
+            bucket["theoretical"] -= row.value
+        elif row.kind in WASTE_KINDS:
+            line.waste_quantity -= row.quantity
+            bucket["waste"] -= row.value
+        else:
+            line.count_adjustment_quantity -= row.quantity
+            bucket["count"] -= row.value
+        line.actual_quantity -= row.quantity
+        bucket["actual"] -= row.value
+    for ingredient_id, line in by_ingredient.items():
+        # One rounding per ingredient; actual is the sum of its rounded parts so every column
+        # adds up exactly.
+        bucket = raw[ingredient_id]
+        line.theoretical_cost = round_half_up(bucket["theoretical"])
+        line.waste_cost = round_half_up(bucket["waste"])
+        line.count_adjustment_cost = round_half_up(bucket["count"])
+        line.actual_cost = line.theoretical_cost + line.waste_cost + line.count_adjustment_cost
+    lines = sorted(
+        by_ingredient.values(), key=lambda ln: (-abs(ln.variance_cost), ln.ingredient_name)
+    )
+    return FoodCost(
+        start=start,
+        end=end,
+        currency=location.currency,
+        net_sales=net_sales(location, start, end + timedelta(days=1)),
+        theoretical_cost=sum(ln.theoretical_cost for ln in lines),
+        actual_cost=sum(ln.actual_cost for ln in lines),
+        lines=lines,
+    )
