@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -210,6 +210,56 @@ def delete_document(*, location: Any, document: EmployeeDocument, actor: Any) ->
     transaction.on_commit(lambda: default_storage.delete(key))
 
 
+def _hhmm(value: Any) -> str:
+    try:
+        parsed = time.fromisoformat(str(value))
+    except ValueError:
+        raise errors.ValidationError(
+            fields={"labor_standards": ["Daypart times are HH:MM."]}
+        ) from None
+    return parsed.strftime("%H:%M")
+
+
+def clean_labor_standards(value: Any) -> dict[str, Any]:
+    """Validate and normalise the STF-07 labor standards (see ``default_labor_standards``)."""
+    bad = errors.ValidationError(
+        fields={"labor_standards": ["Give dayparts and per-role standards."]}
+    )
+    if not isinstance(value, dict):
+        raise bad
+    dayparts = []
+    for d in value.get("dayparts") or []:
+        if not isinstance(d, dict) or not str(d.get("name", "")).strip():
+            raise bad
+        start, end = _hhmm(d.get("start")), _hhmm(d.get("end"))
+        if end <= start:
+            raise errors.ValidationError(
+                fields={"labor_standards": ["A daypart must end after it starts (same day)."]}
+            )
+        dayparts.append({"name": str(d["name"]).strip()[:20], "start": start, "end": end})
+    roles: dict[str, Any] = {}
+    raw_roles = value.get("roles") or {}
+    if not isinstance(raw_roles, dict):
+        raise bad
+    for role, std in raw_roles.items():
+        if role not in perms.Role.values or not isinstance(std, dict):
+            raise errors.ValidationError(fields={"labor_standards": [f"Unknown role {role}."]})
+        try:
+            per_hour, minimum = int(std.get("covers_per_hour", 0)), int(std.get("min_staff", 0))
+        except (TypeError, ValueError):
+            raise bad from None
+        if per_hour <= 0 or minimum < 0:
+            raise errors.ValidationError(
+                fields={"labor_standards": ["Covers per hour must be above 0; minimum staff ≥ 0."]}
+            )
+        roles[role] = {
+            "covers_per_hour": per_hour,
+            "min_staff": minimum,
+            "certification": str(std.get("certification") or "").strip()[:80],
+        }
+    return {"dayparts": dayparts, "roles": roles}
+
+
 @transaction.atomic
 def update_labor_settings(*, location: Any, data: dict[str, Any], actor: Any) -> LaborSettings:
     current, _ = LaborSettings.objects.get_or_create(
@@ -227,6 +277,7 @@ def update_labor_settings(*, location: Any, data: dict[str, Any], actor: Any) ->
             setattr(current, key, data[key])
     if current.tip_pool_method not in ("none", "hours", "points"):
         raise errors.ValidationError(fields={"tip_pool_method": ["Use none, hours or points."]})
+    current.labor_standards = clean_labor_standards(current.labor_standards)
     current.save()
     _audit(
         location,

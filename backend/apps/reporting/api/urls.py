@@ -11,5 +11,6 @@ urlpatterns = [
     path(P + "shift", v.ShiftReportView.as_view()),
     path(P + "dashboard", v.DashboardView.as_view()),
     path(P + "tips", v.TipPoolView.as_view()),
+    path(P + "food-cost", v.FoodCostView.as_view()),
     path(P + "payroll.csv", v.PayrollExportView.as_view()),
 ]

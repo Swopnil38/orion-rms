@@ -2,11 +2,14 @@ from __future__ import annotations
 
 from typing import Any
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.core.api.base import MoneyField
+from apps.core.api.base import MONEY_SCHEMA, MoneyField
 
-from ..models import DrawerMovementKind, Tender
+from ..models import DrawerMovementKind, SettlementMethod, Tender
+
+MONEY_OR_NULL = {**MONEY_SCHEMA, "nullable": True}
 
 
 class PaymentSerializer(serializers.Serializer):
@@ -25,6 +28,7 @@ class PaymentSerializer(serializers.Serializer):
     failure_code = serializers.CharField()
     failure_message = serializers.CharField()
     seat = serializers.IntegerField(allow_null=True)
+    house_account_id = serializers.UUIDField(allow_null=True)
     created_at = serializers.DateTimeField()
     succeeded_at = serializers.DateTimeField(allow_null=True)
 
@@ -45,19 +49,28 @@ class CheckPaymentsSerializer(serializers.Serializer):
 
 class PaymentCreateSerializer(serializers.Serializer):
     id = serializers.UUIDField(required=False, help_text="Client-generated UUIDv7 (offline cash).")
-    tender = serializers.ChoiceField(choices=[Tender.CARD, Tender.CASH])
+    tender = serializers.ChoiceField(choices=[Tender.CARD, Tender.CASH, Tender.HOUSE])
     amount = MoneyField()
     tip = MoneyField(required=False, default=0)
     seat = serializers.IntegerField(min_value=0, required=False, allow_null=True)
     reader_id = serializers.CharField(max_length=64, required=False, allow_blank=True)
     tendered = MoneyField(required=False)
     drawer_id = serializers.UUIDField(required=False, allow_null=True)
+    house_account_id = serializers.UUIDField(required=False, allow_null=True)
+    approval_token = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        max_length=200,
+        help_text="House account: a manager's approval when the user cannot charge accounts.",
+    )
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         if attrs["tender"] == Tender.CARD and not attrs.get("reader_id"):
             raise serializers.ValidationError({"reader_id": ["Pick a card reader."]})
         if attrs["tender"] == Tender.CASH and attrs.get("tendered") is None:
             raise serializers.ValidationError({"tendered": ["Enter the cash received."]})
+        if attrs["tender"] == Tender.HOUSE and not attrs.get("house_account_id"):
+            raise serializers.ValidationError({"house_account_id": ["Pick a house account."]})
         return attrs
 
 
@@ -147,6 +160,104 @@ class DrawerSessionSerializer(serializers.Serializer):
 
     def get_over_short(self, obj: object) -> dict[str, Any] | None:
         return self._money(getattr(obj, "over_short", None))
+
+
+class HouseAccountSerializer(serializers.Serializer):
+    """Everyone who can take payments sees names (to pick one); balances, limits and contact
+    details are null unless the viewer may manage house accounts."""
+
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    is_active = serializers.BooleanField()
+    contact_name = serializers.SerializerMethodField()
+    email = serializers.SerializerMethodField()
+    phone = serializers.SerializerMethodField()
+    notes = serializers.SerializerMethodField()
+    credit_limit = serializers.SerializerMethodField()
+    balance = serializers.SerializerMethodField()
+    available_credit = serializers.SerializerMethodField()
+
+    def _full(self) -> bool:
+        return bool(self.context.get("full"))
+
+    def _money(self, value: int) -> dict[str, Any] | None:
+        if not self._full():
+            return None
+        return {"amount": int(value), "currency": self.context.get("currency", "USD")}
+
+    def _text(self, obj: Any, name: str) -> str | None:
+        return str(getattr(obj, name)) if self._full() else None
+
+    def get_contact_name(self, obj: Any) -> str | None:
+        return self._text(obj, "contact_name")
+
+    def get_email(self, obj: Any) -> str | None:
+        return self._text(obj, "email")
+
+    def get_phone(self, obj: Any) -> str | None:
+        return self._text(obj, "phone")
+
+    def get_notes(self, obj: Any) -> str | None:
+        return self._text(obj, "notes")
+
+    @extend_schema_field(MONEY_OR_NULL)
+    def get_credit_limit(self, obj: Any) -> dict[str, Any] | None:
+        return self._money(obj.credit_limit)
+
+    @extend_schema_field(MONEY_OR_NULL)
+    def get_balance(self, obj: Any) -> dict[str, Any] | None:
+        return self._money(obj.balance)
+
+    @extend_schema_field(MONEY_OR_NULL)
+    def get_available_credit(self, obj: Any) -> dict[str, Any] | None:
+        return self._money(max(int(obj.credit_limit) - int(obj.balance), 0))
+
+
+class HouseAccountWriteSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=120)
+    contact_name = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    email = serializers.EmailField(required=False, allow_blank=True)
+    phone = serializers.CharField(max_length=32, required=False, allow_blank=True)
+    credit_limit = MoneyField()
+    is_active = serializers.BooleanField(required=False)
+    notes = serializers.CharField(max_length=200, required=False, allow_blank=True)
+
+
+class HouseSettlementCreateSerializer(serializers.Serializer):
+    id = serializers.UUIDField(required=False, help_text="Client-generated id (safe retries).")
+    amount = MoneyField()
+    method = serializers.ChoiceField(choices=SettlementMethod.choices)
+    reference = serializers.CharField(max_length=80, required=False, allow_blank=True)
+
+
+class HouseEntrySerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    kind = serializers.CharField()
+    amount = MoneyField()
+    business_day = serializers.DateField()
+    location_id = serializers.UUIDField()
+    location_name = serializers.CharField(source="location.name")
+    payment_id = serializers.UUIDField(allow_null=True)
+    check_number = serializers.SerializerMethodField()
+    method = serializers.CharField()
+    reference = serializers.CharField()
+    created_at = serializers.DateTimeField()
+
+    def get_check_number(self, obj: Any) -> int | None:
+        payment = getattr(obj, "payment", None)
+        return int(payment.check_ref.number) if payment is not None else None
+
+
+class HouseStatementSerializer(serializers.Serializer):
+    account = HouseAccountSerializer()
+    start = serializers.DateField()
+    end = serializers.DateField()
+    opening_balance = MoneyField()
+    charges = MoneyField()
+    refunds = MoneyField()
+    payments = MoneyField()
+    closing_balance = MoneyField()
+    entries = HouseEntrySerializer(many=True)
 
 
 class EmailReceiptSerializer(serializers.Serializer):

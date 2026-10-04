@@ -25,6 +25,8 @@ dependencies = [
     "reportlab>=5.0.1",
     "django-storages[s3]>=1.14.6",
     "cryptography>=50.0.2",
+    "anthropic>=1.11.0",
+    "pyotp>=2.10.0",
 ]
 
 [dependency-groups]
@@ -98,6 +100,7 @@ name = "Domain layering (Architecture §4.1): lower apps never import higher app
 type = "layers"
 layers = [
     "(apps.assistant)",
+    "(apps.finance)",
     "(apps.reporting) | (apps.intelligence)",
     "(apps.payments) | (apps.kitchen)",
     "(apps.orders)",

@@ -8,7 +8,7 @@ from django.db.models import Q, QuerySet
 from apps.core import errors
 from apps.tenancy import selectors as tenancy_selectors
 
-from .models import Membership, User
+from .models import Membership, MfaDevice, MfaRecoveryCode, User
 from .permissions import permissions_for_roles
 
 
@@ -36,6 +36,35 @@ def roles_at_location(user: User, location: Any) -> frozenset[str]:
 
 def is_member_at_location(user: User, location: Any) -> bool:
     return bool(roles_at_location(user, location))
+
+
+def holds_any_role(user: User, roles: Any) -> bool:
+    """True when the user holds one of ``roles`` anywhere (any organization or location)."""
+    return memberships_for_user(user).filter(role__in=list(roles)).exists()
+
+
+def organization_ids_for_user(user: User) -> list[Any]:
+    return list(memberships_for_user(user).values_list("organization_id", flat=True).distinct())
+
+
+def mfa_device(user: User) -> MfaDevice | None:
+    return MfaDevice.objects.filter(user=user).first()
+
+
+def mfa_enrolled(user: User) -> bool:
+    return MfaDevice.objects.filter(user=user, confirmed_at__isnull=False).exists()
+
+
+def recovery_codes_remaining(user: User) -> int:
+    return MfaRecoveryCode.objects.filter(user=user, used_at__isnull=True).count()
+
+
+def get_member_by_public_id(location: Any, public_id: Any) -> User:
+    """A user with a role at ``location``, looked up by their public UUID (404 otherwise)."""
+    user = User.objects.filter(public_id=public_id).first()
+    if user is None or not is_member_at_location(user, location):
+        raise errors.NotFound("That person does not work here.")
+    return user
 
 
 def accessible_locations(user: User) -> list[LocationAccess]:

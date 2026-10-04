@@ -17,7 +17,10 @@ from apps.accounts.permissions import Role
 from apps.tenancy import services as tenancy_services
 from apps.tenancy.models import Brand, Location, Organization
 
+from ..seed.assistant import seed_assistant
+from ..seed.finance import seed_finance
 from ..seed.floor import seed_floor
+from ..seed.intelligence import seed_intelligence
 from ..seed.inventory import seed_inventory
 from ..seed.kitchen import seed_kitchen
 from ..seed.menu import seed_menu
@@ -75,6 +78,15 @@ class Command(BaseCommand):
                 business_day_cutoff=time(4, 0),
             )
 
+        if not Location.objects.filter(organization=org, slug="commissary").exists():
+            tenancy_services.create_location(
+                brand=brand,
+                name="Demo Central Kitchen",
+                slug="commissary",
+                business_day_cutoff=time(4, 0),
+                is_commissary=True,
+            )
+
         for local, full_name, role, pin in DEMO_STAFF:
             email = f"{local}@{DEMO_DOMAIN}"
             user = User.objects.filter(email=email).first()
@@ -98,6 +110,9 @@ class Command(BaseCommand):
         seed_payments(location)
         seed_kitchen(location)
         seed_staff(location)
+        seed_intelligence(org, location)
+        seed_finance(org, location, actor=User.objects.filter(email=f"owner@{DEMO_DOMAIN}").first())
+        seed_assistant(location)
 
         codes = {
             kind: tenancy_services.issue_device_code(location=location, kind=kind, actor=None)

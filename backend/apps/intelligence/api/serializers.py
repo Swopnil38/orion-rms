@@ -2,6 +2,8 @@ from typing import Any
 
 from rest_framework import serializers
 
+from apps.core.api.base import MoneyField
+
 from .. import registry
 
 
@@ -60,3 +62,38 @@ class SnoozeSerializer(serializers.Serializer):
 class SummarySerializer(serializers.Serializer):
     open = serializers.IntegerField()
     critical = serializers.IntegerField()
+
+
+# --- AI-ATLAS forecast ---------------------------------------------------------------------------
+
+
+class EstimateSerializer(serializers.Serializer):
+    value = serializers.DecimalField(max_digits=12, decimal_places=2)
+    lower = serializers.DecimalField(max_digits=12, decimal_places=2)
+    upper = serializers.DecimalField(max_digits=12, decimal_places=2)
+
+
+class HourEstimateSerializer(EstimateSerializer):
+    hour = serializers.IntegerField()
+
+
+class ItemEstimateSerializer(EstimateSerializer):
+    item_id = serializers.UUIDField()
+    name = serializers.CharField()
+
+
+class SalesEstimateSerializer(serializers.Serializer):
+    value = MoneyField()
+    lower = MoneyField()
+    upper = MoneyField()
+
+
+class ForecastSerializer(serializers.Serializer):
+    day = serializers.DateField()
+    model_version = serializers.CharField()
+    generated_at = serializers.DateTimeField(allow_null=True)
+    covers = EstimateSerializer(allow_null=True)
+    sales = SalesEstimateSerializer(allow_null=True)  # null without reports.view
+    covers_by_hour = HourEstimateSerializer(many=True)
+    top_items = ItemEstimateSerializer(many=True)
+    inputs = serializers.JSONField()  # baseline days, holiday and weather adjustments

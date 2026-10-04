@@ -29,6 +29,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /**
+         * @description Email + password. Owners/GMs (``MFA_REQUIRED_ROLES``) and anyone enrolled then owe a
+         *     second factor: the session reaches only the MFA endpoints until it is given.
+         */
         post: operations["auth_login"];
         delete?: never;
         options?: never;
@@ -46,6 +50,60 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["auth_logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/enroll": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Start (or restart) setting up an authenticator app. Returns the secret and an otpauth://
+         *     URI for the QR code; nothing is active until it is confirmed with a code.
+         */
+        post: operations["auth_mfa_enroll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/enroll/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Confirm the authenticator with a code; returns single-use recovery codes (shown once). */
+        post: operations["auth_mfa_enroll_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Second step of a password sign-in: a TOTP code or one recovery code. */
+        post: operations["auth_mfa_verify"];
         delete?: never;
         options?: never;
         head?: never;
@@ -297,6 +355,78 @@ export interface paths {
         put?: never;
         /** @description J-03: a manager approves one action with their PIN; returns a single-use token (2 min). */
         post: operations["approvals_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/assistant/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description AI-ASSIST-01: the asking user's own conversations at this location. */
+        get: operations["assistant_conversations_list"];
+        put?: never;
+        /** @description AI-ASSIST-01: the asking user's own conversations at this location. */
+        post: operations["assistant_conversations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/assistant/conversations/{conversation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["assistant_conversations_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/assistant/conversations/{conversation_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ask a question; the assistant's reply comes back when the turn is complete. */
+        post: operations["assistant_messages_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/assistant/conversations/{conversation_id}/messages/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Same as ``messages`` but streams Server-Sent Events: ``tool_call`` as each lookup
+         *     finishes, then one ``reply`` with the same body as the JSON endpoint.
+         */
+        post: operations["assistant_messages_stream"];
         delete?: never;
         options?: never;
         head?: never;
@@ -782,6 +912,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["expenses_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["expenses_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/expenses/{expense_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["expenses_delete"];
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["expenses_update"];
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/floor": {
         parameters: {
             query?: never;
@@ -937,6 +1103,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/floor/suggest-table": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Ranked tables for a party seated now, with reasons (fit, section balance, bookings). */
+        get: operations["floor_suggest_table"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/floor/tables/{table_id}/clean": {
         parameters: {
             query?: never;
@@ -948,6 +1131,45 @@ export interface paths {
         put?: never;
         /** @description The busser taps the table: Needs cleaning → Available (J-01 step 8). */
         post: operations["floor_tables_mark_clean"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/floor/turn-times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Predicted table turn by party size and daypart, and what each prediction is based on. */
+        get: operations["floor_turn_times"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description AI-ATLAS: the stored demand forecast for a day (covers by hour, busiest items).
+         *
+         *     ``forecast.view`` rather than ``reports.view`` so the chef can plan prep from it; the sales
+         *     estimate is money and is only included for people who also hold ``reports.view``.
+         */
+        get: operations["forecast_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1018,6 +1240,75 @@ export interface paths {
         put?: never;
         /** @description GST-06: everything ORION holds about a guest, as JSON (audited). */
         post: operations["guests_export"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/house-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description POS lists active accounts to charge (names only); managers see balances and all accounts. */
+        get: operations["house_accounts_list"];
+        put?: never;
+        /** @description POS lists active accounts to charge (names only); managers see balances and all accounts. */
+        post: operations["house_accounts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/house-accounts/{account_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["house_accounts_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/house-accounts/{account_id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Record money received against an account's balance. */
+        post: operations["house_accounts_settle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/house-accounts/{account_id}/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["house_accounts_statement"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1411,6 +1702,143 @@ export interface paths {
         patch: operations["inventory_suppliers_update"];
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/inventory/transfer-destinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Other locations of this organization a transfer can go to (commissaries flagged). */
+        get: operations["inventory_transfer_destinations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Create a draft transfer from this location (the sender). */
+        post: operations["inventory_transfers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/transfers/{transfer_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["inventory_transfers_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["inventory_transfers_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/transfers/{transfer_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["inventory_transfers_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/transfers/{transfer_id}/receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The receiving location checks in what arrived; differences are kept as variance. */
+        post: operations["inventory_transfers_receive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/transfers/{transfer_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The sending location dispatches the transfer (stock leaves it now). */
+        post: operations["inventory_transfers_send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/transfers/incoming": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["inventory_transfers_incoming"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/transfers/outgoing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["inventory_transfers_outgoing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/inventory/waste": {
         parameters: {
             query?: never;
@@ -1460,6 +1888,57 @@ export interface paths {
         post?: never;
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
         delete: operations["inventory_zones_archive"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/kitchen/cook-times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Rolling median cook time per menu item (AI-NEXUS cook-time tracking). */
+        get: operations["kitchen_cook_times"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/kitchen/load": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Station load and tickets projected to miss their target (KDS-07, for KDS and expo). */
+        get: operations["kitchen_load"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/kitchen/pacing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description When to fire each open check's next course (KDS-07 course pacing), soonest first. */
+        get: operations["kitchen_pacing"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2056,6 +2535,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/reports/food-cost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description FIN-04: theoretical vs actual food cost % and variance by ingredient. */
+        get: operations["reports_food_cost"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/reports/payroll.csv": {
         parameters: {
             query?: never;
@@ -2065,6 +2561,23 @@ export interface paths {
         };
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
         get: operations["reports_payroll_csv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/reports/pnl": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["finance_pnl"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2169,6 +2682,23 @@ export interface paths {
         };
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
         get: operations["reservations_availability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/reservations/no-show-risk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description No-show risk (0–100 with reasons) for a business day's open bookings. */
+        get: operations["reservations_no_show_risk"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2750,6 +3280,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/users/{user_id}/mfa-reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Another owner resets a person's two-step sign-in (lost phone). Audited. */
+        post: operations["staff_mfa_reset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/waitlist": {
         parameters: {
             query?: never;
@@ -2785,6 +3332,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/waitlist/eta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Live ETA for each waiting party from predicted turns and upcoming bookings. */
+        get: operations["waitlist_eta"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications": {
         parameters: {
             query?: never;
@@ -2812,6 +3376,45 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["notifications_mark_read"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/org/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Today at every location where the user holds ``reports.view``. */
+        get: operations["org_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/org/pnl": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Roll-up across the locations where the user may see the P&L (``finance.view``).
+         *
+         *     ``organization`` is needed only when the user's locations span several organizations;
+         *     ``locations`` (comma-separated ids) narrows the comparison.
+         */
+        get: operations["org_pnl"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2900,6 +3503,9 @@ export interface components {
         ApproveRequest: {
             payload?: unknown;
         };
+        AskRequest: {
+            text: string;
+        };
         AuditEntry: {
             /** Format: uuid */
             id: string;
@@ -2952,6 +3558,13 @@ export interface components {
          * @enum {string}
          */
         BaseUnitEnum: "g" | "ml" | "each";
+        /**
+         * @description * `party_daypart` - party_daypart
+         *     * `party` - party
+         *     * `default` - default
+         * @enum {string}
+         */
+        BasisEnum: "party_daypart" | "party" | "default";
         Board: {
             station: components["schemas"]["Station"];
             /** Format: date-time */
@@ -3015,18 +3628,6 @@ export interface components {
             sort_order: number;
             color_index: number;
         };
-        /**
-         * @description * `produce` - Produce
-         *     * `protein` - Meat & fish
-         *     * `dairy` - Dairy
-         *     * `dry` - Dry goods
-         *     * `beverage` - Beverage
-         *     * `packaging` - Packaging
-         *     * `prep` - Prep item
-         *     * `other` - Other
-         * @enum {string}
-         */
-        CategoryEnum: "produce" | "protein" | "dairy" | "dry" | "beverage" | "packaging" | "prep" | "other";
         CategoryWriteRequest: {
             /** Format: uuid */
             menu_id: string;
@@ -3301,6 +3902,53 @@ export interface components {
         ConnectionToken: {
             secret: string;
         };
+        Conversation: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        ConversationCreateRequest: {
+            /** @default  */
+            title: string;
+        };
+        ConversationDetail: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+            messages: components["schemas"]["Message"][];
+            tool_calls: components["schemas"]["ToolCall"][];
+        };
+        ConversationPage: {
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["Conversation"][];
+        };
+        CookTime: {
+            /** Format: uuid */
+            item_id: string;
+            name: string;
+            median_seconds: number;
+            samples: number;
+            used_for_estimates: boolean;
+        };
+        CookTimes: {
+            history_days: number;
+            min_samples: number;
+            default_seconds: {
+                [key: string]: number;
+            };
+            items: components["schemas"]["CookTime"][];
+        };
         CostLine: {
             /** Format: uuid */
             ingredient_id: string;
@@ -3403,6 +4051,16 @@ export interface components {
             last_week: components["schemas"]["Snapshot"];
             top_items: components["schemas"]["TopItem"][];
             eighty_sixed: string[];
+        };
+        Daypart: {
+            name: string;
+            start: string;
+            end: string;
+        };
+        DaypartRequest: {
+            name: string;
+            start: string;
+            end: string;
         };
         DecisionRequest: {
             approve: boolean;
@@ -3664,6 +4322,63 @@ export interface components {
                 currency: string;
             };
         };
+        Estimate: {
+            /** Format: decimal */
+            value: string;
+            /** Format: decimal */
+            lower: string;
+            /** Format: decimal */
+            upper: string;
+        };
+        Expense: {
+            /** Format: uuid */
+            id: string;
+            category: string;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            /** Format: date */
+            period_start: string;
+            /** Format: date */
+            period_end: string;
+            note: string;
+            readonly created_by_name: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        /**
+         * @description * `rent` - Rent
+         *     * `utilities` - Utilities
+         *     * `marketing` - Marketing
+         *     * `repairs` - Repairs and maintenance
+         *     * `supplies` - Supplies
+         *     * `other` - Other
+         * @enum {string}
+         */
+        ExpenseCategoryEnum: "rent" | "utilities" | "marketing" | "repairs" | "supplies" | "other";
+        ExpenseLine: {
+            category: string;
+            label: string;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+        };
+        ExpenseWriteRequest: {
+            category: components["schemas"]["ExpenseCategoryEnum"];
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            /** @description A calendar month (YYYY-MM); or give period_start and period_end. */
+            month?: string;
+            /** Format: date */
+            period_start?: string | null;
+            /** Format: date */
+            period_end?: string | null;
+            note?: string;
+        };
         Floor: {
             plans: components["schemas"]["FloorPlan"][];
             sections: components["schemas"]["Section"][];
@@ -3680,6 +4395,80 @@ export interface components {
             name: string;
             /** @default 0 */
             sort_order: number;
+        };
+        FoodCost: {
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            net_sales: {
+                amount: number;
+                currency: string;
+            };
+            theoretical_cost: {
+                amount: number;
+                currency: string;
+            };
+            actual_cost: {
+                amount: number;
+                currency: string;
+            };
+            variance_cost: {
+                amount: number;
+                currency: string;
+            };
+            theoretical_percent_bp: number | null;
+            actual_percent_bp: number | null;
+            variance_percent_bp: number | null;
+            lines: components["schemas"]["FoodCostLine"][];
+        };
+        FoodCostLine: {
+            /** Format: uuid */
+            ingredient_id: string;
+            ingredient_name: string;
+            base_unit: string;
+            /** Format: decimal */
+            theoretical_quantity: string;
+            /** Format: decimal */
+            actual_quantity: string;
+            /** Format: decimal */
+            variance_quantity: string;
+            /** Format: decimal */
+            waste_quantity: string;
+            /** Format: decimal */
+            count_adjustment_quantity: string;
+            theoretical_cost: {
+                amount: number;
+                currency: string;
+            };
+            actual_cost: {
+                amount: number;
+                currency: string;
+            };
+            variance_cost: {
+                amount: number;
+                currency: string;
+            };
+            waste_cost: {
+                amount: number;
+                currency: string;
+            };
+            count_adjustment_cost: {
+                amount: number;
+                currency: string;
+            };
+        };
+        Forecast: {
+            /** Format: date */
+            day: string;
+            model_version: string;
+            /** Format: date-time */
+            generated_at: string | null;
+            covers: components["schemas"]["Estimate"] | null;
+            sales: components["schemas"]["SalesEstimate"] | null;
+            covers_by_hour: components["schemas"]["HourEstimate"][];
+            top_items: components["schemas"]["ItemEstimate"][];
+            inputs: unknown;
         };
         Guest: {
             /** Format: uuid */
@@ -3743,11 +4532,120 @@ export interface components {
             tags?: string[];
             marketing_consent?: boolean;
         };
+        HourEstimate: {
+            /** Format: decimal */
+            value: string;
+            /** Format: decimal */
+            lower: string;
+            /** Format: decimal */
+            upper: string;
+            hour: number;
+        };
+        /**
+         * @description Everyone who can take payments sees names (to pick one); balances, limits and contact
+         *     details are null unless the viewer may manage house accounts.
+         */
+        HouseAccount: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            is_active: boolean;
+            readonly contact_name: string | null;
+            readonly email: string | null;
+            readonly phone: string | null;
+            readonly notes: string | null;
+            readonly credit_limit: {
+                amount: number;
+                currency: string;
+            } | null;
+            readonly balance: {
+                amount: number;
+                currency: string;
+            } | null;
+            readonly available_credit: {
+                amount: number;
+                currency: string;
+            } | null;
+        };
+        HouseAccountWriteRequest: {
+            name: string;
+            contact_name?: string;
+            email?: string;
+            phone?: string;
+            credit_limit: {
+                amount: number;
+                currency: string;
+            };
+            is_active?: boolean;
+            notes?: string;
+        };
+        HouseEntry: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            /** Format: date */
+            business_day: string;
+            /** Format: uuid */
+            location_id: string;
+            location_name: string;
+            /** Format: uuid */
+            payment_id: string | null;
+            readonly check_number: number | null;
+            method: string;
+            reference: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        HouseSettlementCreateRequest: {
+            /**
+             * Format: uuid
+             * @description Client-generated id (safe retries).
+             */
+            id?: string;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            method: components["schemas"]["MethodEnum"];
+            reference?: string;
+        };
+        HouseStatement: {
+            account: components["schemas"]["HouseAccount"];
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            opening_balance: {
+                amount: number;
+                currency: string;
+            };
+            charges: {
+                amount: number;
+                currency: string;
+            };
+            refunds: {
+                amount: number;
+                currency: string;
+            };
+            payments: {
+                amount: number;
+                currency: string;
+            };
+            closing_balance: {
+                amount: number;
+                currency: string;
+            };
+            entries: components["schemas"]["HouseEntry"][];
+        };
         Ingredient: {
             /** Format: uuid */
             id: string;
             name: string;
-            category: components["schemas"]["CategoryEnum"];
+            category: components["schemas"]["IngredientCategoryEnum"];
             base_unit: components["schemas"]["BaseUnitEnum"];
             allergens: string[];
             is_prep: boolean;
@@ -3758,11 +4656,23 @@ export interface components {
             stock: components["schemas"]["IngredientStock"] | null;
             below_reorder: boolean;
         };
+        /**
+         * @description * `produce` - Produce
+         *     * `protein` - Meat & fish
+         *     * `dairy` - Dairy
+         *     * `dry` - Dry goods
+         *     * `beverage` - Beverage
+         *     * `packaging` - Packaging
+         *     * `prep` - Prep item
+         *     * `other` - Other
+         * @enum {string}
+         */
+        IngredientCategoryEnum: "produce" | "protein" | "dairy" | "dry" | "beverage" | "packaging" | "prep" | "other";
         IngredientDetail: {
             /** Format: uuid */
             id: string;
             name: string;
-            category: components["schemas"]["CategoryEnum"];
+            category: components["schemas"]["IngredientCategoryEnum"];
             base_unit: components["schemas"]["BaseUnitEnum"];
             allergens: string[];
             is_prep: boolean;
@@ -3791,7 +4701,7 @@ export interface components {
         };
         IngredientWriteRequest: {
             name: string;
-            category?: components["schemas"]["CategoryEnum"];
+            category?: components["schemas"]["IngredientCategoryEnum"];
             base_unit: components["schemas"]["BaseUnitEnum"];
             allergens?: string[];
             is_prep?: boolean;
@@ -3830,6 +4740,17 @@ export interface components {
             is_active: boolean;
             is_86d: boolean;
             modifier_group_ids: string[];
+        };
+        ItemEstimate: {
+            /** Format: decimal */
+            value: string;
+            /** Format: decimal */
+            lower: string;
+            /** Format: decimal */
+            upper: string;
+            /** Format: uuid */
+            item_id: string;
+            name: string;
         };
         ItemInRequest: {
             /**
@@ -3879,6 +4800,12 @@ export interface components {
             /** @default false */
             send: boolean;
         };
+        KitchenLoad: {
+            /** Format: date-time */
+            server_time: string;
+            model_version: string;
+            stations: components["schemas"]["StationLoad"][];
+        };
         LaborSettings: {
             /** Format: decimal */
             weekly_overtime_hours: string;
@@ -3897,6 +4824,7 @@ export interface components {
             tip_pool_role_points: {
                 [key: string]: number;
             };
+            labor_standards: components["schemas"]["LaborStandards"];
         };
         LaborSettingsRequest: {
             /** Format: decimal */
@@ -3916,10 +4844,47 @@ export interface components {
             tip_pool_role_points: {
                 [key: string]: number;
             };
+            labor_standards: components["schemas"]["LaborStandardsRequest"];
+        };
+        /** @description STF-07: what one person covers per hour, by role, and the dayparts to staff. */
+        LaborStandards: {
+            dayparts: components["schemas"]["Daypart"][];
+            roles: {
+                [key: string]: components["schemas"]["RoleStandard"];
+            };
+        };
+        /** @description STF-07: what one person covers per hour, by role, and the dayparts to staff. */
+        LaborStandardsRequest: {
+            dayparts: components["schemas"]["DaypartRequest"][];
+            roles: {
+                [key: string]: components["schemas"]["RoleStandardRequest"];
+            };
+        };
+        LateTicket: {
+            /** Format: uuid */
+            ticket_id: string;
+            /** Format: uuid */
+            check_id: string;
+            check_number: number;
+            table_label: string;
+            /** Format: date-time */
+            fired_at: string;
+            /** Format: date-time */
+            estimated_done_at: string;
+            /** Format: date-time */
+            target_at: string;
+            minutes_over: number;
         };
         LayoutWriteRequest: {
             tables: components["schemas"]["TableRequest"][];
         };
+        /**
+         * @description * `low` - low
+         *     * `medium` - medium
+         *     * `high` - high
+         * @enum {string}
+         */
+        LevelEnum: "low" | "medium" | "high";
         Location: {
             /** Format: uuid */
             id: string;
@@ -3937,11 +4902,40 @@ export interface components {
             /** Format: time */
             business_day_cutoff: string;
             prices_include_tax: boolean;
+            is_commissary: boolean;
         };
         LocationAccess: {
             location: components["schemas"]["Location"];
             roles: string[];
             permissions: string[];
+        };
+        LocationOverview: {
+            /** Format: uuid */
+            location_id: string;
+            location_name: string;
+            /** Format: uuid */
+            organization_id: string;
+            organization_name: string;
+            currency: string;
+            /** Format: date */
+            business_day: string;
+            readonly net_sales: {
+                amount: number;
+                currency: string;
+            };
+            readonly open_sales: {
+                amount: number;
+                currency: string;
+            };
+            readonly labor_cost: {
+                amount: number;
+                currency: string;
+            };
+            checks: number;
+            covers: number;
+            open_checks: number;
+            labor_percent_bp: number | null;
+            open_alerts: number | null;
         };
         LoginRequest: {
             /** Format: email */
@@ -3995,6 +4989,45 @@ export interface components {
         MergeRequest: {
             /** Format: uuid */
             other_check_id: string;
+        };
+        Message: {
+            /** Format: uuid */
+            id: string;
+            role: string;
+            text: string;
+            stop_reason: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        /**
+         * @description * `cash` - Cash
+         *     * `check` - Check
+         *     * `card` - Card
+         *     * `bank_transfer` - Bank transfer
+         *     * `other` - Other
+         * @enum {string}
+         */
+        MethodEnum: "cash" | "check" | "card" | "bank_transfer" | "other";
+        MfaCodeRequest: {
+            code?: string;
+            recovery_code?: string;
+        };
+        MfaConfirmRequest: {
+            code: string;
+        };
+        MfaConfirmed: {
+            recovery_codes: string[];
+            session: components["schemas"]["Session"];
+        };
+        MfaEnrollment: {
+            secret: string;
+            otpauth_uri: string;
+        };
+        MfaState: {
+            pending: (components["schemas"]["PendingEnum"] | components["schemas"]["NullEnum"]) | null;
+            enrolled: boolean;
+            is_required: boolean;
+            recovery_codes_remaining: number;
         };
         /**
          * @description * `table` - Table service
@@ -4079,6 +5112,17 @@ export interface components {
          * @enum {string}
          */
         MovementKindEnum: "receive" | "sale" | "sale_reversal" | "waste" | "transfer_in" | "transfer_out" | "count" | "prep_produced" | "prep_used";
+        NoShowRisk: {
+            /** Format: uuid */
+            reservation_id: string;
+            party_size: number;
+            /** Format: date-time */
+            starts_at: string;
+            status: string;
+            score: number;
+            level: components["schemas"]["LevelEnum"];
+            reasons: components["schemas"]["RiskFactor"][];
+        };
         Notification: {
             /** Format: uuid */
             id: string;
@@ -4097,6 +5141,8 @@ export interface components {
             unread: number;
             results: components["schemas"]["Notification"][];
         };
+        /** @enum {unknown} */
+        NullEnum: null;
         OrderItem: {
             /** Format: uuid */
             id: string;
@@ -4162,6 +5208,12 @@ export interface components {
             discount_limit_without_approval_bp: number;
             tip_presets_bp: number[];
         };
+        OrgPnL: {
+            /** Format: uuid */
+            organization_id: string;
+            total: components["schemas"]["PnL"];
+            locations: components["schemas"]["PnL"][];
+        };
         PO: {
             /** Format: uuid */
             id: string;
@@ -4218,6 +5270,29 @@ export interface components {
             notes?: string;
             lines: components["schemas"]["POLineWriteRequest"][];
         };
+        Pacing: {
+            /** Format: date-time */
+            server_time: string;
+            model_version: string;
+            suggestions: components["schemas"]["PacingSuggestion"][];
+        };
+        PacingSuggestion: {
+            /** Format: uuid */
+            check_id: string;
+            check_number: number;
+            table_label: string;
+            course: string;
+            after_course: string;
+            /** Format: date-time */
+            current_ready_at: string;
+            eat_seconds: number;
+            next_cook_seconds: number;
+            /** Format: date-time */
+            fire_at: string;
+            due: boolean;
+            items: number;
+            explanation: string;
+        };
         PasswordResetConfirmRequest: {
             uid: string;
             token: string;
@@ -4241,6 +5316,20 @@ export interface components {
             guest_id?: string | null;
             notes?: string;
         };
+        PatchedExpenseWriteRequest: {
+            category?: components["schemas"]["ExpenseCategoryEnum"];
+            amount?: {
+                amount: number;
+                currency: string;
+            };
+            /** @description A calendar month (YYYY-MM); or give period_start and period_end. */
+            month?: string;
+            /** Format: date */
+            period_start?: string | null;
+            /** Format: date */
+            period_end?: string | null;
+            note?: string;
+        };
         PatchedGuestWriteRequest: {
             first_name?: string;
             last_name?: string;
@@ -4251,9 +5340,21 @@ export interface components {
             tags?: string[];
             marketing_consent?: boolean;
         };
+        PatchedHouseAccountWriteRequest: {
+            name?: string;
+            contact_name?: string;
+            email?: string;
+            phone?: string;
+            credit_limit?: {
+                amount: number;
+                currency: string;
+            };
+            is_active?: boolean;
+            notes?: string;
+        };
         PatchedIngredientWriteRequest: {
             name?: string;
-            category?: components["schemas"]["CategoryEnum"];
+            category?: components["schemas"]["IngredientCategoryEnum"];
             base_unit?: components["schemas"]["BaseUnitEnum"];
             allergens?: string[];
             is_prep?: boolean;
@@ -4340,6 +5441,10 @@ export interface components {
             role?: string;
             reason?: string;
         };
+        PatchedTransferUpdateRequest: {
+            notes?: string;
+            lines?: components["schemas"]["TransferLineWriteRequest"][];
+        };
         Payment: {
             /** Format: uuid */
             id: string;
@@ -4376,6 +5481,8 @@ export interface components {
             failure_code: string;
             failure_message: string;
             seat: number | null;
+            /** Format: uuid */
+            house_account_id: string | null;
             /** Format: date-time */
             created_at: string;
             /** Format: date-time */
@@ -4410,7 +5517,17 @@ export interface components {
             };
             /** Format: uuid */
             drawer_id?: string | null;
+            /** Format: uuid */
+            house_account_id?: string | null;
+            /** @description House account: a manager's approval when the user cannot charge accounts. */
+            approval_token?: string;
         };
+        /**
+         * @description * `verify` - verify
+         *     * `enroll` - enroll
+         * @enum {string}
+         */
+        PendingEnum: "verify" | "enroll";
         PinLoginRequest: {
             pin: string;
         };
@@ -4421,6 +5538,50 @@ export interface components {
                 amount: number;
                 currency: string;
             };
+        };
+        PnL: {
+            /** Format: uuid */
+            location_id: string | null;
+            name: string;
+            currency: string;
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            revenue: {
+                amount: number;
+                currency: string;
+            };
+            cogs: {
+                amount: number;
+                currency: string;
+            };
+            gross_profit: {
+                amount: number;
+                currency: string;
+            };
+            labor: {
+                amount: number;
+                currency: string;
+            };
+            prime_cost: {
+                amount: number;
+                currency: string;
+            };
+            expenses: components["schemas"]["ExpenseLine"][];
+            operating_expenses: {
+                amount: number;
+                currency: string;
+            };
+            net_operating_income: {
+                amount: number;
+                currency: string;
+            };
+            cogs_percent_bp: number | null;
+            labor_percent_bp: number | null;
+            prime_cost_percent_bp: number | null;
+            operating_expenses_percent_bp: number | null;
+            net_operating_income_percent_bp: number | null;
         };
         PrepBatch: {
             /** Format: uuid */
@@ -4670,6 +5831,13 @@ export interface components {
             /** Format: uuid */
             drawer_id?: string | null;
         };
+        Reply: {
+            /** Format: uuid */
+            conversation_id: string;
+            message: components["schemas"]["Message"];
+            tool_calls: components["schemas"]["ToolCall"][];
+            usage: components["schemas"]["Usage"];
+        };
         Reservation: {
             /** Format: uuid */
             id: string;
@@ -4753,6 +5921,21 @@ export interface components {
             tags?: string[];
             table_ids?: string[];
         };
+        RiskFactor: {
+            factor: string;
+            points: number;
+            detail: string;
+        };
+        RoleStandard: {
+            covers_per_hour: number;
+            min_staff: number;
+            certification?: string;
+        };
+        RoleStandardRequest: {
+            covers_per_hour: number;
+            min_staff: number;
+            certification?: string;
+        };
         /**
          * @description * `grill` - grill
          *     * `fry` - fry
@@ -4763,6 +5946,20 @@ export interface components {
          * @enum {string}
          */
         RoutesEnum: "grill" | "fry" | "saute" | "cold" | "pastry" | "bar";
+        SalesEstimate: {
+            value: {
+                amount: number;
+                currency: string;
+            };
+            lower: {
+                amount: number;
+                currency: string;
+            };
+            upper: {
+                amount: number;
+                currency: string;
+            };
+        };
         SalesRow: {
             key: string;
             label: string;
@@ -4851,6 +6048,7 @@ export interface components {
             user: components["schemas"]["User"];
             session_kind: components["schemas"]["SessionKindEnum"];
             device: components["schemas"]["CurrentDevice"] | null;
+            mfa: components["schemas"]["MfaState"];
             locations: components["schemas"]["LocationAccess"][];
         };
         /**
@@ -4981,6 +6179,16 @@ export interface components {
          * @enum {string}
          */
         StationEnum: "grill" | "fry" | "saute" | "cold" | "pastry" | "bar" | "none";
+        StationLoad: {
+            /** Format: uuid */
+            station_id: string;
+            name: string;
+            target_minutes: number;
+            open_tickets: number;
+            pending_items: number;
+            estimated_minutes: number;
+            late_tickets: components["schemas"]["LateTicket"][];
+        };
         StationRequest: {
             name: string;
             routes?: components["schemas"]["RoutesEnum"][];
@@ -5010,6 +6218,12 @@ export interface components {
             par_level?: string;
             /** Format: decimal */
             reorder_point?: string;
+        };
+        Suggestions: {
+            party_size: number;
+            predicted_turn: components["schemas"]["Turn"];
+            tables: components["schemas"]["TableSuggestion"][];
+            message: string;
         };
         Summary: {
             open: number;
@@ -5097,6 +6311,20 @@ export interface components {
             seating: components["schemas"]["Seating"] | null;
             upcoming: components["schemas"]["Upcoming"] | null;
         };
+        TableSuggestion: {
+            /** Format: uuid */
+            table_id: string;
+            name: string;
+            /** Format: uuid */
+            section_id: string | null;
+            section_name: string;
+            seats_min: number;
+            seats_max: number;
+            score: number;
+            /** Format: date-time */
+            free_until: string | null;
+            reasons: string[];
+        };
         TaxCategory: {
             /** Format: uuid */
             id: string;
@@ -5134,9 +6362,10 @@ export interface components {
         /**
          * @description * `card` - card
          *     * `cash` - cash
+         *     * `house` - house
          * @enum {string}
          */
-        TenderEnum: "card" | "cash";
+        TenderEnum: "card" | "cash" | "house";
         TenderRow: {
             tender: string;
             count: number;
@@ -5297,6 +6526,18 @@ export interface components {
                 currency: string;
             };
         };
+        ToolCall: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            message_id: string;
+            name: string;
+            input: unknown;
+            error: string;
+            duration_ms: number;
+            /** Format: date-time */
+            created_at: string;
+        };
         TopItem: {
             name: string;
             quantity: number;
@@ -5345,10 +6586,101 @@ export interface components {
                 currency: string;
             };
         };
+        Transfer: {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            status: components["schemas"]["TransferStatusEnum"];
+            from_location: components["schemas"]["TransferLocation"];
+            to_location: components["schemas"]["TransferLocation"];
+            notes: string;
+            receive_notes: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            sent_at: string | null;
+            /** Format: date-time */
+            received_at: string | null;
+            /** Format: date-time */
+            cancelled_at: string | null;
+            lines: components["schemas"]["TransferLine"][];
+        };
+        TransferLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ingredient_id: string;
+            ingredient_name: string;
+            base_unit: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            unit_cost: string;
+            value: {
+                amount: number;
+                currency: string;
+            };
+            /** Format: decimal */
+            received_quantity: string | null;
+            /** Format: decimal */
+            variance: string;
+            variance_value: {
+                amount: number;
+                currency: string;
+            };
+        };
+        TransferLineWriteRequest: {
+            /** Format: uuid */
+            ingredient_id: string;
+            /** Format: decimal */
+            quantity: string;
+        };
+        TransferLocation: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            is_commissary: boolean;
+        };
+        TransferReceiveLineRequest: {
+            /** Format: uuid */
+            line_id: string;
+            /** Format: decimal */
+            received_quantity: string;
+        };
+        TransferReceiveRequest: {
+            notes?: string;
+            lines: components["schemas"]["TransferReceiveLineRequest"][];
+        };
         TransferRequest: {
             /** Format: uuid */
             target_check_id: string;
             item_ids: string[];
+        };
+        /**
+         * @description * `draft` - Draft
+         *     * `sent` - Sent
+         *     * `received` - Received
+         *     * `cancelled` - Cancelled
+         * @enum {string}
+         */
+        TransferStatusEnum: "draft" | "sent" | "received" | "cancelled";
+        TransferWriteRequest: {
+            /** Format: uuid */
+            to_location_id: string;
+            notes?: string;
+            lines: components["schemas"]["TransferLineWriteRequest"][];
+        };
+        Turn: {
+            minutes: number;
+            samples: number;
+            basis: components["schemas"]["BasisEnum"];
+        };
+        TurnRow: {
+            party: string;
+            daypart: string;
+            minutes: number;
+            samples: number;
+            basis: string;
         };
         Upcoming: {
             /** Format: uuid */
@@ -5357,6 +6689,10 @@ export interface components {
             starts_at: string;
             party_size: number;
             guest_name: string;
+        };
+        Usage: {
+            tokens_in: number;
+            tokens_out: number;
         };
         User: {
             /** Format: uuid */
@@ -5416,6 +6752,22 @@ export interface components {
             };
             /** Format: date */
             effective_from: string;
+        };
+        WaitEta: {
+            /** Format: uuid */
+            entry_id: string;
+            party_size: number;
+            position: number;
+            status: string;
+            quoted_minutes: number;
+            waited_minutes: number;
+            eta_minutes: number | null;
+            /** Format: date-time */
+            eta_at: string | null;
+            /** Format: uuid */
+            table_id: string | null;
+            table_name: string;
+            explanation: string;
         };
         /**
          * @description * `notify` - notify
@@ -5599,6 +6951,75 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    auth_mfa_enroll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaEnrollment"];
+                };
+            };
+        };
+    };
+    auth_mfa_enroll_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaConfirmRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MfaConfirmRequest"];
+                "multipart/form-data": components["schemas"]["MfaConfirmRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaConfirmed"];
+                };
+            };
+        };
+    };
+    auth_mfa_verify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MfaCodeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MfaCodeRequest"];
+                "multipart/form-data": components["schemas"]["MfaCodeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
             };
         };
     };
@@ -5968,6 +7389,135 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Approval"];
+                };
+            };
+        };
+    };
+    assistant_conversations_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationPage"];
+                };
+            };
+        };
+    };
+    assistant_conversations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ConversationCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConversationCreateRequest"];
+                "multipart/form-data": components["schemas"]["ConversationCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Conversation"];
+                };
+            };
+        };
+    };
+    assistant_conversations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetail"];
+                };
+            };
+        };
+    };
+    assistant_messages_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AskRequest"];
+                "multipart/form-data": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reply"];
+                };
+            };
+        };
+    };
+    assistant_messages_stream: {
+        parameters: {
+            query?: {
+                format?: "event-stream" | "json";
+            };
+            header?: never;
+            path: {
+                conversation_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AskRequest"];
+                "multipart/form-data": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            /** @description SSE: `tool_call` events, then a final `reply` event. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
                 };
             };
         };
@@ -6857,6 +8407,108 @@ export interface operations {
             };
         };
     };
+    expenses_list: {
+        parameters: {
+            query?: {
+                /** @description Last business day */
+                end?: string;
+                /** @description First business day */
+                start?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Expense"][];
+                };
+            };
+        };
+    };
+    expenses_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpenseWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExpenseWriteRequest"];
+                "multipart/form-data": components["schemas"]["ExpenseWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Expense"];
+                };
+            };
+        };
+    };
+    expenses_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    expenses_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedExpenseWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedExpenseWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedExpenseWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Expense"];
+                };
+            };
+        };
+    };
     floor_retrieve: {
         parameters: {
             query?: never;
@@ -7135,6 +8787,29 @@ export interface operations {
             };
         };
     };
+    floor_suggest_table: {
+        parameters: {
+            query: {
+                party_size: number;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Suggestions"];
+                };
+            };
+        };
+    };
     floor_tables_mark_clean: {
         parameters: {
             query?: never;
@@ -7153,6 +8828,51 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Floor"];
+                };
+            };
+        };
+    };
+    floor_turn_times: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TurnRow"][];
+                };
+            };
+        };
+    };
+    forecast_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Business day */
+                day?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Forecast"];
                 };
             };
         };
@@ -7302,6 +9022,135 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GuestExport"];
+                };
+            };
+        };
+    };
+    house_accounts_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseAccount"][];
+                };
+            };
+        };
+    };
+    house_accounts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HouseAccountWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["HouseAccountWriteRequest"];
+                "multipart/form-data": components["schemas"]["HouseAccountWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseAccount"];
+                };
+            };
+        };
+    };
+    house_accounts_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedHouseAccountWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedHouseAccountWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedHouseAccountWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseAccount"];
+                };
+            };
+        };
+    };
+    house_accounts_settle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HouseSettlementCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["HouseSettlementCreateRequest"];
+                "multipart/form-data": components["schemas"]["HouseSettlementCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseEntry"];
+                };
+            };
+        };
+    };
+    house_accounts_statement: {
+        parameters: {
+            query?: {
+                end?: string;
+                start?: string;
+            };
+            header?: never;
+            path: {
+                account_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseStatement"];
                 };
             };
         };
@@ -8162,6 +10011,222 @@ export interface operations {
             };
         };
     };
+    inventory_transfer_destinations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferLocation"][];
+                };
+            };
+        };
+    };
+    inventory_transfers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TransferWriteRequest"];
+                "multipart/form-data": components["schemas"]["TransferWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transfer"];
+                };
+            };
+        };
+    };
+    inventory_transfers_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                transfer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transfer"];
+                };
+            };
+        };
+    };
+    inventory_transfers_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                transfer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTransferUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTransferUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedTransferUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transfer"];
+                };
+            };
+        };
+    };
+    inventory_transfers_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                transfer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transfer"];
+                };
+            };
+        };
+    };
+    inventory_transfers_receive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                transfer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferReceiveRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TransferReceiveRequest"];
+                "multipart/form-data": components["schemas"]["TransferReceiveRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transfer"];
+                };
+            };
+        };
+    };
+    inventory_transfers_send: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                transfer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transfer"];
+                };
+            };
+        };
+    };
+    inventory_transfers_incoming: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transfer"][];
+                };
+            };
+        };
+    };
+    inventory_transfers_outgoing: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transfer"][];
+                };
+            };
+        };
+    };
     inventory_waste_list: {
         parameters: {
             query?: never;
@@ -8304,6 +10369,71 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    kitchen_cook_times: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CookTimes"];
+                };
+            };
+        };
+    };
+    kitchen_load: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenLoad"];
+                };
+            };
+        };
+    };
+    kitchen_pacing: {
+        parameters: {
+            query?: {
+                check_id?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pacing"];
+                };
             };
         };
     };
@@ -9444,6 +11574,34 @@ export interface operations {
             };
         };
     };
+    reports_food_cost: {
+        parameters: {
+            query?: {
+                /** @description Last business day */
+                end?: string;
+                export?: "csv";
+                /** @description First business day */
+                start?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodCost"];
+                    "text/csv": string;
+                };
+            };
+        };
+    };
     reports_payroll_csv: {
         parameters: {
             query?: {
@@ -9464,6 +11622,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    finance_pnl: {
+        parameters: {
+            query?: {
+                /** @description Last business day */
+                end?: string;
+                export?: "csv";
+                /** @description First business day */
+                start?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PnL"];
                     "text/csv": string;
                 };
             };
@@ -9670,6 +11856,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Availability"];
+                };
+            };
+        };
+    };
+    reservations_no_show_risk: {
+        parameters: {
+            query?: {
+                day?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoShowRisk"][];
                 };
             };
         };
@@ -10789,6 +12998,27 @@ export interface operations {
             };
         };
     };
+    staff_mfa_reset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     waitlist_list: {
         parameters: {
             query?: never;
@@ -10865,6 +13095,27 @@ export interface operations {
             };
         };
     };
+    waitlist_eta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitEta"][];
+                };
+            };
+        };
+    };
     notifications_list: {
         parameters: {
             query?: {
@@ -10907,6 +13158,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MarkReadResult"];
+                };
+            };
+        };
+    };
+    org_overview: {
+        parameters: {
+            query?: {
+                organization?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationOverview"][];
+                };
+            };
+        };
+    };
+    org_pnl: {
+        parameters: {
+            query?: {
+                /** @description Last business day */
+                end?: string;
+                /** @description Comma-separated */
+                locations?: string;
+                organization?: string;
+                /** @description First business day */
+                start?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrgPnL"];
                 };
             };
         };
