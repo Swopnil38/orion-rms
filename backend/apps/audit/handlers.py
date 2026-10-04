@@ -1,6 +1,6 @@
 """Writes audit entries for sensitive actions published as events by lower-layer apps."""
 
-from apps.accounts.events import PinChanged, RoleGranted
+from apps.accounts.events import MfaEnrolled, MfaReset, PinChanged, RoleGranted
 from apps.core.events import subscribe
 from apps.tenancy.events import DeviceRegistered, DeviceRevoked
 
@@ -53,6 +53,29 @@ def on_pin_changed(event: PinChanged) -> None:
         organization_id=event.organization_id,
         actor_id=event.actor_id,
         action="permission.pin_changed",
+        object_type="user",
+        object_id=str(event.user_id),
+    )
+
+
+@subscribe(MfaEnrolled)
+def on_mfa_enrolled(event: MfaEnrolled) -> None:
+    services.record(
+        organization_id=event.organization_id,
+        actor_id=event.user_id,
+        action="auth.mfa_enrolled",
+        object_type="user",
+        object_id=str(event.user_id),
+    )
+
+
+@subscribe(MfaReset)
+def on_mfa_reset(event: MfaReset) -> None:
+    services.record(
+        organization_id=event.organization_id,
+        location_id=event.location_id,
+        actor_id=event.actor_id,
+        action="auth.mfa_reset",
         object_type="user",
         object_id=str(event.user_id),
     )

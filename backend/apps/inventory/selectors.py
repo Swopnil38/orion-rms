@@ -9,11 +9,12 @@ from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
-from django.db.models import DecimalField, ExpressionWrapper, F, Prefetch, QuerySet, Sum
+from django.db.models import DecimalField, ExpressionWrapper, F, Prefetch, Q, QuerySet, Sum
 
 from apps.core.lookups import get_or_404
 from apps.core.money import round_half_up
 from apps.menu import selectors as menu_selectors
+from apps.tenancy import selectors as tenancy_selectors
 
 from .models import (
     Ingredient,
@@ -30,6 +31,8 @@ from .models import (
     StockMovement,
     StorageZone,
     Supplier,
+    Transfer,
+    TransferLine,
     WasteEntry,
 )
 
@@ -535,4 +538,60 @@ def ledger_totals(location: Any, kinds: Iterable[str], since: Any, until: Any) -
             value=r["value"] or ZERO,
         )
         for r in rows
+    ]
+
+
+# --- Transfers (INV-07) --------------------------------------------------------------------------
+
+
+def _transfers(org_id: Any) -> QuerySet[Transfer]:
+    return (
+        Transfer.objects.filter(organization_id=org_id)
+        .select_related("from_location", "to_location")
+        .prefetch_related(
+            Prefetch(
+                "lines",
+                queryset=TransferLine.objects.select_related("ingredient").order_by(
+                    "ingredient__name"
+                ),
+            )
+        )
+    )
+
+
+def outgoing_transfers(location: Any, *, status: str | None = None) -> QuerySet[Transfer]:
+    qs = _transfers(location.organization_id).filter(from_location=location)
+    if status:
+        qs = qs.filter(status=status)
+    return qs.order_by("-created_at")
+
+
+def incoming_transfers(location: Any, *, status: str | None = None) -> QuerySet[Transfer]:
+    """What other locations sent (drafts are the sender's business and stay hidden)."""
+    qs = _transfers(location.organization_id).filter(to_location=location).exclude(status="draft")
+    if status:
+        qs = qs.filter(status=status)
+    return qs.order_by("-created_at")
+
+
+def get_transfer(location: Any, transfer_id: UUID | str, *, side: str | None = None) -> Transfer:
+    """A transfer this location sends (``side="from"``), receives (``"to"``) or either."""
+    if side == "from":
+        qs = outgoing_transfers(location)
+    elif side == "to":
+        qs = incoming_transfers(location)
+    else:
+        qs = _transfers(location.organization_id).filter(
+            Q(from_location=location) | (Q(to_location=location) & ~Q(status="draft"))
+        )
+    return get_or_404(qs, transfer_id)
+
+
+def transfer_destinations(location: Any) -> list[Any]:
+    return [
+        loc
+        for loc in tenancy_selectors.locations_for_scopes(
+            org_ids=[location.organization_id], location_ids=[]
+        )
+        if loc.id != location.id
     ]

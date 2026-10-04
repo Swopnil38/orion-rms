@@ -50,6 +50,7 @@ def create_location(
     currency: str | None = None,
     business_day_cutoff: time | None = None,
     prices_include_tax: bool = False,
+    is_commissary: bool = False,
     actor: Any = None,
 ) -> Location:
     return Location.objects.create(
@@ -61,6 +62,7 @@ def create_location(
         currency=currency or settings.ORION_DEFAULT_CURRENCY,
         business_day_cutoff=business_day_cutoff or time(4, 0),
         prices_include_tax=prices_include_tax,
+        is_commissary=is_commissary,
         created_by=actor,
     )
 

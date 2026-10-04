@@ -34,11 +34,46 @@ class LocationAccessSerializer(serializers.Serializer):
     permissions = serializers.ListField(child=serializers.CharField())
 
 
+class MfaStateSerializer(serializers.Serializer):
+    pending = serializers.ChoiceField(choices=["verify", "enroll"], allow_null=True)
+    enrolled = serializers.BooleanField()
+    is_required = serializers.BooleanField()
+    recovery_codes_remaining = serializers.IntegerField()
+
+
 class SessionSerializer(serializers.Serializer):
     user = UserSerializer()
     session_kind = serializers.ChoiceField(choices=["password", "pin"])
     device = CurrentDeviceSerializer(allow_null=True)
+    mfa = MfaStateSerializer()
     locations = LocationAccessSerializer(many=True)
+
+
+TOTP_CODE = r"^\s*\d{3}\s?\d{3}\s*$"
+
+
+class MfaEnrollmentSerializer(serializers.Serializer):
+    secret = serializers.CharField()
+    otpauth_uri = serializers.CharField()
+
+
+class MfaConfirmSerializer(serializers.Serializer):
+    code = serializers.RegexField(TOTP_CODE, max_length=9)
+
+
+class MfaCodeSerializer(serializers.Serializer):
+    code = serializers.RegexField(TOTP_CODE, max_length=9, required=False)
+    recovery_code = serializers.CharField(max_length=32, required=False)
+
+    def validate(self, attrs: dict[str, str]) -> dict[str, str]:
+        if bool(attrs.get("code")) == bool(attrs.get("recovery_code")):
+            raise serializers.ValidationError("Enter either a code or a recovery code.")
+        return attrs
+
+
+class MfaConfirmedSerializer(serializers.Serializer):
+    recovery_codes = serializers.ListField(child=serializers.CharField())
+    session = SessionSerializer()
 
 
 class CsrfSerializer(serializers.Serializer):

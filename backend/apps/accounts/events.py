@@ -18,3 +18,19 @@ class PinChanged(DomainEvent):
     organization_id: UUID
     user_id: int
     actor_id: int | None
+
+
+@dataclass(frozen=True, kw_only=True)
+class MfaEnrolled(DomainEvent):
+    """Published once per organization the user belongs to, so each org's audit log shows it."""
+
+    organization_id: UUID
+    user_id: int
+
+
+@dataclass(frozen=True, kw_only=True)
+class MfaReset(DomainEvent):
+    organization_id: UUID
+    location_id: UUID
+    user_id: int
+    actor_id: int

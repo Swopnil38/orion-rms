@@ -54,6 +54,8 @@ class Location(TenantModel):
     # For local weather in forecasts (INT-05). Optional; falls back to the labor geofence.
     latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    # A central kitchen that produces for and transfers to the other locations (INV-07).
+    is_commissary = models.BooleanField(default=False)
 
     class Meta:
         constraints = [

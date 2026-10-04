@@ -26,6 +26,7 @@ dependencies = [
     "django-storages[s3]>=1.14.6",
     "cryptography>=50.0.2",
     "anthropic>=1.11.0",
+    "pyotp>=2.10.0",
 ]
 
 [dependency-groups]

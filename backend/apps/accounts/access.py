@@ -12,7 +12,7 @@ from apps.tenancy import selectors as tenancy_selectors
 from . import selectors
 from .models import User
 from .permissions import KDS_DEVICE_PERMISSIONS, permissions_for_roles
-from .sessions import PIN_LOCATION_KEY
+from .sessions import MFA_PENDING_KEY, PIN_LOCATION_KEY
 
 
 def resolve_location_access(request: Request, location_id: Any) -> AccessContext | None:
@@ -20,7 +20,10 @@ def resolve_location_access(request: Request, location_id: Any) -> AccessContext
         location_uuid = uuid.UUID(str(location_id))
     except ValueError:
         return None
-    pin_location = request._request.session.get(PIN_LOCATION_KEY)
+    session = request._request.session
+    if session.get(MFA_PENDING_KEY):  # second factor still owed (also covers the websocket)
+        return None
+    pin_location = session.get(PIN_LOCATION_KEY)
     if pin_location is not None and pin_location != str(location_uuid):
         return None
     location = tenancy_selectors.get_location(location_uuid)

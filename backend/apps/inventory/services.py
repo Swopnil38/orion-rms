@@ -20,9 +20,10 @@ from apps.core.money import round_half_up
 from apps.menu import selectors as menu_selectors
 from apps.menu import services as menu_services
 from apps.notifications import services as notifications
+from apps.tenancy import selectors as tenancy_selectors
 
 from . import pdf, selectors
-from .events import StockBelowReorderPoint, StockCountApproved
+from .events import StockBelowReorderPoint, StockCountApproved, TransferReceived
 from .models import (
     CountStatus,
     Ingredient,
@@ -44,6 +45,9 @@ from .models import (
     StockMovement,
     StorageZone,
     Supplier,
+    Transfer,
+    TransferLine,
+    TransferStatus,
     WasteEntry,
 )
 
@@ -1012,3 +1016,293 @@ def archive(*, obj: Any) -> Any:
     obj.archived_at = timezone.now()
     obj.save(update_fields=["archived_at", "updated_at"])
     return obj
+
+
+# --- Transfers between locations (INV-07) --------------------------------------------------------
+
+
+def _transfer_lines(org: Any, lines: list[dict[str, Any]]) -> list[tuple[Ingredient, Decimal]]:
+    if not lines:
+        raise errors.ValidationError(fields={"lines": ["Add at least one line."]})
+    out: dict[UUID, tuple[Ingredient, Decimal]] = {}
+    for line in lines:
+        ingredient = selectors.get_ingredient(org, line["ingredient_id"])
+        if ingredient.id in out:
+            raise errors.ValidationError(fields={"lines": ["Each ingredient only once."]})
+        out[ingredient.id] = (ingredient, _positive(line["quantity"], "lines"))
+    return list(out.values())
+
+
+def _replace_transfer_lines(transfer: Transfer, parsed: list[tuple[Ingredient, Decimal]]) -> None:
+    TransferLine.objects.filter(transfer=transfer).delete()
+    TransferLine.objects.bulk_create(
+        TransferLine(
+            organization_id=transfer.organization_id,
+            transfer=transfer,
+            ingredient=ingredient,
+            quantity=qty,
+        )
+        for ingredient, qty in parsed
+    )
+
+
+@transaction.atomic
+def create_transfer(
+    *,
+    from_location: Any,
+    to_location_id: UUID,
+    lines: list[dict[str, Any]],
+    notes: str = "",
+    actor: Any = None,
+) -> Transfer:
+    """A draft transfer from ``from_location`` to another location of the same organization."""
+    to_location = tenancy_selectors.get_location(to_location_id)
+    # Another organization's location is indistinguishable from one that does not exist.
+    if to_location is None or to_location.organization_id != from_location.organization_id:
+        raise errors.ValidationError(fields={"to_location_id": ["Choose one of your locations."]})
+    if to_location.id == from_location.id:
+        raise errors.ValidationError(
+            fields={"to_location_id": ["Choose a different location to send to."]}
+        )
+    parsed = _transfer_lines(from_location.organization, lines)
+    list(
+        Transfer.objects.select_for_update()
+        .filter(from_location=from_location)
+        .values_list("id", flat=True)
+    )
+    number = (
+        Transfer.objects.filter(from_location=from_location).aggregate(n=Max("number"))["n"] or 0
+    ) + 1
+    transfer = Transfer.objects.create(
+        organization_id=from_location.organization_id,
+        from_location=from_location,
+        to_location=to_location,
+        number=number,
+        notes=notes,
+        created_by=actor if getattr(actor, "pk", None) else None,
+    )
+    _replace_transfer_lines(transfer, parsed)
+    return transfer
+
+
+def _locked_transfer(transfer: Transfer) -> Transfer:
+    return Transfer.objects.select_for_update().get(
+        pk=transfer.pk, organization_id=transfer.organization_id
+    )
+
+
+@transaction.atomic
+def update_transfer(*, transfer: Transfer, data: dict[str, Any]) -> Transfer:
+    transfer = _locked_transfer(transfer)
+    if transfer.status != TransferStatus.DRAFT:
+        raise errors.InvalidTransition("Only draft transfers can be edited.")
+    if "lines" in data:
+        _replace_transfer_lines(transfer, _transfer_lines(transfer.organization, data["lines"]))
+    if "notes" in data:
+        transfer.notes = data["notes"]
+    transfer.save()
+    return transfer
+
+
+def _transfer_value(lines: Any, field_name: str) -> int:
+    return round_half_up(sum((getattr(ln, field_name) * ln.unit_cost for ln in lines), ZERO))
+
+
+@transaction.atomic
+def send_transfer(*, transfer: Transfer, actor: Any = None) -> Transfer:
+    """Take the stock out of the sending location at its current average unit cost."""
+    transfer = _locked_transfer(transfer)
+    if transfer.status != TransferStatus.DRAFT:
+        raise errors.InvalidTransition("Only draft transfers can be sent.")
+    sender = transfer.from_location
+    lines = list(transfer.lines.select_related("ingredient").order_by("ingredient_id"))
+    if not lines:
+        raise errors.BusinessRuleViolation("Add at least one line.", code="empty_transfer")
+    for line in lines:
+        stock = _stock(line.ingredient, sender)  # locked; ingredient order avoids deadlocks
+        if stock.on_hand < line.quantity:
+            raise errors.BusinessRuleViolation(
+                f"Only {stock.on_hand.normalize()} {line.ingredient.base_unit} of "
+                f"{line.ingredient.name} on hand; count it or send less.",
+                code="insufficient_stock",
+            )
+        line.unit_cost = stock.avg_unit_cost
+        line.save(update_fields=["unit_cost", "updated_at"])
+        post_movement(
+            location=sender,
+            ingredient=line.ingredient,
+            kind=MovementKind.TRANSFER_OUT,
+            quantity=-line.quantity,
+            unit_cost=line.unit_cost,
+            source_type="transfer",
+            source_id=str(transfer.id),
+            dedupe_key=f"transfer:{transfer.id}:out:{line.ingredient_id}",
+            actor=actor,
+        )
+    transfer.status = TransferStatus.SENT
+    transfer.sent_at = timezone.now()
+    transfer.sent_by = actor if getattr(actor, "pk", None) else None
+    transfer.save()
+    audit.record(
+        organization_id=transfer.organization_id,
+        location_id=sender.id,
+        actor_id=_actor_id(actor),
+        action="inventory.transfer_sent",
+        object_type="transfer",
+        object_id=str(transfer.id),
+        after={
+            "to_location_id": str(transfer.to_location_id),
+            "lines": len(lines),
+            "value": _transfer_value(lines, "quantity"),
+        },
+    )
+    notifications.notify_many(
+        user_ids=accounts_selectors.users_with_permission(
+            transfer.to_location, "inventory.transfer"
+        ),
+        organization_id=transfer.organization_id,
+        location_id=transfer.to_location_id,
+        kind="inventory.transfer_incoming",
+        title=f"Transfer #{transfer.number} is on its way from {sender.name}",
+        body=f"{len(lines)} item(s). Check them in when they arrive.",
+        link=f"/m/{transfer.to_location_id}/inventory",
+    )
+    return transfer
+
+
+def _arrive_cost(stock: IngredientStock, quantity: Decimal, unit_cost: Decimal) -> None:
+    """Weighted-average cost after stock arrives by transfer (last purchase price unchanged)."""
+    on_hand = max(stock.on_hand, ZERO)
+    total = on_hand + quantity
+    if total <= 0:
+        return
+    stock.avg_unit_cost = ((on_hand * stock.avg_unit_cost) + (quantity * unit_cost)) / total
+    stock.save(update_fields=["avg_unit_cost", "updated_at"])
+
+
+@transaction.atomic
+def receive_transfer(
+    *, transfer: Transfer, lines: list[dict[str, Any]], notes: str = "", actor: Any = None
+) -> Transfer:
+    """Check in what arrived. Every line needs a received quantity (0 if nothing came); the
+    difference from what was sent is kept as the line's variance and audited."""
+    transfer = _locked_transfer(transfer)
+    if transfer.status != TransferStatus.SENT:
+        raise errors.InvalidTransition("Only sent transfers can be received.")
+    receiver = transfer.to_location
+    given: dict[str, Decimal] = {}
+    for row in lines:
+        qty = Decimal(row["received_quantity"])
+        if qty < 0:
+            raise errors.ValidationError(fields={"lines": ["Quantities cannot be negative."]})
+        given[str(row["line_id"])] = qty
+    transfer_lines = list(transfer.lines.select_related("ingredient").order_by("ingredient_id"))
+    known = {str(ln.id) for ln in transfer_lines}
+    if set(given) != known:
+        raise errors.ValidationError(
+            fields={"lines": ["Enter the received quantity for every line of this transfer."]}
+        )
+    for line in transfer_lines:
+        received = given[str(line.id)]
+        line.received_quantity = received
+        line.variance = received - line.quantity
+        line.save(update_fields=["received_quantity", "variance", "updated_at"])
+        if received == 0:
+            continue
+        stock = _stock(line.ingredient, receiver)
+        _arrive_cost(stock, received, line.unit_cost)
+        post_movement(
+            location=receiver,
+            ingredient=line.ingredient,
+            kind=MovementKind.TRANSFER_IN,
+            quantity=received,
+            unit_cost=line.unit_cost,
+            source_type="transfer",
+            source_id=str(transfer.id),
+            dedupe_key=f"transfer:{transfer.id}:in:{line.ingredient_id}",
+            actor=actor,
+        )
+    transfer.status = TransferStatus.RECEIVED
+    transfer.received_at = timezone.now()
+    transfer.received_by = actor if getattr(actor, "pk", None) else None
+    transfer.receive_notes = notes
+    transfer.save()
+    variance_value = _transfer_value(transfer_lines, "variance")
+    short = [ln for ln in transfer_lines if ln.variance != 0]
+    audit.record(
+        organization_id=transfer.organization_id,
+        location_id=receiver.id,
+        actor_id=_actor_id(actor),
+        action="inventory.transfer_received",
+        object_type="transfer",
+        object_id=str(transfer.id),
+        after={
+            "from_location_id": str(transfer.from_location_id),
+            "lines": len(transfer_lines),
+            "variance_lines": len(short),
+            "variance_value": variance_value,
+        },
+        reason=notes[:200],
+    )
+    publish(
+        TransferReceived(
+            organization_id=transfer.organization_id,
+            from_location_id=transfer.from_location_id,
+            to_location_id=transfer.to_location_id,
+            transfer_id=transfer.id,
+            variance_value=variance_value,
+        )
+    )
+    if short:
+        notifications.notify_many(
+            user_ids=accounts_selectors.users_with_permission(
+                transfer.from_location, "inventory.transfer"
+            ),
+            organization_id=transfer.organization_id,
+            location_id=transfer.from_location_id,
+            kind="inventory.transfer_variance",
+            title=f"Transfer #{transfer.number} arrived with differences",
+            body=f"{len(short)} line(s) differ from what was sent.",
+            link=f"/m/{transfer.from_location_id}/inventory",
+        )
+    return transfer
+
+
+@transaction.atomic
+def cancel_transfer(*, transfer: Transfer, actor: Any = None) -> Transfer:
+    """Cancel a draft, or a sent transfer that has not arrived: its stock goes back to the
+    sender at the cost it left with."""
+    transfer = _locked_transfer(transfer)
+    if transfer.status not in (TransferStatus.DRAFT, TransferStatus.SENT):
+        raise errors.InvalidTransition("Received or cancelled transfers cannot be cancelled.")
+    was_sent = transfer.status == TransferStatus.SENT
+    if was_sent:
+        sender = transfer.from_location
+        for line in transfer.lines.select_related("ingredient").order_by("ingredient_id"):
+            stock = _stock(line.ingredient, sender)
+            _arrive_cost(stock, line.quantity, line.unit_cost)
+            post_movement(
+                location=sender,
+                ingredient=line.ingredient,
+                kind=MovementKind.TRANSFER_IN,
+                quantity=line.quantity,
+                unit_cost=line.unit_cost,
+                source_type="transfer",
+                source_id=str(transfer.id),
+                reason="cancelled",
+                dedupe_key=f"transfer:{transfer.id}:return:{line.ingredient_id}",
+                actor=actor,
+            )
+    transfer.status = TransferStatus.CANCELLED
+    transfer.cancelled_at = timezone.now()
+    transfer.save()
+    audit.record(
+        organization_id=transfer.organization_id,
+        location_id=transfer.from_location_id,
+        actor_id=_actor_id(actor),
+        action="inventory.transfer_cancelled",
+        object_type="transfer",
+        object_id=str(transfer.id),
+        after={"was_sent": was_sent},
+    )
+    return transfer

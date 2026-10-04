@@ -25,15 +25,17 @@ def _login(client: APIClient, email: str, password: str = PASSWORD, ip: str = "1
 
 
 def test_login_returns_session_with_locations_and_permissions(tenant_a, api) -> None:  # type: ignore[no-untyped-def]
-    response = _login(api, tenant_a.user("gm").email)
+    # A shift manager: owners and GMs owe a second factor first (PLT-02 R2, test_mfa.py).
+    response = _login(api, tenant_a.user("shift_manager").email)
     assert response.status_code == 200
     body = response.json()
     assert body["session_kind"] == "password"
-    assert body["user"]["email"] == tenant_a.user("gm").email
+    assert body["user"]["email"] == tenant_a.user("shift_manager").email
+    assert body["mfa"]["pending"] is None
     [loc] = body["locations"]
     assert loc["location"]["id"] == str(tenant_a.location.id)
-    assert loc["roles"] == ["gm"]
-    assert "devices.manage" in loc["permissions"]
+    assert loc["roles"] == ["shift_manager"]
+    assert "orders.void_sent_item" in loc["permissions"]
     assert api.get("/api/v1/auth/session").status_code == 200
 
 
