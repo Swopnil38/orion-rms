@@ -83,3 +83,17 @@ Architectural decisions live in `docs/adr/`.
 - **Seating link**: opening a check for a seating takes its tables, covers and guest, and copies the reservation's occasion/notes and the guest's allergies into the check notes (J-05). Sending moves the table to "ordered", printing to "check dropped", full payment to "paid", and closing the last open check closes the seating (which records the guest visit).
 - **Inventory depletion** runs in a Celery task after commit (retried with backoff; idempotent per item and ingredient), so a send never fails because of stock bookkeeping.
 - **Fire-at-time**: holding a course can set a time; a beat task fires due courses every 30 seconds.
+
+## R1 — Payments, receipts and cash drawers (POS-04, POS-07, POS-08)
+
+- **Card payments use Stripe Terminal, server-driven.** ORION creates the PaymentIntent (idempotency key = the payment's UUID) and asks the reader to process it. The result comes back either synchronously (the fake adapter) or by webhook (live Stripe). Applying the same result twice is a no-op. Only intent IDs, brand and last 4 are stored.
+- **No database transaction spans a network call.** A card payment is recorded as pending first, which reserves that part of the balance so two devices cannot overpay the same check. Then the gateway is called, then the result is applied. If the gateway is unreachable, the payment fails with `gateway_unavailable` and the server can retry.
+- **Captured money is never dropped.** If a card succeeds after the check changed (e.g. an unsent item removed), the payment is still recorded, the check shows a negative balance and cannot close until it is refunded.
+- **Cash** needs an open drawer session (one open session per drawer; if several drawers are open, the POS must say which). Change is computed by the server. Cash tips go into the drawer.
+- **Refunds** (full or partial, amount and tip separately) need `payments.refund` (shift manager and up) or a manager approval token, a reason, and are audited. Card refunds go back through Stripe; cash refunds come out of an open drawer.
+- **Ledgers**: `PaymentEntry` (charges and refunds, signed) and `DrawerMovement` (float, sales, refunds, pay-ins, pay-outs) are append-only, enforced by database triggers. Reports read from them.
+- **Blind close**: whoever closes a drawer enters the counted cash without seeing the expected amount. Expected cash and over/short are only returned to roles with `payments.cash_variance` (shift manager and up). Cashiers can open and close drawers but not see the variance.
+- **Splits** are suggestions computed by the server: evenly (largest remainder so parts add up), by seat (shared seat-0 items spread evenly across seats), or by chosen items. Each part is then paid as a normal partial payment.
+- **Tip presets** (default 18/20/22%) are calculated on the pre-tax, post-discount amount.
+- **Receipts**: the server returns structured receipt data plus a plain-text rendering. The browser prints it through the printer's HTTP API (Architecture §8). Email receipts go through notifications, deduplicated per check version and address.
+- **Stripe webhooks** are verified (HMAC with a 5-minute timestamp tolerance), stored once per event ID and processed in Celery.

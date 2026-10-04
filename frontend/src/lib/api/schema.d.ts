@@ -373,6 +373,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/checks/{check_id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["check_payments_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["check_payments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/checks/{check_id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["check_receipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/checks/{check_id}/receipt/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["check_receipt_email"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/checks/{check_id}/send": {
         parameters: {
             query?: never;
@@ -401,6 +453,23 @@ export interface paths {
         put?: never;
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
         post: operations["checks_set_server"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/checks/{check_id}/split": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["check_split"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -501,6 +570,93 @@ export interface paths {
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
         put: operations["discounts_update"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/drawer-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["drawer_sessions_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/drawer-sessions/{session_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["drawer_sessions_close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/drawer-sessions/{session_id}/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["drawer_movements_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["drawer_movements_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/drawers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["drawers_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["drawers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/drawers/{drawer_id}/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["drawers_open"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1473,6 +1629,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/payments/{payment_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["payments_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/payments/{payment_id}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["payments_refund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/payments/terminal/connection-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["terminal_token"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/reason-codes": {
         parameters: {
             query?: never;
@@ -1909,6 +2116,112 @@ export interface components {
             guest_id?: string | null;
             notes?: string;
         };
+        CheckPayments: {
+            payments: components["schemas"]["Payment"][];
+            total: {
+                amount: number;
+                currency: string;
+            };
+            paid_total: {
+                amount: number;
+                currency: string;
+            };
+            balance_due: {
+                amount: number;
+                currency: string;
+            };
+            pending: {
+                amount: number;
+                currency: string;
+            };
+            tip_options: components["schemas"]["TipOption"][];
+        };
+        CheckReceipt: {
+            /** Format: uuid */
+            check_id: string;
+            number: number;
+            location_name: string;
+            table: string;
+            server: string;
+            /** Format: date-time */
+            opened_at: string;
+            /** Format: date-time */
+            closed_at: string | null;
+            lines: components["schemas"]["CheckReceiptLine"][];
+            discounts: components["schemas"]["CheckReceiptDiscount"][];
+            subtotal: {
+                amount: number;
+                currency: string;
+            };
+            discount_total: {
+                amount: number;
+                currency: string;
+            };
+            service_charge_total: {
+                amount: number;
+                currency: string;
+            };
+            tax_total: {
+                amount: number;
+                currency: string;
+            };
+            prices_include_tax: boolean;
+            total: {
+                amount: number;
+                currency: string;
+            };
+            tip_total: {
+                amount: number;
+                currency: string;
+            };
+            paid_total: {
+                amount: number;
+                currency: string;
+            };
+            balance_due: {
+                amount: number;
+                currency: string;
+            };
+            payments: components["schemas"]["CheckReceiptPayment"][];
+            text: string;
+        };
+        CheckReceiptDiscount: {
+            name: string;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+        };
+        CheckReceiptLine: {
+            name: string;
+            quantity: number;
+            modifiers: string[];
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            comp: boolean;
+        };
+        CheckReceiptPayment: {
+            tender: string;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            tip: {
+                amount: number;
+                currency: string;
+            };
+            card: string;
+            change: {
+                amount: number;
+                currency: string;
+            };
+            refunded: {
+                amount: number;
+                currency: string;
+            };
+        };
         CheckSummary: {
             /** Format: uuid */
             id: string;
@@ -1944,6 +2257,9 @@ export interface components {
                 currency: string;
             };
             version: number;
+        };
+        ConnectionToken: {
+            secret: string;
         };
         CostLine: {
             /** Format: uuid */
@@ -2131,6 +2447,82 @@ export interface components {
             /** @default true */
             is_active: boolean;
         };
+        Drawer: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+        };
+        DrawerCloseRequest: {
+            counted_cash: {
+                amount: number;
+                currency: string;
+            };
+        };
+        DrawerMovement: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            reason: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        /**
+         * @description * `pay_in` - pay_in
+         *     * `pay_out` - pay_out
+         * @enum {string}
+         */
+        DrawerMovementCreateKindEnum: "pay_in" | "pay_out";
+        DrawerMovementCreateRequest: {
+            kind: components["schemas"]["DrawerMovementCreateKindEnum"];
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            reason: string;
+        };
+        DrawerOpenRequest: {
+            opening_float: {
+                amount: number;
+                currency: string;
+            };
+        };
+        DrawerRequest: {
+            name: string;
+        };
+        /** @description ``expected_cash`` and ``over_short`` are null unless the viewer may see cash variance. */
+        DrawerSession: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            drawer_id: string;
+            drawer_name: string;
+            status: string;
+            /** Format: date */
+            business_day: string;
+            opened_by_name: string;
+            /** Format: date-time */
+            opened_at: string;
+            opening_float: {
+                amount: number;
+                currency: string;
+            };
+            /** Format: date-time */
+            closed_at: string | null;
+            counted_cash: {
+                amount: number;
+                currency: string;
+            } | null;
+            readonly expected_cash: {
+                [key: string]: unknown;
+            } | null;
+            readonly over_short: {
+                [key: string]: unknown;
+            } | null;
+        };
         EightySixEntry: {
             /** Format: uuid */
             item_id: string;
@@ -2141,6 +2533,13 @@ export interface components {
         };
         EightySixWriteRequest: {
             is_86d: boolean;
+        };
+        EmailReceiptRequest: {
+            /** Format: email */
+            email?: string;
+        };
+        EmailReceiptResult: {
+            queued: boolean;
         };
         Floor: {
             plans: components["schemas"]["FloorPlan"][];
@@ -2764,6 +3163,77 @@ export interface components {
             order_days?: number[];
             notes?: string;
         };
+        Payment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            check_id: string;
+            tender: string;
+            status: string;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            tip: {
+                amount: number;
+                currency: string;
+            };
+            refunded_amount: {
+                amount: number;
+                currency: string;
+            };
+            refunded_tip: {
+                amount: number;
+                currency: string;
+            };
+            cash_tendered: {
+                amount: number;
+                currency: string;
+            } | null;
+            change_given: {
+                amount: number;
+                currency: string;
+            } | null;
+            card_brand: string;
+            card_last4: string;
+            failure_code: string;
+            failure_message: string;
+            seat: number | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            succeeded_at: string | null;
+        };
+        PaymentCreateRequest: {
+            /**
+             * Format: uuid
+             * @description Client-generated UUIDv7 (offline cash).
+             */
+            id?: string;
+            tender: components["schemas"]["TenderEnum"];
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            /**
+             * @default {
+             *       "amount": 0,
+             *       "currency": "USD"
+             *     }
+             */
+            tip: {
+                amount: number;
+                currency: string;
+            };
+            seat?: number | null;
+            reader_id?: string;
+            tendered?: {
+                amount: number;
+                currency: string;
+            };
+            /** Format: uuid */
+            drawer_id?: string | null;
+        };
         PinLoginRequest: {
             pin: string;
         };
@@ -2936,6 +3406,42 @@ export interface components {
             yield_quantity: string;
             lines: components["schemas"]["RecipeLineRequest"][];
         };
+        Refund: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            payment_id: string;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            tip_amount: {
+                amount: number;
+                currency: string;
+            };
+            reason: string;
+            status: string;
+        };
+        RefundCreateRequest: {
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            /**
+             * @default {
+             *       "amount": 0,
+             *       "currency": "USD"
+             *     }
+             */
+            tip_amount: {
+                amount: number;
+                currency: string;
+            };
+            reason: string;
+            approval_token?: string;
+            /** Format: uuid */
+            drawer_id?: string | null;
+        };
         Reservation: {
             /** Format: uuid */
             id: string;
@@ -3097,6 +3603,14 @@ export interface components {
          * @enum {string}
          */
         ShapeEnum: "round" | "square" | "rect" | "booth" | "bar";
+        SplitPart: {
+            label: string;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            seat: number | null;
+        };
         /**
          * @description * `grill` - Grill
          *     * `fry` - Fry
@@ -3206,6 +3720,19 @@ export interface components {
         TaxCategoryWriteRequest: {
             name: string;
             rate_bp: number;
+        };
+        /**
+         * @description * `card` - card
+         *     * `cash` - cash
+         * @enum {string}
+         */
+        TenderEnum: "card" | "cash";
+        TipOption: {
+            percent_bp: number;
+            amount: {
+                amount: number;
+                currency: string;
+            };
         };
         TransferRequest: {
             /** Format: uuid */
@@ -3941,6 +4468,106 @@ export interface operations {
             };
         };
     };
+    check_payments_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckPayments"];
+                };
+            };
+        };
+    };
+    check_payments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PaymentCreateRequest"];
+                "multipart/form-data": components["schemas"]["PaymentCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
+    check_receipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckReceipt"];
+                };
+            };
+        };
+    };
+    check_receipt_email: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EmailReceiptRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EmailReceiptRequest"];
+                "multipart/form-data": components["schemas"]["EmailReceiptRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailReceiptResult"];
+                };
+            };
+        };
+    };
     checks_send: {
         parameters: {
             query?: never;
@@ -3993,6 +4620,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Check"];
+                };
+            };
+        };
+    };
+    check_split: {
+        parameters: {
+            query?: {
+                by?: "even" | "items" | "seat";
+                /** @description Comma-separated */
+                item_ids?: string;
+                ways?: number;
+            };
+            header?: never;
+            path: {
+                check_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SplitPart"][];
                 };
             };
         };
@@ -4167,6 +4821,183 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Discount"];
+                };
+            };
+        };
+    };
+    drawer_sessions_list: {
+        parameters: {
+            query?: {
+                day?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrawerSession"][];
+                };
+            };
+        };
+    };
+    drawer_sessions_close: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DrawerCloseRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DrawerCloseRequest"];
+                "multipart/form-data": components["schemas"]["DrawerCloseRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrawerSession"];
+                };
+            };
+        };
+    };
+    drawer_movements_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrawerMovement"][];
+                };
+            };
+        };
+    };
+    drawer_movements_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DrawerMovementCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DrawerMovementCreateRequest"];
+                "multipart/form-data": components["schemas"]["DrawerMovementCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrawerMovement"];
+                };
+            };
+        };
+    };
+    drawers_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Drawer"][];
+                };
+            };
+        };
+    };
+    drawers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DrawerRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DrawerRequest"];
+                "multipart/form-data": components["schemas"]["DrawerRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Drawer"];
+                };
+            };
+        };
+    };
+    drawers_open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                drawer_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DrawerOpenRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DrawerOpenRequest"];
+                "multipart/form-data": components["schemas"]["DrawerOpenRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrawerSession"];
                 };
             };
         };
@@ -6279,6 +7110,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderSettings"];
+                };
+            };
+        };
+    };
+    payments_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
+    payments_refund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RefundCreateRequest"];
+                "multipart/form-data": components["schemas"]["RefundCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refund"];
+                };
+            };
+        };
+    };
+    terminal_token: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionToken"];
                 };
             };
         };
