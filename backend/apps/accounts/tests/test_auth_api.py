@@ -67,6 +67,15 @@ def test_csrf_is_enforced_for_session_writes(tenant_a) -> None:  # type: ignore[
     assert client.post("/api/v1/auth/logout", HTTP_X_CSRFTOKEN=token).status_code == 204
 
 
+def test_csrf_is_enforced_for_public_writes(tenant_a) -> None:  # type: ignore[no-untyped-def]
+    client = APIClient(enforce_csrf_checks=True)
+    body = {"email": tenant_a.user("gm").email, "password": PASSWORD}
+    assert client.post("/api/v1/auth/login", body, format="json").status_code == 403
+    token = client.get("/api/v1/auth/csrf").json()["csrf_token"]
+    response = client.post("/api/v1/auth/login", body, format="json", HTTP_X_CSRFTOKEN=token)
+    assert response.status_code == 200
+
+
 def test_logout_ends_session(tenant_a, client_for) -> None:  # type: ignore[no-untyped-def]
     client = client_for(tenant_a.user("server"))
     assert client.post("/api/v1/auth/logout").status_code == 204
