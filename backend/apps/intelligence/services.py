@@ -171,6 +171,28 @@ def snooze(*, recommendation: Recommendation, actor: Any, until: datetime) -> Re
 
 
 @transaction.atomic
+def expire_resolved(
+    *,
+    location: Any,
+    dedupe_keys: list[str] | None = None,
+    kind: str | None = None,
+    keep: set[str] | None = None,
+) -> int:
+    """Expire open recommendations whose situation has passed (e.g. the late ticket was bumped,
+    the course was fired by hand): by exact keys, or every open one of ``kind`` not in ``keep``."""
+    qs = Recommendation.objects.filter(
+        organization_id=location.organization_id, location=location, status__in=OPEN_STATUSES
+    )
+    if dedupe_keys is not None:
+        qs = qs.filter(dedupe_key__in=dedupe_keys)
+    elif kind is not None:
+        qs = qs.filter(kind=kind).exclude(dedupe_key__in=list(keep or ()))
+    else:
+        return 0
+    return qs.update(status=RecommendationStatus.EXPIRED, updated_at=timezone.now())
+
+
+@transaction.atomic
 def expire_due(*, now: datetime | None = None) -> int:
     now = now or timezone.now()
     return Recommendation.objects.filter(
