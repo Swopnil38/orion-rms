@@ -184,6 +184,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description PLT-07: the alerts feed, limited to what this person may see. */
+        get: operations["alerts_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/alerts/{rec_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["alerts_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/alerts/{rec_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["v1_locations_alerts_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/alerts/{rec_id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["v1_locations_alerts_dismiss_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/alerts/{rec_id}/snooze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["v1_locations_alerts_snooze_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/alerts/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["alerts_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/approvals": {
         parameters: {
             query?: never;
@@ -2795,6 +2897,9 @@ export interface components {
             pin: string;
             action: string;
         };
+        ApproveRequest: {
+            payload?: unknown;
+        };
         AuditEntry: {
             /** Format: uuid */
             id: string;
@@ -4494,6 +4599,41 @@ export interface components {
             yield_quantity: string;
             lines: components["schemas"]["RecipeLineRequest"][];
         };
+        Recommendation: {
+            /** Format: uuid */
+            id: string;
+            domain: string;
+            kind: string;
+            severity: string;
+            title: string;
+            explanation: string;
+            evidence: unknown;
+            model_version: string;
+            confidence_bp: number | null;
+            payload: unknown;
+            source: string;
+            status: string;
+            readonly actionable: boolean;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            expires_at: string | null;
+            /** Format: date-time */
+            snoozed_until: string | null;
+            /** @default  */
+            decided_by_name: string;
+            /** Format: date-time */
+            decided_at: string | null;
+            feedback: string;
+            result: unknown;
+        };
+        RecommendationPage: {
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["Recommendation"][];
+        };
         Refund: {
             /** Format: uuid */
             id: string;
@@ -4870,6 +5010,10 @@ export interface components {
             par_level?: string;
             /** Format: decimal */
             reorder_point?: string;
+        };
+        Summary: {
+            open: number;
+            critical: number;
         };
         Supplier: {
             /** Format: uuid */
@@ -5632,6 +5776,171 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Location"];
+                };
+            };
+        };
+    };
+    alerts_list: {
+        parameters: {
+            query?: {
+                domain?: string;
+                /**
+                 * @description * `info` - info
+                 *     * `warning` - warning
+                 *     * `critical` - critical
+                 */
+                severity?: "info" | "warning" | "critical";
+                /**
+                 * @description * `open` - open
+                 *     * `snoozed` - snoozed
+                 *     * `approved` - approved
+                 *     * `dismissed` - dismissed
+                 *     * `expired` - expired
+                 *     * `all` - all
+                 */
+                status?: "open" | "snoozed" | "approved" | "dismissed" | "expired" | "all";
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecommendationPage"];
+                };
+            };
+        };
+    };
+    alerts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                rec_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recommendation"];
+                };
+            };
+        };
+    };
+    v1_locations_alerts_approve_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                rec_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApproveRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApproveRequest"];
+                "multipart/form-data": components["schemas"]["ApproveRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recommendation"];
+                };
+            };
+        };
+    };
+    v1_locations_alerts_dismiss_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                rec_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApproveRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApproveRequest"];
+                "multipart/form-data": components["schemas"]["ApproveRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recommendation"];
+                };
+            };
+        };
+    };
+    v1_locations_alerts_snooze_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                rec_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApproveRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApproveRequest"];
+                "multipart/form-data": components["schemas"]["ApproveRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recommendation"];
+                };
+            };
+        };
+    };
+    alerts_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Summary"];
                 };
             };
         };

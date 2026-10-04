@@ -227,6 +227,239 @@ paths:
               schema:
                 $ref: '#/components/schemas/Location'
           description: ''
+  /api/v1/locations/{location_id}/alerts:
+    get:
+      operationId: alerts_list
+      description: 'PLT-07: the alerts feed, limited to what this person may see.'
+      parameters:
+      - in: query
+        name: domain
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 16
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: severity
+        schema:
+          enum:
+          - info
+          - warning
+          - critical
+          type: string
+          minLength: 1
+        description: |-
+          * `info` - info
+          * `warning` - warning
+          * `critical` - critical
+      - in: query
+        name: status
+        schema:
+          enum:
+          - open
+          - snoozed
+          - approved
+          - dismissed
+          - expired
+          - all
+          type: string
+          default: open
+          minLength: 1
+        description: |-
+          * `open` - open
+          * `snoozed` - snoozed
+          * `approved` - approved
+          * `dismissed` - dismissed
+          * `expired` - expired
+          * `all` - all
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecommendationPage'
+          description: ''
+  /api/v1/locations/{location_id}/alerts/{rec_id}:
+    get:
+      operationId: alerts_retrieve
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: rec_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recommendation'
+          description: ''
+  /api/v1/locations/{location_id}/alerts/{rec_id}/approve:
+    post:
+      operationId: v1_locations_alerts_approve_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: rec_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApproveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ApproveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ApproveRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recommendation'
+          description: ''
+  /api/v1/locations/{location_id}/alerts/{rec_id}/dismiss:
+    post:
+      operationId: v1_locations_alerts_dismiss_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: rec_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApproveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ApproveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ApproveRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recommendation'
+          description: ''
+  /api/v1/locations/{location_id}/alerts/{rec_id}/snooze:
+    post:
+      operationId: v1_locations_alerts_snooze_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: rec_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApproveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ApproveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ApproveRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recommendation'
+          description: ''
+  /api/v1/locations/{location_id}/alerts/summary:
+    get:
+      operationId: alerts_summary
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Summary'
+          description: ''
   /api/v1/locations/{location_id}/approvals:
     post:
       operationId: approvals_create
@@ -6981,6 +7214,10 @@ components:
       required:
       - action
       - pin
+    ApproveRequest:
+      type: object
+      properties:
+        payload: {}
     AuditEntry:
       type: object
       properties:
@@ -11296,6 +11533,96 @@ components:
             $ref: '#/components/schemas/RecipeLineRequest'
       required:
       - lines
+    Recommendation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        domain:
+          type: string
+        kind:
+          type: string
+        severity:
+          type: string
+        title:
+          type: string
+        explanation:
+          type: string
+        evidence: {}
+        model_version:
+          type: string
+        confidence_bp:
+          type: integer
+          nullable: true
+        payload: {}
+        source:
+          type: string
+        status:
+          type: string
+        actionable:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        snoozed_until:
+          type: string
+          format: date-time
+          nullable: true
+        decided_by_name:
+          type: string
+          default: ''
+        decided_at:
+          type: string
+          format: date-time
+          nullable: true
+        feedback:
+          type: string
+        result: {}
+      required:
+      - actionable
+      - confidence_bp
+      - created_at
+      - decided_at
+      - domain
+      - evidence
+      - expires_at
+      - explanation
+      - feedback
+      - id
+      - kind
+      - model_version
+      - payload
+      - result
+      - severity
+      - snoozed_until
+      - source
+      - status
+      - title
+    RecommendationPage:
+      type: object
+      properties:
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Recommendation'
+      required:
+      - next
+      - previous
+      - results
     Refund:
       type: object
       properties:
@@ -12232,6 +12559,16 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+    Summary:
+      type: object
+      properties:
+        open:
+          type: integer
+        critical:
+          type: integer
+      required:
+      - critical
+      - open
     Supplier:
       type: object
       properties:

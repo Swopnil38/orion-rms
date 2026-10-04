@@ -71,7 +71,7 @@ Update this file in the same PR as the work.
 | INT-02 | R1 | Email provider (SendGrid or SMTP) | Not started |  |
 | INT-03 | R1 | Twilio | Not started |  |
 | INT-04 | R1 | ESC/POS printers via print bridge | Not started |  |
-| PLT-07 | R2 | Alerts feed | Not started |  |
+| PLT-07 | R2 | Alerts feed | In progress (backend API done; screen next) | #11 |
 | KDS-07 | R2 | Kitchen pacing (NEXUS) | Not started |  |
 | INV-07 | R2 | Transfers | Not started |  |
 | INV-08 | R2 | Suggested purchase orders (ATLAS) | Not started |  |
@@ -83,7 +83,7 @@ Update this file in the same PR as the work.
 | AI-NEXUS | R2 | Kitchen orchestration | Not started |  |
 | AI-HOST | R2 | FOH intelligence | Not started |  |
 | AI-VANGUARD | R2 | Workforce | Not started |  |
-| AI-VAULT | R2 | Money & loss | Not started |  |
+| AI-VAULT | R2 | Money & loss | In progress (v1 rules + daily reconciliation done; screen next) | #11 |
 | INT-05 | R2 | Weather API (Open-Meteo) | Not started |  |
 | INT-06 | R2 | Anthropic Claude API | Not started |  |
 | MNU-06 | R3 | Menu engineering (SAGE) | Not started |  |

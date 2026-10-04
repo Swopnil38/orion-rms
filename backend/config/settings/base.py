@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "apps.kitchen",
     "apps.staff",
     "apps.reporting",
+    "apps.intelligence",
 ]
 
 MIDDLEWARE = [
@@ -118,6 +119,14 @@ CELERY_BEAT_SCHEDULE = {
     "send-eod-reports": {
         "task": "apps.reporting.tasks.send_eod_reports",
         "schedule": 1800,
+    },
+    "intelligence-daily-rules": {
+        "task": "apps.intelligence.tasks.run_daily_rules",
+        "schedule": 1800,
+    },
+    "expire-recommendations": {
+        "task": "apps.intelligence.tasks.expire_recommendations",
+        "schedule": 900,
     },
 }
 CELERY_TIMEZONE = "UTC"
