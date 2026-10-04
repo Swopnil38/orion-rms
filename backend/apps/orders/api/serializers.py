@@ -39,6 +39,7 @@ class OrderItemSerializer(serializers.Serializer):
     is_comp = serializers.BooleanField()
     fire_at = serializers.DateTimeField(allow_null=True)
     sent_at = serializers.DateTimeField(allow_null=True)
+    made_at = serializers.DateTimeField(allow_null=True)
     voided_at = serializers.DateTimeField(allow_null=True)
     void_reason = serializers.CharField()
 

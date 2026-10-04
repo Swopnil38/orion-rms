@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.request import Request
 from rest_framework.response import Response
 
@@ -19,7 +19,11 @@ class AuditLogView(LocationAPIView):
     pagination_class = CursorPagination
 
     @extend_schema(
-        parameters=[AuditFilterSerializer],
+        parameters=[
+            AuditFilterSerializer,
+            OpenApiParameter("cursor", str, required=False, description="From next/previous"),
+            OpenApiParameter("page_size", int, required=False, description="Up to 200"),
+        ],
         responses=AuditPageSerializer,
         operation_id="audit_log",
     )
