@@ -24,7 +24,7 @@ Update this file in the same PR as the work.
 | PLT-02 | R0 | Authentication | Done (MFA is R2) | #1 |
 | PLT-03 | R0 | Roles and permissions | Done | #1 |
 | PLT-04 | R0 | Device registration | Done | #1 |
-| PLT-05 | R1 | Audit log | In progress (append-only model, DB trigger, device and role events audited in R0) | R0 PR |
+| PLT-05 | R1 | Audit log | In progress (read-only audit API with filters; viewer screen next) | reports PR |
 | PLT-06 | R1 | Notifications | In progress (in-app center, email + SMS behind adapters with fakes, inbound SMS webhook; UI next) | #3 |
 | MNU-01 | R1 | Menu structure | In progress (backend API done; manager UI next) | #2 |
 | MNU-02 | R1 | Items | In progress (backend API done; manager UI next) | #2 |
@@ -56,17 +56,17 @@ Update this file in the same PR as the work.
 | INV-04 | R1 | Suppliers & purchase orders | In progress (backend API done; screens next) | #3 |
 | INV-05 | R1 | Stock counts | In progress (backend API done; screens next) | #3 |
 | INV-06 | R1 | Prep production | In progress (backend API done; screens next) | #3 |
-| STF-01 | R1 | Employees | In progress (backend: profiles, wages, certifications, encrypted documents; screens next) | staff PR |
-| STF-02 | R1 | Availability & time off | In progress (backend done; screens next) | staff PR |
-| STF-03 | R1 | Schedule builder | In progress (backend: week grid, conflicts, labor %, copy/templates, publish; screens next) | staff PR |
-| STF-04 | R1 | Shift swaps & open shifts | In progress (backend done; screens next) | staff PR |
-| STF-05 | R1 | Time clock | In progress (backend: PIN and geofenced app clock-in, breaks, audited edits; screens next) | staff PR |
-| STF-06 | R1 | Timesheets & tips | In progress (timesheets with overtime done; tip pooling and payroll export with reporting) | staff PR |
+| STF-01 | R1 | Employees | In progress (backend: profiles, wages, certifications, encrypted documents; screens next) | #8 |
+| STF-02 | R1 | Availability & time off | In progress (backend done; screens next) | #8 |
+| STF-03 | R1 | Schedule builder | In progress (backend: week grid, conflicts, labor %, copy/templates, publish; screens next) | #8 |
+| STF-04 | R1 | Shift swaps & open shifts | In progress (backend done; screens next) | #8 |
+| STF-05 | R1 | Time clock | In progress (backend: PIN and geofenced app clock-in, breaks, audited edits; screens next) | #8 |
+| STF-06 | R1 | Timesheets & tips | In progress (backend: timesheets, tip pooling, payroll CSV presets; screens next) | #8, reports PR |
 | GST-01 | R1 | Guest records | In progress (backend API done; screens next) | #4 |
 | GST-06 | R1 | Privacy | In progress (export + anonymize API with provider registry; screen next) | #4 |
-| FIN-01 | R1 | End-of-day report | Not started |  |
-| FIN-02 | R1 | Live dashboard | Not started |  |
-| FIN-03 | R1 | Report exports | Not started |  |
+| FIN-01 | R1 | End-of-day report | In progress (backend: EOD report, server shift report, daily EOD email; screen next) | reports PR |
+| FIN-02 | R1 | Live dashboard | In progress (backend: live dashboard vs same time last week; screen next) | reports PR |
+| FIN-03 | R1 | Report exports | In progress (backend: CSV for every EOD section, tips, payroll; EOD PDF; screen next) | reports PR |
 | INT-01 | R1 | Stripe (Terminal + Payment Element + webhooks) | Not started |  |
 | INT-02 | R1 | Email provider (SendGrid or SMTP) | Not started |  |
 | INT-03 | R1 | Twilio | Not started |  |

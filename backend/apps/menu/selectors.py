@@ -470,3 +470,12 @@ def get_modifier_option(org: Any, option_id: UUID | str) -> ModifierOption:
 def station_keys() -> list[str]:
     """Kitchen routing keys an item can carry, excluding "none" (KDS-01)."""
     return [key for key in StationKey.values if key != StationKey.NONE]
+
+
+def category_names(org: Any, item_ids: Iterable[UUID]) -> dict[UUID, str]:
+    """Category name per item id (reporting)."""
+    return dict(
+        Item.objects.filter(organization=org, id__in=list(item_ids)).values_list(
+            "id", "category__name"
+        )
+    )
