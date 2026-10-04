@@ -51,6 +51,8 @@ class Location(TenantModel):
     prices_include_tax = models.BooleanField(default=False)
     address = models.TextField(blank=True)
     phone = models.CharField(max_length=32, blank=True)
+    # A central kitchen that produces for and transfers to the other locations (INV-07).
+    is_commissary = models.BooleanField(default=False)
 
     class Meta:
         constraints = [

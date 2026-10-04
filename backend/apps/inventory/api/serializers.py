@@ -5,7 +5,15 @@ from rest_framework import serializers
 
 from apps.core.api.base import MoneyField
 
-from ..models import BaseUnit, CountStatus, IngredientCategory, MovementKind, POStatus, WasteReason
+from ..models import (
+    BaseUnit,
+    CountStatus,
+    IngredientCategory,
+    MovementKind,
+    POStatus,
+    TransferStatus,
+    WasteReason,
+)
 
 
 def qty(**kwargs: Any) -> serializers.DecimalField:
@@ -314,3 +322,66 @@ class PrepBatchSerializer(serializers.Serializer):
     quantity = qty()
     unit_cost = cost()
     expires_at = serializers.DateTimeField(allow_null=True)
+
+
+# --- Transfers (INV-07) --------------------------------------------------------------------------
+
+
+class TransferLineWriteSerializer(serializers.Serializer):
+    ingredient_id = serializers.UUIDField()
+    quantity = qty()  # base units
+
+
+class TransferWriteSerializer(serializers.Serializer):
+    to_location_id = serializers.UUIDField()
+    notes = serializers.CharField(required=False, allow_blank=True, max_length=2000)
+    lines = TransferLineWriteSerializer(many=True)
+
+
+class TransferUpdateSerializer(serializers.Serializer):
+    notes = serializers.CharField(required=False, allow_blank=True, max_length=2000)
+    lines = TransferLineWriteSerializer(many=True, required=False)
+
+
+class TransferReceiveLineSerializer(serializers.Serializer):
+    line_id = serializers.UUIDField()
+    received_quantity = qty()
+
+
+class TransferReceiveSerializer(serializers.Serializer):
+    notes = serializers.CharField(required=False, allow_blank=True, max_length=2000)
+    lines = TransferReceiveLineSerializer(many=True)
+
+
+class TransferLineSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    ingredient_id = serializers.UUIDField()
+    ingredient_name = serializers.CharField(source="ingredient.name")
+    base_unit = serializers.CharField(source="ingredient.base_unit")
+    quantity = qty()
+    unit_cost = cost()
+    value = MoneyField()
+    received_quantity = qty(allow_null=True)
+    variance = qty()
+    variance_value = MoneyField()
+
+
+class TransferLocationSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    is_commissary = serializers.BooleanField()
+
+
+class TransferSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    number = serializers.IntegerField()
+    status = serializers.ChoiceField(choices=TransferStatus.choices)
+    from_location = TransferLocationSerializer()
+    to_location = TransferLocationSerializer()
+    notes = serializers.CharField()
+    receive_notes = serializers.CharField()
+    created_at = serializers.DateTimeField()
+    sent_at = serializers.DateTimeField(allow_null=True)
+    received_at = serializers.DateTimeField(allow_null=True)
+    cancelled_at = serializers.DateTimeField(allow_null=True)
+    lines = TransferLineSerializer(many=True)
