@@ -86,6 +86,25 @@ class TimeOffRequest(LocationModel):
     decided_at = models.DateTimeField(null=True, blank=True)
 
 
+def default_labor_standards() -> dict[str, object]:
+    """Starting labor standards for assisted scheduling (STF-07). Each location tunes them.
+
+    ``dayparts``: the service periods to staff (local times). ``roles``: for each scheduled role,
+    how many covers one person handles per hour, the minimum on shift during any open daypart,
+    and an optional certification name the person must hold (unexpired)."""
+    return {
+        "dayparts": [
+            {"name": "lunch", "start": "11:00", "end": "15:00"},
+            {"name": "dinner", "start": "17:00", "end": "22:00"},
+        ],
+        "roles": {
+            "server": {"covers_per_hour": 12, "min_staff": 1, "certification": ""},
+            "cook": {"covers_per_hour": 20, "min_staff": 1, "certification": ""},
+            "host": {"covers_per_hour": 40, "min_staff": 0, "certification": ""},
+        },
+    }
+
+
 class LaborSettings(LocationModel):
     """Per-location labor rules (STF-03, STF-05, STF-06). Defaults are configurable starting
     points, not legal advice; the location sets what applies to it."""
@@ -102,6 +121,7 @@ class LaborSettings(LocationModel):
     geofence_radius_m = models.PositiveIntegerField(default=150)
     tip_pool_method = models.CharField(max_length=8, default="none")  # none | hours | points
     tip_pool_role_points = models.JSONField(default=dict, blank=True)  # {"server": 10, ...}
+    labor_standards = models.JSONField(default=default_labor_standards, blank=True)  # STF-07
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["location"], name="laborsettings_unique")]

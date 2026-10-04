@@ -954,6 +954,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description AI-ATLAS: the stored demand forecast for a day (covers by hour, busiest items).
+         *
+         *     ``forecast.view`` rather than ``reports.view`` so the chef can plan prep from it; the sales
+         *     estimate is money and is only included for people who also hold ``reports.view``.
+         */
+        get: operations["forecast_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/guests": {
         parameters: {
             query?: never;
@@ -3404,6 +3426,16 @@ export interface components {
             top_items: components["schemas"]["TopItem"][];
             eighty_sixed: string[];
         };
+        Daypart: {
+            name: string;
+            start: string;
+            end: string;
+        };
+        DaypartRequest: {
+            name: string;
+            start: string;
+            end: string;
+        };
         DecisionRequest: {
             approve: boolean;
         };
@@ -3664,6 +3696,14 @@ export interface components {
                 currency: string;
             };
         };
+        Estimate: {
+            /** Format: decimal */
+            value: string;
+            /** Format: decimal */
+            lower: string;
+            /** Format: decimal */
+            upper: string;
+        };
         Floor: {
             plans: components["schemas"]["FloorPlan"][];
             sections: components["schemas"]["Section"][];
@@ -3680,6 +3720,18 @@ export interface components {
             name: string;
             /** @default 0 */
             sort_order: number;
+        };
+        Forecast: {
+            /** Format: date */
+            day: string;
+            model_version: string;
+            /** Format: date-time */
+            generated_at: string | null;
+            covers: components["schemas"]["Estimate"] | null;
+            sales: components["schemas"]["SalesEstimate"] | null;
+            covers_by_hour: components["schemas"]["HourEstimate"][];
+            top_items: components["schemas"]["ItemEstimate"][];
+            inputs: unknown;
         };
         Guest: {
             /** Format: uuid */
@@ -3742,6 +3794,15 @@ export interface components {
             allergies?: string[];
             tags?: string[];
             marketing_consent?: boolean;
+        };
+        HourEstimate: {
+            /** Format: decimal */
+            value: string;
+            /** Format: decimal */
+            lower: string;
+            /** Format: decimal */
+            upper: string;
+            hour: number;
         };
         Ingredient: {
             /** Format: uuid */
@@ -3831,6 +3892,17 @@ export interface components {
             is_86d: boolean;
             modifier_group_ids: string[];
         };
+        ItemEstimate: {
+            /** Format: decimal */
+            value: string;
+            /** Format: decimal */
+            lower: string;
+            /** Format: decimal */
+            upper: string;
+            /** Format: uuid */
+            item_id: string;
+            name: string;
+        };
         ItemInRequest: {
             /**
              * Format: uuid
@@ -3897,6 +3969,7 @@ export interface components {
             tip_pool_role_points: {
                 [key: string]: number;
             };
+            labor_standards: components["schemas"]["LaborStandards"];
         };
         LaborSettingsRequest: {
             /** Format: decimal */
@@ -3915,6 +3988,21 @@ export interface components {
             tip_pool_method: components["schemas"]["TipPoolMethodEnum"];
             tip_pool_role_points: {
                 [key: string]: number;
+            };
+            labor_standards: components["schemas"]["LaborStandardsRequest"];
+        };
+        /** @description STF-07: what one person covers per hour, by role, and the dayparts to staff. */
+        LaborStandards: {
+            dayparts: components["schemas"]["Daypart"][];
+            roles: {
+                [key: string]: components["schemas"]["RoleStandard"];
+            };
+        };
+        /** @description STF-07: what one person covers per hour, by role, and the dayparts to staff. */
+        LaborStandardsRequest: {
+            dayparts: components["schemas"]["DaypartRequest"][];
+            roles: {
+                [key: string]: components["schemas"]["RoleStandardRequest"];
             };
         };
         LayoutWriteRequest: {
@@ -4753,6 +4841,16 @@ export interface components {
             tags?: string[];
             table_ids?: string[];
         };
+        RoleStandard: {
+            covers_per_hour: number;
+            min_staff: number;
+            certification?: string;
+        };
+        RoleStandardRequest: {
+            covers_per_hour: number;
+            min_staff: number;
+            certification?: string;
+        };
         /**
          * @description * `grill` - grill
          *     * `fry` - fry
@@ -4763,6 +4861,20 @@ export interface components {
          * @enum {string}
          */
         RoutesEnum: "grill" | "fry" | "saute" | "cold" | "pastry" | "bar";
+        SalesEstimate: {
+            value: {
+                amount: number;
+                currency: string;
+            };
+            lower: {
+                amount: number;
+                currency: string;
+            };
+            upper: {
+                amount: number;
+                currency: string;
+            };
+        };
         SalesRow: {
             key: string;
             label: string;
@@ -7153,6 +7265,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Floor"];
+                };
+            };
+        };
+    };
+    forecast_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Business day */
+                day?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Forecast"];
                 };
             };
         };

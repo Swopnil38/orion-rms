@@ -124,6 +124,14 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.intelligence.tasks.run_daily_rules",
         "schedule": 1800,
     },
+    "atlas-nightly": {
+        "task": "apps.intelligence.tasks.run_atlas",
+        "schedule": 1800,
+    },
+    "vanguard-weekly-draft": {
+        "task": "apps.intelligence.tasks.run_weekly_schedule",
+        "schedule": 3600,
+    },
     "expire-recommendations": {
         "task": "apps.intelligence.tasks.expire_recommendations",
         "schedule": 900,
@@ -210,6 +218,10 @@ STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", default="")
 STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", default="")
 # Staging: only these email addresses / phone numbers receive real messages (comma-separated).
 ORION_OUTBOUND_ALLOWLIST = env.list("ORION_OUTBOUND_ALLOWLIST", default=[])
+# ATLAS holiday adjustment (apps/intelligence/atlas/holidays.py): "us" or "none", and
+# per-holiday demand multipliers overriding the built-in ones, e.g. {"thanksgiving": "0.4"}.
+ATLAS_HOLIDAY_CALENDAR = env("ATLAS_HOLIDAY_CALENDAR", default="us")
+ATLAS_HOLIDAY_FACTORS: dict[str, str] = {}
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["apps.accounts.authentication.SessionAuthentication"],
