@@ -11,6 +11,8 @@ api_v1 = [
     path("", include("apps.notifications.api.urls")),
     path("", include("apps.menu.api.urls")),
     path("", include("apps.inventory.api.urls")),
+    path("", include("apps.guests.api.urls")),
+    path("", include("apps.floor.api.urls")),
 ]
 
 urlpatterns = [
