@@ -426,6 +426,28 @@ class ScheduleActionView(StaffBase):
         return Response(self.week_body(week))
 
 
+class ScheduleCopyView(ScheduleActionView):
+    """Same behaviour as ``ScheduleActionView``; declares the copy request shape in the schema."""
+
+    @extend_schema(
+        request=s.CopyWeekSerializer, responses=s.WeekSerializer, operation_id="staff_schedule_copy"
+    )
+    def post(self, request: Request, location_id: str, action: str) -> Response:
+        return super().post(request, location_id, action)
+
+
+class ScheduleForecastView(ScheduleActionView):
+    """Same behaviour as ``ScheduleActionView``; declares the forecast request shape."""
+
+    @extend_schema(
+        request=s.ForecastSerializer,
+        responses=s.WeekSerializer,
+        operation_id="staff_schedule_forecast",
+    )
+    def post(self, request: Request, location_id: str, action: str) -> Response:
+        return super().post(request, location_id, action)
+
+
 class ShiftListView(StaffBase):
     required_permissions = {"post": SCHEDULE}
 
@@ -545,6 +567,14 @@ class SwapActionView(StaffBase):
                 swap=swap, approve=self.validated(s.DecisionSerializer)["approve"], actor=self.actor
             )
         return Response(s.SwapSerializer(swap).data)
+
+
+class SwapNoBodyActionView(SwapActionView):
+    """Claim and cancel take no body; this only declares that in the schema."""
+
+    @extend_schema(request=None, responses=s.SwapSerializer)
+    def post(self, request: Request, location_id: str, swap_id: str, action: str) -> Response:
+        return super().post(request, location_id, swap_id, action)
 
 
 # --- Time clock (STF-05) -------------------------------------------------------------------------
