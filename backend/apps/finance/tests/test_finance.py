@@ -136,7 +136,11 @@ def test_fin05_api_permissions_crud_and_csv(tenant_a, tenant_b, client_for) -> N
     base = f"/api/v1/locations/{tenant_a.location.id}"
     created = gm.post(
         f"{base}/expenses",
-        {"category": "marketing", "amount": {"amount": 5000, "currency": "USD"}, "month": "2026-10"},
+        {
+            "category": "marketing",
+            "amount": {"amount": 5000, "currency": "USD"},
+            "month": "2026-10",
+        },
         format="json",
     )
     assert created.status_code == 201, created.content
@@ -215,11 +219,17 @@ def test_r2_overview_lists_only_locations_with_reports_view(
     assert main["checks"] == 1 and main["open_alerts"] == 0
     assert next(r for r in rows if r["location_id"] == str(second.id))["net_sales"]["amount"] == 0
     # GM is scoped to one location; a server has reports.view nowhere; tenants don't mix.
-    assert [r["location_name"] for r in client_for(tenant_a.user("gm")).get(
-        "/api/v1/org/overview").json()] == ["Alpha Eats Main"]
+    assert [
+        r["location_name"]
+        for r in client_for(tenant_a.user("gm")).get("/api/v1/org/overview").json()
+    ] == ["Alpha Eats Main"]
     assert client_for(tenant_a.user("server")).get("/api/v1/org/overview").json() == []
-    assert client_for(tenant_b.user("owner")).get("/api/v1/org/overview").json()[0][
-        "net_sales"]["amount"] == 0
+    assert (
+        client_for(tenant_b.user("owner"))
+        .get("/api/v1/org/overview")
+        .json()[0]["net_sales"]["amount"]
+        == 0
+    )
 
 
 @freeze_time(NOW)
