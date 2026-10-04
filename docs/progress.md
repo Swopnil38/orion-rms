@@ -31,14 +31,14 @@ Update this file in the same PR as the work.
 | MNU-03 | R1 | Modifiers | In progress (backend API done; manager UI next) | #2 |
 | MNU-04 | R1 | Recipes | In progress (backend: recipes, sub-recipes, cycle check, plate cost; UI next) | #3 |
 | MNU-05 | R1 | 86 list | In progress (backend API done; manager UI next) | #2 |
-| POS-01 | R1 | Order entry | In progress (backend API done; POS screens next) | orders PR |
-| POS-02 | R1 | Tables and checks | In progress (backend API done; POS screens next) | orders PR |
-| POS-03 | R1 | Course firing | In progress (backend API done; POS screens next) | orders PR |
-| POS-04 | R1 | Payments | Not started |  |
-| POS-05 | R1 | Discounts, voids, comps | In progress (backend API done; POS screens next) | orders PR |
-| POS-06 | R1 | Taxes and service charges | In progress (backend API done; POS screens next) | #2, orders PR |
-| POS-07 | R1 | Receipts | Not started |  |
-| POS-08 | R1 | Cash management | Not started |  |
+| POS-01 | R1 | Order entry | In progress (backend API done; POS screens next) | #5 |
+| POS-02 | R1 | Tables and checks | In progress (backend API done; POS screens next) | #5 |
+| POS-03 | R1 | Course firing | In progress (backend API done; POS screens next) | #5 |
+| POS-04 | R1 | Payments | In progress (backend API done; POS screens next) | payments PR |
+| POS-05 | R1 | Discounts, voids, comps | In progress (backend API done; POS screens next) | #5 |
+| POS-06 | R1 | Taxes and service charges | In progress (backend API done; POS screens next) | #2, #5 |
+| POS-07 | R1 | Receipts | In progress (receipt data, text and email done; browser printer drivers next) | payments PR |
+| POS-08 | R1 | Cash management | In progress (backend API done; POS screens next) | payments PR |
 | POS-09 | R1 | Offline resilience | Not started |  |
 | KDS-01 | R1 | Station routing | Not started |  |
 | KDS-02 | R1 | Live tickets | Not started |  |
