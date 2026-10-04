@@ -36,13 +36,20 @@ def round_half_up(value: Decimal) -> int:
     return int(value.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
 
 
+def _reject_float(*values: object) -> None:
+    if any(isinstance(v, float) for v in values):
+        raise TypeError("Money must never be a float; use integer minor units.")
+
+
 def multiply(amount: int, factor: Decimal | int) -> int:
     """Multiply minor units by a quantity or rate, rounding half-up (one rounding per line)."""
+    _reject_float(amount, factor)
     return round_half_up(Decimal(amount) * Decimal(factor))
 
 
 def percent_of(amount: int, basis_points: int) -> int:
     """``basis_points`` of ``amount`` (1% = 100 bp), rounded half-up."""
+    _reject_float(amount, basis_points)
     return round_half_up(Decimal(amount) * Decimal(basis_points) / Decimal(10_000))
 
 

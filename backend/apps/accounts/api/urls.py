@@ -11,4 +11,5 @@ urlpatterns = [
     path("auth/password-reset", views.PasswordResetRequestView.as_view()),
     path("auth/password-reset/confirm", views.PasswordResetConfirmView.as_view()),
     path("locations", views.LocationListView.as_view()),
+    path("locations/<uuid:location_id>/approvals", views.ApprovalView.as_view()),
 ]

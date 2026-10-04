@@ -20,6 +20,7 @@ from apps.tenancy.models import Brand, Location, Organization
 from ..seed.floor import seed_floor
 from ..seed.inventory import seed_inventory
 from ..seed.menu import seed_menu
+from ..seed.orders import seed_orders
 
 DEMO_PASSWORD = "orion-demo-2026"  # noqa: S105 - local demo data only
 DEMO_DOMAIN = "demo.orion.local"
@@ -90,6 +91,7 @@ class Command(BaseCommand):
         items = seed_menu(org, location)
         seed_inventory(org, location, items)
         seed_floor(location)
+        seed_orders(org, location)
 
         codes = {
             kind: tenancy_services.issue_device_code(location=location, kind=kind, actor=None)

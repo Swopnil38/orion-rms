@@ -184,6 +184,246 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description J-03: a manager approves one action with their PIN; returns a single-use token (2 min). */
+        post: operations["approvals_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["checks_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["checks_open"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/checks/{check_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["checks_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["checks_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/checks/{check_id}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["checks_action"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/checks/{check_id}/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["checks_course"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/checks/{check_id}/discounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["checks_discounts_apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/checks/{check_id}/discounts/{applied_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["checks_discounts_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/checks/{check_id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["checks_add_items"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/checks/{check_id}/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["checks_items_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/checks/{check_id}/items/{item_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["checks_items_void"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/checks/{check_id}/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["checks_merge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/checks/{check_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["checks_send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/checks/{check_id}/server": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["checks_set_server"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/checks/{check_id}/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["checks_transfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/devices": {
         parameters: {
             query?: never;
@@ -226,6 +466,41 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["devices_issue_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/discounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["discounts_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["discounts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/discounts/{discount_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["discounts_update"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1180,6 +1455,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/orders/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["order_settings_retrieve"];
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["order_settings_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/reason-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["reason_codes_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["reason_codes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/reason-codes/{reason_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["reason_codes_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/reservations": {
         parameters: {
             query?: never;
@@ -1379,6 +1707,38 @@ export interface components {
         AnonymizeRequest: {
             reason?: string;
         };
+        AppliedDiscount: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            order_item_id: string | null;
+            name: string;
+            kind: string;
+            value: number;
+            is_comp: boolean;
+            reason: string;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+        };
+        /**
+         * @description * `check` - check
+         *     * `item` - item
+         * @enum {string}
+         */
+        AppliesToEnum: "check" | "item";
+        Approval: {
+            token: string;
+            approver_name: string;
+            action: string;
+            /** Format: date-time */
+            expires_at: string;
+        };
+        ApprovalRequestRequest: {
+            pin: string;
+            action: string;
+        };
         Availability: {
             tables: components["schemas"]["Table"][];
         };
@@ -1458,6 +1818,133 @@ export interface components {
             sort_order?: number;
             color_index?: number;
         };
+        Check: {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            /** Format: date */
+            business_day: string;
+            mode: string;
+            status: string;
+            /** Format: uuid */
+            seating_id: string | null;
+            table_label: string;
+            server_id: number;
+            server_name: string;
+            /** Format: uuid */
+            guest_id: string | null;
+            covers: number;
+            /** Format: date-time */
+            opened_at: string;
+            /** Format: date-time */
+            printed_at: string | null;
+            /** Format: date-time */
+            closed_at: string | null;
+            total: {
+                amount: number;
+                currency: string;
+            };
+            paid_total: {
+                amount: number;
+                currency: string;
+            };
+            balance_due: {
+                amount: number;
+                currency: string;
+            };
+            version: number;
+            notes: string;
+            prices_include_tax: boolean;
+            subtotal: {
+                amount: number;
+                currency: string;
+            };
+            discount_total: {
+                amount: number;
+                currency: string;
+            };
+            service_charge_total: {
+                amount: number;
+                currency: string;
+            };
+            tax_total: {
+                amount: number;
+                currency: string;
+            };
+            tip_total: {
+                amount: number;
+                currency: string;
+            };
+            items: components["schemas"]["OrderItem"][];
+            discounts: components["schemas"]["AppliedDiscount"][];
+        };
+        /**
+         * @description * `print` - print
+         *     * `close` - close
+         *     * `reopen` - reopen
+         *     * `void` - void
+         * @enum {string}
+         */
+        CheckActionActionEnum: "print" | "close" | "reopen" | "void";
+        CheckActionRequest: {
+            approval_token?: string;
+            action: components["schemas"]["CheckActionActionEnum"];
+            /** @default  */
+            reason: string;
+        };
+        CheckOpenRequest: {
+            /**
+             * Format: uuid
+             * @description Client-generated UUIDv7 (offline).
+             */
+            id?: string;
+            /** @default table */
+            mode: components["schemas"]["ModeEnum"];
+            /** Format: uuid */
+            seating_id?: string | null;
+            table_label?: string;
+            /** @default 1 */
+            covers: number;
+            /** Format: uuid */
+            guest_id?: string | null;
+            notes?: string;
+        };
+        CheckSummary: {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            /** Format: date */
+            business_day: string;
+            mode: string;
+            status: string;
+            /** Format: uuid */
+            seating_id: string | null;
+            table_label: string;
+            server_id: number;
+            server_name: string;
+            /** Format: uuid */
+            guest_id: string | null;
+            covers: number;
+            /** Format: date-time */
+            opened_at: string;
+            /** Format: date-time */
+            printed_at: string | null;
+            /** Format: date-time */
+            closed_at: string | null;
+            total: {
+                amount: number;
+                currency: string;
+            };
+            paid_total: {
+                amount: number;
+                currency: string;
+            };
+            balance_due: {
+                amount: number;
+                currency: string;
+            };
+            version: number;
+        };
         CostLine: {
             /** Format: uuid */
             ingredient_id: string;
@@ -1512,6 +1999,18 @@ export interface components {
         CountStartRequest: {
             /** Format: uuid */
             storage_zone_id?: string | null;
+        };
+        /**
+         * @description * `hold` - hold
+         *     * `fire` - fire
+         * @enum {string}
+         */
+        CourseActionActionEnum: "hold" | "fire";
+        CourseActionRequest: {
+            course: string;
+            action: components["schemas"]["CourseActionActionEnum"];
+            /** Format: date-time */
+            fire_at?: string | null;
         };
         /**
          * @description * `starter` - Starter
@@ -1587,6 +2086,51 @@ export interface components {
          * @enum {string}
          */
         DietaryTagsEnum: "vegan" | "vegetarian" | "gluten_free" | "dairy_free" | "halal" | "kosher" | "nut_free";
+        Discount: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            kind: components["schemas"]["DiscountKindEnum"];
+            value: number;
+            /** @default check */
+            applies_to: components["schemas"]["AppliesToEnum"];
+            /** @default false */
+            requires_approval: boolean;
+            /** @default true */
+            is_active: boolean;
+        };
+        DiscountApplyRequest: {
+            approval_token?: string;
+            /** Format: uuid */
+            discount_id?: string;
+            kind?: components["schemas"]["DiscountKindEnum"];
+            value?: number;
+            /** @default  */
+            name: string;
+            /** Format: uuid */
+            item_id?: string;
+            /** @default false */
+            comp: boolean;
+            /** @default  */
+            reason: string;
+        };
+        /**
+         * @description * `percent` - Percent
+         *     * `amount` - Amount
+         * @enum {string}
+         */
+        DiscountKindEnum: "percent" | "amount";
+        DiscountRequest: {
+            name: string;
+            kind: components["schemas"]["DiscountKindEnum"];
+            value: number;
+            /** @default check */
+            applies_to: components["schemas"]["AppliesToEnum"];
+            /** @default false */
+            requires_approval: boolean;
+            /** @default true */
+            is_active: boolean;
+        };
         EightySixEntry: {
             /** Format: uuid */
             item_id: string;
@@ -1765,6 +2309,23 @@ export interface components {
             is_86d: boolean;
             modifier_group_ids: string[];
         };
+        ItemInRequest: {
+            /**
+             * Format: uuid
+             * @description Client-generated UUIDv7 (offline).
+             */
+            id?: string;
+            /** Format: uuid */
+            item_id: string;
+            /** @default 1 */
+            quantity: number;
+            /** @default 0 */
+            seat: number;
+            course?: string;
+            modifiers?: components["schemas"]["ModifierPickRequest"][];
+            notes?: string;
+            allergy?: string;
+        };
         ItemPriceWriteRequest: {
             price_override: {
                 amount: number;
@@ -1790,6 +2351,11 @@ export interface components {
             sort_order?: number;
             is_active?: boolean;
             modifier_group_ids?: string[];
+        };
+        ItemsAddRequest: {
+            items: components["schemas"]["ItemInRequest"][];
+            /** @default false */
+            send: boolean;
         };
         LayoutWriteRequest: {
             tables: components["schemas"]["TableRequest"][];
@@ -1858,6 +2424,16 @@ export interface components {
             name: string;
             sort_order?: number;
         };
+        MergeRequest: {
+            /** Format: uuid */
+            other_check_id: string;
+        };
+        /**
+         * @description * `table` - Table service
+         *     * `counter` - Counter
+         * @enum {string}
+         */
+        ModeEnum: "table" | "counter";
         ModifierGroup: {
             /** Format: uuid */
             id: string;
@@ -1891,6 +2467,23 @@ export interface components {
             /** @default 0 */
             price_delta: number;
             child_group_ids?: string[];
+        };
+        ModifierOut: {
+            /** Format: uuid */
+            option_id: string;
+            /** Format: uuid */
+            group_id: string;
+            name: string;
+            price_delta: number;
+            /** Format: uuid */
+            parent: string | null;
+        };
+        ModifierPickRequest: {
+            /** Format: uuid */
+            option_id: string;
+            children?: {
+                [key: string]: unknown;
+            }[];
         };
         Movement: {
             /** Format: uuid */
@@ -1935,6 +2528,71 @@ export interface components {
         NotificationList: {
             unread: number;
             results: components["schemas"]["Notification"][];
+        };
+        OrderItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            item_id: string;
+            name: string;
+            seat: number;
+            quantity: number;
+            course: string;
+            station: string;
+            status: string;
+            unit_price: {
+                amount: number;
+                currency: string;
+            };
+            modifiers: components["schemas"]["ModifierOut"][];
+            modifiers_total: {
+                amount: number;
+                currency: string;
+            };
+            notes: string;
+            allergy: string;
+            line_subtotal: {
+                amount: number;
+                currency: string;
+            };
+            line_discount: {
+                amount: number;
+                currency: string;
+            };
+            line_service_charge: {
+                amount: number;
+                currency: string;
+            };
+            line_tax: {
+                amount: number;
+                currency: string;
+            };
+            line_total: {
+                amount: number;
+                currency: string;
+            };
+            is_comp: boolean;
+            /** Format: date-time */
+            fire_at: string | null;
+            /** Format: date-time */
+            sent_at: string | null;
+            /** Format: date-time */
+            voided_at: string | null;
+            void_reason: string;
+        };
+        OrderSettings: {
+            auto_gratuity_party_size: number;
+            auto_gratuity_bp: number;
+            service_charge_taxable: boolean;
+            discount_limit_without_approval_bp: number;
+            tip_presets_bp: number[];
+        };
+        OrderSettingsRequest: {
+            auto_gratuity_party_size: number;
+            auto_gratuity_bp: number;
+            service_charge_taxable: boolean;
+            discount_limit_without_approval_bp: number;
+            tip_presets_bp: number[];
         };
         PO: {
             /** Format: uuid */
@@ -2008,6 +2666,13 @@ export interface components {
             sort_order?: number;
             color_index?: number;
         };
+        PatchedCheckUpdateRequest: {
+            covers?: number;
+            table_label?: string;
+            /** Format: uuid */
+            guest_id?: string | null;
+            notes?: string;
+        };
         PatchedGuestWriteRequest: {
             first_name?: string;
             last_name?: string;
@@ -2028,6 +2693,14 @@ export interface components {
             /** Format: uuid */
             preferred_supplier_id?: string | null;
             purchase_units?: components["schemas"]["PurchaseUnitRequest"][];
+        };
+        PatchedItemUpdateRequest: {
+            quantity?: number;
+            seat?: number;
+            course?: string;
+            modifiers?: components["schemas"]["ModifierPickRequest"][];
+            notes?: string;
+            allergy?: string;
         };
         PatchedItemWriteRequest: {
             /** Format: uuid */
@@ -2174,6 +2847,20 @@ export interface components {
             /** Format: uuid */
             supplier_id?: string | null;
         };
+        ReasonCode: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: components["schemas"]["ReasonKindEnum"];
+            label: string;
+            /** @default true */
+            is_active: boolean;
+        };
+        ReasonCodeRequest: {
+            kind: components["schemas"]["ReasonKindEnum"];
+            label: string;
+            /** @default true */
+            is_active: boolean;
+        };
         /**
          * @description * `overproduction` - Overproduction
          *     * `spoiled` - Spoiled
@@ -2182,6 +2869,15 @@ export interface components {
          * @enum {string}
          */
         ReasonEnum: "overproduction" | "spoiled" | "dropped" | "returned";
+        /**
+         * @description * `void` - Void
+         *     * `comp` - Comp
+         *     * `discount` - Discount
+         *     * `refund` - Refund
+         *     * `pay_out` - Pay-out
+         * @enum {string}
+         */
+        ReasonKindEnum: "void" | "comp" | "discount" | "refund" | "pay_out";
         Receipt: {
             /** Format: uuid */
             id: string;
@@ -2374,6 +3070,12 @@ export interface components {
             /** @default 0 */
             color_index: number;
         };
+        SendRequest: {
+            item_ids?: string[];
+        };
+        ServerRequest: {
+            server_id: number;
+        };
         Session: {
             user: components["schemas"]["User"];
             session_kind: components["schemas"]["SessionKindEnum"];
@@ -2505,6 +3207,11 @@ export interface components {
             name: string;
             rate_bp: number;
         };
+        TransferRequest: {
+            /** Format: uuid */
+            target_check_id: string;
+            item_ids: string[];
+        };
         Upcoming: {
             /** Format: uuid */
             id: string;
@@ -2535,6 +3242,12 @@ export interface components {
                 amount: number;
                 currency: string;
             };
+        };
+        VoidItemRequest: {
+            approval_token?: string;
+            /** @default  */
+            reason: string;
+            was_made?: boolean | null;
         };
         /**
          * @description * `notify` - notify
@@ -2878,6 +3591,440 @@ export interface operations {
             };
         };
     };
+    approvals_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApprovalRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApprovalRequestRequest"];
+                "multipart/form-data": components["schemas"]["ApprovalRequestRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Approval"];
+                };
+            };
+        };
+    };
+    checks_list: {
+        parameters: {
+            query?: {
+                /** @description YYYY-MM-DD (closed) */
+                day?: string;
+                mine?: boolean;
+                status?: "closed" | "open";
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckSummary"][];
+                };
+            };
+        };
+    };
+    checks_open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CheckOpenRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CheckOpenRequest"];
+                "multipart/form-data": components["schemas"]["CheckOpenRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Check"];
+                };
+            };
+        };
+    };
+    checks_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Check"];
+                };
+            };
+        };
+    };
+    checks_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCheckUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCheckUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCheckUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Check"];
+                };
+            };
+        };
+    };
+    checks_action: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckActionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CheckActionRequest"];
+                "multipart/form-data": components["schemas"]["CheckActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Check"];
+                };
+            };
+        };
+    };
+    checks_course: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CourseActionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CourseActionRequest"];
+                "multipart/form-data": components["schemas"]["CourseActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Check"];
+                };
+            };
+        };
+    };
+    checks_discounts_apply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DiscountApplyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DiscountApplyRequest"];
+                "multipart/form-data": components["schemas"]["DiscountApplyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Check"];
+                };
+            };
+        };
+    };
+    checks_discounts_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                applied_id: string;
+                check_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    checks_add_items: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemsAddRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ItemsAddRequest"];
+                "multipart/form-data": components["schemas"]["ItemsAddRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Check"];
+                };
+            };
+        };
+    };
+    checks_items_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                item_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedItemUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedItemUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedItemUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Check"];
+                };
+            };
+        };
+    };
+    checks_items_void: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                item_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["VoidItemRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VoidItemRequest"];
+                "multipart/form-data": components["schemas"]["VoidItemRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Check"];
+                };
+            };
+        };
+    };
+    checks_merge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MergeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MergeRequest"];
+                "multipart/form-data": components["schemas"]["MergeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Check"];
+                };
+            };
+        };
+    };
+    checks_send: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SendRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SendRequest"];
+                "multipart/form-data": components["schemas"]["SendRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Check"];
+                };
+            };
+        };
+    };
+    checks_set_server: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServerRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ServerRequest"];
+                "multipart/form-data": components["schemas"]["ServerRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Check"];
+                };
+            };
+        };
+    };
+    checks_transfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TransferRequest"];
+                "multipart/form-data": components["schemas"]["TransferRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Check"];
+                };
+            };
+        };
+    };
     devices_list: {
         parameters: {
             query?: never;
@@ -2944,6 +4091,82 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeviceCode"];
+                };
+            };
+        };
+    };
+    discounts_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Discount"][];
+                };
+            };
+        };
+    };
+    discounts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscountRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DiscountRequest"];
+                "multipart/form-data": components["schemas"]["DiscountRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Discount"];
+                };
+            };
+        };
+    };
+    discounts_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                discount_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscountRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DiscountRequest"];
+                "multipart/form-data": components["schemas"]["DiscountRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Discount"];
                 };
             };
         };
@@ -5008,6 +6231,132 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaxCategory"];
+                };
+            };
+        };
+    };
+    order_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderSettings"];
+                };
+            };
+        };
+    };
+    order_settings_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderSettingsRequest"];
+                "multipart/form-data": components["schemas"]["OrderSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderSettings"];
+                };
+            };
+        };
+    };
+    reason_codes_list: {
+        parameters: {
+            query?: {
+                kind?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReasonCode"][];
+                };
+            };
+        };
+    };
+    reason_codes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonCodeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReasonCodeRequest"];
+                "multipart/form-data": components["schemas"]["ReasonCodeRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReasonCode"];
+                };
+            };
+        };
+    };
+    reason_codes_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                reason_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonCodeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReasonCodeRequest"];
+                "multipart/form-data": components["schemas"]["ReasonCodeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReasonCode"];
                 };
             };
         };

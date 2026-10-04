@@ -1,0 +1,73 @@
+[
+  {
+    "name": "single line, 8.875% exclusive, half-up per line",
+    "lines": [{"key": "a", "gross": 1650, "tax_rate_bp": 888}],
+    "discounts": [],
+    "expect": {"subtotal": 1650, "discount_total": 0, "tax_total": 147, "total": 1797, "lines": {"a": {"tax": 147}}}
+  },
+  {
+    "name": "rounding exactly at half a cent rounds up, per line not per check",
+    "lines": [{"key": "a", "gross": 250, "tax_rate_bp": 1000}, {"key": "b", "gross": 5, "tax_rate_bp": 1000}, {"key": "c", "gross": 5, "tax_rate_bp": 1000}],
+    "discounts": [],
+    "expect": {"subtotal": 260, "tax_total": 27, "total": 287, "lines": {"a": {"tax": 25}, "b": {"tax": 1}, "c": {"tax": 1}}}
+  },
+  {
+    "name": "mixed rates",
+    "lines": [{"key": "food", "gross": 1999, "tax_rate_bp": 875}, {"key": "wine", "gross": 1100, "tax_rate_bp": 1000}, {"key": "water", "gross": 300, "tax_rate_bp": 0}],
+    "discounts": [],
+    "expect": {"subtotal": 3399, "tax_total": 285, "total": 3684, "lines": {"food": {"tax": 175}, "wine": {"tax": 110}, "water": {"tax": 0}}}
+  },
+  {
+    "name": "item percent discount then tax on the discounted line",
+    "lines": [{"key": "a", "gross": 1650, "tax_rate_bp": 875}],
+    "discounts": [{"kind": "percent", "value": 1500, "line_key": "a"}],
+    "expect": {"subtotal": 1650, "discount_total": 248, "tax_total": 123, "total": 1525, "discount_amounts": [248]}
+  },
+  {
+    "name": "check amount discount spread by largest remainder",
+    "lines": [{"key": "a", "gross": 1000, "tax_rate_bp": 1000}, {"key": "b", "gross": 1000, "tax_rate_bp": 1000}, {"key": "c", "gross": 1000, "tax_rate_bp": 1000}],
+    "discounts": [{"kind": "amount", "value": 1000}],
+    "expect": {"subtotal": 3000, "discount_total": 1000, "tax_total": 201, "total": 2201, "discount_amounts": [1000],
+               "lines": {"a": {"discount": 334}, "b": {"discount": 333}, "c": {"discount": 333}}}
+  },
+  {
+    "name": "amount discount larger than check is capped; zero total",
+    "lines": [{"key": "a", "gross": 500, "tax_rate_bp": 875}],
+    "discounts": [{"kind": "amount", "value": 900}],
+    "expect": {"subtotal": 500, "discount_total": 500, "tax_total": 0, "total": 0, "discount_amounts": [500]}
+  },
+  {
+    "name": "comp an item",
+    "lines": [{"key": "a", "gross": 1650, "tax_rate_bp": 875}, {"key": "b", "gross": 595, "tax_rate_bp": 875}],
+    "discounts": [{"kind": "percent", "value": 10000, "line_key": "b", "comp": true}],
+    "expect": {"subtotal": 2245, "discount_total": 595, "tax_total": 144, "total": 1794}
+  },
+  {
+    "name": "auto-gratuity 18% not taxed",
+    "lines": [{"key": "a", "gross": 4000, "tax_rate_bp": 875}, {"key": "b", "gross": 2000, "tax_rate_bp": 875}],
+    "discounts": [],
+    "service_charge_bp": 1800,
+    "expect": {"subtotal": 6000, "service_charge_total": 1080, "tax_total": 525, "total": 7605}
+  },
+  {
+    "name": "auto-gratuity taxed",
+    "lines": [{"key": "a", "gross": 4000, "tax_rate_bp": 875}],
+    "discounts": [],
+    "service_charge_bp": 1800,
+    "service_charge_taxable": true,
+    "expect": {"subtotal": 4000, "service_charge_total": 720, "tax_total": 413, "total": 5133}
+  },
+  {
+    "name": "tax-inclusive prices: tax is inside the price",
+    "lines": [{"key": "a", "gross": 1100, "tax_rate_bp": 1000}, {"key": "b", "gross": 999, "tax_rate_bp": 2000}],
+    "discounts": [],
+    "prices_include_tax": true,
+    "expect": {"subtotal": 2099, "tax_total": 266, "total": 2099, "lines": {"a": {"tax": 100}, "b": {"tax": 166}}}
+  },
+  {
+    "name": "empty check",
+    "lines": [],
+    "discounts": [],
+    "expect": {"subtotal": 0, "discount_total": 0, "tax_total": 0, "total": 0}
+  }
+]

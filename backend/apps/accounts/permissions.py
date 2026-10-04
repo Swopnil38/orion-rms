@@ -49,6 +49,14 @@ FLOOR_EDIT_PLAN = "floor.edit_plan"
 FLOOR_MANAGE_RESERVATIONS = "floor.manage_reservations"
 FLOOR_SEAT = "floor.seat"
 
+ORDERS_VIEW = "orders.view"
+ORDERS_CREATE = "orders.create"
+ORDERS_VOID_SENT_ITEM = "orders.void_sent_item"
+ORDERS_DISCOUNT = "orders.discount"
+ORDERS_COMP = "orders.comp"
+ORDERS_REOPEN = "orders.reopen"
+ORDERS_MANAGE_SETTINGS = "orders.manage_settings"
+
 ALL_ROLES = frozenset(Role.values)
 
 PERMISSION_ROLES: dict[str, frozenset[str]] = {
@@ -83,6 +91,15 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     FLOOR_SEAT: frozenset(
         {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.HOST, Role.SERVER, Role.STAFF}
     ),
+    ORDERS_VIEW: frozenset(
+        {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.SERVER, Role.CASHIER, Role.HOST}
+    ),
+    ORDERS_CREATE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.SERVER, Role.CASHIER}),
+    ORDERS_VOID_SENT_ITEM: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
+    ORDERS_DISCOUNT: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
+    ORDERS_COMP: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
+    ORDERS_REOPEN: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
+    ORDERS_MANAGE_SETTINGS: frozenset({Role.OWNER, Role.GM}),
 }
 
 ALL_PERMISSIONS = frozenset(PERMISSION_ROLES)
