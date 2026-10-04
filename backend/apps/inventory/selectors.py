@@ -9,7 +9,7 @@ from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
-from django.db.models import Prefetch, QuerySet, Sum
+from django.db.models import DecimalField, ExpressionWrapper, F, Prefetch, QuerySet, Sum
 
 from apps.core.lookups import get_or_404
 from apps.core.money import round_half_up
@@ -487,3 +487,52 @@ def movements_between(
         created_at__gte=since,
         created_at__lt=until,
     ).select_related("ingredient")
+
+
+@dataclass
+class LedgerTotal:
+    ingredient_id: UUID
+    ingredient_name: str
+    base_unit: str
+    kind: str
+    quantity: Decimal  # signed sum, base units
+    value: Decimal  # signed sum of quantity x the unit cost stamped on each movement (minor units)
+
+
+def ledger_totals(location: Any, kinds: Iterable[str], since: Any, until: Any) -> list[LedgerTotal]:
+    """Per ingredient and movement kind: summed quantity and value over [since, until) (FIN-04).
+
+    Each movement is valued at the unit cost recorded on it (the weighted-average cost at the
+    time), so later cost changes never rewrite history.
+    """
+    rows = (
+        StockMovement.objects.filter(
+            organization_id=location.organization_id,
+            location=location,
+            kind__in=list(kinds),
+            created_at__gte=since,
+            created_at__lt=until,
+        )
+        .values("ingredient_id", "ingredient__name", "ingredient__base_unit", "kind")
+        .annotate(
+            qty=Sum("quantity"),
+            value=Sum(
+                ExpressionWrapper(
+                    F("quantity") * F("unit_cost"),
+                    output_field=DecimalField(max_digits=32, decimal_places=10),
+                )
+            ),
+        )
+        .order_by()
+    )
+    return [
+        LedgerTotal(
+            ingredient_id=r["ingredient_id"],
+            ingredient_name=r["ingredient__name"],
+            base_unit=r["ingredient__base_unit"],
+            kind=r["kind"],
+            quantity=r["qty"] or ZERO,
+            value=r["value"] or ZERO,
+        )
+        for r in rows
+    ]
