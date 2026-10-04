@@ -98,6 +98,7 @@ name = "Domain layering (Architecture §4.1): lower apps never import higher app
 type = "layers"
 layers = [
     "(apps.assistant)",
+    "(apps.finance)",
     "(apps.reporting) | (apps.intelligence)",
     "(apps.payments) | (apps.kitchen)",
     "(apps.orders)",

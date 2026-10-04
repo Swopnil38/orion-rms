@@ -20,8 +20,14 @@ from . import serializers as s
 VIEW = "reports.view"
 SELF = "reports.self"
 WAGES = "staff.wages"
+FOOD_COST = "reports.food_cost"
 DAY = OpenApiParameter("day", OpenApiTypes.DATE, required=False, description="Business day")
 WEEK = OpenApiParameter("week", OpenApiTypes.DATE, required=False, description="Monday")
+PERIOD = [
+    OpenApiParameter("start", OpenApiTypes.DATE, required=False, description="First business day"),
+    OpenApiParameter("end", OpenApiTypes.DATE, required=False, description="Last business day"),
+]
+MAX_PERIOD_DAYS = 365
 
 
 class ReportBase(LocationAPIView):
@@ -51,6 +57,19 @@ class ReportBase(LocationAPIView):
         if found.weekday() != 0:
             raise errors.ValidationError(fields={"week": ["Pick a Monday."]})
         return found
+
+    def period(self) -> tuple[date, date]:
+        """``start``/``end`` business days, inclusive. Defaults: month to date."""
+        today = self.today()
+        start = self.param_date("start") or today.replace(day=1)
+        end = self.param_date("end") or today
+        if end < start:
+            raise errors.ValidationError(fields={"end": ["The end is before the start."]})
+        if (end - start).days > MAX_PERIOD_DAYS:
+            raise errors.ValidationError(
+                fields={"end": [f"Pick at most {MAX_PERIOD_DAYS + 1} days."]}
+            )
+        return start, end
 
     def csv(self, body: str, filename: str) -> HttpResponse:
         response = HttpResponse(body, content_type="text/csv; charset=utf-8")
@@ -153,6 +172,24 @@ class TipPoolView(ReportBase):
         if request.query_params.get("export") == "csv":
             return self.csv(exports.tips_csv(pool), f"tips-{week}.csv")
         return Response(s.TipPoolSerializer(pool, context=self.ctx()).data)
+
+
+class FoodCostView(ReportBase):
+    """FIN-04: theoretical vs actual food cost % and variance by ingredient."""
+
+    required_permissions = {"get": FOOD_COST}
+
+    @extend_schema(
+        parameters=[*PERIOD, OpenApiParameter("export", str, enum=["csv"], required=False)],
+        responses={200: s.FoodCostSerializer, (200, "text/csv"): OpenApiTypes.STR},
+        operation_id="reports_food_cost",
+    )
+    def get(self, request: Request, location_id: str) -> Response | HttpResponse:
+        start, end = self.period()
+        report = selectors.food_cost(self.location, start, end)
+        if request.query_params.get("export") == "csv":
+            return self.csv(exports.food_cost_csv(report), f"food-cost-{start}-{end}.csv")
+        return Response(s.FoodCostSerializer(report, context=self.ctx()).data)
 
 
 class PayrollExportView(ReportBase):

@@ -12,7 +12,7 @@ from reportlab.lib.pagesizes import LETTER
 from reportlab.lib.units import inch
 from reportlab.pdfgen import canvas
 
-from .selectors import EndOfDay, PayrollRow, SalesRow, TipPool
+from .selectors import EndOfDay, FoodCost, PayrollRow, SalesRow, TipPool
 
 EOD_SECTIONS = ("summary", "category", "item", "server", "channel", "tender", "voids", "drawers")
 PAYROLL_PRESETS = ("generic", "gusto", "adp")
@@ -327,3 +327,79 @@ def eod_pdf(report: EndOfDay) -> bytes:
             ),
         )
     return p.done()
+
+
+def _pct(bp: int | None) -> Decimal | str:
+    return "" if bp is None else (Decimal(bp) / 100).quantize(Decimal("0.01"))
+
+
+# Numbers go out as Decimals, not text, so negative values are not mistaken for formulas.
+def _amount(cents: int) -> Decimal:
+    return (Decimal(int(cents)) / 100).quantize(Decimal("0.01"))
+
+
+def _qty(value: Decimal) -> Decimal:
+    return value.quantize(Decimal("0.0001"))
+
+
+def food_cost_csv(report: FoodCost) -> str:
+    """FIN-04 variance by ingredient, then a TOTAL row with the food cost % of net sales."""
+    rows: list[list[Any]] = [
+        [
+            ln.ingredient_name,
+            ln.base_unit,
+            _qty(ln.theoretical_quantity),
+            _qty(ln.actual_quantity),
+            _qty(ln.variance_quantity),
+            _amount(ln.theoretical_cost),
+            _amount(ln.actual_cost),
+            _amount(ln.variance_cost),
+            _amount(ln.waste_cost),
+            _amount(ln.count_adjustment_cost),
+        ]
+        for ln in report.lines
+    ]
+    rows.append(
+        [
+            "TOTAL",
+            "",
+            "",
+            "",
+            "",
+            _amount(report.theoretical_cost),
+            _amount(report.actual_cost),
+            _amount(report.variance_cost),
+            _amount(sum(ln.waste_cost for ln in report.lines)),
+            _amount(sum(ln.count_adjustment_cost for ln in report.lines)),
+        ]
+    )
+    rows.append(["NET_SALES", "", "", "", "", _amount(report.net_sales), "", "", "", ""])
+    rows.append(
+        [
+            "FOOD_COST_PERCENT",
+            "",
+            "",
+            "",
+            "",
+            _pct(report.theoretical_percent_bp),
+            _pct(report.actual_percent_bp),
+            _pct(report.variance_percent_bp),
+            "",
+            "",
+        ]
+    )
+    return _csv(
+        [
+            "ingredient",
+            "unit",
+            "theoretical_qty",
+            "actual_qty",
+            "variance_qty",
+            "theoretical_cost",
+            "actual_cost",
+            "variance_cost",
+            "waste_cost",
+            "count_adjustment_cost",
+        ],
+        rows,
+    )

@@ -18,6 +18,9 @@ from .models import (
     DrawerMovement,
     DrawerSession,
     DrawerStatus,
+    HouseAccount,
+    HouseAccountEntry,
+    HouseEntryKind,
     Payment,
     PaymentEntry,
     PaymentStatus,
@@ -185,4 +188,70 @@ def closed_sessions_between(location: Any, start: date, end: date) -> QuerySet[D
         sessions(location)
         .filter(status=DrawerStatus.CLOSED, business_day__gte=start, business_day__lt=end)
         .select_related("drawer", "opened_by", "closed_by")
+    )
+
+
+# --- House accounts (POS-04 [R2]) ----------------------------------------------------------------
+
+
+def house_accounts(org: Any, *, active_only: bool = False) -> QuerySet[HouseAccount]:
+    qs = HouseAccount.objects.filter(organization=org)
+    if active_only:
+        qs = qs.filter(is_active=True)
+    return qs.order_by("name")
+
+
+def get_house_account(org: Any, account_id: UUID | str, *, lock: bool = False) -> HouseAccount:
+    qs = house_accounts(org)
+    if lock:
+        qs = qs.select_for_update()
+    return get_or_404(qs, account_id)
+
+
+def house_entries(account: HouseAccount) -> QuerySet[HouseAccountEntry]:
+    return HouseAccountEntry.objects.filter(
+        organization_id=account.organization_id, account=account
+    ).order_by("created_at")
+
+
+def house_balance_from_ledger(account: HouseAccount) -> int:
+    """What the account owes, rebuilt purely from its ledger (must equal ``account.balance``)."""
+    return int(house_entries(account).aggregate(t=Sum("amount"))["t"] or 0)
+
+
+@dataclass
+class HouseStatement:
+    account: HouseAccount
+    start: date
+    end: date
+    opening_balance: int
+    charges: int
+    refunds: int
+    payments: int
+    closing_balance: int
+    entries: list[HouseAccountEntry]
+
+
+def house_statement(account: HouseAccount, start: date, end: date) -> HouseStatement:
+    """Entries on business days in [start, end] with the balance before and after."""
+    ledger = house_entries(account)
+    opening = int(ledger.filter(business_day__lt=start).aggregate(t=Sum("amount"))["t"] or 0)
+    entries = list(
+        ledger.filter(business_day__gte=start, business_day__lte=end).select_related(
+            "location", "payment__check_ref"
+        )
+    )
+    totals = dict.fromkeys(HouseEntryKind.values, 0)
+    for e in entries:
+        totals[e.kind] += int(e.amount)
+    return HouseStatement(
+        account=account,
+        start=start,
+        end=end,
+        opening_balance=opening,
+        charges=totals[HouseEntryKind.CHARGE],
+        refunds=-totals[HouseEntryKind.REFUND],
+        payments=-totals[HouseEntryKind.PAYMENT],
+        closing_balance=opening + sum(totals.values()),
+        entries=entries,
     )

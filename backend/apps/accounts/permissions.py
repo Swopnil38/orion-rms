@@ -61,6 +61,8 @@ PAYMENTS_TAKE = "payments.take"
 PAYMENTS_REFUND = "payments.refund"
 PAYMENTS_CASH_DRAWER = "payments.cash_drawer"
 PAYMENTS_CASH_VARIANCE = "payments.cash_variance"
+PAYMENTS_HOUSE_CHARGE = "payments.house_charge"  # charge a check to a house account (POS-04)
+PAYMENTS_HOUSE_ACCOUNTS = "payments.house_accounts"  # manage accounts, settle, statements
 
 KITCHEN_VIEW = "kitchen.view"
 KITCHEN_BUMP = "kitchen.bump"
@@ -70,6 +72,11 @@ AUDIT_VIEW = "audit.view"
 ALERTS_VIEW = "alerts.view"  # the feed itself; each alert also needs its own view permission
 REPORTS_VIEW = "reports.view"
 REPORTS_SELF = "reports.self"  # own shift report: sales, tips, cash owed
+REPORTS_FOOD_COST = "reports.food_cost"  # FIN-04 theoretical vs actual food cost
+
+# Finance (FIN-05)
+FINANCE_VIEW = "finance.view"  # P&L by location and org roll-up
+FINANCE_EXPENSES = "finance.expenses"  # enter and edit operating expenses
 
 STAFF_SELF = "staff.self"  # own schedule, availability, time off, swaps, clock
 STAFF_VIEW = "staff.view"
@@ -126,6 +133,8 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     PAYMENTS_REFUND: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
     PAYMENTS_CASH_DRAWER: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CASHIER}),
     PAYMENTS_CASH_VARIANCE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
+    PAYMENTS_HOUSE_CHARGE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
+    PAYMENTS_HOUSE_ACCOUNTS: frozenset({Role.OWNER, Role.GM}),
     KITCHEN_VIEW: frozenset(
         {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF, Role.COOK, Role.SERVER}
     ),
@@ -135,6 +144,10 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     ALERTS_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
     REPORTS_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
     REPORTS_SELF: ALL_ROLES,
+    # Architecture §6: chefs see food cost (not other financials).
+    REPORTS_FOOD_COST: frozenset({Role.OWNER, Role.GM, Role.CHEF}),
+    FINANCE_VIEW: frozenset({Role.OWNER, Role.GM}),
+    FINANCE_EXPENSES: frozenset({Role.OWNER, Role.GM}),
     STAFF_SELF: ALL_ROLES,
     STAFF_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
     STAFF_MANAGE: frozenset({Role.OWNER, Role.GM}),

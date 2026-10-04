@@ -132,3 +132,36 @@ class TipPoolSerializer(serializers.Serializer):
     end = serializers.DateField()
     pool = MoneyField()
     shares = TipShareSerializer(many=True)
+
+
+def _qty() -> serializers.DecimalField:
+    return serializers.DecimalField(max_digits=18, decimal_places=4)
+
+
+class FoodCostLineSerializer(serializers.Serializer):
+    ingredient_id = serializers.UUIDField()
+    ingredient_name = serializers.CharField()
+    base_unit = serializers.CharField()
+    theoretical_quantity = _qty()
+    actual_quantity = _qty()
+    variance_quantity = _qty()
+    waste_quantity = _qty()
+    count_adjustment_quantity = _qty()
+    theoretical_cost = MoneyField()
+    actual_cost = MoneyField()
+    variance_cost = MoneyField()
+    waste_cost = MoneyField()
+    count_adjustment_cost = MoneyField()
+
+
+class FoodCostSerializer(serializers.Serializer):
+    start = serializers.DateField()
+    end = serializers.DateField()
+    net_sales = MoneyField()
+    theoretical_cost = MoneyField()
+    actual_cost = MoneyField()
+    variance_cost = MoneyField()
+    theoretical_percent_bp = serializers.IntegerField(allow_null=True)
+    actual_percent_bp = serializers.IntegerField(allow_null=True)
+    variance_percent_bp = serializers.IntegerField(allow_null=True)
+    lines = FoodCostLineSerializer(many=True)
