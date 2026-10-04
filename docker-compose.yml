@@ -1,0 +1,103 @@
+# Local stack (Architecture §2.3). `make up` starts it; `make seed` loads Demo Bistro.
+x-backend-env: &backend-env
+  DJANGO_SETTINGS_MODULE: config.settings.local
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-change-me-local-only}
+  DJANGO_DEBUG: "true"
+  DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
+  DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:3000
+  DATABASE_URL: postgres://orion:orion@postgres:5432/orion
+  REDIS_URL: redis://redis:6379
+  EMAIL_HOST: mailpit
+  EMAIL_PORT: "1025"
+  ORION_FRONTEND_URL: http://localhost:3000
+  INTEGRATIONS_MODE: fake
+  AWS_S3_ENDPOINT_URL: http://minio:9000
+  AWS_ACCESS_KEY_ID: orion
+  AWS_SECRET_ACCESS_KEY: orion-minio-local
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: orion
+      POSTGRES_PASSWORD: orion
+      POSTGRES_DB: orion
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orion"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: orion
+      MINIO_ROOT_PASSWORD: orion-minio-local
+    ports: ["9000:9000", "9001:9001"]
+    volumes: [miniodata:/data]
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["8025:8025", "1025:1025"]
+
+  backend:
+    build: ./backend
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             gunicorn config.asgi:application -k uvicorn_worker.UvicornWorker -b 0.0.0.0:8000 -w 2"
+    environment: *backend-env
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/readyz')"]
+      interval: 10s
+      retries: 10
+
+  worker:
+    build: ./backend
+    command: celery -A config worker -l info
+    environment: *backend-env
+    depends_on:
+      backend: { condition: service_healthy }
+
+  beat:
+    build: ./backend
+    command: celery -A config beat -l info
+    environment: *backend-env
+    depends_on:
+      backend: { condition: service_healthy }
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://backend:8000
+    environment:
+      BACKEND_URL: http://backend:8000
+    ports: ["3000:3000"]
+    depends_on:
+      backend: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      retries: 10
+
+volumes:
+  pgdata:
+  miniodata:
