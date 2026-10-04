@@ -4984,6 +4984,1400 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReservationSettings'
           description: ''
+  /api/v1/locations/{location_id}/staff/certifications/{cert_id}:
+    put:
+      operationId: staff_certifications_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: cert_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CertificationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CertificationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CertificationRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Certification'
+          description: ''
+    delete:
+      operationId: staff_certifications_delete
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: cert_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/locations/{location_id}/staff/clock:
+    post:
+      operationId: staff_clock
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClockRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClockRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClockRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+  /api/v1/locations/{location_id}/staff/documents/{document_id}:
+    get:
+      operationId: staff_documents_download
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: document_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
+    delete:
+      operationId: staff_documents_delete
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: document_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/locations/{location_id}/staff/employees:
+    get:
+      operationId: staff_employees_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Employee'
+          description: ''
+  /api/v1/locations/{location_id}/staff/employees/{user_id}:
+    get:
+      operationId: staff_employees_retrieve
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employee'
+          description: ''
+    put:
+      operationId: staff_profile_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProfileRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employee'
+          description: ''
+  /api/v1/locations/{location_id}/staff/employees/{user_id}/certifications:
+    post:
+      operationId: staff_certifications_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CertificationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CertificationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CertificationRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Certification'
+          description: ''
+  /api/v1/locations/{location_id}/staff/employees/{user_id}/documents:
+    get:
+      operationId: staff_documents_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Document'
+          description: ''
+    post:
+      operationId: staff_documents_upload
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DocumentUploadRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+          description: ''
+  /api/v1/locations/{location_id}/staff/employees/{user_id}/wages:
+    post:
+      operationId: staff_wages_set
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WageRateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WageRateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WageRateRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WageRate'
+          description: ''
+  /api/v1/locations/{location_id}/staff/labor-settings:
+    get:
+      operationId: staff_labor_settings
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaborSettings'
+          description: ''
+    put:
+      operationId: staff_labor_settings_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaborSettingsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LaborSettingsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LaborSettingsRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaborSettings'
+          description: ''
+  /api/v1/locations/{location_id}/staff/me:
+    get:
+      operationId: staff_me
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+  /api/v1/locations/{location_id}/staff/me/availability:
+    get:
+      operationId: staff_my_availability
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AvailabilityRow'
+          description: ''
+    put:
+      operationId: staff_my_availability_set
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvailabilityWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AvailabilityWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AvailabilityWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AvailabilityRow'
+          description: ''
+  /api/v1/locations/{location_id}/staff/schedule:
+    get:
+      operationId: staff_schedule
+      description: The week grid with conflicts and projected labor. Staff see the
+        published week only.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: week
+        schema:
+          type: string
+          format: date
+        description: Monday
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Week'
+          description: ''
+  /api/v1/locations/{location_id}/staff/schedule/apply-templates:
+    post:
+      operationId: v1_locations_staff_schedule_apply_templates_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WeekRefRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WeekRefRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WeekRefRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Week'
+          description: ''
+  /api/v1/locations/{location_id}/staff/schedule/copy:
+    post:
+      operationId: v1_locations_staff_schedule_copy_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WeekRefRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WeekRefRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WeekRefRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Week'
+          description: ''
+  /api/v1/locations/{location_id}/staff/schedule/forecast:
+    post:
+      operationId: v1_locations_staff_schedule_forecast_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WeekRefRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WeekRefRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WeekRefRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Week'
+          description: ''
+  /api/v1/locations/{location_id}/staff/schedule/publish:
+    post:
+      operationId: v1_locations_staff_schedule_publish_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WeekRefRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WeekRefRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WeekRefRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Week'
+          description: ''
+  /api/v1/locations/{location_id}/staff/shifts:
+    post:
+      operationId: staff_shifts_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShiftRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ShiftRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ShiftRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shift'
+          description: ''
+  /api/v1/locations/{location_id}/staff/shifts/{shift_id}:
+    put:
+      operationId: staff_shifts_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: shift_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShiftRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ShiftRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ShiftRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shift'
+          description: ''
+    delete:
+      operationId: staff_shifts_delete
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: shift_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/locations/{location_id}/staff/shifts/{shift_id}/claim:
+    post:
+      operationId: v1_locations_staff_shifts_claim_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: shift_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Swap'
+          description: ''
+  /api/v1/locations/{location_id}/staff/shifts/{shift_id}/offer:
+    post:
+      operationId: v1_locations_staff_shifts_offer_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: shift_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Swap'
+          description: ''
+  /api/v1/locations/{location_id}/staff/swaps:
+    get:
+      operationId: staff_swaps_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Swap'
+          description: ''
+  /api/v1/locations/{location_id}/staff/swaps/{swap_id}/cancel:
+    post:
+      operationId: v1_locations_staff_swaps_cancel_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: swap_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecisionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DecisionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DecisionRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Swap'
+          description: ''
+  /api/v1/locations/{location_id}/staff/swaps/{swap_id}/claim:
+    post:
+      operationId: v1_locations_staff_swaps_claim_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: swap_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecisionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DecisionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DecisionRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Swap'
+          description: ''
+  /api/v1/locations/{location_id}/staff/swaps/{swap_id}/decide:
+    post:
+      operationId: v1_locations_staff_swaps_decide_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: swap_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecisionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DecisionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DecisionRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Swap'
+          description: ''
+  /api/v1/locations/{location_id}/staff/templates:
+    get:
+      operationId: staff_templates_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Template'
+          description: ''
+    post:
+      operationId: staff_templates_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TemplateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TemplateRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Template'
+          description: ''
+  /api/v1/locations/{location_id}/staff/templates/{template_id}:
+    put:
+      operationId: staff_templates_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: template_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TemplateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TemplateRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Template'
+          description: ''
+    delete:
+      operationId: staff_templates_delete
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: template_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/locations/{location_id}/staff/time-entries:
+    get:
+      operationId: staff_time_entries_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: day
+        schema:
+          type: string
+          format: date
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TimeEntry'
+          description: ''
+    post:
+      operationId: staff_time_entries_add
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimeEntryAddRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TimeEntryAddRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TimeEntryAddRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeEntry'
+          description: ''
+  /api/v1/locations/{location_id}/staff/time-entries/{entry_id}:
+    patch:
+      operationId: staff_time_entries_edit
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: entry_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTimeEntryEditRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTimeEntryEditRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTimeEntryEditRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeEntry'
+          description: ''
+  /api/v1/locations/{location_id}/staff/time-off:
+    get:
+      operationId: staff_time_off_list
+      description: Staff see their own requests; schedulers see everyone's (``?all=true``).
+      parameters:
+      - in: query
+        name: all
+        schema:
+          type: boolean
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TimeOff'
+          description: ''
+    post:
+      operationId: staff_time_off_request
+      description: Staff see their own requests; schedulers see everyone's (``?all=true``).
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimeOffRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TimeOffRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TimeOffRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeOff'
+          description: ''
+  /api/v1/locations/{location_id}/staff/time-off/{request_id}/cancel:
+    post:
+      operationId: staff_time_off_cancel
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeOff'
+          description: ''
+  /api/v1/locations/{location_id}/staff/time-off/{request_id}/decide:
+    post:
+      operationId: staff_time_off_decide
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecisionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DecisionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DecisionRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeOff'
+          description: ''
+  /api/v1/locations/{location_id}/staff/timesheet:
+    get:
+      operationId: staff_timesheet
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: week
+        schema:
+          type: string
+          format: date
+        description: Monday
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TimesheetRow'
+          description: ''
   /api/v1/locations/{location_id}/waitlist:
     get:
       operationId: waitlist_list
@@ -5311,6 +6705,49 @@ components:
             $ref: '#/components/schemas/Table'
       required:
       - tables
+    AvailabilityRow:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          maximum: 6
+          minimum: 0
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+      required:
+      - end_time
+      - start_time
+      - weekday
+    AvailabilityRowRequest:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          maximum: 6
+          minimum: 0
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+      required:
+      - end_time
+      - start_time
+      - weekday
+    AvailabilityWriteRequest:
+      type: object
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/AvailabilityRowRequest'
+      required:
+      - rows
     BaseUnitEnum:
       enum:
       - g
@@ -5337,6 +6774,22 @@ components:
       - server_time
       - station
       - tickets
+    Break:
+      type: object
+      properties:
+        started_at:
+          type: string
+          format: date-time
+        ended_at:
+          type: string
+          format: date-time
+          nullable: true
+        paid:
+          type: boolean
+      required:
+      - ended_at
+      - paid
+      - started_at
     Catalog:
       type: object
       properties:
@@ -5516,6 +6969,36 @@ components:
           minimum: 0
       required:
       - menu_id
+      - name
+    Certification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        expires_on:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - id
+      - name
+    CertificationRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        expires_on:
+          type: string
+          format: date
+          nullable: true
+      required:
       - name
     Check:
       type: object
@@ -6127,6 +7610,45 @@ components:
       - table_label
       - total
       - version
+    ClockActionEnum:
+      enum:
+      - in
+      - out
+      - break_start
+      - break_end
+      type: string
+      description: |-
+        * `in` - in
+        * `out` - out
+        * `break_start` - break_start
+        * `break_end` - break_end
+    ClockRequest:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/ClockActionEnum'
+        role:
+          type: string
+          minLength: 1
+          maxLength: 20
+        lat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        lng:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        paid:
+          type: boolean
+          default: false
+        approval_token:
+          type: string
+          maxLength: 200
+      required:
+      - action
     ConnectionToken:
       type: object
       properties:
@@ -6343,6 +7865,13 @@ components:
       - location_id
       - name
       - revoked_at
+    DecisionRequest:
+      type: object
+      properties:
+        approve:
+          type: boolean
+      required:
+      - approve
     Detail:
       type: object
       properties:
@@ -6537,6 +8066,38 @@ components:
       - kind
       - name
       - value
+    Document:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        content_type:
+          type: string
+        size:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - content_type
+      - created_at
+      - id
+      - name
+      - size
+    DocumentUploadRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+        name:
+          type: string
+          maxLength: 120
+      required:
+      - file
     Drawer:
       type: object
       properties:
@@ -6759,6 +8320,41 @@ components:
           type: boolean
       required:
       - queued
+    Employee:
+      type: object
+      properties:
+        user_id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        roles:
+          type: array
+          items:
+            type: string
+        profile:
+          allOf:
+          - $ref: '#/components/schemas/Profile'
+          nullable: true
+        wage_rates:
+          type: array
+          items:
+            $ref: '#/components/schemas/WageRate'
+          nullable: true
+        certifications:
+          type: array
+          items:
+            $ref: '#/components/schemas/Certification'
+      required:
+      - certifications
+      - email
+      - name
+      - profile
+      - roles
+      - user_id
+      - wage_rates
     Floor:
       type: object
       properties:
@@ -7366,6 +8962,118 @@ components:
           default: false
       required:
       - items
+    LaborSettings:
+      type: object
+      properties:
+        weekly_overtime_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        daily_overtime_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        overtime_multiplier_bp:
+          type: integer
+          maximum: 30000
+          minimum: 10000
+        min_rest_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+        early_clock_in_grace_minutes:
+          type: integer
+          maximum: 120
+          minimum: 0
+        geofence_lat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        geofence_lng:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        geofence_radius_m:
+          type: integer
+          maximum: 5000
+          minimum: 20
+        tip_pool_method:
+          $ref: '#/components/schemas/TipPoolMethodEnum'
+        tip_pool_role_points:
+          type: object
+          additionalProperties:
+            type: integer
+            minimum: 0
+      required:
+      - daily_overtime_hours
+      - early_clock_in_grace_minutes
+      - geofence_lat
+      - geofence_lng
+      - geofence_radius_m
+      - min_rest_hours
+      - overtime_multiplier_bp
+      - tip_pool_method
+      - tip_pool_role_points
+      - weekly_overtime_hours
+    LaborSettingsRequest:
+      type: object
+      properties:
+        weekly_overtime_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        daily_overtime_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        overtime_multiplier_bp:
+          type: integer
+          maximum: 30000
+          minimum: 10000
+        min_rest_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+        early_clock_in_grace_minutes:
+          type: integer
+          maximum: 120
+          minimum: 0
+        geofence_lat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        geofence_lng:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        geofence_radius_m:
+          type: integer
+          maximum: 5000
+          minimum: 20
+        tip_pool_method:
+          $ref: '#/components/schemas/TipPoolMethodEnum'
+        tip_pool_role_points:
+          type: object
+          additionalProperties:
+            type: integer
+            minimum: 0
+      required:
+      - daily_overtime_hours
+      - early_clock_in_grace_minutes
+      - geofence_lat
+      - geofence_lng
+      - geofence_radius_m
+      - min_rest_hours
+      - overtime_multiplier_bp
+      - tip_pool_method
+      - tip_pool_role_points
+      - weekly_overtime_hours
     LayoutWriteRequest:
       type: object
       properties:
@@ -7466,6 +9174,34 @@ components:
           type: integer
       required:
       - updated
+    Me:
+      type: object
+      properties:
+        user_id:
+          type: integer
+        name:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        clocked_in:
+          allOf:
+          - $ref: '#/components/schemas/TimeEntry'
+          nullable: true
+        on_break:
+          type: boolean
+        upcoming_shifts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Shift'
+      required:
+      - clocked_in
+      - name
+      - on_break
+      - roles
+      - upcoming_shifts
+      - user_id
     Menu:
       type: object
       properties:
@@ -8444,6 +10180,24 @@ components:
             minimum: 0
         notes:
           type: string
+    PatchedTimeEntryEditRequest:
+      type: object
+      properties:
+        clock_in:
+          type: string
+          format: date-time
+        clock_out:
+          type: string
+          format: date-time
+          nullable: true
+        role:
+          type: string
+          minLength: 1
+          maxLength: 20
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
     Payment:
       type: object
       properties:
@@ -8742,6 +10496,42 @@ components:
       - business_day
       - ingredient_id
       - quantity
+    Profile:
+      type: object
+      properties:
+        phone:
+          type: string
+          maxLength: 20
+        emergency_contact_name:
+          type: string
+          maxLength: 120
+        emergency_contact_phone:
+          type: string
+          maxLength: 20
+        hire_date:
+          type: string
+          format: date
+          nullable: true
+        notes:
+          type: string
+    ProfileRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          maxLength: 20
+        emergency_contact_name:
+          type: string
+          maxLength: 120
+        emergency_contact_phone:
+          type: string
+          maxLength: 20
+        hire_date:
+          type: string
+          format: date
+          nullable: true
+        notes:
+          type: string
     PurchaseOrderStatusEnum:
       enum:
       - draft
@@ -9500,6 +11290,82 @@ components:
         * `rect` - Rectangle
         * `booth` - Booth
         * `bar` - Bar seat
+    Shift:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        user_id:
+          type: integer
+          nullable: true
+        user_name:
+          type: string
+          readOnly: true
+        role:
+          type: string
+          maxLength: 20
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        break_minutes:
+          type: integer
+          maximum: 240
+          minimum: 0
+          default: 0
+        notes:
+          type: string
+          default: ''
+          maxLength: 200
+        status:
+          type: string
+          readOnly: true
+        conflicts:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - conflicts
+      - ends_at
+      - id
+      - role
+      - starts_at
+      - status
+      - user_name
+    ShiftRequest:
+      type: object
+      properties:
+        user_id:
+          type: integer
+          nullable: true
+        role:
+          type: string
+          minLength: 1
+          maxLength: 20
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        break_minutes:
+          type: integer
+          maximum: 240
+          minimum: 0
+          default: 0
+        notes:
+          type: string
+          default: ''
+          maxLength: 200
+      required:
+      - ends_at
+      - role
+      - starts_at
     SplitPart:
       type: object
       properties:
@@ -9720,6 +11586,32 @@ components:
           type: string
       required:
       - name
+    Swap:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        shift:
+          $ref: '#/components/schemas/Shift'
+        offered_by_id:
+          type: integer
+          nullable: true
+        claimed_by_id:
+          type: integer
+          nullable: true
+        claimed_by_name:
+          type: string
+          readOnly: true
+        status:
+          type: string
+      required:
+      - claimed_by_id
+      - claimed_by_name
+      - id
+      - offered_by_id
+      - shift
+      - status
     Table:
       type: object
       properties:
@@ -9880,6 +11772,71 @@ components:
       required:
       - name
       - rate_bp
+    Template:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        role:
+          type: string
+          maxLength: 20
+        weekday:
+          type: integer
+          maximum: 6
+          minimum: 0
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+        break_minutes:
+          type: integer
+          minimum: 0
+          default: 0
+      required:
+      - end_time
+      - id
+      - name
+      - role
+      - start_time
+      - weekday
+    TemplateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        role:
+          type: string
+          minLength: 1
+          maxLength: 20
+        weekday:
+          type: integer
+          maximum: 6
+          minimum: 0
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+        break_minutes:
+          type: integer
+          minimum: 0
+          default: 0
+      required:
+      - end_time
+      - name
+      - role
+      - start_time
+      - weekday
     TenderEnum:
       enum:
       - card
@@ -9996,6 +11953,175 @@ components:
       - ready
       - seat
       - status
+    TimeEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: integer
+        user_name:
+          type: string
+        role:
+          type: string
+        business_day:
+          type: string
+          format: date
+        clock_in:
+          type: string
+          format: date-time
+        clock_out:
+          type: string
+          format: date-time
+          nullable: true
+        source:
+          type: string
+        edited:
+          type: boolean
+        breaks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Break'
+      required:
+      - breaks
+      - business_day
+      - clock_in
+      - clock_out
+      - edited
+      - id
+      - role
+      - source
+      - user_id
+      - user_name
+    TimeEntryAddRequest:
+      type: object
+      properties:
+        user_id:
+          type: integer
+        role:
+          type: string
+          minLength: 1
+          maxLength: 20
+        clock_in:
+          type: string
+          format: date-time
+        clock_out:
+          type: string
+          format: date-time
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required:
+      - clock_in
+      - clock_out
+      - reason
+      - role
+      - user_id
+    TimeOff:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        user_id:
+          type: integer
+          readOnly: true
+        user_name:
+          type: string
+          readOnly: true
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        reason:
+          type: string
+          default: ''
+          maxLength: 200
+        status:
+          type: string
+          readOnly: true
+      required:
+      - ends_on
+      - id
+      - starts_on
+      - status
+      - user_id
+      - user_name
+    TimeOffRequest:
+      type: object
+      properties:
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        reason:
+          type: string
+          default: ''
+          maxLength: 200
+      required:
+      - ends_on
+      - starts_on
+    TimesheetRow:
+      type: object
+      properties:
+        user_id:
+          type: integer
+        name:
+          type: string
+        regular_minutes:
+          type: integer
+        overtime_minutes:
+          type: integer
+        regular_pay:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        overtime_pay:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        total_pay:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        days:
+          type: object
+          additionalProperties:
+            type: integer
+      required:
+      - days
+      - name
+      - overtime_minutes
+      - overtime_pay
+      - regular_minutes
+      - regular_pay
+      - total_pay
+      - user_id
     TipOption:
       type: object
       properties:
@@ -10014,6 +12140,16 @@ components:
       required:
       - amount
       - percent_bp
+    TipPoolMethodEnum:
+      enum:
+      - none
+      - hours
+      - points
+      type: string
+      description: |-
+        * `none` - none
+        * `hours` - hours
+        * `points` - points
     TransferRequest:
       type: object
       properties:
@@ -10115,6 +12251,53 @@ components:
         was_made:
           type: boolean
           nullable: true
+    WageRate:
+      type: object
+      properties:
+        role:
+          type: string
+          maxLength: 20
+        hourly_rate:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        effective_from:
+          type: string
+          format: date
+      required:
+      - effective_from
+      - hourly_rate
+      - role
+    WageRateRequest:
+      type: object
+      properties:
+        role:
+          type: string
+          minLength: 1
+          maxLength: 20
+        hourly_rate:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        effective_from:
+          type: string
+          format: date
+      required:
+      - effective_from
+      - hourly_rate
+      - role
     WaitlistActionActionEnum:
       enum:
       - notify
@@ -10291,6 +12474,61 @@ components:
       required:
       - quantity
       - reason
+    Week:
+      type: object
+      properties:
+        week_start:
+          type: string
+          format: date
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        forecast_sales:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        labor_cost:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        labor_percent_bp:
+          type: integer
+          nullable: true
+        scheduled_minutes:
+          type: integer
+        shifts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Shift'
+      required:
+      - forecast_sales
+      - labor_cost
+      - labor_percent_bp
+      - published_at
+      - scheduled_minutes
+      - shifts
+      - week_start
+    WeekRefRequest:
+      type: object
+      properties:
+        week:
+          type: string
+          format: date
+      required:
+      - week
     Zone:
       type: object
       properties:

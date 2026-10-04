@@ -1957,6 +1957,561 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/staff/certifications/{cert_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["staff_certifications_update"];
+        post?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["staff_certifications_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/clock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["staff_clock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["staff_documents_download"];
+        put?: never;
+        post?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["staff_documents_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/employees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["staff_employees_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/employees/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["staff_employees_retrieve"];
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["staff_profile_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/employees/{user_id}/certifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["staff_certifications_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/employees/{user_id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["staff_documents_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["staff_documents_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/employees/{user_id}/wages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["staff_wages_set"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/labor-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["staff_labor_settings"];
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["staff_labor_settings_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["staff_me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/me/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["staff_my_availability"];
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["staff_my_availability_set"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The week grid with conflicts and projected labor. Staff see the published week only. */
+        get: operations["staff_schedule"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/schedule/apply-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["v1_locations_staff_schedule_apply_templates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/schedule/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["v1_locations_staff_schedule_copy_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/schedule/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["v1_locations_staff_schedule_forecast_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/schedule/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["v1_locations_staff_schedule_publish_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["staff_shifts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/shifts/{shift_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["staff_shifts_update"];
+        post?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["staff_shifts_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/shifts/{shift_id}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["v1_locations_staff_shifts_claim_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/shifts/{shift_id}/offer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["v1_locations_staff_shifts_offer_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/swaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["staff_swaps_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/swaps/{swap_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["v1_locations_staff_swaps_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/swaps/{swap_id}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["v1_locations_staff_swaps_claim_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/swaps/{swap_id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["v1_locations_staff_swaps_decide_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["staff_templates_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["staff_templates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/templates/{template_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["staff_templates_update"];
+        post?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["staff_templates_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/time-entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["staff_time_entries_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["staff_time_entries_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/time-entries/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["staff_time_entries_edit"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/time-off": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Staff see their own requests; schedulers see everyone's (``?all=true``). */
+        get: operations["staff_time_off_list"];
+        put?: never;
+        /** @description Staff see their own requests; schedulers see everyone's (``?all=true``). */
+        post: operations["staff_time_off_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/time-off/{request_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["staff_time_off_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/time-off/{request_id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["staff_time_off_decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/staff/timesheet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["staff_timesheet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/waitlist": {
         parameters: {
             query?: never;
@@ -2107,6 +2662,23 @@ export interface components {
         Availability: {
             tables: components["schemas"]["Table"][];
         };
+        AvailabilityRow: {
+            weekday: number;
+            /** Format: time */
+            start_time: string;
+            /** Format: time */
+            end_time: string;
+        };
+        AvailabilityRowRequest: {
+            weekday: number;
+            /** Format: time */
+            start_time: string;
+            /** Format: time */
+            end_time: string;
+        };
+        AvailabilityWriteRequest: {
+            rows: components["schemas"]["AvailabilityRowRequest"][];
+        };
         /**
          * @description * `g` - Gram
          *     * `ml` - Millilitre
@@ -2119,6 +2691,13 @@ export interface components {
             /** Format: date-time */
             server_time: string;
             tickets: components["schemas"]["Ticket"][];
+        };
+        Break: {
+            /** Format: date-time */
+            started_at: string;
+            /** Format: date-time */
+            ended_at: string | null;
+            paid: boolean;
         };
         Catalog: {
             currency: string;
@@ -2188,6 +2767,18 @@ export interface components {
             name: string;
             sort_order?: number;
             color_index?: number;
+        };
+        Certification: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /** Format: date */
+            expires_on?: string | null;
+        };
+        CertificationRequest: {
+            name: string;
+            /** Format: date */
+            expires_on?: string | null;
         };
         Check: {
             /** Format: uuid */
@@ -2422,6 +3013,25 @@ export interface components {
             };
             version: number;
         };
+        /**
+         * @description * `in` - in
+         *     * `out` - out
+         *     * `break_start` - break_start
+         *     * `break_end` - break_end
+         * @enum {string}
+         */
+        ClockActionEnum: "in" | "out" | "break_start" | "break_end";
+        ClockRequest: {
+            action: components["schemas"]["ClockActionEnum"];
+            role?: string;
+            /** Format: decimal */
+            lat?: string | null;
+            /** Format: decimal */
+            lng?: string | null;
+            /** @default false */
+            paid: boolean;
+            approval_token?: string;
+        };
         ConnectionToken: {
             secret: string;
         };
@@ -2518,6 +3128,9 @@ export interface components {
             created_at: string;
             location: components["schemas"]["Location"];
         };
+        DecisionRequest: {
+            approve: boolean;
+        };
         Detail: {
             detail: string;
         };
@@ -2610,6 +3223,20 @@ export interface components {
             requires_approval: boolean;
             /** @default true */
             is_active: boolean;
+        };
+        Document: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            content_type: string;
+            size: number;
+            /** Format: date-time */
+            created_at: string;
+        };
+        DocumentUploadRequest: {
+            /** Format: binary */
+            file: string;
+            name?: string;
         };
         Drawer: {
             /** Format: uuid */
@@ -2704,6 +3331,16 @@ export interface components {
         };
         EmailReceiptResult: {
             queued: boolean;
+        };
+        Employee: {
+            user_id: number;
+            name: string;
+            /** Format: email */
+            email: string;
+            roles: string[];
+            profile: components["schemas"]["Profile"] | null;
+            wage_rates: components["schemas"]["WageRate"][] | null;
+            certifications: components["schemas"]["Certification"][];
         };
         Floor: {
             plans: components["schemas"]["FloorPlan"][];
@@ -2920,6 +3557,44 @@ export interface components {
             /** @default false */
             send: boolean;
         };
+        LaborSettings: {
+            /** Format: decimal */
+            weekly_overtime_hours: string;
+            /** Format: decimal */
+            daily_overtime_hours: string | null;
+            overtime_multiplier_bp: number;
+            /** Format: decimal */
+            min_rest_hours: string;
+            early_clock_in_grace_minutes: number;
+            /** Format: decimal */
+            geofence_lat: string | null;
+            /** Format: decimal */
+            geofence_lng: string | null;
+            geofence_radius_m: number;
+            tip_pool_method: components["schemas"]["TipPoolMethodEnum"];
+            tip_pool_role_points: {
+                [key: string]: number;
+            };
+        };
+        LaborSettingsRequest: {
+            /** Format: decimal */
+            weekly_overtime_hours: string;
+            /** Format: decimal */
+            daily_overtime_hours: string | null;
+            overtime_multiplier_bp: number;
+            /** Format: decimal */
+            min_rest_hours: string;
+            early_clock_in_grace_minutes: number;
+            /** Format: decimal */
+            geofence_lat: string | null;
+            /** Format: decimal */
+            geofence_lng: string | null;
+            geofence_radius_m: number;
+            tip_pool_method: components["schemas"]["TipPoolMethodEnum"];
+            tip_pool_role_points: {
+                [key: string]: number;
+            };
+        };
         LayoutWriteRequest: {
             tables: components["schemas"]["TableRequest"][];
         };
@@ -2956,6 +3631,14 @@ export interface components {
         };
         MarkReadResult: {
             updated: number;
+        };
+        Me: {
+            user_id: number;
+            name: string;
+            roles: string[];
+            clocked_in: components["schemas"]["TimeEntry"] | null;
+            on_break: boolean;
+            upcoming_shifts: components["schemas"]["Shift"][];
         };
         Menu: {
             /** Format: uuid */
@@ -3327,6 +4010,14 @@ export interface components {
             order_days?: number[];
             notes?: string;
         };
+        PatchedTimeEntryEditRequest: {
+            /** Format: date-time */
+            clock_in?: string;
+            /** Format: date-time */
+            clock_out?: string | null;
+            role?: string;
+            reason?: string;
+        };
         Payment: {
             /** Format: uuid */
             id: string;
@@ -3453,6 +4144,22 @@ export interface components {
             /** Format: decimal */
             quantity: string;
             note?: string;
+        };
+        Profile: {
+            phone?: string;
+            emergency_contact_name?: string;
+            emergency_contact_phone?: string;
+            /** Format: date */
+            hire_date?: string | null;
+            notes?: string;
+        };
+        ProfileRequest: {
+            phone?: string;
+            emergency_contact_name?: string;
+            emergency_contact_phone?: string;
+            /** Format: date */
+            hire_date?: string | null;
+            notes?: string;
         };
         /**
          * @description * `draft` - Draft
@@ -3777,6 +4484,35 @@ export interface components {
          * @enum {string}
          */
         ShapeEnum: "round" | "square" | "rect" | "booth" | "bar";
+        Shift: {
+            /** Format: uuid */
+            readonly id: string;
+            user_id?: number | null;
+            readonly user_name: string;
+            role: string;
+            /** Format: date-time */
+            starts_at: string;
+            /** Format: date-time */
+            ends_at: string;
+            /** @default 0 */
+            break_minutes: number;
+            /** @default  */
+            notes: string;
+            readonly status: string;
+            readonly conflicts: string[];
+        };
+        ShiftRequest: {
+            user_id?: number | null;
+            role: string;
+            /** Format: date-time */
+            starts_at: string;
+            /** Format: date-time */
+            ends_at: string;
+            /** @default 0 */
+            break_minutes: number;
+            /** @default  */
+            notes: string;
+        };
         SplitPart: {
             label: string;
             amount: {
@@ -3870,6 +4606,15 @@ export interface components {
             order_days?: number[];
             notes?: string;
         };
+        Swap: {
+            /** Format: uuid */
+            id: string;
+            shift: components["schemas"]["Shift"];
+            offered_by_id: number | null;
+            claimed_by_id: number | null;
+            readonly claimed_by_name: string;
+            status: string;
+        };
         Table: {
             /** Format: uuid */
             id?: string;
@@ -3925,6 +4670,30 @@ export interface components {
             name: string;
             rate_bp: number;
         };
+        Template: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            role: string;
+            weekday: number;
+            /** Format: time */
+            start_time: string;
+            /** Format: time */
+            end_time: string;
+            /** @default 0 */
+            break_minutes: number;
+        };
+        TemplateRequest: {
+            name: string;
+            role: string;
+            weekday: number;
+            /** Format: time */
+            start_time: string;
+            /** Format: time */
+            end_time: string;
+            /** @default 0 */
+            break_minutes: number;
+        };
         /**
          * @description * `card` - card
          *     * `cash` - cash
@@ -3971,6 +4740,73 @@ export interface components {
             /** @description For expo: a station has bumped this item. */
             readonly ready: boolean;
         };
+        TimeEntry: {
+            /** Format: uuid */
+            id: string;
+            user_id: number;
+            user_name: string;
+            role: string;
+            /** Format: date */
+            business_day: string;
+            /** Format: date-time */
+            clock_in: string;
+            /** Format: date-time */
+            clock_out: string | null;
+            source: string;
+            edited: boolean;
+            breaks: components["schemas"]["Break"][];
+        };
+        TimeEntryAddRequest: {
+            user_id: number;
+            role: string;
+            /** Format: date-time */
+            clock_in: string;
+            /** Format: date-time */
+            clock_out: string;
+            reason: string;
+        };
+        TimeOff: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly user_id: number;
+            readonly user_name: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            /** @default  */
+            reason: string;
+            readonly status: string;
+        };
+        TimeOffRequest: {
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            /** @default  */
+            reason: string;
+        };
+        TimesheetRow: {
+            user_id: number;
+            name: string;
+            regular_minutes: number;
+            overtime_minutes: number;
+            regular_pay: {
+                amount: number;
+                currency: string;
+            };
+            overtime_pay: {
+                amount: number;
+                currency: string;
+            };
+            total_pay: {
+                amount: number;
+                currency: string;
+            };
+            days: {
+                [key: string]: number;
+            };
+        };
         TipOption: {
             percent_bp: number;
             amount: {
@@ -3978,6 +4814,13 @@ export interface components {
                 currency: string;
             };
         };
+        /**
+         * @description * `none` - none
+         *     * `hours` - hours
+         *     * `points` - points
+         * @enum {string}
+         */
+        TipPoolMethodEnum: "none" | "hours" | "points";
         TransferRequest: {
             /** Format: uuid */
             target_check_id: string;
@@ -4019,6 +4862,24 @@ export interface components {
             /** @default  */
             reason: string;
             was_made?: boolean | null;
+        };
+        WageRate: {
+            role: string;
+            hourly_rate: {
+                amount: number;
+                currency: string;
+            };
+            /** Format: date */
+            effective_from: string;
+        };
+        WageRateRequest: {
+            role: string;
+            hourly_rate: {
+                amount: number;
+                currency: string;
+            };
+            /** Format: date */
+            effective_from: string;
         };
         /**
          * @description * `notify` - notify
@@ -4093,6 +4954,27 @@ export interface components {
             quantity: string;
             reason: components["schemas"]["ReasonEnum"];
             note?: string;
+        };
+        Week: {
+            /** Format: date */
+            week_start: string;
+            /** Format: date-time */
+            published_at: string | null;
+            forecast_sales: {
+                amount: number;
+                currency: string;
+            };
+            labor_cost: {
+                amount: number;
+                currency: string;
+            };
+            labor_percent_bp: number | null;
+            scheduled_minutes: number;
+            shifts: components["schemas"]["Shift"][];
+        };
+        WeekRefRequest: {
+            /** Format: date */
+            week: string;
         };
         Zone: {
             /** Format: uuid */
@@ -7937,6 +8819,1073 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReservationSettings"];
+                };
+            };
+        };
+    };
+    staff_certifications_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cert_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CertificationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CertificationRequest"];
+                "multipart/form-data": components["schemas"]["CertificationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Certification"];
+                };
+            };
+        };
+    };
+    staff_certifications_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cert_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    staff_clock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClockRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ClockRequest"];
+                "multipart/form-data": components["schemas"]["ClockRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+        };
+    };
+    staff_documents_download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    staff_documents_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    staff_employees_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Employee"][];
+                };
+            };
+        };
+    };
+    staff_employees_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Employee"];
+                };
+            };
+        };
+    };
+    staff_profile_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ProfileRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProfileRequest"];
+                "multipart/form-data": components["schemas"]["ProfileRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Employee"];
+                };
+            };
+        };
+    };
+    staff_certifications_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CertificationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CertificationRequest"];
+                "multipart/form-data": components["schemas"]["CertificationRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Certification"];
+                };
+            };
+        };
+    };
+    staff_documents_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document"][];
+                };
+            };
+        };
+    };
+    staff_documents_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["DocumentUploadRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document"];
+                };
+            };
+        };
+    };
+    staff_wages_set: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WageRateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["WageRateRequest"];
+                "multipart/form-data": components["schemas"]["WageRateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WageRate"];
+                };
+            };
+        };
+    };
+    staff_labor_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaborSettings"];
+                };
+            };
+        };
+    };
+    staff_labor_settings_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LaborSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LaborSettingsRequest"];
+                "multipart/form-data": components["schemas"]["LaborSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaborSettings"];
+                };
+            };
+        };
+    };
+    staff_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+        };
+    };
+    staff_my_availability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityRow"][];
+                };
+            };
+        };
+    };
+    staff_my_availability_set: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvailabilityWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AvailabilityWriteRequest"];
+                "multipart/form-data": components["schemas"]["AvailabilityWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityRow"][];
+                };
+            };
+        };
+    };
+    staff_schedule: {
+        parameters: {
+            query?: {
+                /** @description Monday */
+                week?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Week"];
+                };
+            };
+        };
+    };
+    v1_locations_staff_schedule_apply_templates_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeekRefRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["WeekRefRequest"];
+                "multipart/form-data": components["schemas"]["WeekRefRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Week"];
+                };
+            };
+        };
+    };
+    v1_locations_staff_schedule_copy_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeekRefRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["WeekRefRequest"];
+                "multipart/form-data": components["schemas"]["WeekRefRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Week"];
+                };
+            };
+        };
+    };
+    v1_locations_staff_schedule_forecast_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeekRefRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["WeekRefRequest"];
+                "multipart/form-data": components["schemas"]["WeekRefRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Week"];
+                };
+            };
+        };
+    };
+    v1_locations_staff_schedule_publish_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeekRefRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["WeekRefRequest"];
+                "multipart/form-data": components["schemas"]["WeekRefRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Week"];
+                };
+            };
+        };
+    };
+    staff_shifts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ShiftRequest"];
+                "multipart/form-data": components["schemas"]["ShiftRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Shift"];
+                };
+            };
+        };
+    };
+    staff_shifts_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ShiftRequest"];
+                "multipart/form-data": components["schemas"]["ShiftRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Shift"];
+                };
+            };
+        };
+    };
+    staff_shifts_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_locations_staff_shifts_claim_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Swap"];
+                };
+            };
+        };
+    };
+    v1_locations_staff_shifts_offer_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Swap"];
+                };
+            };
+        };
+    };
+    staff_swaps_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Swap"][];
+                };
+            };
+        };
+    };
+    v1_locations_staff_swaps_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                swap_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DecisionRequest"];
+                "multipart/form-data": components["schemas"]["DecisionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Swap"];
+                };
+            };
+        };
+    };
+    v1_locations_staff_swaps_claim_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                swap_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DecisionRequest"];
+                "multipart/form-data": components["schemas"]["DecisionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Swap"];
+                };
+            };
+        };
+    };
+    v1_locations_staff_swaps_decide_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                swap_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DecisionRequest"];
+                "multipart/form-data": components["schemas"]["DecisionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Swap"];
+                };
+            };
+        };
+    };
+    staff_templates_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Template"][];
+                };
+            };
+        };
+    };
+    staff_templates_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TemplateRequest"];
+                "multipart/form-data": components["schemas"]["TemplateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Template"];
+                };
+            };
+        };
+    };
+    staff_templates_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TemplateRequest"];
+                "multipart/form-data": components["schemas"]["TemplateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Template"];
+                };
+            };
+        };
+    };
+    staff_templates_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    staff_time_entries_list: {
+        parameters: {
+            query?: {
+                day?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeEntry"][];
+                };
+            };
+        };
+    };
+    staff_time_entries_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimeEntryAddRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TimeEntryAddRequest"];
+                "multipart/form-data": components["schemas"]["TimeEntryAddRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeEntry"];
+                };
+            };
+        };
+    };
+    staff_time_entries_edit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTimeEntryEditRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTimeEntryEditRequest"];
+                "multipart/form-data": components["schemas"]["PatchedTimeEntryEditRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeEntry"];
+                };
+            };
+        };
+    };
+    staff_time_off_list: {
+        parameters: {
+            query?: {
+                all?: boolean;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeOff"][];
+                };
+            };
+        };
+    };
+    staff_time_off_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimeOffRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TimeOffRequest"];
+                "multipart/form-data": components["schemas"]["TimeOffRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeOff"];
+                };
+            };
+        };
+    };
+    staff_time_off_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeOff"];
+                };
+            };
+        };
+    };
+    staff_time_off_decide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DecisionRequest"];
+                "multipart/form-data": components["schemas"]["DecisionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeOff"];
+                };
+            };
+        };
+    };
+    staff_timesheet: {
+        parameters: {
+            query?: {
+                /** @description Monday */
+                week?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimesheetRow"][];
                 };
             };
         };

@@ -23,6 +23,7 @@ from ..seed.kitchen import seed_kitchen
 from ..seed.menu import seed_menu
 from ..seed.orders import seed_orders
 from ..seed.payments import seed_payments
+from ..seed.staff import seed_staff
 
 DEMO_PASSWORD = "orion-demo-2026"  # noqa: S105 - local demo data only
 DEMO_DOMAIN = "demo.orion.local"
@@ -96,6 +97,7 @@ class Command(BaseCommand):
         seed_orders(org, location)
         seed_payments(location)
         seed_kitchen(location)
+        seed_staff(location)
 
         codes = {
             kind: tenancy_services.issue_device_code(location=location, kind=kind, actor=None)

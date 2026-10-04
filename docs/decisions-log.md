@@ -109,3 +109,16 @@ Architectural decisions live in `docs/adr/`.
 - **Voids after send** strike the item on every ticket. A ticket whose remaining items are all done finishes.
 - **KDS device-only sessions** (Architecture §6): a registered KDS device with no one signed in gets kitchen view and bump, the menu (to 86), and prep at its own location only. Every other endpoint returns 401. Writes from a device-only session must pass CSRF, because the device cookie alone would otherwise be forgeable cross-site.
 - **Logging fix**: the JSON log formatter was misconfigured in R0 (the renderer was given as a string), so standard-library log lines failed to format. It is now built by `config/logging.py`, with a test.
+
+## R1 — Staff (STF-01..06)
+
+- **Overtime rules are settings, not legal advice.** Defaults: weekly overtime after 40 hours at 1.5x, no daily overtime, 10 hours minimum rest between days, 5-minute early clock-in grace. Each location can change them. The UI must say these are configurable defaults; ORION does not ship jurisdiction presets (CLAUDE.md §2).
+- **Overtime order**: minutes past the daily cap (if set) count as overtime first; the rest count toward the weekly cap in clock-in order. Daily overtime minutes don't also count toward the weekly 40.
+- **Rest conflicts** only apply between shifts on different days. Split shifts on the same day (lunch then dinner) are not flagged.
+- **Conflicts warn, they don't block.** The schedule shows unavailable, time off, overlap, rest, overtime and expired certification per shift. Managers can still publish.
+- **Publishing** turns every draft in the week into published and notifies each scheduled person; if open shifts exist, everyone else at the location is told too. Editing a published shift tells the people affected.
+- **Swaps and open shifts** need manager approval. The first claim wins. Declining a swap puts the shift back on offer; declining an open-shift pickup ends that request.
+- **Clock-in**: on a POS device after PIN sign-in, or from the Staff app inside the location's geofence (if one is set). Clocking in more than the grace period early, or with no shift, needs a manager approval (`staff.approve_time`). One open time entry per person, enforced by the database.
+- **Manager time edits** require a reason and are audited with before/after.
+- **Documents** are encrypted (Fernet) before they reach object storage; uploads, views and deletes are audited; downloads are `no-store`.
+- **Wages** are visible only to `staff.wages` (owner, GM). Shift managers see the schedule's labor cost total but not individual rates through the employee API.
