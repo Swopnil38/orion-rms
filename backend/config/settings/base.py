@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "apps.floor",
     "apps.orders",
     "apps.payments",
+    "apps.kitchen",
 ]
 
 MIDDLEWARE = [
@@ -213,12 +214,7 @@ SPECTACULAR_SETTINGS = {
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "formatters": {
-        "json": {
-            "()": "structlog.stdlib.ProcessorFormatter",
-            "processor": "structlog.processors.JSONRenderer",
-        }
-    },
+    "formatters": {"json": {"()": "config.logging.json_formatter"}},
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "json"}},
     "root": {"handlers": ["console"], "level": env("LOG_LEVEL", default="INFO")},
 }

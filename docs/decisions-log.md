@@ -97,3 +97,15 @@ Architectural decisions live in `docs/adr/`.
 - **Tip presets** (default 18/20/22%) are calculated on the pre-tax, post-discount amount.
 - **Receipts**: the server returns structured receipt data plus a plain-text rendering. The browser prints it through the printer's HTTP API (Architecture §8). Email receipts go through notifications, deduplicated per check version and address.
 - **Stripe webhooks** are verified (HMAC with a 5-minute timestamp tolerance), stored once per event ID and processed in Celery.
+
+## R1 — Kitchen display (KDS-01..05)
+
+- **Stations route by item station key** (grill, fry, sauté, cold, pastry, bar). A station can take several keys. Expo stations get every sent item as one whole ticket per send. Keys no station routes still reach expo, so nothing is silently lost. Items with station "none" (e.g. bottled drinks) make no ticket.
+- **One ticket per send per station.** Tickets are created synchronously right after the send commits, then pushed on the `kitchen` realtime topic. They are unique per (send, station), so a replayed event creates nothing.
+- **Aging** thresholds (amber/orange/red) are per station, defaulting to 5, 10 and 15 minutes. The server returns the colour and age with each ticket, and the screen re-colours locally between refreshes.
+- **Allergies**: an item with an allergy note must be acknowledged (who and when recorded) before it or its ticket can be bumped.
+- **Bump/recall**: bumping every item finishes the ticket; recall brings back the station's most recently finished ticket with its items pending again. "All day" counts pending quantities per item across open tickets.
+- **Ready and mains out**: when every station ticket in a send is done, the order items are marked made and POS gets `item.ready`. With an expo station, expo bumping a ticket that holds mains marks the table "mains out"; without expo, the last station bump does.
+- **Voids after send** strike the item on every ticket. A ticket whose remaining items are all done finishes.
+- **KDS device-only sessions** (Architecture §6): a registered KDS device with no one signed in gets kitchen view and bump, the menu (to 86), and prep at its own location only. Every other endpoint returns 401. Writes from a device-only session must pass CSRF, because the device cookie alone would otherwise be forgeable cross-site.
+- **Logging fix**: the JSON log formatter was misconfigured in R0 (the renderer was given as a string), so standard-library log lines failed to format. It is now built by `config/logging.py`, with a test.

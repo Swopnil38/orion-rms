@@ -13,6 +13,7 @@ from typing import Any
 
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
+from django.conf import settings
 
 from . import access, realtime
 
@@ -22,7 +23,8 @@ class RealtimeConsumer(AsyncJsonWebsocketConsumer):
 
     async def connect(self) -> None:
         user = self.scope.get("user")
-        if user is None or not user.is_authenticated:
+        has_device = bool((self.scope.get("cookies") or {}).get(settings.ORION_DEVICE_COOKIE))
+        if (user is None or not user.is_authenticated) and not has_device:
             await self.close(code=4401)
             return
         self.joined: set[str] = set()
@@ -56,10 +58,17 @@ class RealtimeConsumer(AsyncJsonWebsocketConsumer):
 
     @database_sync_to_async
     def _allowed(self, location_id: str, permission: str) -> bool:
+        user = self.scope.get("user")
         shim = SimpleNamespace(
-            user=self.scope["user"], _request=SimpleNamespace(session=self.scope.get("session", {}))
+            user=user,
+            _request=SimpleNamespace(
+                session=self.scope.get("session", {}), COOKIES=self.scope.get("cookies") or {}
+            ),
         )
-        ctx = access.resolve(shim, location_id)  # type: ignore[arg-type]
+        if user is not None and user.is_authenticated:
+            ctx = access.resolve(shim, location_id)  # type: ignore[arg-type]
+        else:
+            ctx = access.resolve_device(shim, location_id)
         return ctx is not None and permission in ctx.permissions
 
     async def realtime_event(self, message: dict[str, Any]) -> None:

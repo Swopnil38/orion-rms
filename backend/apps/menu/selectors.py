@@ -25,6 +25,7 @@ from .models import (
     MenuLocation,
     ModifierGroup,
     ModifierOption,
+    StationKey,
     TaxCategory,
 )
 
@@ -464,3 +465,8 @@ def modifier_group_rows(org: Any) -> list[dict[str, Any]]:
 
 def get_modifier_option(org: Any, option_id: UUID | str) -> ModifierOption:
     return get_or_404(ModifierOption.objects.filter(organization=org), option_id)
+
+
+def station_keys() -> list[str]:
+    """Kitchen routing keys an item can carry, excluding "none" (KDS-01)."""
+    return [key for key in StationKey.values if key != StationKey.NONE]
