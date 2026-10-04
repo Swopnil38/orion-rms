@@ -24,49 +24,49 @@ Update this file in the same PR as the work.
 | PLT-02 | R0 | Authentication | Done; MFA (TOTP, owners and GMs) done in R2 | #1, #12 |
 | PLT-03 | R0 | Roles and permissions | Done | #1 |
 | PLT-04 | R0 | Device registration | Done | #1 |
-| PLT-05 | R1 | Audit log | In progress (read-only audit API with filters; viewer screen next) | reports PR |
-| PLT-06 | R1 | Notifications | In progress (in-app center, email + SMS behind adapters with fakes, inbound SMS webhook; UI next) | #3 |
-| MNU-01 | R1 | Menu structure | In progress (backend API done; manager UI next) | #2 |
-| MNU-02 | R1 | Items | In progress (backend API done; manager UI next) | #2 |
-| MNU-03 | R1 | Modifiers | In progress (backend API done; manager UI next) | #2 |
-| MNU-04 | R1 | Recipes | In progress (backend: recipes, sub-recipes, cycle check, plate cost; UI next) | #3 |
-| MNU-05 | R1 | 86 list | In progress (backend API done; manager UI next) | #2 |
-| POS-01 | R1 | Order entry | In progress (backend API done; POS screens next) | #5 |
-| POS-02 | R1 | Tables and checks | In progress (backend API done; POS screens next) | #5 |
-| POS-03 | R1 | Course firing | In progress (backend API done; POS screens next) | #5 |
-| POS-04 | R1 | Payments | In progress (backend API and R2 house accounts done; POS screens next) | #6, #12 |
-| POS-05 | R1 | Discounts, voids, comps | In progress (backend API done; POS screens next) | #5 |
-| POS-06 | R1 | Taxes and service charges | In progress (backend API done; POS screens next) | #2, #5 |
-| POS-07 | R1 | Receipts | In progress (receipt data, text and email done; browser printer drivers next) | #6 |
-| POS-08 | R1 | Cash management | In progress (backend API done; POS screens next) | #6 |
-| POS-09 | R1 | Offline resilience | Not started |  |
-| KDS-01 | R1 | Station routing | In progress (backend API + realtime done; KDS screen next) | #7 |
-| KDS-02 | R1 | Live tickets | In progress (backend API + realtime done; KDS screen next) | #7 |
-| KDS-03 | R1 | Ticket aging | In progress (backend API + realtime done; KDS screen next) | #7 |
-| KDS-04 | R1 | Allergy acknowledgement | In progress (backend API + realtime done; KDS screen next) | #7 |
-| KDS-05 | R1 | Bump, recall, all-day view | In progress (backend API + realtime done; KDS screen next) | #7 |
-| KDS-06 | R1 | Prep list & waste log | In progress (prep list + waste API done; KDS screen next) | #3 |
-| FOH-01 | R1 | Floor plan editor | In progress (backend API + realtime done; host and manager screens next) | #4 |
-| FOH-02 | R1 | Live floor map | In progress (backend API + realtime done; host and manager screens next) | #4 |
-| FOH-03 | R1 | Reservations | In progress (backend API + realtime done; host and manager screens next) | #4 |
-| FOH-04 | R1 | Waitlist | In progress (backend API + realtime done; host and manager screens next) | #4 |
-| INV-01 | R1 | Ingredients | In progress (backend API done; screens next) | #3 |
-| INV-02 | R1 | Stock ledger | In progress (backend API done; screens next) | #3 |
-| INV-03 | R1 | Real-time depletion | In progress (backend API done; screens next) | #3 |
-| INV-04 | R1 | Suppliers & purchase orders | In progress (backend API done; screens next) | #3 |
-| INV-05 | R1 | Stock counts | In progress (backend API done; screens next) | #3 |
-| INV-06 | R1 | Prep production | In progress (backend API done; screens next) | #3 |
-| STF-01 | R1 | Employees | In progress (backend: profiles, wages, certifications, encrypted documents; screens next) | #8 |
-| STF-02 | R1 | Availability & time off | In progress (backend done; screens next) | #8 |
-| STF-03 | R1 | Schedule builder | In progress (backend: week grid, conflicts, labor %, copy/templates, publish; screens next) | #8 |
-| STF-04 | R1 | Shift swaps & open shifts | In progress (backend done; screens next) | #8 |
-| STF-05 | R1 | Time clock | In progress (backend: PIN and geofenced app clock-in, breaks, audited edits; screens next) | #8 |
-| STF-06 | R1 | Timesheets & tips | In progress (backend: timesheets, tip pooling, payroll CSV presets; screens next) | #8, reports PR |
-| GST-01 | R1 | Guest records | In progress (backend API done; screens next) | #4 |
-| GST-06 | R1 | Privacy | In progress (export + anonymize API with provider registry; screen next) | #4 |
-| FIN-01 | R1 | End-of-day report | In progress (backend: EOD report, server shift report, daily EOD email; screen next) | reports PR |
-| FIN-02 | R1 | Live dashboard | In progress (backend: live dashboard vs same time last week; screen next) | reports PR |
-| FIN-03 | R1 | Report exports | In progress (backend: CSV for every EOD section, tips, payroll; EOD PDF; screen next) | reports PR |
+| PLT-05 | R1 | Audit log | Done (API and screens) | reports PR, frontend PR |
+| PLT-06 | R1 | Notifications | Done (API and screens) | #3, frontend PR |
+| MNU-01 | R1 | Menu structure | Done (API and screens) | #2, frontend PR |
+| MNU-02 | R1 | Items | Done (API and screens) | #2, frontend PR |
+| MNU-03 | R1 | Modifiers | Done (API and screens) | #2, frontend PR |
+| MNU-04 | R1 | Recipes | Done (API and screens) | #3, frontend PR |
+| MNU-05 | R1 | 86 list | Done (API and screens) | #2, frontend PR |
+| POS-01 | R1 | Order entry | Done (API and screens) | #5, frontend PR |
+| POS-02 | R1 | Tables and checks | Done (API and screens) | #5, frontend PR |
+| POS-03 | R1 | Course firing | Done (API and screens) | #5, frontend PR |
+| POS-04 | R1 | Payments | Done (API and screens) | #6, #12, frontend PR |
+| POS-05 | R1 | Discounts, voids, comps | Done (API and screens) | #5, frontend PR |
+| POS-06 | R1 | Taxes and service charges | Done (API and screens) | #2, #5, frontend PR |
+| POS-07 | R1 | Receipts | Done (API and screens) | #6, frontend PR |
+| POS-08 | R1 | Cash management | Done (API and screens) | #6, frontend PR |
+| POS-09 | R1 | Offline resilience | Done (API and screens) | frontend PR |
+| KDS-01 | R1 | Station routing | Done (API and screens) | #7, frontend PR |
+| KDS-02 | R1 | Live tickets | Done (API and screens) | #7, frontend PR |
+| KDS-03 | R1 | Ticket aging | Done (API and screens) | #7, frontend PR |
+| KDS-04 | R1 | Allergy acknowledgement | Done (API and screens) | #7, frontend PR |
+| KDS-05 | R1 | Bump, recall, all-day view | Done (API and screens) | #7, frontend PR |
+| KDS-06 | R1 | Prep list & waste log | Done (API and screens) | #3, frontend PR |
+| FOH-01 | R1 | Floor plan editor | Done (API and screens) | #4, frontend PR |
+| FOH-02 | R1 | Live floor map | Done (API and screens) | #4, frontend PR |
+| FOH-03 | R1 | Reservations | Done (API and screens) | #4, frontend PR |
+| FOH-04 | R1 | Waitlist | Done (API and screens) | #4, frontend PR |
+| INV-01 | R1 | Ingredients | Done (API and screens) | #3, frontend PR |
+| INV-02 | R1 | Stock ledger | Done (API and screens) | #3, frontend PR |
+| INV-03 | R1 | Real-time depletion | Done (API and screens) | #3, frontend PR |
+| INV-04 | R1 | Suppliers & purchase orders | Done (API and screens) | #3, frontend PR |
+| INV-05 | R1 | Stock counts | Done (API and screens) | #3, frontend PR |
+| INV-06 | R1 | Prep production | Done (API and screens) | #3, frontend PR |
+| STF-01 | R1 | Employees | Done (API and screens) | #8, frontend PR |
+| STF-02 | R1 | Availability & time off | Done (API and screens) | #8, frontend PR |
+| STF-03 | R1 | Schedule builder | Done (API and screens) | #8, frontend PR |
+| STF-04 | R1 | Shift swaps & open shifts | Done (API and screens) | #8, frontend PR |
+| STF-05 | R1 | Time clock | Done (API and screens) | #8, frontend PR |
+| STF-06 | R1 | Timesheets & tips | Done (API and screens) | #8, reports PR, frontend PR |
+| GST-01 | R1 | Guest records | Done (API and screens) | #4, frontend PR |
+| GST-06 | R1 | Privacy | Done (API and screens) | #4, frontend PR |
+| FIN-01 | R1 | End-of-day report | Done (API and screens) | reports PR, frontend PR |
+| FIN-02 | R1 | Live dashboard | Done (API and screens) | reports PR, frontend PR |
+| FIN-03 | R1 | Report exports | Done (API and screens) | reports PR, frontend PR |
 | INT-01 | R1 | Stripe (Terminal + Payment Element + webhooks) | Not started |  |
 | INT-02 | R1 | Email provider (SendGrid or SMTP) | Not started |  |
 | INT-03 | R1 | Twilio | Not started |  |
@@ -107,15 +107,15 @@ Update this file in the same PR as the work.
 | Journey | Status |
 |---|---|
 | R0 foundation: GM registers a POS tablet, server signs in with PIN (`e2e/r0-foundation.spec.ts`) | In review |
-| J-01 Dine-in service | Not started |
+| J-01 Dine-in service | Done (Playwright, server side) |
 | J-02 Counter / quick service | Not started |
-| J-03 Void, comp and discount with approval | Not started |
-| J-04 Opening and closing a shift | Not started |
-| J-05 Reservation to seating | Not started |
-| J-06 Walk-in waitlist | Not started |
-| J-07 Receiving and counting stock | Not started |
-| J-08 Building the weekly schedule | Not started |
-| J-09 Clocking in and out | Not started |
+| J-03 Void, comp and discount with approval | Done (Playwright) |
+| J-04 Opening and closing a shift | Done (Playwright) |
+| J-05 Reservation to seating | Done (Playwright) |
+| J-06 Walk-in waitlist | Done (Playwright) |
+| J-07 Receiving and counting stock | Done (Playwright) |
+| J-08 Building the weekly schedule | Done (Playwright) |
+| J-09 Clocking in and out | Done (Playwright) |
 | J-10 Morning briefing with intelligence | Not started |
 | J-11 Asking the ORION Assistant | Not started |
 | J-12 Guest books online and orders at the table | Not started |
