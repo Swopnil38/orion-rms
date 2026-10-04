@@ -1750,6 +1750,141 @@ paths:
               schema:
                 $ref: '#/components/schemas/DrawerSession'
           description: ''
+  /api/v1/locations/{location_id}/expenses:
+    get:
+      operationId: expenses_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+        description: Last business day
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+        description: First business day
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Expense'
+          description: ''
+    post:
+      operationId: expenses_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExpenseWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExpenseWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+  /api/v1/locations/{location_id}/expenses/{expense_id}:
+    patch:
+      operationId: expenses_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: expense_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseWriteRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+    delete:
+      operationId: expenses_delete
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: expense_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/locations/{location_id}/floor:
     get:
       operationId: floor_retrieve
@@ -2339,6 +2474,184 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GuestExport'
+          description: ''
+  /api/v1/locations/{location_id}/house-accounts:
+    get:
+      operationId: house_accounts_list
+      description: POS lists active accounts to charge (names only); managers see
+        balances and all accounts.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HouseAccount'
+          description: ''
+    post:
+      operationId: house_accounts_create
+      description: POS lists active accounts to charge (names only); managers see
+        balances and all accounts.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HouseAccountWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HouseAccountWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HouseAccountWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HouseAccount'
+          description: ''
+  /api/v1/locations/{location_id}/house-accounts/{account_id}:
+    patch:
+      operationId: house_accounts_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: account_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedHouseAccountWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedHouseAccountWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedHouseAccountWriteRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HouseAccount'
+          description: ''
+  /api/v1/locations/{location_id}/house-accounts/{account_id}/payments:
+    post:
+      operationId: house_accounts_settle
+      description: Record money received against an account's balance.
+      parameters:
+      - in: path
+        name: account_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HouseSettlementCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HouseSettlementCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HouseSettlementCreateRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HouseEntry'
+          description: ''
+  /api/v1/locations/{location_id}/house-accounts/{account_id}/statement:
+    get:
+      operationId: house_accounts_statement
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: account_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HouseStatement'
           description: ''
   /api/v1/locations/{location_id}/inventory/counts:
     get:
@@ -5128,6 +5441,49 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/v1/locations/{location_id}/reports/food-cost:
+    get:
+      operationId: reports_food_cost
+      description: 'FIN-04: theoretical vs actual food cost % and variance by ingredient.'
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+        description: Last business day
+      - in: query
+        name: export
+        schema:
+          type: string
+          enum:
+          - csv
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+        description: First business day
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FoodCost'
+            text/csv:
+              schema:
+                type: string
+          description: ''
   /api/v1/locations/{location_id}/reports/payroll.csv:
     get:
       operationId: reports_payroll_csv
@@ -5161,6 +5517,50 @@ paths:
       responses:
         '200':
           content:
+            text/csv:
+              schema:
+                type: string
+          description: ''
+  /api/v1/locations/{location_id}/reports/pnl:
+    get:
+      operationId: finance_pnl
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+        description: Last business day
+      - in: query
+        name: export
+        schema:
+          type: string
+          enum:
+          - csv
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+        description: First business day
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PnL'
             text/csv:
               schema:
                 type: string
@@ -7042,6 +7442,71 @@ paths:
               schema:
                 $ref: '#/components/schemas/MarkReadResult'
           description: ''
+  /api/v1/org/overview:
+    get:
+      operationId: org_overview
+      description: Today at every location where the user holds ``reports.view``.
+      parameters:
+      - in: query
+        name: organization
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LocationOverview'
+          description: ''
+  /api/v1/org/pnl:
+    get:
+      operationId: org_pnl
+      description: |-
+        Roll-up across the locations where the user may see the P&L (``finance.view``).
+
+        ``organization`` is needed only when the user's locations span several organizations;
+        ``locations`` (comma-separated ids) narrows the comparison.
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+        description: Last business day
+      - in: query
+        name: locations
+        schema:
+          type: string
+        description: Comma-separated
+      - in: query
+        name: organization
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+        description: First business day
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrgPnL'
+          description: ''
 components:
   schemas:
     Adjustment:
@@ -7517,26 +7982,6 @@ components:
       - menu_id
       - name
       - sort_order
-    CategoryEnum:
-      enum:
-      - produce
-      - protein
-      - dairy
-      - dry
-      - beverage
-      - packaging
-      - prep
-      - other
-      type: string
-      description: |-
-        * `produce` - Produce
-        * `protein` - Meat & fish
-        * `dairy` - Dairy
-        * `dry` - Dry goods
-        * `beverage` - Beverage
-        * `packaging` - Packaging
-        * `prep` - Prep item
-        * `other` - Other
     CategoryWriteRequest:
       type: object
       properties:
@@ -9116,6 +9561,120 @@ components:
       - voided_checks
       - voided_checks_amount
       - voids
+    Expense:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        category:
+          type: string
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+        note:
+          type: string
+        created_by_name:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - amount
+      - category
+      - created_at
+      - created_by_name
+      - id
+      - note
+      - period_end
+      - period_start
+    ExpenseCategoryEnum:
+      enum:
+      - rent
+      - utilities
+      - marketing
+      - repairs
+      - supplies
+      - other
+      type: string
+      description: |-
+        * `rent` - Rent
+        * `utilities` - Utilities
+        * `marketing` - Marketing
+        * `repairs` - Repairs and maintenance
+        * `supplies` - Supplies
+        * `other` - Other
+    ExpenseLine:
+      type: object
+      properties:
+        category:
+          type: string
+        label:
+          type: string
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - amount
+      - category
+      - label
+    ExpenseWriteRequest:
+      type: object
+      properties:
+        category:
+          $ref: '#/components/schemas/ExpenseCategoryEnum'
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        month:
+          description: A calendar month (YYYY-MM); or give period_start and period_end.
+          oneOf:
+          - type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+          - type: string
+            maxLength: 0
+        period_start:
+          type: string
+          format: date
+          nullable: true
+        period_end:
+          type: string
+          format: date
+          nullable: true
+        note:
+          type: string
+          maxLength: 200
+      required:
+      - amount
+      - category
     Floor:
       type: object
       properties:
@@ -9165,6 +9724,173 @@ components:
           default: 0
       required:
       - name
+    FoodCost:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        net_sales:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        theoretical_cost:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        actual_cost:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        variance_cost:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        theoretical_percent_bp:
+          type: integer
+          nullable: true
+        actual_percent_bp:
+          type: integer
+          nullable: true
+        variance_percent_bp:
+          type: integer
+          nullable: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/FoodCostLine'
+      required:
+      - actual_cost
+      - actual_percent_bp
+      - end
+      - lines
+      - net_sales
+      - start
+      - theoretical_cost
+      - theoretical_percent_bp
+      - variance_cost
+      - variance_percent_bp
+    FoodCostLine:
+      type: object
+      properties:
+        ingredient_id:
+          type: string
+          format: uuid
+        ingredient_name:
+          type: string
+        base_unit:
+          type: string
+        theoretical_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        actual_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        variance_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        waste_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        count_adjustment_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        theoretical_cost:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        actual_cost:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        variance_cost:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        waste_cost:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        count_adjustment_cost:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - actual_cost
+      - actual_quantity
+      - base_unit
+      - count_adjustment_cost
+      - count_adjustment_quantity
+      - ingredient_id
+      - ingredient_name
+      - theoretical_cost
+      - theoretical_quantity
+      - variance_cost
+      - variance_quantity
+      - waste_cost
+      - waste_quantity
     Guest:
       type: object
       properties:
@@ -9339,6 +10065,272 @@ components:
             maxLength: 40
         marketing_consent:
           type: boolean
+    HouseAccount:
+      type: object
+      description: |-
+        Everyone who can take payments sees names (to pick one); balances, limits and contact
+        details are null unless the viewer may manage house accounts.
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        is_active:
+          type: boolean
+        contact_name:
+          type: string
+          nullable: true
+          readOnly: true
+        email:
+          type: string
+          nullable: true
+          readOnly: true
+        phone:
+          type: string
+          nullable: true
+          readOnly: true
+        notes:
+          type: string
+          nullable: true
+          readOnly: true
+        credit_limit:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+          nullable: true
+          readOnly: true
+        balance:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+          nullable: true
+          readOnly: true
+        available_credit:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+          nullable: true
+          readOnly: true
+      required:
+      - available_credit
+      - balance
+      - contact_name
+      - credit_limit
+      - email
+      - id
+      - is_active
+      - name
+      - notes
+      - phone
+    HouseAccountWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        contact_name:
+          type: string
+          maxLength: 120
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          maxLength: 32
+        credit_limit:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        is_active:
+          type: boolean
+        notes:
+          type: string
+          maxLength: 200
+      required:
+      - credit_limit
+      - name
+    HouseEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        business_day:
+          type: string
+          format: date
+        location_id:
+          type: string
+          format: uuid
+        location_name:
+          type: string
+        payment_id:
+          type: string
+          format: uuid
+          nullable: true
+        check_number:
+          type: integer
+          nullable: true
+          readOnly: true
+        method:
+          type: string
+        reference:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - amount
+      - business_day
+      - check_number
+      - created_at
+      - id
+      - kind
+      - location_id
+      - location_name
+      - method
+      - payment_id
+      - reference
+    HouseSettlementCreateRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Client-generated id (safe retries).
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        method:
+          $ref: '#/components/schemas/MethodEnum'
+        reference:
+          type: string
+          maxLength: 80
+      required:
+      - amount
+      - method
+    HouseStatement:
+      type: object
+      properties:
+        account:
+          $ref: '#/components/schemas/HouseAccount'
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        opening_balance:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        charges:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        refunds:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        payments:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        closing_balance:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/HouseEntry'
+      required:
+      - account
+      - charges
+      - closing_balance
+      - end
+      - entries
+      - opening_balance
+      - payments
+      - refunds
+      - start
     Ingredient:
       type: object
       properties:
@@ -9348,7 +10340,7 @@ components:
         name:
           type: string
         category:
-          $ref: '#/components/schemas/CategoryEnum'
+          $ref: '#/components/schemas/IngredientCategoryEnum'
         base_unit:
           $ref: '#/components/schemas/BaseUnitEnum'
         allergens:
@@ -9386,6 +10378,26 @@ components:
       - purchase_units
       - shelf_life_days
       - stock
+    IngredientCategoryEnum:
+      enum:
+      - produce
+      - protein
+      - dairy
+      - dry
+      - beverage
+      - packaging
+      - prep
+      - other
+      type: string
+      description: |-
+        * `produce` - Produce
+        * `protein` - Meat & fish
+        * `dairy` - Dairy
+        * `dry` - Dry goods
+        * `beverage` - Beverage
+        * `packaging` - Packaging
+        * `prep` - Prep item
+        * `other` - Other
     IngredientDetail:
       type: object
       properties:
@@ -9395,7 +10407,7 @@ components:
         name:
           type: string
         category:
-          $ref: '#/components/schemas/CategoryEnum'
+          $ref: '#/components/schemas/IngredientCategoryEnum'
         base_unit:
           $ref: '#/components/schemas/BaseUnitEnum'
         allergens:
@@ -9485,7 +10497,7 @@ components:
           minLength: 1
           maxLength: 120
         category:
-          $ref: '#/components/schemas/CategoryEnum'
+          $ref: '#/components/schemas/IngredientCategoryEnum'
         base_unit:
           $ref: '#/components/schemas/BaseUnitEnum'
         allergens:
@@ -9905,6 +10917,84 @@ components:
       - location
       - permissions
       - roles
+    LocationOverview:
+      type: object
+      properties:
+        location_id:
+          type: string
+          format: uuid
+        location_name:
+          type: string
+        organization_id:
+          type: string
+          format: uuid
+        organization_name:
+          type: string
+        currency:
+          type: string
+        business_day:
+          type: string
+          format: date
+        net_sales:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+          readOnly: true
+        open_sales:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+          readOnly: true
+        labor_cost:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+          readOnly: true
+        checks:
+          type: integer
+        covers:
+          type: integer
+        open_checks:
+          type: integer
+        labor_percent_bp:
+          type: integer
+          nullable: true
+        open_alerts:
+          type: integer
+          nullable: true
+      required:
+      - business_day
+      - checks
+      - covers
+      - currency
+      - labor_cost
+      - labor_percent_bp
+      - location_id
+      - location_name
+      - net_sales
+      - open_alerts
+      - open_checks
+      - open_sales
+      - organization_id
+      - organization_name
     LoginRequest:
       type: object
       properties:
@@ -10050,6 +11140,20 @@ components:
           format: uuid
       required:
       - other_check_id
+    MethodEnum:
+      enum:
+      - cash
+      - check
+      - card
+      - bank_transfer
+      - other
+      type: string
+      description: |-
+        * `cash` - Cash
+        * `check` - Check
+        * `card` - Card
+        * `bank_transfer` - Bank transfer
+        * `other` - Other
     ModeEnum:
       enum:
       - table
@@ -10484,6 +11588,22 @@ components:
       - discount_limit_without_approval_bp
       - service_charge_taxable
       - tip_presets_bp
+    OrgPnL:
+      type: object
+      properties:
+        organization_id:
+          type: string
+          format: uuid
+        total:
+          $ref: '#/components/schemas/PnL'
+        locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/PnL'
+      required:
+      - locations
+      - organization_id
+      - total
     PO:
       type: object
       properties:
@@ -10684,6 +11804,39 @@ components:
         notes:
           type: string
           maxLength: 1000
+    PatchedExpenseWriteRequest:
+      type: object
+      properties:
+        category:
+          $ref: '#/components/schemas/ExpenseCategoryEnum'
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        month:
+          description: A calendar month (YYYY-MM); or give period_start and period_end.
+          oneOf:
+          - type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+          - type: string
+            maxLength: 0
+        period_start:
+          type: string
+          format: date
+          nullable: true
+        period_end:
+          type: string
+          format: date
+          nullable: true
+        note:
+          type: string
+          maxLength: 200
     PatchedGuestWriteRequest:
       type: object
       properties:
@@ -10718,6 +11871,40 @@ components:
             maxLength: 40
         marketing_consent:
           type: boolean
+    PatchedHouseAccountWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        contact_name:
+          type: string
+          maxLength: 120
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          maxLength: 32
+        credit_limit:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        is_active:
+          type: boolean
+        notes:
+          type: string
+          maxLength: 200
     PatchedIngredientWriteRequest:
       type: object
       properties:
@@ -10726,7 +11913,7 @@ components:
           minLength: 1
           maxLength: 120
         category:
-          $ref: '#/components/schemas/CategoryEnum'
+          $ref: '#/components/schemas/IngredientCategoryEnum'
         base_unit:
           $ref: '#/components/schemas/BaseUnitEnum'
         allergens:
@@ -11045,6 +12232,10 @@ components:
         seat:
           type: integer
           nullable: true
+        house_account_id:
+          type: string
+          format: uuid
+          nullable: true
         created_at:
           type: string
           format: date-time
@@ -11062,6 +12253,7 @@ components:
       - created_at
       - failure_code
       - failure_message
+      - house_account_id
       - id
       - refunded_amount
       - refunded_tip
@@ -11123,6 +12315,15 @@ components:
           type: string
           format: uuid
           nullable: true
+        house_account_id:
+          type: string
+          format: uuid
+          nullable: true
+        approval_token:
+          type: string
+          description: 'House account: a manager''s approval when the user cannot
+            charge accounts.'
+          maxLength: 200
       required:
       - amount
       - tender
@@ -11155,6 +12356,131 @@ components:
       required:
       - item_id
       - plate_cost
+    PnL:
+      type: object
+      properties:
+        location_id:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+        currency:
+          type: string
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        revenue:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        cogs:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        gross_profit:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        labor:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        prime_cost:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        expenses:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpenseLine'
+        operating_expenses:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        net_operating_income:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        cogs_percent_bp:
+          type: integer
+          nullable: true
+        labor_percent_bp:
+          type: integer
+          nullable: true
+        prime_cost_percent_bp:
+          type: integer
+          nullable: true
+        operating_expenses_percent_bp:
+          type: integer
+          nullable: true
+        net_operating_income_percent_bp:
+          type: integer
+          nullable: true
+      required:
+      - cogs
+      - cogs_percent_bp
+      - currency
+      - end
+      - expenses
+      - gross_profit
+      - labor
+      - labor_percent_bp
+      - location_id
+      - name
+      - net_operating_income
+      - net_operating_income_percent_bp
+      - operating_expenses
+      - operating_expenses_percent_bp
+      - prime_cost
+      - prime_cost_percent_bp
+      - revenue
+      - start
     PrepBatch:
       type: object
       properties:
@@ -12909,10 +14235,12 @@ components:
       enum:
       - card
       - cash
+      - house
       type: string
       description: |-
         * `card` - card
         * `cash` - cash
+        * `house` - house
     TenderRow:
       type: object
       properties:
