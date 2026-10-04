@@ -12,11 +12,14 @@ from rest_framework.views import APIView
 
 from apps.core import errors
 from apps.core.access import AUTHENTICATED, PUBLIC
+from apps.core.api.base import LocationAPIView
 
 from .. import selectors, services
 from ..models import User
 from ..sessions import PIN_DEVICE_KEY, PIN_LOCATION_KEY
 from .serializers import (
+    ApprovalRequestSerializer,
+    ApprovalSerializer,
     CsrfSerializer,
     DetailSerializer,
     LocationAccessSerializer,
@@ -178,3 +181,29 @@ class LocationListView(APIView):
         return Response(
             LocationAccessSerializer(_session_payload(request)["locations"], many=True).data
         )
+
+
+class ApprovalView(LocationAPIView):
+    """J-03: a manager approves one action with their PIN; returns a single-use token (2 min)."""
+
+    required_permissions = {"post": "location.view"}
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "pin"
+
+    @extend_schema(
+        request=ApprovalRequestSerializer,
+        responses={201: ApprovalSerializer},
+        operation_id="approvals_create",
+    )
+    def post(self, request: Request, location_id: str) -> Response:
+        data = self.validated(ApprovalRequestSerializer)
+        issued = services.issue_approval(
+            location=self.location, pin=data["pin"], action=data["action"], requested_by=self.actor
+        )
+        body = {
+            "token": issued.token,
+            "approver_name": issued.approver.full_name,
+            "action": data["action"],
+            "expires_at": issued.expires_at,
+        }
+        return Response(ApprovalSerializer(body).data, status=status.HTTP_201_CREATED)

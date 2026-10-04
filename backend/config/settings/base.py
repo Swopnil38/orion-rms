@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "apps.guests",
     "apps.inventory",
     "apps.floor",
+    "apps.orders",
 ]
 
 MIDDLEWARE = [
@@ -105,6 +106,10 @@ CELERY_BEAT_SCHEDULE = {
     "send-reservation-reminders": {
         "task": "apps.floor.tasks.send_reservation_reminders",
         "schedule": 900,
+    },
+    "fire-due-courses": {
+        "task": "apps.orders.tasks.fire_due_courses",
+        "schedule": 30,
     },
 }
 CELERY_TIMEZONE = "UTC"
@@ -196,6 +201,9 @@ SPECTACULAR_SETTINGS = {
         "DeviceKindEnum": "apps.tenancy.models.DeviceKind",
         "PurchaseOrderStatusEnum": "apps.inventory.models.POStatus",
         "StockCountStatusEnum": "apps.inventory.models.CountStatus",
+        "MovementKindEnum": "apps.inventory.models.MovementKind",
+        "DiscountKindEnum": "apps.orders.models.DiscountKind",
+        "ReasonKindEnum": "apps.orders.models.ReasonKind",
     },
 }
 

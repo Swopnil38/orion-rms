@@ -227,6 +227,632 @@ paths:
               schema:
                 $ref: '#/components/schemas/Location'
           description: ''
+  /api/v1/locations/{location_id}/approvals:
+    post:
+      operationId: approvals_create
+      description: 'J-03: a manager approves one action with their PIN; returns a
+        single-use token (2 min).'
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovalRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ApprovalRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ApprovalRequestRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Approval'
+          description: ''
+  /api/v1/locations/{location_id}/checks:
+    get:
+      operationId: checks_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: day
+        schema:
+          type: string
+        description: YYYY-MM-DD (closed)
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: mine
+        schema:
+          type: boolean
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - closed
+          - open
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CheckSummary'
+          description: ''
+    post:
+      operationId: checks_open
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckOpenRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CheckOpenRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CheckOpenRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Check'
+          description: ''
+  /api/v1/locations/{location_id}/checks/{check_id}:
+    get:
+      operationId: checks_retrieve
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: check_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Check'
+          description: ''
+    patch:
+      operationId: checks_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: check_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCheckUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCheckUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCheckUpdateRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Check'
+          description: ''
+  /api/v1/locations/{location_id}/checks/{check_id}/actions:
+    post:
+      operationId: checks_action
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: check_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckActionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CheckActionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CheckActionRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Check'
+          description: ''
+  /api/v1/locations/{location_id}/checks/{check_id}/courses:
+    post:
+      operationId: checks_course
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: check_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseActionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CourseActionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CourseActionRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Check'
+          description: ''
+  /api/v1/locations/{location_id}/checks/{check_id}/discounts:
+    post:
+      operationId: checks_discounts_apply
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: check_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiscountApplyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DiscountApplyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DiscountApplyRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Check'
+          description: ''
+  /api/v1/locations/{location_id}/checks/{check_id}/discounts/{applied_id}:
+    delete:
+      operationId: checks_discounts_remove
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: applied_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: check_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/locations/{location_id}/checks/{check_id}/items:
+    post:
+      operationId: checks_add_items
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: check_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemsAddRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ItemsAddRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ItemsAddRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Check'
+          description: ''
+  /api/v1/locations/{location_id}/checks/{check_id}/items/{item_id}:
+    patch:
+      operationId: checks_items_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: check_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedItemUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedItemUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedItemUpdateRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Check'
+          description: ''
+  /api/v1/locations/{location_id}/checks/{check_id}/items/{item_id}/void:
+    post:
+      operationId: checks_items_void
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: check_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoidItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VoidItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VoidItemRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Check'
+          description: ''
+  /api/v1/locations/{location_id}/checks/{check_id}/merge:
+    post:
+      operationId: checks_merge
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: check_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MergeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MergeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MergeRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Check'
+          description: ''
+  /api/v1/locations/{location_id}/checks/{check_id}/send:
+    post:
+      operationId: checks_send
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: check_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SendRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SendRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Check'
+          description: ''
+  /api/v1/locations/{location_id}/checks/{check_id}/server:
+    post:
+      operationId: checks_set_server
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: check_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServerRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ServerRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ServerRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Check'
+          description: ''
+  /api/v1/locations/{location_id}/checks/{check_id}/transfer:
+    post:
+      operationId: checks_transfer
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: check_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TransferRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TransferRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Check'
+          description: ''
   /api/v1/locations/{location_id}/devices:
     get:
       operationId: devices_list
@@ -309,6 +935,106 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DeviceCode'
+          description: ''
+  /api/v1/locations/{location_id}/discounts:
+    get:
+      operationId: discounts_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Discount'
+          description: ''
+    post:
+      operationId: discounts_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiscountRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DiscountRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DiscountRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Discount'
+          description: ''
+  /api/v1/locations/{location_id}/discounts/{discount_id}:
+    put:
+      operationId: discounts_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: discount_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiscountRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DiscountRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DiscountRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Discount'
           description: ''
   /api/v1/locations/{location_id}/floor:
     get:
@@ -3001,6 +3727,167 @@ paths:
               schema:
                 $ref: '#/components/schemas/TaxCategory'
           description: ''
+  /api/v1/locations/{location_id}/orders/settings:
+    get:
+      operationId: order_settings_retrieve
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderSettings'
+          description: ''
+    put:
+      operationId: order_settings_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderSettingsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderSettingsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderSettingsRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderSettings'
+          description: ''
+  /api/v1/locations/{location_id}/reason-codes:
+    get:
+      operationId: reason_codes_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: kind
+        schema:
+          type: string
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReasonCode'
+          description: ''
+    post:
+      operationId: reason_codes_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonCodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReasonCodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReasonCodeRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonCode'
+          description: ''
+  /api/v1/locations/{location_id}/reason-codes/{reason_id}:
+    put:
+      operationId: reason_codes_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: reason_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonCodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReasonCodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReasonCodeRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonCode'
+          description: ''
   /api/v1/locations/{location_id}/reservations:
     get:
       operationId: reservations_list
@@ -3498,6 +4385,84 @@ components:
         reason:
           type: string
           maxLength: 200
+    AppliedDiscount:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        order_item_id:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+        kind:
+          type: string
+        value:
+          type: integer
+        is_comp:
+          type: boolean
+        reason:
+          type: string
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - amount
+      - id
+      - is_comp
+      - kind
+      - name
+      - order_item_id
+      - reason
+      - value
+    AppliesToEnum:
+      enum:
+      - check
+      - item
+      type: string
+      description: |-
+        * `check` - check
+        * `item` - item
+    Approval:
+      type: object
+      properties:
+        token:
+          type: string
+        approver_name:
+          type: string
+        action:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - action
+      - approver_name
+      - expires_at
+      - token
+    ApprovalRequestRequest:
+      type: object
+      properties:
+        pin:
+          type: string
+          minLength: 1
+          pattern: ^\d{4,6}$
+        action:
+          type: string
+          minLength: 1
+          maxLength: 64
+      required:
+      - action
+      - pin
     Availability:
       type: object
       properties:
@@ -3697,6 +4662,319 @@ components:
       required:
       - menu_id
       - name
+    Check:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+        business_day:
+          type: string
+          format: date
+        mode:
+          type: string
+        status:
+          type: string
+        seating_id:
+          type: string
+          format: uuid
+          nullable: true
+        table_label:
+          type: string
+        server_id:
+          type: integer
+        server_name:
+          type: string
+        guest_id:
+          type: string
+          format: uuid
+          nullable: true
+        covers:
+          type: integer
+        opened_at:
+          type: string
+          format: date-time
+        printed_at:
+          type: string
+          format: date-time
+          nullable: true
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        paid_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        balance_due:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        version:
+          type: integer
+        notes:
+          type: string
+        prices_include_tax:
+          type: boolean
+        subtotal:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        discount_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        service_charge_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tax_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tip_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        discounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/AppliedDiscount'
+      required:
+      - balance_due
+      - business_day
+      - closed_at
+      - covers
+      - discount_total
+      - discounts
+      - guest_id
+      - id
+      - items
+      - mode
+      - notes
+      - number
+      - opened_at
+      - paid_total
+      - prices_include_tax
+      - printed_at
+      - seating_id
+      - server_id
+      - server_name
+      - service_charge_total
+      - status
+      - subtotal
+      - table_label
+      - tax_total
+      - tip_total
+      - total
+      - version
+    CheckActionActionEnum:
+      enum:
+      - print
+      - close
+      - reopen
+      - void
+      type: string
+      description: |-
+        * `print` - print
+        * `close` - close
+        * `reopen` - reopen
+        * `void` - void
+    CheckActionRequest:
+      type: object
+      properties:
+        approval_token:
+          type: string
+          maxLength: 200
+        action:
+          $ref: '#/components/schemas/CheckActionActionEnum'
+        reason:
+          type: string
+          default: ''
+          maxLength: 200
+      required:
+      - action
+    CheckOpenRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Client-generated UUIDv7 (offline).
+        mode:
+          allOf:
+          - $ref: '#/components/schemas/ModeEnum'
+          default: table
+        seating_id:
+          type: string
+          format: uuid
+          nullable: true
+        table_label:
+          type: string
+          maxLength: 60
+        covers:
+          type: integer
+          maximum: 500
+          minimum: 1
+          default: 1
+        guest_id:
+          type: string
+          format: uuid
+          nullable: true
+        notes:
+          type: string
+          maxLength: 1000
+    CheckSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+        business_day:
+          type: string
+          format: date
+        mode:
+          type: string
+        status:
+          type: string
+        seating_id:
+          type: string
+          format: uuid
+          nullable: true
+        table_label:
+          type: string
+        server_id:
+          type: integer
+        server_name:
+          type: string
+        guest_id:
+          type: string
+          format: uuid
+          nullable: true
+        covers:
+          type: integer
+        opened_at:
+          type: string
+          format: date-time
+        printed_at:
+          type: string
+          format: date-time
+          nullable: true
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        paid_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        balance_due:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        version:
+          type: integer
+      required:
+      - balance_due
+      - business_day
+      - closed_at
+      - covers
+      - guest_id
+      - id
+      - mode
+      - number
+      - opened_at
+      - paid_total
+      - printed_at
+      - seating_id
+      - server_id
+      - server_name
+      - status
+      - table_label
+      - total
+      - version
     CostLine:
       type: object
       properties:
@@ -3828,6 +5106,30 @@ components:
           type: string
           format: uuid
           nullable: true
+    CourseActionActionEnum:
+      enum:
+      - hold
+      - fire
+      type: string
+      description: |-
+        * `hold` - hold
+        * `fire` - fire
+    CourseActionRequest:
+      type: object
+      properties:
+        course:
+          type: string
+          minLength: 1
+          maxLength: 16
+        action:
+          $ref: '#/components/schemas/CourseActionActionEnum'
+        fire_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - action
+      - course
     CourseEnum:
       enum:
       - starter
@@ -3984,6 +5286,98 @@ components:
         * `halal` - Halal
         * `kosher` - Kosher
         * `nut_free` - Nut-free
+    Discount:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/DiscountKindEnum'
+        value:
+          type: integer
+          minimum: 1
+        applies_to:
+          allOf:
+          - $ref: '#/components/schemas/AppliesToEnum'
+          default: check
+        requires_approval:
+          type: boolean
+          default: false
+        is_active:
+          type: boolean
+          default: true
+      required:
+      - id
+      - kind
+      - name
+      - value
+    DiscountApplyRequest:
+      type: object
+      properties:
+        approval_token:
+          type: string
+          maxLength: 200
+        discount_id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/DiscountKindEnum'
+        value:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          default: ''
+          maxLength: 80
+        item_id:
+          type: string
+          format: uuid
+        comp:
+          type: boolean
+          default: false
+        reason:
+          type: string
+          default: ''
+          maxLength: 80
+    DiscountKindEnum:
+      enum:
+      - percent
+      - amount
+      type: string
+      description: |-
+        * `percent` - Percent
+        * `amount` - Amount
+    DiscountRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/DiscountKindEnum'
+        value:
+          type: integer
+          minimum: 1
+        applies_to:
+          allOf:
+          - $ref: '#/components/schemas/AppliesToEnum'
+          default: check
+        requires_approval:
+          type: boolean
+          default: false
+        is_active:
+          type: boolean
+          default: true
+      required:
+      - kind
+      - name
+      - value
     EightySixEntry:
       type: object
       properties:
@@ -4495,6 +5889,41 @@ components:
       - sort_order
       - station
       - tax_category_id
+    ItemInRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Client-generated UUIDv7 (offline).
+        item_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          maximum: 999
+          minimum: 1
+          default: 1
+        seat:
+          type: integer
+          maximum: 99
+          minimum: 0
+          default: 0
+        course:
+          type: string
+          maxLength: 16
+        modifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModifierPickRequest'
+        notes:
+          type: string
+          maxLength: 200
+        allergy:
+          type: string
+          maxLength: 200
+      required:
+      - item_id
     ItemPriceWriteRequest:
       type: object
       properties:
@@ -4569,6 +5998,18 @@ components:
       - category_id
       - name
       - price
+    ItemsAddRequest:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemInRequest'
+        send:
+          type: boolean
+          default: false
+      required:
+      - items
     LayoutWriteRequest:
       type: object
       properties:
@@ -4748,6 +6189,22 @@ components:
           minimum: 0
       required:
       - name
+    MergeRequest:
+      type: object
+      properties:
+        other_check_id:
+          type: string
+          format: uuid
+      required:
+      - other_check_id
+    ModeEnum:
+      enum:
+      - table
+      - counter
+      type: string
+      description: |-
+        * `table` - Table service
+        * `counter` - Counter
     ModifierGroup:
       type: object
       properties:
@@ -4840,6 +6297,42 @@ components:
             format: uuid
       required:
       - name
+    ModifierOut:
+      type: object
+      properties:
+        option_id:
+          type: string
+          format: uuid
+        group_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        price_delta:
+          type: integer
+        parent:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - group_id
+      - name
+      - option_id
+      - parent
+      - price_delta
+    ModifierPickRequest:
+      type: object
+      properties:
+        option_id:
+          type: string
+          format: uuid
+        children:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - option_id
     Movement:
       type: object
       properties:
@@ -4939,6 +6432,205 @@ components:
       required:
       - results
       - unread
+    OrderItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        item_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        seat:
+          type: integer
+        quantity:
+          type: integer
+        course:
+          type: string
+        station:
+          type: string
+        status:
+          type: string
+        unit_price:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        modifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModifierOut'
+        modifiers_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        notes:
+          type: string
+        allergy:
+          type: string
+        line_subtotal:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        line_discount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        line_service_charge:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        line_tax:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        line_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        is_comp:
+          type: boolean
+        fire_at:
+          type: string
+          format: date-time
+          nullable: true
+        sent_at:
+          type: string
+          format: date-time
+          nullable: true
+        voided_at:
+          type: string
+          format: date-time
+          nullable: true
+        void_reason:
+          type: string
+      required:
+      - allergy
+      - course
+      - fire_at
+      - id
+      - is_comp
+      - item_id
+      - line_discount
+      - line_service_charge
+      - line_subtotal
+      - line_tax
+      - line_total
+      - modifiers
+      - modifiers_total
+      - name
+      - notes
+      - quantity
+      - seat
+      - sent_at
+      - station
+      - status
+      - unit_price
+      - void_reason
+      - voided_at
+    OrderSettings:
+      type: object
+      properties:
+        auto_gratuity_party_size:
+          type: integer
+          maximum: 100
+          minimum: 0
+        auto_gratuity_bp:
+          type: integer
+          maximum: 10000
+          minimum: 0
+        service_charge_taxable:
+          type: boolean
+        discount_limit_without_approval_bp:
+          type: integer
+          maximum: 10000
+          minimum: 0
+        tip_presets_bp:
+          type: array
+          items:
+            type: integer
+            maximum: 10000
+            minimum: 0
+          maxItems: 6
+      required:
+      - auto_gratuity_bp
+      - auto_gratuity_party_size
+      - discount_limit_without_approval_bp
+      - service_charge_taxable
+      - tip_presets_bp
+    OrderSettingsRequest:
+      type: object
+      properties:
+        auto_gratuity_party_size:
+          type: integer
+          maximum: 100
+          minimum: 0
+        auto_gratuity_bp:
+          type: integer
+          maximum: 10000
+          minimum: 0
+        service_charge_taxable:
+          type: boolean
+        discount_limit_without_approval_bp:
+          type: integer
+          maximum: 10000
+          minimum: 0
+        tip_presets_bp:
+          type: array
+          items:
+            type: integer
+            maximum: 10000
+            minimum: 0
+          maxItems: 6
+      required:
+      - auto_gratuity_bp
+      - auto_gratuity_party_size
+      - discount_limit_without_approval_bp
+      - service_charge_taxable
+      - tip_presets_bp
     PO:
       type: object
       properties:
@@ -5122,6 +6814,23 @@ components:
           type: integer
           maximum: 11
           minimum: 0
+    PatchedCheckUpdateRequest:
+      type: object
+      properties:
+        covers:
+          type: integer
+          maximum: 500
+          minimum: 1
+        table_label:
+          type: string
+          maxLength: 60
+        guest_id:
+          type: string
+          format: uuid
+          nullable: true
+        notes:
+          type: string
+          maxLength: 1000
     PatchedGuestWriteRequest:
       type: object
       properties:
@@ -5187,6 +6896,31 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PurchaseUnitRequest'
+    PatchedItemUpdateRequest:
+      type: object
+      properties:
+        quantity:
+          type: integer
+          maximum: 999
+          minimum: 1
+        seat:
+          type: integer
+          maximum: 99
+          minimum: 0
+        course:
+          type: string
+          minLength: 1
+          maxLength: 16
+        modifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModifierPickRequest'
+        notes:
+          type: string
+          maxLength: 200
+        allergy:
+          type: string
+          maxLength: 200
     PatchedItemWriteRequest:
       type: object
       properties:
@@ -5540,6 +7274,40 @@ components:
       required:
       - base_quantity
       - name
+    ReasonCode:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/ReasonKindEnum'
+        label:
+          type: string
+          maxLength: 80
+        is_active:
+          type: boolean
+          default: true
+      required:
+      - id
+      - kind
+      - label
+    ReasonCodeRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/ReasonKindEnum'
+        label:
+          type: string
+          minLength: 1
+          maxLength: 80
+        is_active:
+          type: boolean
+          default: true
+      required:
+      - kind
+      - label
     ReasonEnum:
       enum:
       - overproduction
@@ -5552,6 +7320,20 @@ components:
         * `spoiled` - Spoiled
         * `dropped` - Dropped
         * `returned` - Returned
+    ReasonKindEnum:
+      enum:
+      - void
+      - comp
+      - discount
+      - refund
+      - pay_out
+      type: string
+      description: |-
+        * `void` - Void
+        * `comp` - Comp
+        * `discount` - Discount
+        * `refund` - Refund
+        * `pay_out` - Pay-out
     Receipt:
       type: object
       properties:
@@ -6042,6 +7824,21 @@ components:
           default: 0
       required:
       - name
+    SendRequest:
+      type: object
+      properties:
+        item_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+    ServerRequest:
+      type: object
+      properties:
+        server_id:
+          type: integer
+      required:
+      - server_id
     Session:
       type: object
       properties:
@@ -6374,6 +8171,21 @@ components:
       required:
       - name
       - rate_bp
+    TransferRequest:
+      type: object
+      properties:
+        target_check_id:
+          type: string
+          format: uuid
+        item_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 1
+      required:
+      - item_ids
+      - target_check_id
     Upcoming:
       type: object
       properties:
@@ -6447,6 +8259,19 @@ components:
       - ingredient_name
       - variance
       - variance_value
+    VoidItemRequest:
+      type: object
+      properties:
+        approval_token:
+          type: string
+          maxLength: 200
+        reason:
+          type: string
+          default: ''
+          maxLength: 80
+        was_made:
+          type: boolean
+          nullable: true
     WaitlistActionActionEnum:
       enum:
       - notify

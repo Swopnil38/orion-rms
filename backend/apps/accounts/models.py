@@ -86,3 +86,17 @@ class StaffPin(TenantModel):
                 fields=["organization", "pin_digest"], name="staffpin_unique_pin_in_org"
             ),
         ]
+
+
+class ApprovalToken(TenantModel):
+    """A manager's single-use, action-scoped approval given with their PIN (Architecture §6)."""
+
+    location = models.ForeignKey("tenancy.Location", on_delete=models.CASCADE, related_name="+")
+    approver = models.ForeignKey(User, on_delete=models.CASCADE, related_name="+")
+    requested_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    action = models.CharField(max_length=64)
+    token_digest = models.CharField(max_length=64, unique=True)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)

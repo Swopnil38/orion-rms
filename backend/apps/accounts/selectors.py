@@ -5,6 +5,7 @@ from typing import Any
 
 from django.db.models import Q, QuerySet
 
+from apps.core import errors
 from apps.tenancy import selectors as tenancy_selectors
 
 from .models import Membership, User
@@ -68,3 +69,11 @@ def users_with_permission(location: Any, permission: str) -> list[int]:
         .values_list("user_id", flat=True)
         .distinct()
     )
+
+
+def get_staff_member(location: Any, user_id: int) -> User:
+    """A user with a role at ``location`` (e.g. the new server on a transferred check)."""
+    user = User.objects.filter(pk=user_id, is_active=True).first()
+    if user is None or not is_member_at_location(user, location):
+        raise errors.NotFound("That person does not work here.")
+    return user
