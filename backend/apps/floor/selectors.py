@@ -6,7 +6,7 @@ from typing import Any
 from uuid import UUID
 
 from django.db.backends.postgresql.psycopg_any import DateTimeTZRange
-from django.db.models import Prefetch, Q, QuerySet, Sum
+from django.db.models import Count, Prefetch, Q, QuerySet, Sum
 
 from apps.core.lookups import get_or_404
 from apps.core.time import business_day_bounds
@@ -16,6 +16,7 @@ from .models import (
     FloorPlan,
     Reservation,
     ReservationSettings,
+    ReservationStatus,
     ReservationTable,
     Seating,
     SeatingStatus,
@@ -177,6 +178,65 @@ def active_waitlist_entry_for_phone(phone: str) -> WaitlistEntry | None:
         .order_by("-created_at")
         .first()
     )
+
+
+# --- Inputs for HOST intelligence (AI-HOST) ----------------------------------------------------
+
+
+def finished_seatings(location: Any, *, since: datetime) -> list[tuple[int, datetime, datetime]]:
+    """(covers, seated_at, ended_at) of parties that have left, seated since ``since``."""
+    return [
+        (covers, seated_at, ended_at)
+        for covers, seated_at, ended_at in Seating.objects.filter(
+            location=location,
+            status=SeatingStatus.CLOSED,
+            seated_at__gte=since,
+            ended_at__isnull=False,
+        ).values_list("covers", "seated_at", "ended_at")
+        if ended_at is not None
+    ]
+
+
+def upcoming_holds(location: Any, start: datetime, end: datetime) -> list[ReservationTable]:
+    """Active table holds overlapping [start, end) for bookings not yet seated or finished."""
+    return list(
+        ReservationTable.objects.filter(
+            table__location=location,
+            active=True,
+            period__overlap=DateTimeTZRange(start, end),
+            reservation__status__in=[
+                ReservationStatus.BOOKED,
+                ReservationStatus.CONFIRMED,
+                ReservationStatus.ARRIVED,
+            ],
+        )
+        .select_related("reservation")
+        .order_by("period")
+    )
+
+
+def reservation_history(
+    org: Any, guest_ids: list[UUID], *, before: datetime
+) -> dict[UUID, dict[str, int]]:
+    """Per guest, how their past reservations (anywhere in the org) ended: counts by status."""
+    out: dict[UUID, dict[str, int]] = {}
+    rows = (
+        Reservation.objects.filter(organization=org, guest_id__in=guest_ids, starts_at__lt=before)
+        .values("guest_id", "status")
+        .annotate(n=Count("id"))
+        .order_by()
+    )
+    for row in rows:
+        out.setdefault(row["guest_id"], {})[row["status"]] = row["n"]
+    return out
+
+
+def active_reservations_for_day(location: Any, day: date) -> list[Reservation]:
+    return [
+        r
+        for r in reservations_for_day(location, day)
+        if r.status in (ReservationStatus.BOOKED, ReservationStatus.CONFIRMED)
+    ]
 
 
 # --- Live floor (FOH-02) -----------------------------------------------------------------------

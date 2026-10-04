@@ -136,6 +136,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.intelligence.tasks.expire_recommendations",
         "schedule": 900,
     },
+    "intelligence-live-rules": {
+        "task": "apps.intelligence.tasks.run_live_rules",
+        "schedule": 60,
+    },
 }
 CELERY_TIMEZONE = "UTC"
 
