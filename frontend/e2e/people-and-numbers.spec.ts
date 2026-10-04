@@ -14,10 +14,14 @@ async function locationBase(page: Page): Promise<string> {
 }
 
 async function staffPage(browser: Browser, who: string): Promise<Page> {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    permissions: ["geolocation"],
+    geolocation: { latitude: 40.7128, longitude: -74.006 },
+  });
   const page = await context.newPage();
   await signIn(page, who);
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
   return page;
 }
 
@@ -27,7 +31,7 @@ test("J-08: a manager builds and publishes next week and the server sees it in t
 }) => {
   const note = `J-08 ${Date.now()}`;
   await signIn(page, "gm");
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Schedule" }).click();
   await expect(page.getByRole("heading", { name: "Schedule", level: 1 })).toBeVisible();
   await expect(page.getByRole("table", { name: /Schedule for the week of/ })).toBeVisible();
@@ -45,15 +49,17 @@ test("J-08: a manager builds and publishes next week and the server sees it in t
   await sheet.getByLabel("Notes").fill(note);
   await expectAccessible(page);
   await sheet.getByRole("button", { name: "Add shift" }).click();
-  await expect(page.getByText("Shift added")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Sofia Server, Tuesday.*Draft/ })).toBeVisible();
+  await expect(page.getByText("Shift added", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^Sofia Server, Tuesday.*Draft/ }).filter({ hasText: note }),
+  ).toBeVisible();
 
   // Forecast drives labor %.
   await page.getByRole("button", { name: "Set forecast" }).click();
   const forecast = page.getByRole("dialog", { name: /Sales forecast for the week of/ });
   await forecast.getByLabel(/Forecast net sales/).fill("1000");
   await forecast.getByRole("button", { name: "Save forecast" }).click();
-  await expect(page.getByText("Forecast saved")).toBeVisible();
+  await expect(page.getByText("Forecast saved", { exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Week summary" }).getByText(/^\d+(\.\d)?%$/)).toBeVisible();
 
   // Publish.
@@ -61,7 +67,7 @@ test("J-08: a manager builds and publishes next week and the server sees it in t
   const confirm = page.getByRole("dialog", { name: /Publish the week of/ });
   await expect(confirm).toContainText("1 person is notified");
   await confirm.getByRole("button", { name: "Publish week" }).click();
-  await expect(page.getByText("Week published. The team has been notified.")).toBeVisible();
+  await expect(page.getByText("Week published. The team has been notified.", { exact: true })).toBeVisible();
   await expect(page.getByText(/^Published /)).toBeVisible();
 
   // The server opens the staff app from the Today page and sees the shift.
@@ -96,7 +102,7 @@ test("J-09: a server clocks in, takes a break and clocks out; the manager fixes 
     for (const digit of "2000") await approval.getByRole("button", { name: `Digit ${digit}` }).click();
   }
   await expect(onClock).toBeVisible();
-  await expect(staff.getByText("You're clocked in")).toBeVisible();
+  await expect(staff.getByText("You're clocked in", { exact: true })).toBeVisible();
 
   await staff.getByRole("button", { name: "Start break" }).click();
   await expect(staff.getByText("On break since", { exact: false })).toBeVisible();
@@ -117,13 +123,15 @@ test("J-09: a server clocks in, takes a break and clocks out; the manager fixes 
   await expectAccessible(page);
   await row.getByRole("button", { name: "Edit Sofia Server's time entry" }).click();
   const sheet = page.getByRole("dialog", { name: "Edit Sofia Server's entry" });
-  await sheet.getByRole("group", { name: "Clock in" }).getByLabel("Time").fill("00:00");
+  await sheet.getByRole("group", { name: "Clock in" }).getByLabel("Time").fill("05:00");
   await sheet.getByRole("button", { name: "Save change" }).click();
   await expect(sheet.getByText("Give a reason for the change.")).toBeVisible();
   await sheet.getByLabel("Reason for the change").fill("Forgot to clock in on time");
   await sheet.getByRole("button", { name: "Save change" }).click();
-  await expect(page.getByText("Time entry updated")).toBeVisible();
-  await expect(row.getByText("Edited")).toBeVisible();
+  await expect(page.getByText("Time entry updated", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("row").filter({ hasText: "Sofia Server" }).filter({ hasText: "Edited" }).first(),
+  ).toBeVisible();
 
   // Weekly timesheet shows Sofia with regular / overtime split.
   await page.getByRole("tab", { name: "Week" }).click();
@@ -149,7 +157,7 @@ test("reports: live dashboard, end-of-day report with CSV and PDF, shift reports
   page,
 }) => {
   await signIn(page, "gm");
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Today at a glance" }).getByText("Net sales")).toBeVisible();
   await expect(page.getByRole("heading", { name: "86 list" })).toBeVisible();
   await expectAccessible(page);
@@ -180,7 +188,9 @@ test("reports: live dashboard, end-of-day report with CSV and PDF, shift reports
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Team" }).click();
   await expect(page.getByRole("heading", { name: "Team" })).toBeVisible();
   await page.getByRole("button", { name: "Sofia Server" }).click();
-  await expect(page.getByRole("dialog", { name: "Sofia Server" }).getByRole("heading", { name: "Wage rates" })).toBeVisible();
+  await expect(
+    page.getByRole("dialog", { name: "Sofia Server" }).getByRole("heading", { name: "Wage rates" }),
+  ).toBeVisible();
   await expectAccessible(page);
   await page.getByRole("dialog", { name: "Sofia Server" }).getByRole("button", { name: "Close" }).click();
   await page.getByRole("tab", { name: "Labor settings" }).click();
