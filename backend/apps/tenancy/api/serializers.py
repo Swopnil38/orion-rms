@@ -16,6 +16,7 @@ class LocationSerializer(serializers.Serializer):
     locale = serializers.CharField()
     business_day_cutoff = serializers.TimeField()
     prices_include_tax = serializers.BooleanField()
+    is_commissary = serializers.BooleanField()
 
 
 class DeviceSerializer(serializers.Serializer):

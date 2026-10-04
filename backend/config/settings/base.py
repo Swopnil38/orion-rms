@@ -174,6 +174,13 @@ ORION_DEVICE_CODE_TTL = timedelta(minutes=15)
 # Login lockout (PLT-02): 5 failures per 15 minutes per account + IP.
 ORION_LOGIN_MAX_FAILURES = 5
 ORION_LOGIN_WINDOW_SECONDS = 15 * 60
+# MFA (TOTP) step-up on password login (PLT-02 R2) for anyone holding one of these roles
+# anywhere. PIN device sign-in is never affected.
+MFA_REQUIRED_ROLES = env.list("MFA_REQUIRED_ROLES", default=["owner", "gm"])
+MFA_ISSUER = env("MFA_ISSUER", default="ORION")
+# Wrong TOTP / recovery codes: 5 per 15 minutes per user, then locked for the window.
+MFA_MAX_FAILURES = 5
+MFA_WINDOW_SECONDS = 15 * 60
 ORION_IDEMPOTENCY_TTL = timedelta(hours=48)
 ORION_FRONTEND_URL = env("ORION_FRONTEND_URL", default="http://localhost:3000")
 

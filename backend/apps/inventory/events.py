@@ -19,3 +19,12 @@ class StockCountApproved(DomainEvent):
     organization_id: UUID
     location_id: UUID
     count_id: UUID
+
+
+@dataclass(frozen=True, kw_only=True)
+class TransferReceived(DomainEvent):
+    organization_id: UUID
+    from_location_id: UUID
+    to_location_id: UUID
+    transfer_id: UUID
+    variance_value: int  # minor units at the sender's cost; negative = arrived short

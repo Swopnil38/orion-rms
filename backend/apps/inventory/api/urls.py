@@ -30,4 +30,12 @@ urlpatterns = [
     path(P + "prep-tasks", v.PrepTaskListView.as_view()),
     path(P + "prep-tasks/<uuid:task_id>", v.PrepTaskDetailView.as_view()),
     path(P + "prep-batches", v.PrepBatchView.as_view()),
+    path(P + "transfer-destinations", v.TransferDestinationsView.as_view()),
+    path(P + "transfers", v.TransferListView.as_view()),
+    path(P + "transfers/outgoing", v.TransferOutgoingView.as_view()),
+    path(P + "transfers/incoming", v.TransferIncomingView.as_view()),
+    path(P + "transfers/<uuid:transfer_id>", v.TransferDetailView.as_view()),
+    path(P + "transfers/<uuid:transfer_id>/send", v.TransferSendView.as_view()),
+    path(P + "transfers/<uuid:transfer_id>/receive", v.TransferReceiveView.as_view()),
+    path(P + "transfers/<uuid:transfer_id>/cancel", v.TransferCancelView.as_view()),
 ]
