@@ -196,3 +196,22 @@ def test_cross_org_object_ids_are_404(tenant_a, tenant_b, client_for) -> None:
         **key(),
     )
     assert r.status_code == 404
+
+
+def test_po_pdf_download_permissions_and_isolation(tenant_a, tenant_b, client_for) -> None:
+    """INV-04: a PO downloads as the same PDF the supplier is emailed."""
+    k = make_kitchen(tenant_a)
+    body = {
+        "supplier_id": str(k.supplier.id),
+        "lines": [{"ingredient_id": str(k.bun.id), "quantity": "48", "unit_price": 40}],
+    }
+    chef = client_for(tenant_a.user("chef"))
+    po = chef.post(url(tenant_a, "purchase-orders"), body, format="json").json()
+    path = f"purchase-orders/{po['id']}/pdf"
+    r = chef.get(url(tenant_a, path))
+    assert r.status_code == 200
+    assert r["Content-Type"] == "application/pdf"
+    assert r["Content-Disposition"] == 'attachment; filename="PO-1.pdf"'
+    assert r.content.startswith(b"%PDF")
+    assert client_for(tenant_a.user("server")).get(url(tenant_a, path)).status_code == 403
+    assert client_for(tenant_b.user("owner")).get(url(tenant_b, path)).status_code == 404
