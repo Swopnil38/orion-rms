@@ -155,7 +155,7 @@ orion/
     │   │   ├── (manager)/m/[locationId]/...   # Desk shell
     │   │   ├── (kitchen-admin)/k/[locationId]/...
     │   │   ├── (pos)/pos/                     # Touch, PWA
-    │   │   ├── (kds)/kds/[stationId]/         # Touch, PWA, dark
+    │   │   ├── (kds)/kds/[stationId]/         # Touch, PWA, dark (`/kds` until stations land in R1)
     │   │   ├── (host)/host/
     │   │   ├── (staff)/staff/                 # phone PWA
     │   │   └── (guest)/r/[slug]/...           # R3 public pages
@@ -290,7 +290,7 @@ If an event-driven step must be durable (e.g. sending SMS), the handler enqueues
 - **Users:** one `User` per human (email login). **Membership** = (user, organization, location or null for org-wide, role). Effective permissions for a request = union of the user's roles at the request's location.
 - **Request context:** every authenticated API call carries the active location in the URL (`/api/v1/locations/{location_id}/...`) for location-scoped resources; middleware resolves `request.org`, `request.location`, `request.permissions` and rejects mismatches with 404 (not 403, to avoid leaking existence).
 - **Sessions:** Django session cookie (HttpOnly, Secure, SameSite=Lax) issued by the API through the Next.js same-origin proxy; CSRF token required on unsafe methods. Back-office sessions expire after 12 h idle; MFA for Owner/GM [R2].
-- **Devices & PIN:** a registered `Device` (POS/KDS/Host) holds a long-lived device token in an HttpOnly cookie. On a registered device, staff switch user with a PIN; this creates a short-lived (8 h) user session bound to that device and location. KDS devices can run with a device-only session (no user) restricted to kitchen endpoints.
+- **Devices & PIN:** a registered `Device` (POS/KDS/Host) holds a long-lived device token in an HttpOnly cookie (stored server-side only as a keyed digest). On a registered device, staff switch user with a PIN; this creates a short-lived (8 h) user session bound to that device and location: it stops working if the device cookie is missing or different, and reaches no other location. PINs are stored as keyed digests, unique per organization, with a per-device lockout. KDS devices can run with a device-only session (no user) restricted to kitchen endpoints.
 - **Permissions:** string permissions (`orders.void_sent_item`, `inventory.approve_count`, `reports.view_financials`…) mapped to roles in `accounts/permissions.py`. DRF permission class `HasPermission("...")` is declared on every view action; `tests/test_permissions_coverage.py` fails if any route lacks one. Approval flows (manager PIN on a server's device) issue a single-use, action-scoped approval token checked by the service.
 
 | Permission (examples) | Owner | GM | Shift Mgr | Chef | Server | Cashier | Host | Cook | Staff |
