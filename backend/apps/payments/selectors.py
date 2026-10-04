@@ -173,3 +173,16 @@ def ledger_between(location: Any, start: date, end: date) -> QuerySet[PaymentEnt
         business_day__gte=start,
         business_day__lt=end,
     )
+
+
+def refund_entries_between(location: Any, start: date, end: date) -> QuerySet[PaymentEntry]:
+    """Refund ledger entries recorded on business days in [start, end), with their check."""
+    return ledger_between(location, start, end).filter(kind="refund").select_related("check_ref")
+
+
+def closed_sessions_between(location: Any, start: date, end: date) -> QuerySet[DrawerSession]:
+    return (
+        sessions(location)
+        .filter(status=DrawerStatus.CLOSED, business_day__gte=start, business_day__lt=end)
+        .select_related("drawer", "opened_by", "closed_by")
+    )

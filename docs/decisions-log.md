@@ -135,3 +135,10 @@ Architectural decisions live in `docs/adr/`.
 - **Payroll CSV** presets: generic, Gusto and ADP hours-import shapes. Providers change templates, so the export notes that columns should be checked against the provider's current template.
 - **EOD email**: a beat task every 30 minutes emails the previous business day's report (PDF attached) to owners and GMs once the day has ended, deduplicated per location, day and address.
 - **CSV safety**: text cells starting with `= + - @` are prefixed with `'` so spreadsheets don't run them as formulas.
+
+## R2 — Alerts feed and VAULT v1 (PLT-07, AI-VAULT)
+
+- **One recommendation model for every domain.** Each alert carries the permission needed to see it, so the feed only shows a chef stock alerts and only shows money flags to managers who can see money. Re-running a rule refreshes an open alert; a dismissed or approved one is never reopened (dismissals hold and are kept as feedback).
+- **Approve runs the owning domain as the approver**, after checking the approver holds the domain's permission (e.g. a suggested order needs `inventory.purchase`). Alerts with no executor can only be dismissed or snoozed.
+- **VAULT v1 is rule-based** and explains every flag with its numbers. Thresholds (conservative, module constants for now): a server's comp/discount/void rate at least 2× the location's and 3 points above it over 28 days, with at least $500 of sales and 3 events; a drawer $20+ over or short, or the same person short 3+ times in 14 days; a refund recorded on a later business day than its sale; count losses beyond logged waste over $50 in 14 days.
+- **Daily reconciliation** compares closed checks' paid and tip totals with the payment ledger for the previous business day and raises a critical alert on any gap. A beat task runs the daily rules once per location and day.
