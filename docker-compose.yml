@@ -50,6 +50,14 @@ services:
       interval: 5s
       retries: 10
 
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio: { condition: service_healthy }
+    entrypoint: >
+      sh -c "mc alias set local http://minio:9000 orion orion-minio-local &&
+             mc mb --ignore-existing local/orion"
+
   mailpit:
     image: axllent/mailpit:latest
     ports: ["8025:8025", "1025:1025"]

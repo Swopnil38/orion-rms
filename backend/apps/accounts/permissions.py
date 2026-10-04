@@ -66,6 +66,14 @@ KITCHEN_VIEW = "kitchen.view"
 KITCHEN_BUMP = "kitchen.bump"
 KITCHEN_MANAGE = "kitchen.manage_stations"
 
+STAFF_SELF = "staff.self"  # own schedule, availability, time off, swaps, clock
+STAFF_VIEW = "staff.view"
+STAFF_MANAGE = "staff.manage"
+STAFF_WAGES = "staff.wages"
+STAFF_DOCUMENTS = "staff.documents"
+STAFF_SCHEDULE = "staff.schedule"
+STAFF_APPROVE_TIME = "staff.approve_time"
+
 ALL_ROLES = frozenset(Role.values)
 
 PERMISSION_ROLES: dict[str, frozenset[str]] = {
@@ -118,6 +126,13 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     ),
     KITCHEN_BUMP: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF, Role.COOK}),
     KITCHEN_MANAGE: frozenset({Role.OWNER, Role.GM, Role.CHEF}),
+    STAFF_SELF: ALL_ROLES,
+    STAFF_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
+    STAFF_MANAGE: frozenset({Role.OWNER, Role.GM}),
+    STAFF_WAGES: frozenset({Role.OWNER, Role.GM}),
+    STAFF_DOCUMENTS: frozenset({Role.OWNER, Role.GM}),
+    STAFF_SCHEDULE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
+    STAFF_APPROVE_TIME: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
 }
 
 ALL_PERMISSIONS = frozenset(PERMISSION_ROLES)
