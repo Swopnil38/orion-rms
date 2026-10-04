@@ -4,11 +4,31 @@ from django.utils import timezone
 
 from apps.accounts import permissions as perms
 from apps.core.events import subscribe
+from apps.floor.events import ReservationChanged
 from apps.inventory import selectors as inventory
 from apps.inventory.events import StockBelowReorderPoint
+from apps.kitchen.events import TicketCompleted
 from apps.tenancy import selectors as tenancy
 
 from . import services
+from .host import rules as host
+from .nexus import rules as nexus
+
+
+@subscribe(TicketCompleted)
+def on_ticket_completed(event: TicketCompleted) -> None:
+    """A bumped ticket is no longer late (AI-NEXUS)."""
+    location = tenancy.get_location(event.location_id)
+    if location is not None:
+        services.expire_resolved(location=location, dedupe_keys=[nexus.late_key(event.ticket_id)])
+
+
+@subscribe(ReservationChanged)
+def on_reservation_changed(event: ReservationChanged) -> None:
+    """Score a booking for today as soon as it's made or changed (AI-HOST no-show risk)."""
+    location = tenancy.get_location(event.location_id)
+    if location is not None:
+        host.on_reservation_changed(location, event.reservation_id, timezone.now())
 
 
 @subscribe(StockBelowReorderPoint)
