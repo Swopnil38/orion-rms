@@ -25,6 +25,8 @@ LOCATION_VIEW = "location.view"
 LOCATION_MANAGE = "location.manage"
 # Devices (PLT-04)
 DEVICES_MANAGE = "devices.manage"
+# Reset another user's MFA (PLT-02 R2)
+ACCOUNTS_RESET_MFA = "accounts.reset_mfa"
 # Staff self-service
 SELF_PROFILE = "self.profile"
 # Menu (MNU-01..05, POS-06 tax setup)
@@ -39,6 +41,7 @@ INVENTORY_COUNT = "inventory.count"
 INVENTORY_APPROVE_COUNT = "inventory.approve_count"
 INVENTORY_PURCHASE = "inventory.purchase"
 INVENTORY_PREP = "inventory.prep"
+INVENTORY_TRANSFER = "inventory.transfer"  # INV-07, checked at each side of a transfer
 # Guests (GST-01, GST-06)
 GUESTS_VIEW = "guests.view"
 GUESTS_EDIT = "guests.edit"
@@ -85,6 +88,7 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     LOCATION_VIEW: ALL_ROLES,
     LOCATION_MANAGE: frozenset({Role.OWNER, Role.GM}),
     DEVICES_MANAGE: frozenset({Role.OWNER, Role.GM}),
+    ACCOUNTS_RESET_MFA: frozenset({Role.OWNER}),
     SELF_PROFILE: ALL_ROLES,
     MENU_VIEW: ALL_ROLES,
     MENU_EDIT: frozenset({Role.OWNER, Role.GM, Role.CHEF}),
@@ -98,6 +102,7 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     INVENTORY_APPROVE_COUNT: frozenset({Role.OWNER, Role.GM, Role.CHEF}),
     INVENTORY_PURCHASE: frozenset({Role.OWNER, Role.GM, Role.CHEF}),
     INVENTORY_PREP: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF, Role.COOK}),
+    INVENTORY_TRANSFER: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
     GUESTS_VIEW: frozenset(
         {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.HOST, Role.SERVER, Role.CASHIER}
     ),

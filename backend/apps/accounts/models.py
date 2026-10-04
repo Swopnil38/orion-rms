@@ -100,3 +100,35 @@ class ApprovalToken(TenantModel):
     token_digest = models.CharField(max_length=64, unique=True)
     expires_at = models.DateTimeField()
     used_at = models.DateTimeField(null=True, blank=True)
+
+
+class MfaDevice(models.Model):
+    """A user's TOTP authenticator (PLT-02 R2). Belongs to the human, not to a tenant.
+
+    The shared secret is encrypted at rest (``core.crypto``). ``last_step`` is the last accepted
+    30-second time step, so an observed code cannot be replayed.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="mfa_device")
+    secret_encrypted = models.BinaryField()
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    last_step = models.BigIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self) -> str:
+        return f"MFA device of user {self.user_id}"
+
+
+class MfaRecoveryCode(models.Model):
+    """Single-use recovery codes, stored only as keyed digests."""
+
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="mfa_recovery_codes")
+    code_digest = models.CharField(max_length=64, unique=True)
+    used_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return f"Recovery code of user {self.user_id}"

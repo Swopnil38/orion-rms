@@ -16,7 +16,8 @@ from apps.core.api.base import LocationAPIView
 
 from .. import selectors, services
 from ..models import User
-from ..sessions import PIN_DEVICE_KEY, PIN_LOCATION_KEY
+from ..permissions import ACCOUNTS_RESET_MFA
+from ..sessions import MFA_PENDING_KEY, PIN_DEVICE_KEY, PIN_LOCATION_KEY
 from .serializers import (
     ApprovalRequestSerializer,
     ApprovalSerializer,
@@ -24,6 +25,10 @@ from .serializers import (
     DetailSerializer,
     LocationAccessSerializer,
     LoginSerializer,
+    MfaCodeSerializer,
+    MfaConfirmedSerializer,
+    MfaConfirmSerializer,
+    MfaEnrollmentSerializer,
     PasswordResetConfirmSerializer,
     PasswordResetSerializer,
     PinLoginSerializer,
@@ -39,14 +44,23 @@ def _session_payload(request: Request) -> dict[str, Any]:
     user = request.user
     if not isinstance(user, User):
         raise errors.NotFound()
-    access = selectors.accessible_locations(user)
-    pin_location = request._request.session.get(PIN_LOCATION_KEY)
+    session = request._request.session
+    pending = session.get(MFA_PENDING_KEY)
+    # Until the second factor is given the session shows no locations (PLT-02 R2).
+    access = [] if pending else selectors.accessible_locations(user)
+    pin_location = session.get(PIN_LOCATION_KEY)
     if pin_location is not None:
         access = [a for a in access if str(a.location.id) == pin_location]
     return {
         "user": request.user,
         "session_kind": "pin" if pin_location else "password",
         "device": getattr(request._request, "device", None),
+        "mfa": {
+            "pending": pending,
+            "enrolled": selectors.mfa_enrolled(user),
+            "is_required": services.mfa_required(user),
+            "recovery_codes_remaining": selectors.recovery_codes_remaining(user),
+        },
         "locations": [
             {
                 "location": a.location,
@@ -68,7 +82,11 @@ class CsrfView(APIView):
 
 
 class LoginView(APIView):
+    """Email + password. Owners/GMs (``MFA_REQUIRED_ROLES``) and anyone enrolled then owe a
+    second factor: the session reaches only the MFA endpoints until it is given."""
+
     required_permissions = {"post": PUBLIC}
+    mfa_exempt = True
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth"
 
@@ -82,7 +100,15 @@ class LoginView(APIView):
             ip=_client_ip(request),
         )
         login(request._request, user)
-        request._request.session.set_expiry(settings.SESSION_COOKIE_AGE)
+        session = request._request.session
+        session.set_expiry(settings.SESSION_COOKIE_AGE)
+        session.pop(PIN_DEVICE_KEY, None)
+        session.pop(PIN_LOCATION_KEY, None)
+        pending = services.login_mfa_state(user)
+        if pending:
+            session[MFA_PENDING_KEY] = pending
+        else:
+            session.pop(MFA_PENDING_KEY, None)
         request.user = user
         return Response(SessionSerializer(_session_payload(request)).data)
 
@@ -91,6 +117,7 @@ class PinLoginView(APIView):
     """Switch user on a registered POS/KDS/Host device with a PIN (PLT-02)."""
 
     required_permissions = {"post": PUBLIC}
+    mfa_exempt = True
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "pin"
 
@@ -112,6 +139,7 @@ class PinLoginView(APIView):
         session = request._request.session
         session[PIN_DEVICE_KEY] = str(device.pk)
         session[PIN_LOCATION_KEY] = str(device.location_id)
+        session.pop(MFA_PENDING_KEY, None)  # PIN device sign-in never steps up (PLT-02)
         session.set_expiry(settings.ORION_PIN_SESSION_SECONDS)
         request.user = user
         return Response(SessionSerializer(_session_payload(request)).data)
@@ -119,6 +147,7 @@ class PinLoginView(APIView):
 
 class LogoutView(APIView):
     required_permissions = {"post": AUTHENTICATED}
+    mfa_exempt = True
 
     @extend_schema(request=None, responses={204: None}, operation_id="auth_logout")
     def post(self, request: Request) -> Response:
@@ -128,6 +157,7 @@ class LogoutView(APIView):
 
 class SessionView(APIView):
     required_permissions = {"get": AUTHENTICATED}
+    mfa_exempt = True
 
     @extend_schema(responses=SessionSerializer, operation_id="auth_session")
     def get(self, request: Request) -> Response:
@@ -136,6 +166,7 @@ class SessionView(APIView):
 
 class PasswordResetRequestView(APIView):
     required_permissions = {"post": PUBLIC}
+    mfa_exempt = True
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth"
 
@@ -156,6 +187,7 @@ class PasswordResetRequestView(APIView):
 
 class PasswordResetConfirmView(APIView):
     required_permissions = {"post": PUBLIC}
+    mfa_exempt = True
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth"
 
@@ -207,3 +239,100 @@ class ApprovalView(LocationAPIView):
             "expires_at": issued.expires_at,
         }
         return Response(ApprovalSerializer(body).data, status=status.HTTP_201_CREATED)
+
+
+# --- MFA (PLT-02 R2) -----------------------------------------------------------------------------
+
+
+def _user(request: Request) -> User:
+    user = request.user
+    if not isinstance(user, User):  # pragma: no cover - AUTHENTICATED already checked
+        raise errors.NotFound()
+    return user
+
+
+def _finish_mfa(request: Request) -> None:
+    session = request._request.session
+    if session.pop(MFA_PENDING_KEY, None):
+        session.cycle_key()  # a fresh session id once fully signed in
+
+
+class MfaEnrollView(APIView):
+    """Start (or restart) setting up an authenticator app. Returns the secret and an otpauth://
+    URI for the QR code; nothing is active until it is confirmed with a code."""
+
+    required_permissions = {"post": AUTHENTICATED}
+    mfa_exempt = True
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
+
+    @extend_schema(request=None, responses=MfaEnrollmentSerializer, operation_id="auth_mfa_enroll")
+    def post(self, request: Request) -> Response:
+        if request._request.session.get(MFA_PENDING_KEY) == services.MFA_VERIFY:
+            raise errors.PermissionDenied(
+                "Enter the code from your authenticator app first.", code="mfa_required"
+            )
+        enrollment = services.start_mfa_enrollment(user=_user(request))
+        return Response(
+            MfaEnrollmentSerializer(
+                {"secret": enrollment.secret, "otpauth_uri": enrollment.otpauth_uri}
+            ).data
+        )
+
+
+class MfaEnrollConfirmView(APIView):
+    """Confirm the authenticator with a code; returns single-use recovery codes (shown once)."""
+
+    required_permissions = {"post": AUTHENTICATED}
+    mfa_exempt = True
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
+
+    @extend_schema(
+        request=MfaConfirmSerializer,
+        responses=MfaConfirmedSerializer,
+        operation_id="auth_mfa_enroll_confirm",
+    )
+    def post(self, request: Request) -> Response:
+        data = MfaConfirmSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        codes = services.confirm_mfa_enrollment(
+            user=_user(request), code=data.validated_data["code"]
+        )
+        _finish_mfa(request)
+        return Response(
+            MfaConfirmedSerializer(
+                {"recovery_codes": codes, "session": _session_payload(request)}
+            ).data
+        )
+
+
+class MfaVerifyView(APIView):
+    """Second step of a password sign-in: a TOTP code or one recovery code."""
+
+    required_permissions = {"post": AUTHENTICATED}
+    mfa_exempt = True
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
+
+    @extend_schema(
+        request=MfaCodeSerializer, responses=SessionSerializer, operation_id="auth_mfa_verify"
+    )
+    def post(self, request: Request) -> Response:
+        data = MfaCodeSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        services.verify_mfa(user=_user(request), **data.validated_data)
+        _finish_mfa(request)
+        return Response(SessionSerializer(_session_payload(request)).data)
+
+
+class MfaResetView(LocationAPIView):
+    """Another owner resets a person's two-step sign-in (lost phone). Audited."""
+
+    required_permissions = {"post": ACCOUNTS_RESET_MFA}
+
+    @extend_schema(request=None, responses={204: None}, operation_id="staff_mfa_reset")
+    def post(self, request: Request, location_id: str, user_id: str) -> Response:
+        target = selectors.get_member_by_public_id(self.location, user_id)
+        services.reset_mfa(location=self.location, target=target, actor=self.actor)
+        return Response(status=status.HTTP_204_NO_CONTENT)
