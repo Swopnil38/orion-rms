@@ -38,11 +38,24 @@ class AccessContext:
 
 Resolver = Callable[[Request, Any], AccessContext | None]
 _resolver: Resolver | None = None
+_device_resolver: Resolver | None = None
 
 
 def register_resolver(fn: Resolver) -> None:
     global _resolver
     _resolver = fn
+
+
+def register_device_resolver(fn: Resolver) -> None:
+    """Access for a registered device with no signed-in user (KDS device-only sessions)."""
+    global _device_resolver
+    _device_resolver = fn
+
+
+def resolve_device(request: Any, location_id: Any) -> AccessContext | None:
+    if _device_resolver is None:
+        return None
+    return _device_resolver(request, location_id)
 
 
 def resolve(request: Request, location_id: Any) -> AccessContext | None:
@@ -91,12 +104,18 @@ class OrionPermission(BasePermission):
             if (request.method or "").upper() not in SAFE_METHODS:
                 _enforce_csrf(request)
             return True
-        if not (request.user and request.user.is_authenticated):
-            from rest_framework.exceptions import NotAuthenticated
-
-            raise NotAuthenticated()
-
         location_id = view.kwargs.get("location_id") if hasattr(view, "kwargs") else None
+        if not (request.user and request.user.is_authenticated):
+            device_ctx = resolve_device(request, location_id) if location_id is not None else None
+            if device_ctx is None or required not in device_ctx.permissions:
+                from rest_framework.exceptions import NotAuthenticated
+
+                raise NotAuthenticated()
+            if (request.method or "").upper() not in SAFE_METHODS:
+                _enforce_csrf(request)
+            request.access = device_ctx  # type: ignore[attr-defined]
+            return True
+
         if location_id is not None:
             ctx = resolve(request, location_id)
             if ctx is None:

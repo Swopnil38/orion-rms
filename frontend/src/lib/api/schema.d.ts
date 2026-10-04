@@ -1346,6 +1346,160 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/kitchen/stations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["kitchen_stations_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["kitchen_stations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/kitchen/stations/{station_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["kitchen_stations_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/kitchen/stations/{station_id}/all-day": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["kitchen_all_day"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/kitchen/stations/{station_id}/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["kitchen_board"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/kitchen/stations/{station_id}/recall": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["kitchen_recall"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/kitchen/ticket-items/{item_id}/acknowledge-allergy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["v1_locations_kitchen_ticket_items_acknowledge_allergy_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/kitchen/ticket-items/{item_id}/bump": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["v1_locations_kitchen_ticket_items_bump_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/kitchen/tickets/{ticket_id}/bump": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["v1_locations_kitchen_tickets_bump_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/kitchen/tickets/{ticket_id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["v1_locations_kitchen_tickets_start_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/menu/catalog": {
         parameters: {
             query?: never;
@@ -1893,6 +2047,10 @@ export interface components {
             /** Format: decimal */
             quantity: string;
         };
+        AllDay: {
+            name: string;
+            quantity: number;
+        };
         /**
          * @description * `celery` - Celery
          *     * `gluten` - Cereals containing gluten
@@ -1956,6 +2114,12 @@ export interface components {
          * @enum {string}
          */
         BaseUnitEnum: "g" | "ml" | "each";
+        Board: {
+            station: components["schemas"]["Station"];
+            /** Format: date-time */
+            server_time: string;
+            tickets: components["schemas"]["Ticket"][];
+        };
         Catalog: {
             currency: string;
             menus: components["schemas"]["CatalogMenu"][];
@@ -3525,6 +3689,16 @@ export interface components {
             tags?: string[];
             table_ids?: string[];
         };
+        /**
+         * @description * `grill` - grill
+         *     * `fry` - fry
+         *     * `saute` - saute
+         *     * `cold` - cold
+         *     * `pastry` - pastry
+         *     * `bar` - bar
+         * @enum {string}
+         */
+        RoutesEnum: "grill" | "fry" | "saute" | "cold" | "pastry" | "bar";
         SeatWriteRequest: {
             table_ids: string[];
             covers: number;
@@ -3611,6 +3785,22 @@ export interface components {
             };
             seat: number | null;
         };
+        Station: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            routes?: components["schemas"]["RoutesEnum"][];
+            /** @default false */
+            is_expo: boolean;
+            /** @default 0 */
+            sort_order: number;
+            /** @default 300 */
+            amber_after: number;
+            /** @default 600 */
+            orange_after: number;
+            /** @default 900 */
+            red_after: number;
+        };
         /**
          * @description * `grill` - Grill
          *     * `fry` - Fry
@@ -3622,6 +3812,20 @@ export interface components {
          * @enum {string}
          */
         StationEnum: "grill" | "fry" | "saute" | "cold" | "pastry" | "bar" | "none";
+        StationRequest: {
+            name: string;
+            routes?: components["schemas"]["RoutesEnum"][];
+            /** @default false */
+            is_expo: boolean;
+            /** @default 0 */
+            sort_order: number;
+            /** @default 300 */
+            amber_after: number;
+            /** @default 600 */
+            orange_after: number;
+            /** @default 900 */
+            red_after: number;
+        };
         /**
          * @description * `open` - Open
          *     * `submitted` - Submitted
@@ -3727,6 +3931,46 @@ export interface components {
          * @enum {string}
          */
         TenderEnum: "card" | "cash";
+        Ticket: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            station_id: string;
+            /** Format: uuid */
+            check_id: string;
+            check_number: number;
+            mode: string;
+            table_label: string;
+            server_name: string;
+            status: string;
+            /** Format: date-time */
+            fired_at: string;
+            /** Format: date-time */
+            done_at: string | null;
+            /** Format: date-time */
+            recalled_at: string | null;
+            readonly age_seconds: number;
+            readonly aging: string;
+            version: number;
+            items: components["schemas"]["TicketItem"][];
+        };
+        TicketItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            order_item_id: string;
+            name: string;
+            quantity: number;
+            seat: number;
+            course: string;
+            modifiers: string[];
+            notes: string;
+            allergy: string;
+            readonly allergy_acknowledged: boolean;
+            status: string;
+            /** @description For expo: a station has bumped this item. */
+            readonly ready: boolean;
+        };
         TipOption: {
             percent_bp: number;
             amount: {
@@ -6449,6 +6693,238 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    kitchen_stations_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Station"][];
+                };
+            };
+        };
+    };
+    kitchen_stations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StationRequest"];
+                "multipart/form-data": components["schemas"]["StationRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Station"];
+                };
+            };
+        };
+    };
+    kitchen_stations_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                station_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StationRequest"];
+                "multipart/form-data": components["schemas"]["StationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Station"];
+                };
+            };
+        };
+    };
+    kitchen_all_day: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                station_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllDay"][];
+                };
+            };
+        };
+    };
+    kitchen_board: {
+        parameters: {
+            query?: {
+                include_done?: boolean;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+                station_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Board"];
+                };
+            };
+        };
+    };
+    kitchen_recall: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                station_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ticket"];
+                };
+            };
+        };
+    };
+    v1_locations_kitchen_ticket_items_acknowledge_allergy_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ticket"];
+                };
+            };
+        };
+    };
+    v1_locations_kitchen_ticket_items_bump_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ticket"];
+                };
+            };
+        };
+    };
+    v1_locations_kitchen_tickets_bump_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ticket"];
+                };
+            };
+        };
+    };
+    v1_locations_kitchen_tickets_start_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ticket"];
+                };
             };
         };
     };
