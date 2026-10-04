@@ -162,6 +162,30 @@ class TestEightySix:
             events.unsubscribe(ItemAvailabilityChanged, seen.append)
         assert seen and seen[0].item_id == m.fries.id and seen[0].reason == "out_of_stock"
 
+    def test_mnu05_86_broadcasts_to_pos(
+        self, tenant_a, django_capture_on_commit_callbacks, monkeypatch
+    ) -> None:
+        from apps.core import realtime
+
+        m = make_menu(tenant_a)
+        sent: list[tuple[str, str, str, dict[str, object]]] = []
+        monkeypatch.setattr(
+            realtime,
+            "broadcast",
+            lambda loc, topic, event, data=None: sent.append((str(loc), topic, event, data or {})),
+        )
+        with django_capture_on_commit_callbacks(execute=True):
+            services.set_86(item=m.fries, location=tenant_a.location, is_86d=True)
+            services.set_86(item=m.fries, location=tenant_a.location, is_86d=True)  # no change
+        assert sent == [
+            (
+                str(tenant_a.location.id),
+                "pos",
+                "menu.86_changed",
+                {"item_id": str(m.fries.id), "is_86d": True},
+            )
+        ]
+
     def test_86_is_per_location(self, tenant_a) -> None:
         from apps.tenancy import services as tenancy
 

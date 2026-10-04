@@ -8,7 +8,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.audit import services as audit
-from apps.core import errors
+from apps.core import errors, realtime
 from apps.core.events import publish
 
 from . import selectors
@@ -264,6 +264,13 @@ def set_86(
             is_86d=is_86d,
             reason=reason,
         )
+    )
+    # POS screens grey the item out live (Architecture §7.4: pos topic, menu.86_changed).
+    realtime.broadcast(
+        location.id,
+        "pos",
+        "menu.86_changed",
+        {"item_id": str(item.id), "is_86d": is_86d},
     )
     return settings
 
