@@ -67,6 +67,7 @@ KITCHEN_BUMP = "kitchen.bump"
 KITCHEN_MANAGE = "kitchen.manage_stations"
 
 AUDIT_VIEW = "audit.view"
+ALERTS_VIEW = "alerts.view"  # the feed itself; each alert also needs its own view permission
 REPORTS_VIEW = "reports.view"
 REPORTS_SELF = "reports.self"  # own shift report: sales, tips, cash owed
 
@@ -131,6 +132,7 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     KITCHEN_BUMP: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF, Role.COOK}),
     KITCHEN_MANAGE: frozenset({Role.OWNER, Role.GM, Role.CHEF}),
     AUDIT_VIEW: frozenset({Role.OWNER, Role.GM}),
+    ALERTS_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
     REPORTS_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
     REPORTS_SELF: ALL_ROLES,
     STAFF_SELF: ALL_ROLES,

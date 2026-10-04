@@ -420,3 +420,16 @@ def modifier_adjustments(option: Any) -> list[dict[str, Any]]:
         {"ingredient_id": a.ingredient_id, "quantity": a.quantity}
         for a in ModifierAdjustment.objects.filter(option=option).order_by("created_at")
     ]
+
+
+def movements_between(
+    location: Any, kinds: Iterable[str], since: Any, until: Any
+) -> QuerySet[StockMovement]:
+    """Ledger rows of the given kinds created in [since, until) (shrinkage checks)."""
+    return StockMovement.objects.filter(
+        organization_id=location.organization_id,
+        location=location,
+        kind__in=list(kinds),
+        created_at__gte=since,
+        created_at__lt=until,
+    ).select_related("ingredient")
