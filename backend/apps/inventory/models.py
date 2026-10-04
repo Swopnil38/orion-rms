@@ -12,7 +12,7 @@ from django.contrib.postgres.fields import ArrayField
 from django.db import models
 
 from apps.core.models import AppendOnlyModel, LocationModel, TenantModel
-from apps.core.money import MoneyField
+from apps.core.money import MoneyField, round_half_up
 
 QTY: dict[str, Any] = {"max_digits": 14, "decimal_places": 4}
 COST: dict[str, Any] = {"max_digits": 18, "decimal_places": 6}
@@ -305,3 +305,79 @@ class PrepBatch(LocationModel):
     task = models.ForeignKey(
         PrepTask, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )
+
+
+class TransferStatus(models.TextChoices):
+    DRAFT = "draft", "Draft"
+    SENT = "sent", "Sent"
+    RECEIVED = "received", "Received"
+    CANCELLED = "cancelled", "Cancelled"
+
+
+class Transfer(TenantModel):
+    """INV-07: stock moved between two locations of one organization (e.g. from a commissary).
+
+    Sending posts ``transfer_out`` at the sender at its average unit cost; receiving posts
+    ``transfer_in`` at the destination for what actually arrived. Any difference stays on the
+    lines as a variance.
+    """
+
+    from_location = models.ForeignKey(
+        "tenancy.Location", on_delete=models.PROTECT, related_name="+"
+    )
+    to_location = models.ForeignKey("tenancy.Location", on_delete=models.PROTECT, related_name="+")
+    number = models.PositiveIntegerField()
+    status = models.CharField(
+        max_length=16, choices=TransferStatus.choices, default=TransferStatus.DRAFT
+    )
+    notes = models.TextField(blank=True)
+    receive_notes = models.TextField(blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    sent_by = models.ForeignKey(
+        "accounts.User", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    received_at = models.DateTimeField(null=True, blank=True)
+    received_by = models.ForeignKey(
+        "accounts.User", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["from_location", "number"], name="transfer_unique_number"
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(from_location=models.F("to_location")),
+                name="transfer_distinct_locations",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["from_location", "status"]),
+            models.Index(fields=["to_location", "status"]),
+        ]
+
+
+class TransferLine(TenantModel):
+    transfer = models.ForeignKey(Transfer, on_delete=models.CASCADE, related_name="lines")
+    ingredient = models.ForeignKey(Ingredient, on_delete=models.PROTECT, related_name="+")
+    quantity = models.DecimalField(**QTY)  # sent, base units
+    unit_cost = models.DecimalField(**COST, default=0)  # sender's average cost when sent
+    received_quantity = models.DecimalField(**QTY, null=True, blank=True)
+    variance = models.DecimalField(**QTY, default=0)  # received - sent (negative = short)
+
+    @property
+    def value(self) -> int:
+        """What was sent, in minor units at the carried cost."""
+        return round_half_up(self.quantity * self.unit_cost)
+
+    @property
+    def variance_value(self) -> int:
+        return round_half_up(self.variance * self.unit_cost)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["transfer", "ingredient"], name="transferline_unique_ingredient"
+            )
+        ]
