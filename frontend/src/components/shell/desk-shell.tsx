@@ -1,6 +1,17 @@
 "use client";
 
 import {
+  AddressBookIcon,
+  BookOpenTextIcon,
+  CalendarCheckIcon,
+  CalendarIcon,
+  ChartBarIcon,
+  ClockIcon,
+  GearIcon,
+  ListChecksIcon,
+  PackageIcon,
+  SquaresFourIcon,
+  UsersThreeIcon,
   CaretDoubleLeftIcon,
   CaretDoubleRightIcon,
   DeviceTabletIcon,
@@ -51,13 +62,29 @@ export function DeskShell({
 
   const items: NavItem[] = [
     { href: base, label: t("today"), icon: SunHorizonIcon },
+    { href: `${base}/reports`, label: t("reports"), icon: ChartBarIcon, permission: "reports.view" },
+    { href: `${base}/menu`, label: t("menu"), icon: BookOpenTextIcon, permission: "menu.view" },
+    { href: `${base}/floor`, label: t("floor"), icon: SquaresFourIcon, permission: "floor.edit_plan" },
+    {
+      href: `${base}/reservations`,
+      label: t("reservations"),
+      icon: CalendarCheckIcon,
+      permission: "floor.manage_reservations",
+    },
+    { href: `${base}/inventory`, label: t("inventory"), icon: PackageIcon, permission: "inventory.view" },
+    { href: `${base}/schedule`, label: t("schedule"), icon: CalendarIcon, permission: "staff.schedule" },
+    { href: `${base}/team`, label: t("team"), icon: UsersThreeIcon, permission: "staff.view" },
+    { href: `${base}/timesheets`, label: t("timesheets"), icon: ClockIcon, permission: "staff.approve_time" },
+    { href: `${base}/guests`, label: t("guests"), icon: AddressBookIcon, permission: "guests.view" },
+    { href: `${base}/settings`, label: t("settings"), icon: GearIcon, permission: "orders.manage_settings" },
+    { href: `${base}/audit`, label: t("audit"), icon: ListChecksIcon, permission: "audit.view" },
     { href: `${base}/devices`, label: t("devices"), icon: DeviceTabletIcon, permission: "devices.manage" },
   ].filter((item) => !item.permission || access.permissions.includes(item.permission));
 
   const nav = (showLabels: boolean) => (
     <nav aria-label={t("mainNavigation")} className="flex flex-col gap-1 px-2">
       {items.map(({ href, label, icon: Icon }) => {
-        const active = pathname === href;
+        const active = href === base ? pathname === href : pathname.startsWith(href);
         return (
           <Link
             key={href}

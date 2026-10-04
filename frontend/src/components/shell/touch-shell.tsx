@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { ConnectivityIndicator } from "@/components/ui/connectivity";
+import { OutboxIndicator } from "@/components/ui/outbox-indicator";
 import { Toaster } from "@/components/ui/toast";
 import { DensityProvider } from "@/lib/density";
 import { useClock } from "@/lib/hooks/use-clock";
@@ -49,6 +50,7 @@ export function TouchShell({
             </span>
           ) : null}
           <div className="ml-auto flex items-center gap-6">
+            <OutboxIndicator />
             <ConnectivityIndicator />
             {now ? (
               <time className="tabular font-semibold" dateTime={now.toISOString()}>

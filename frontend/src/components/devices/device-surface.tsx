@@ -21,15 +21,29 @@ import {
   useSession,
   type DeviceKind,
 } from "@/lib/api/hooks";
+import { SurfaceProvider } from "@/lib/surface";
 import { ForceTheme } from "@/lib/theme";
 
 const KIND_KEYS = { pos: "kindPos", kds: "kindKds", host: "kindHost" } as const;
+
+/** What a registered KDS can do with no one signed in (mirrors accounts.access on the server,
+ * which is what actually enforces it). */
+const KDS_DEVICE_PERMISSIONS = ["kitchen.view", "kitchen.bump", "menu.view", "menu.eighty_six", "inventory.prep"];
 
 /**
  * Entry flow for tablet surfaces (POS, KDS, Host): register the tablet with a one-time code,
  * then switch user with a PIN (PLT-02, PLT-04). Once signed in, renders the surface.
  */
-export function DeviceSurface({ kind, children }: { kind: DeviceKind; children?: ReactNode }) {
+export function DeviceSurface({
+  kind,
+  children,
+  deviceOnly = false,
+}: {
+  kind: DeviceKind;
+  children?: ReactNode;
+  /** KDS: the screen works with no one signed in; a PIN is only needed for actions that ask. */
+  deviceOnly?: boolean;
+}) {
   const t = useTranslations("device");
   const td = useTranslations("devices");
   const tc = useTranslations("common");
@@ -77,6 +91,17 @@ export function DeviceSurface({ kind, children }: { kind: DeviceKind; children?:
   const pinSession =
     session.data?.session_kind === "pin" && session.data.device?.id === registered.id ? session.data : null;
 
+  const access = pinSession?.locations.find((l) => l.location.id === registered.location.id);
+  const surface = pinSession
+    ? {
+        location: registered.location,
+        permissions: access?.permissions ?? [],
+        user: { id: pinSession.user.id, name: pinSession.user.full_name },
+      }
+    : deviceOnly
+      ? { location: registered.location, permissions: KDS_DEVICE_PERMISSIONS, user: null }
+      : null;
+
   return (
     <TouchShell
       locationName={registered.location.name}
@@ -97,15 +122,16 @@ export function DeviceSurface({ kind, children }: { kind: DeviceKind; children?:
       }
     >
       {theme}
-      {pinSession ? (
-        (children ?? (
-          <div className="flex flex-1 items-center justify-center p-6">
-            <Card className="max-w-lg text-center">
-              <p className="text-h3 font-semibold">{t("signedInAs", { name: pinSession.user.full_name })}</p>
-              <p className="mt-2 text-muted">{t("comingInR1")}</p>
-            </Card>
-          </div>
-        ))
+      {surface ? (
+        <SurfaceProvider value={surface}>
+          {children ?? (
+            <div className="flex flex-1 items-center justify-center p-6">
+              <Card className="max-w-lg text-center">
+                <p className="text-h3 font-semibold">{t("signedInAs", { name: surface.user?.name ?? "" })}</p>
+              </Card>
+            </div>
+          )}
+        </SurfaceProvider>
       ) : (
         <PinSignIn />
       )}
