@@ -310,8 +310,1008 @@ paths:
               schema:
                 $ref: '#/components/schemas/DeviceCode'
           description: ''
+  /api/v1/locations/{location_id}/menu/catalog:
+    get:
+      operationId: menu_catalog
+      description: Everything the POS needs to take orders at this location, in one
+        read (POS-01).
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Catalog'
+          description: ''
+  /api/v1/locations/{location_id}/menu/categories:
+    get:
+      operationId: menu_categories_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+          description: ''
+    post:
+      operationId: menu_categories_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CategoryWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CategoryWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+  /api/v1/locations/{location_id}/menu/categories/{category_id}:
+    patch:
+      operationId: menu_categories_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: category_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryWriteRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+    delete:
+      operationId: menu_categories_archive
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: category_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/locations/{location_id}/menu/eighty-six:
+    get:
+      operationId: menu_86_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EightySixEntry'
+          description: ''
+  /api/v1/locations/{location_id}/menu/items:
+    get:
+      operationId: menu_items_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: category_id
+        schema:
+          type: string
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Item'
+          description: ''
+    post:
+      operationId: menu_items_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ItemWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ItemWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+          description: ''
+  /api/v1/locations/{location_id}/menu/items/{item_id}:
+    get:
+      operationId: menu_items_retrieve
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+          description: ''
+    patch:
+      operationId: menu_items_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedItemWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedItemWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedItemWriteRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+          description: ''
+    delete:
+      operationId: menu_items_archive
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/locations/{location_id}/menu/items/{item_id}/eighty-six:
+    put:
+      operationId: menu_items_set_86
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EightySixWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EightySixWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EightySixWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+          description: ''
+  /api/v1/locations/{location_id}/menu/items/{item_id}/price:
+    put:
+      operationId: menu_items_set_price
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemPriceWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ItemPriceWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ItemPriceWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+          description: ''
+  /api/v1/locations/{location_id}/menu/menus:
+    get:
+      operationId: menu_menus_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Menu'
+          description: ''
+    post:
+      operationId: menu_menus_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MenuWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MenuWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MenuWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Menu'
+          description: ''
+  /api/v1/locations/{location_id}/menu/menus/{menu_id}:
+    patch:
+      operationId: menu_menus_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: menu_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMenuWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMenuWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMenuWriteRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Menu'
+          description: ''
+    delete:
+      operationId: menu_menus_archive
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: menu_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/locations/{location_id}/menu/menus/{menu_id}/availability:
+    put:
+      operationId: menu_menus_set_availability
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: menu_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MenuAvailabilityWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MenuAvailabilityWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MenuAvailabilityWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Menu'
+          description: ''
+  /api/v1/locations/{location_id}/menu/modifier-groups:
+    get:
+      operationId: menu_modifier_groups_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ModifierGroup'
+          description: ''
+    post:
+      operationId: menu_modifier_groups_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModifierGroupWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ModifierGroupWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ModifierGroupWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModifierGroup'
+          description: ''
+  /api/v1/locations/{location_id}/menu/modifier-groups/{group_id}:
+    put:
+      operationId: menu_modifier_groups_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModifierGroupWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ModifierGroupWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ModifierGroupWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModifierGroup'
+          description: ''
+    delete:
+      operationId: menu_modifier_groups_archive
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/locations/{location_id}/menu/tax-categories:
+    get:
+      operationId: menu_tax_categories_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TaxCategory'
+          description: ''
+    post:
+      operationId: menu_tax_categories_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaxCategoryWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TaxCategoryWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TaxCategoryWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaxCategory'
+          description: ''
+  /api/v1/locations/{location_id}/menu/tax-categories/{tax_category_id}:
+    put:
+      operationId: menu_tax_categories_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: tax_category_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaxCategoryWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TaxCategoryWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TaxCategoryWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaxCategory'
+          description: ''
 components:
   schemas:
+    AllergensEnum:
+      enum:
+      - celery
+      - gluten
+      - crustaceans
+      - eggs
+      - fish
+      - lupin
+      - milk
+      - molluscs
+      - mustard
+      - tree_nuts
+      - peanuts
+      - sesame
+      - soy
+      - sulphites
+      type: string
+      description: |-
+        * `celery` - Celery
+        * `gluten` - Cereals containing gluten
+        * `crustaceans` - Crustaceans
+        * `eggs` - Eggs
+        * `fish` - Fish
+        * `lupin` - Lupin
+        * `milk` - Milk
+        * `molluscs` - Molluscs
+        * `mustard` - Mustard
+        * `tree_nuts` - Tree nuts
+        * `peanuts` - Peanuts
+        * `sesame` - Sesame
+        * `soy` - Soy
+        * `sulphites` - Sulphites
+    Catalog:
+      type: object
+      properties:
+        currency:
+          type: string
+        menus:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogMenu'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogCategory'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogItem'
+        modifier_groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModifierGroup'
+      required:
+      - categories
+      - currency
+      - items
+      - menus
+      - modifier_groups
+    CatalogCategory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        menu_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        color_index:
+          type: integer
+      required:
+      - color_index
+      - id
+      - menu_id
+      - name
+    CatalogItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        category_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tax_rate_bp:
+          type: integer
+        is_86d:
+          type: boolean
+        allergens:
+          type: array
+          items:
+            type: string
+        dietary_tags:
+          type: array
+          items:
+            type: string
+        station:
+          type: string
+        course:
+          type: string
+        image_url:
+          type: string
+        modifier_group_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - allergens
+      - category_id
+      - course
+      - description
+      - dietary_tags
+      - id
+      - image_url
+      - is_86d
+      - modifier_group_ids
+      - name
+      - price
+      - station
+      - tax_rate_bp
+    CatalogMenu:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        available_now:
+          type: boolean
+      required:
+      - available_now
+      - id
+      - name
+    Category:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        menu_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        sort_order:
+          type: integer
+        color_index:
+          type: integer
+      required:
+      - color_index
+      - id
+      - menu_id
+      - name
+      - sort_order
+    CategoryWriteRequest:
+      type: object
+      properties:
+        menu_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        sort_order:
+          type: integer
+          minimum: 0
+        color_index:
+          type: integer
+          maximum: 11
+          minimum: 0
+      required:
+      - menu_id
+      - name
+    CourseEnum:
+      enum:
+      - starter
+      - main
+      - dessert
+      - drink
+      type: string
+      description: |-
+        * `starter` - Starter
+        * `main` - Main
+        * `dessert` - Dessert
+        * `drink` - Drink
     Csrf:
       type: object
       properties:
@@ -438,6 +1438,214 @@ components:
       required:
       - code
       - name
+    DietaryTagsEnum:
+      enum:
+      - vegan
+      - vegetarian
+      - gluten_free
+      - dairy_free
+      - halal
+      - kosher
+      - nut_free
+      type: string
+      description: |-
+        * `vegan` - Vegan
+        * `vegetarian` - Vegetarian
+        * `gluten_free` - Gluten-free
+        * `dairy_free` - Dairy-free
+        * `halal` - Halal
+        * `kosher` - Kosher
+        * `nut_free` - Nut-free
+    EightySixEntry:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        item_name:
+          type: string
+        reason:
+          type: string
+        since:
+          type: string
+          format: date-time
+      required:
+      - item_id
+      - item_name
+      - reason
+      - since
+    EightySixWriteRequest:
+      type: object
+      properties:
+        is_86d:
+          type: boolean
+      required:
+      - is_86d
+    Item:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        category_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        price_override:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+          nullable: true
+        effective_price:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tax_category_id:
+          type: string
+          format: uuid
+          nullable: true
+        image_url:
+          type: string
+        allergens:
+          type: array
+          items:
+            $ref: '#/components/schemas/AllergensEnum'
+        dietary_tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/DietaryTagsEnum'
+        station:
+          $ref: '#/components/schemas/StationEnum'
+        course:
+          $ref: '#/components/schemas/CourseEnum'
+        sort_order:
+          type: integer
+        is_active:
+          type: boolean
+        is_86d:
+          type: boolean
+        modifier_group_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - allergens
+      - category_id
+      - course
+      - description
+      - dietary_tags
+      - effective_price
+      - id
+      - image_url
+      - is_86d
+      - is_active
+      - modifier_group_ids
+      - name
+      - price
+      - price_override
+      - sort_order
+      - station
+      - tax_category_id
+    ItemPriceWriteRequest:
+      type: object
+      properties:
+        price_override:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+          nullable: true
+      required:
+      - price_override
+    ItemWriteRequest:
+      type: object
+      properties:
+        category_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+        price:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tax_category_id:
+          type: string
+          format: uuid
+          nullable: true
+        image_url:
+          oneOf:
+          - type: string
+            format: uri
+          - type: string
+            maxLength: 0
+        allergens:
+          type: array
+          items:
+            $ref: '#/components/schemas/AllergensEnum'
+        dietary_tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/DietaryTagsEnum'
+        station:
+          $ref: '#/components/schemas/StationEnum'
+        course:
+          $ref: '#/components/schemas/CourseEnum'
+        sort_order:
+          type: integer
+          minimum: 0
+        is_active:
+          type: boolean
+        modifier_group_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - category_id
+      - name
+      - price
     Location:
       type: object
       properties:
@@ -513,6 +1721,177 @@ components:
       required:
       - email
       - password
+    Menu:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        sort_order:
+          type: integer
+        offered_here:
+          type: boolean
+        windows:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuWindow'
+      required:
+      - id
+      - name
+      - offered_here
+      - sort_order
+      - windows
+    MenuAvailabilityWriteRequest:
+      type: object
+      properties:
+        offered:
+          type: boolean
+        windows:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuWindowRequest'
+      required:
+      - offered
+    MenuWindow:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          maximum: 6
+          minimum: 0
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+      required:
+      - end_time
+      - start_time
+      - weekday
+    MenuWindowRequest:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          maximum: 6
+          minimum: 0
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+      required:
+      - end_time
+      - start_time
+      - weekday
+    MenuWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        sort_order:
+          type: integer
+          minimum: 0
+      required:
+      - name
+    ModifierGroup:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        min_select:
+          type: integer
+        max_select:
+          type: integer
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModifierOption'
+      required:
+      - id
+      - max_select
+      - min_select
+      - name
+      - options
+    ModifierGroupWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        min_select:
+          type: integer
+          minimum: 0
+          default: 0
+        max_select:
+          type: integer
+          minimum: 0
+          default: 1
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModifierOptionWriteRequest'
+      required:
+      - name
+      - options
+    ModifierOption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        price_delta:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        child_group_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - child_group_ids
+      - id
+      - name
+      - price_delta
+    ModifierOptionWriteRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        price_delta:
+          type: integer
+          default: 0
+        child_group_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - name
     PasswordResetConfirmRequest:
       type: object
       properties:
@@ -541,6 +1920,87 @@ components:
           minLength: 1
       required:
       - email
+    PatchedCategoryWriteRequest:
+      type: object
+      properties:
+        menu_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        sort_order:
+          type: integer
+          minimum: 0
+        color_index:
+          type: integer
+          maximum: 11
+          minimum: 0
+    PatchedItemWriteRequest:
+      type: object
+      properties:
+        category_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+        price:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tax_category_id:
+          type: string
+          format: uuid
+          nullable: true
+        image_url:
+          oneOf:
+          - type: string
+            format: uri
+          - type: string
+            maxLength: 0
+        allergens:
+          type: array
+          items:
+            $ref: '#/components/schemas/AllergensEnum'
+        dietary_tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/DietaryTagsEnum'
+        station:
+          $ref: '#/components/schemas/StationEnum'
+        course:
+          $ref: '#/components/schemas/CourseEnum'
+        sort_order:
+          type: integer
+          minimum: 0
+        is_active:
+          type: boolean
+        modifier_group_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+    PatchedMenuWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        sort_order:
+          type: integer
+          minimum: 0
     PinLoginRequest:
       type: object
       properties:
@@ -579,6 +2039,52 @@ components:
       description: |-
         * `password` - password
         * `pin` - pin
+    StationEnum:
+      enum:
+      - grill
+      - fry
+      - saute
+      - cold
+      - pastry
+      - bar
+      - none
+      type: string
+      description: |-
+        * `grill` - Grill
+        * `fry` - Fry
+        * `saute` - Sauté
+        * `cold` - Cold
+        * `pastry` - Pastry
+        * `bar` - Bar
+        * `none` - No kitchen ticket
+    TaxCategory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        rate_bp:
+          type: integer
+      required:
+      - id
+      - name
+      - rate_bp
+    TaxCategoryWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        rate_bp:
+          type: integer
+          maximum: 10000
+          minimum: 0
+      required:
+      - name
+      - rate_bp
     User:
       type: object
       properties:

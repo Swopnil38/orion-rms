@@ -26,3 +26,14 @@ Architectural decisions live in `docs/adr/`.
 - **KDS route** is `/kds` until stations exist (KDS-01, R1); it then becomes `/kds/[stationId]` as in Architecture §3.
 - **Alerts bell, global search and assistant button** are not in the R0 Desk top bar; they arrive with the features behind them (PLT-07, AI-ASSIST-01) rather than as dead controls.
 - **Demo data**: `seed_demo` creates Demo Bistro Group → Demo Bistro → Downtown with one user per role (`<role>@demo.orion.local`, password `orion-demo-2026`, PINs 1000–9000). The 90 days of sales history in Architecture §11 needs R1's orders and is added then.
+
+## R1 — Menu (MNU-01..05)
+
+- **Catalog is organization-wide; prices, tax rates, 86 status and availability are per location.** Items, categories, modifier groups and tax categories are shared by every location of the org so a group runs one menu; `ItemLocation` holds the price override and 86 flag and `LocationTaxRate` the rate (basis points) per tax category.
+- **Menus are offered per location**: a menu appears on a location's POS only once it is switched on there (`MenuLocation`). Availability windows are weekly (weekday + start/end, may cross midnight); no windows means all day. Menus outside their window still show on the POS, flagged `available_now: false`, so staff can ring an off-menu request; the guest-facing menu (R3) hides them.
+- **Modifier groups**: `min_select > 0` means required; `max_select = 0` means unlimited. Nesting is one level: a group whose options open child groups cannot itself be a child. Options removed from a group are deactivated, not deleted, so order history keeps its names. Price deltas may be negative (e.g. "no cheese −$1").
+- **Removing** a menu, category, item or modifier group archives it (`archived_at`) rather than deleting, for the same reason.
+- **Price changes are audited** (PLT-05: base price and per-location override, and tax-rate changes) with before/after values.
+- **Who can 86**: owner, GM, shift manager, chef, cook, server and cashier (the people who find out first). Only owner, GM and chef edit the menu.
+- **Money in the API** is `{"amount": <minor units>, "currency": "USD"}` on output; inputs take plain integers (or the same object). Floats are rejected.
+- **Recipes (MNU-04) live in the `inventory` app**, not `menu`: a recipe is a list of ingredient quantities, and `inventory` sits above `menu` in the layering, so it can reference items while `menu` never needs to import inventory.

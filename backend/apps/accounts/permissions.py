@@ -27,6 +27,10 @@ LOCATION_MANAGE = "location.manage"
 DEVICES_MANAGE = "devices.manage"
 # Staff self-service
 SELF_PROFILE = "self.profile"
+# Menu (MNU-01..05, POS-06 tax setup)
+MENU_VIEW = "menu.view"
+MENU_EDIT = "menu.edit"
+MENU_EIGHTY_SIX = "menu.eighty_six"
 
 ALL_ROLES = frozenset(Role.values)
 
@@ -35,6 +39,11 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     LOCATION_MANAGE: frozenset({Role.OWNER, Role.GM}),
     DEVICES_MANAGE: frozenset({Role.OWNER, Role.GM}),
     SELF_PROFILE: ALL_ROLES,
+    MENU_VIEW: ALL_ROLES,
+    MENU_EDIT: frozenset({Role.OWNER, Role.GM, Role.CHEF}),
+    MENU_EIGHTY_SIX: frozenset(
+        {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF, Role.COOK, Role.SERVER, Role.CASHIER}
+    ),
 }
 
 ALL_PERMISSIONS = frozenset(PERMISSION_ROLES)
