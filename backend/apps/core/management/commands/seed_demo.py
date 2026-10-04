@@ -75,6 +75,15 @@ class Command(BaseCommand):
                 business_day_cutoff=time(4, 0),
             )
 
+        if not Location.objects.filter(organization=org, slug="commissary").exists():
+            tenancy_services.create_location(
+                brand=brand,
+                name="Demo Central Kitchen",
+                slug="commissary",
+                business_day_cutoff=time(4, 0),
+                is_commissary=True,
+            )
+
         for local, full_name, role, pin in DEMO_STAFF:
             email = f"{local}@{DEMO_DOMAIN}"
             user = User.objects.filter(email=email).first()

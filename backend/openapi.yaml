@@ -19,6 +19,9 @@ paths:
   /api/v1/auth/login:
     post:
       operationId: auth_login
+      description: |-
+        Email + password. Owners/GMs (``MFA_REQUIRED_ROLES``) and anyone enrolled then owe a
+        second factor: the session reaches only the MFA endpoints until it is given.
       tags:
       - v1
       requestBody:
@@ -52,6 +55,78 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/auth/mfa/enroll:
+    post:
+      operationId: auth_mfa_enroll
+      description: |-
+        Start (or restart) setting up an authenticator app. Returns the secret and an otpauth://
+        URI for the QR code; nothing is active until it is confirmed with a code.
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MfaEnrollment'
+          description: ''
+  /api/v1/auth/mfa/enroll/confirm:
+    post:
+      operationId: auth_mfa_enroll_confirm
+      description: Confirm the authenticator with a code; returns single-use recovery
+        codes (shown once).
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MfaConfirmRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MfaConfirmRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MfaConfirmRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MfaConfirmed'
+          description: ''
+  /api/v1/auth/mfa/verify:
+    post:
+      operationId: auth_mfa_verify
+      description: 'Second step of a password sign-in: a TOTP code or one recovery
+        code.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MfaCodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MfaCodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MfaCodeRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          description: ''
   /api/v1/auth/password-reset:
     post:
       operationId: auth_password_reset_request
@@ -3462,6 +3537,289 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/locations/{location_id}/inventory/transfer-destinations:
+    get:
+      operationId: inventory_transfer_destinations
+      description: Other locations of this organization a transfer can go to (commissaries
+        flagged).
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TransferLocation'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/transfers:
+    post:
+      operationId: inventory_transfers_create
+      description: Create a draft transfer from this location (the sender).
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TransferWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TransferWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transfer'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/transfers/{transfer_id}:
+    get:
+      operationId: inventory_transfers_retrieve
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: transfer_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transfer'
+          description: ''
+    patch:
+      operationId: inventory_transfers_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: transfer_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTransferUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTransferUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTransferUpdateRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transfer'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/transfers/{transfer_id}/cancel:
+    post:
+      operationId: inventory_transfers_cancel
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: transfer_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transfer'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/transfers/{transfer_id}/receive:
+    post:
+      operationId: inventory_transfers_receive
+      description: The receiving location checks in what arrived; differences are
+        kept as variance.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: transfer_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferReceiveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TransferReceiveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TransferReceiveRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transfer'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/transfers/{transfer_id}/send:
+    post:
+      operationId: inventory_transfers_send
+      description: The sending location dispatches the transfer (stock leaves it now).
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: transfer_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transfer'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/transfers/incoming:
+    get:
+      operationId: inventory_transfers_incoming
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Transfer'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/transfers/outgoing:
+    get:
+      operationId: inventory_transfers_outgoing
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Transfer'
+          description: ''
   /api/v1/locations/{location_id}/inventory/waste:
     get:
       operationId: inventory_waste_list
@@ -6896,6 +7254,31 @@ paths:
                 items:
                   $ref: '#/components/schemas/TimesheetRow'
           description: ''
+  /api/v1/locations/{location_id}/users/{user_id}/mfa-reset:
+    post:
+      operationId: staff_mfa_reset
+      description: Another owner resets a person's two-step sign-in (lost phone).
+        Audited.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/locations/{location_id}/waitlist:
     get:
       operationId: waitlist_list
@@ -9875,12 +10258,15 @@ components:
           format: time
         prices_include_tax:
           type: boolean
+        is_commissary:
+          type: boolean
       required:
       - brand_id
       - brand_name
       - business_day_cutoff
       - currency
       - id
+      - is_commissary
       - locale
       - name
       - organization_id
@@ -10050,6 +10436,69 @@ components:
           format: uuid
       required:
       - other_check_id
+    MfaCodeRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 9
+          pattern: ^\s*\d{3}\s?\d{3}\s*$
+        recovery_code:
+          type: string
+          minLength: 1
+          maxLength: 32
+    MfaConfirmRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 9
+          pattern: ^\s*\d{3}\s?\d{3}\s*$
+      required:
+      - code
+    MfaConfirmed:
+      type: object
+      properties:
+        recovery_codes:
+          type: array
+          items:
+            type: string
+        session:
+          $ref: '#/components/schemas/Session'
+      required:
+      - recovery_codes
+      - session
+    MfaEnrollment:
+      type: object
+      properties:
+        secret:
+          type: string
+        otpauth_uri:
+          type: string
+      required:
+      - otpauth_uri
+      - secret
+    MfaState:
+      type: object
+      properties:
+        pending:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/PendingEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        enrolled:
+          type: boolean
+        is_required:
+          type: boolean
+        recovery_codes_remaining:
+          type: integer
+      required:
+      - enrolled
+      - is_required
+      - pending
+      - recovery_codes_remaining
     ModeEnum:
       enum:
       - table
@@ -10285,6 +10734,9 @@ components:
       required:
       - results
       - unread
+    NullEnum:
+      enum:
+      - null
     OrderItem:
       type: object
       properties:
@@ -10959,6 +11411,16 @@ components:
           type: string
           minLength: 1
           maxLength: 200
+    PatchedTransferUpdateRequest:
+      type: object
+      properties:
+        notes:
+          type: string
+          maxLength: 2000
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransferLineWriteRequest'
     Payment:
       type: object
       properties:
@@ -11126,6 +11588,14 @@ components:
       required:
       - amount
       - tender
+    PendingEnum:
+      enum:
+      - verify
+      - enroll
+      type: string
+      description: |-
+        * `verify` - verify
+        * `enroll` - enroll
     PinLoginRequest:
       type: object
       properties:
@@ -12184,6 +12654,8 @@ components:
           allOf:
           - $ref: '#/components/schemas/CurrentDevice'
           nullable: true
+        mfa:
+          $ref: '#/components/schemas/MfaState'
         locations:
           type: array
           items:
@@ -12191,6 +12663,7 @@ components:
       required:
       - device
       - locations
+      - mfa
       - session_kind
       - user
     SessionKindEnum:
@@ -13452,6 +13925,169 @@ components:
       - service_charges
       - tax
       - tips
+    Transfer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+        status:
+          $ref: '#/components/schemas/TransferStatusEnum'
+        from_location:
+          $ref: '#/components/schemas/TransferLocation'
+        to_location:
+          $ref: '#/components/schemas/TransferLocation'
+        notes:
+          type: string
+        receive_notes:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        sent_at:
+          type: string
+          format: date-time
+          nullable: true
+        received_at:
+          type: string
+          format: date-time
+          nullable: true
+        cancelled_at:
+          type: string
+          format: date-time
+          nullable: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransferLine'
+      required:
+      - cancelled_at
+      - created_at
+      - from_location
+      - id
+      - lines
+      - notes
+      - number
+      - receive_notes
+      - received_at
+      - sent_at
+      - status
+      - to_location
+    TransferLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        ingredient_id:
+          type: string
+          format: uuid
+        ingredient_name:
+          type: string
+        base_unit:
+          type: string
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        value:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        received_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          nullable: true
+        variance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        variance_value:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - base_unit
+      - id
+      - ingredient_id
+      - ingredient_name
+      - quantity
+      - received_quantity
+      - unit_cost
+      - value
+      - variance
+      - variance_value
+    TransferLineWriteRequest:
+      type: object
+      properties:
+        ingredient_id:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+      required:
+      - ingredient_id
+      - quantity
+    TransferLocation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        is_commissary:
+          type: boolean
+      required:
+      - id
+      - is_commissary
+      - name
+    TransferReceiveLineRequest:
+      type: object
+      properties:
+        line_id:
+          type: string
+          format: uuid
+        received_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+      required:
+      - line_id
+      - received_quantity
+    TransferReceiveRequest:
+      type: object
+      properties:
+        notes:
+          type: string
+          maxLength: 2000
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransferReceiveLineRequest'
+      required:
+      - lines
     TransferRequest:
       type: object
       properties:
@@ -13467,6 +14103,34 @@ components:
       required:
       - item_ids
       - target_check_id
+    TransferStatusEnum:
+      enum:
+      - draft
+      - sent
+      - received
+      - cancelled
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `sent` - Sent
+        * `received` - Received
+        * `cancelled` - Cancelled
+    TransferWriteRequest:
+      type: object
+      properties:
+        to_location_id:
+          type: string
+          format: uuid
+        notes:
+          type: string
+          maxLength: 2000
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransferLineWriteRequest'
+      required:
+      - lines
+      - to_location_id
     Upcoming:
       type: object
       properties:
