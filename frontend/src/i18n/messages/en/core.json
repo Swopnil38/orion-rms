@@ -64,7 +64,18 @@
     "theme": "Theme",
     "themeLight": "Light",
     "themeDark": "Dark",
-    "themeSystem": "System"
+    "themeSystem": "System",
+    "reports": "Reports",
+    "menu": "Menu",
+    "floor": "Floor plan",
+    "reservations": "Reservations",
+    "inventory": "Inventory",
+    "schedule": "Schedule",
+    "team": "Team",
+    "timesheets": "Timesheets",
+    "guests": "Guests",
+    "settings": "Settings",
+    "audit": "Audit log"
   },
   "today": {
     "title": "Today",
@@ -108,7 +119,6 @@
     "enterPin": "Enter your PIN",
     "pinFailed": "Wrong PIN. Try again.",
     "signedInAs": "Signed in as {name}",
-    "comingInR1": "This screen arrives in release R1. Sign-in and device registration work now.",
     "rotate": "Turn the tablet to landscape to use this screen."
   },
   "pinPad": {
@@ -117,5 +127,16 @@
     "clear": "Clear",
     "backspace": "Delete last digit",
     "entered": "{count} of {length} digits entered"
+  },
+  "approval": {
+    "title": "Manager approval",
+    "description": "A manager enters their PIN to approve this."
+  },
+  "outbox": {
+    "title": "Waiting to sync",
+    "description": "These changes were saved on this tablet. Ones the server refused need a decision.",
+    "pending": "{count, plural, one {# change syncing} other {# changes syncing}}",
+    "failed": "{count, plural, one {# change needs attention} other {# changes need attention}}",
+    "discard": "Discard"
   }
 }

@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/api/v1/:path*", destination: `${BACKEND_URL}/api/v1/:path*` },
       { source: "/healthz", destination: `${BACKEND_URL}/healthz` },
+      // Realtime socket (Architecture §7.4); Next forwards the upgrade to Channels.
+      { source: "/ws/", destination: `${BACKEND_URL}/ws/` },
     ];
   },
   async headers() {

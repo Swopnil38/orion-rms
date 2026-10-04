@@ -7,6 +7,7 @@ import { useEffect, type ReactNode } from "react";
 import { DeskShell } from "@/components/shell/desk-shell";
 import { Spinner } from "@/components/ui/spinner";
 import { useRequireSession } from "@/lib/hooks/use-require-session";
+import { SurfaceProvider } from "@/lib/surface";
 
 export default function ManagerLayout({ children }: { children: ReactNode }) {
   const { locationId } = useParams<{ locationId: string }>();
@@ -28,8 +29,16 @@ export default function ManagerLayout({ children }: { children: ReactNode }) {
     );
   }
   return (
-    <DeskShell session={session} access={access}>
-      {children}
-    </DeskShell>
+    <SurfaceProvider
+      value={{
+        location: access.location,
+        permissions: access.permissions,
+        user: { id: session.user.id, name: session.user.full_name },
+      }}
+    >
+      <DeskShell session={session} access={access}>
+        {children}
+      </DeskShell>
+    </SurfaceProvider>
   );
 }
