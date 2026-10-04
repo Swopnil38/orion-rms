@@ -1,5 +1,7 @@
 import createClient, { type Middleware } from "openapi-fetch";
 
+import { uuid7 } from "@/lib/ids";
+
 import type { components, paths } from "./schema";
 
 export type Schemas = components["schemas"];
@@ -61,9 +63,23 @@ export function csrfMiddleware(baseUrl: string): Middleware {
   };
 }
 
+export const IDEMPOTENCY_HEADER = "Idempotency-Key";
+
+/** Every write carries an Idempotency-Key so a retried request is applied once. Callers that
+ * replay (the offline outbox) set their own stable key; anything else gets a fresh one. */
+export const idempotencyMiddleware: Middleware = {
+  async onRequest({ request }) {
+    if (UNSAFE.has(request.method) && !request.headers.has(IDEMPOTENCY_HEADER)) {
+      request.headers.set(IDEMPOTENCY_HEADER, uuid7());
+    }
+    return request;
+  },
+};
+
 export function createApiClient(baseUrl = "") {
   const client = createClient<paths>({ baseUrl, credentials: "include" });
   client.use(csrfMiddleware(baseUrl));
+  client.use(idempotencyMiddleware);
   return client;
 }
 
@@ -77,4 +93,34 @@ export function unwrap<T>(result: { data?: T; error?: unknown; response: Respons
     throw new ApiError(result.response.status, body);
   }
   return result.data as T;
+}
+
+/** A plain JSON request with CSRF and a caller-chosen Idempotency-Key (used by the outbox,
+ * which stores concrete URLs). Throws ApiError for HTTP errors; network errors propagate. */
+export async function sendJson(
+  method: string,
+  url: string,
+  body: unknown,
+  idempotencyKey: string,
+  baseUrl = "",
+): Promise<unknown> {
+  await ensureCsrfCookie(baseUrl);
+  const headers = new Headers({ "Content-Type": "application/json", [IDEMPOTENCY_HEADER]: idempotencyKey });
+  const token = readCookie(CSRF_COOKIE);
+  if (token) headers.set("X-CSRFToken", token);
+  const response = await fetch(`${baseUrl}${url}`, {
+    method,
+    headers,
+    credentials: "include",
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await response.text();
+  let parsed: unknown = undefined;
+  try {
+    parsed = text ? JSON.parse(text) : undefined;
+  } catch {
+    parsed = undefined;
+  }
+  if (!response.ok) throw new ApiError(response.status, (parsed as { error?: ApiErrorBody } | undefined)?.error);
+  return parsed;
 }
