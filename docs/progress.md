@@ -7,36 +7,36 @@ Update this file in the same PR as the work.
 
 | Item | Status | PR |
 |---|---|---|
-| Monorepo layout (Architecture §3), docs in `docs/` | In review | R0 PR |
-| Docker Compose stack: Postgres, Redis, MinIO, Mailpit, backend, worker, beat, frontend | In review (not yet run with Docker) | R0 PR |
-| Django: core, tenancy, accounts, audit; session + PIN auth, devices, permissions, error shape, idempotency, event bus | In review | R0 PR |
-| Tenant-isolation and permission-coverage test harnesses | In review | R0 PR |
-| Next.js: tokens, Tailwind mapping, density/theme, primitives, Desk + Touch shells, login, location picker, typed API client | In review | R0 PR |
-| CI running `make check`, e2e journeys, image builds; import-linter; ESLint token rules | In review | R0 PR |
-| `seed_demo` with Demo Bistro | In review (sales history lands with R1) | R0 PR |
-| `docs/progress.md`, `docs/decisions-log.md`, ADRs 0001–0009 | In review | R0 PR |
+| Monorepo layout (Architecture §3), docs in `docs/` | Done | #1 |
+| Docker Compose stack: Postgres, Redis, MinIO, Mailpit, backend, worker, beat, frontend | Done (not yet run with Docker) | #1 |
+| Django: core, tenancy, accounts, audit; session + PIN auth, devices, permissions, error shape, idempotency, event bus | Done | #1 |
+| Tenant-isolation and permission-coverage test harnesses | Done | #1 |
+| Next.js: tokens, Tailwind mapping, density/theme, primitives, Desk + Touch shells, login, location picker, typed API client | Done | #1 |
+| CI running `make check`, e2e journeys, image builds; import-linter; ESLint token rules | Done | #1 |
+| `seed_demo` with Demo Bistro | Done (sales history lands with R1) | #1 |
+| `docs/progress.md`, `docs/decisions-log.md`, ADRs 0001–0009 | Done | #1 |
 
 ## Feature IDs
 
 | ID | Release | Feature | Status | PR |
 |---|---|---|---|---|
-| PLT-01 | R0 | Organizations, brands, locations | In review | R0 PR |
-| PLT-02 | R0 | Authentication | In review (MFA is R2) | R0 PR |
-| PLT-03 | R0 | Roles and permissions | In review | R0 PR |
-| PLT-04 | R0 | Device registration | In review | R0 PR |
+| PLT-01 | R0 | Organizations, brands, locations | Done | #1 |
+| PLT-02 | R0 | Authentication | Done (MFA is R2) | #1 |
+| PLT-03 | R0 | Roles and permissions | Done | #1 |
+| PLT-04 | R0 | Device registration | Done | #1 |
 | PLT-05 | R1 | Audit log | In progress (append-only model, DB trigger, device and role events audited in R0) | R0 PR |
 | PLT-06 | R1 | Notifications | Not started |  |
-| MNU-01 | R1 | Menu structure | Not started |  |
-| MNU-02 | R1 | Items | Not started |  |
-| MNU-03 | R1 | Modifiers | Not started |  |
+| MNU-01 | R1 | Menu structure | In progress (backend API done; manager UI next) | menu PR |
+| MNU-02 | R1 | Items | In progress (backend API done; manager UI next) | menu PR |
+| MNU-03 | R1 | Modifiers | In progress (backend API done; manager UI next) | menu PR |
 | MNU-04 | R1 | Recipes | Not started |  |
-| MNU-05 | R1 | 86 list | Not started |  |
+| MNU-05 | R1 | 86 list | In progress (backend API done; manager UI next) | menu PR |
 | POS-01 | R1 | Order entry | Not started |  |
 | POS-02 | R1 | Tables and checks | Not started |  |
 | POS-03 | R1 | Course firing | Not started |  |
 | POS-04 | R1 | Payments | Not started |  |
 | POS-05 | R1 | Discounts, voids, comps | Not started |  |
-| POS-06 | R1 | Taxes and service charges | Not started |  |
+| POS-06 | R1 | Taxes and service charges | In progress (tax categories and location rates; check math lands with POS-01) | menu PR |
 | POS-07 | R1 | Receipts | Not started |  |
 | POS-08 | R1 | Cash management | Not started |  |
 | POS-09 | R1 | Offline resilience | Not started |  |

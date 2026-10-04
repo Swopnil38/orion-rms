@@ -232,10 +232,358 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/menu/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Everything the POS needs to take orders at this location, in one read (POS-01). */
+        get: operations["menu_catalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/menu/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["menu_categories_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["menu_categories_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/menu/categories/{category_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["menu_categories_archive"];
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["menu_categories_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/menu/eighty-six": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["menu_86_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/menu/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["menu_items_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["menu_items_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/menu/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["menu_items_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["menu_items_archive"];
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["menu_items_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/menu/items/{item_id}/eighty-six": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["menu_items_set_86"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/menu/items/{item_id}/price": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["menu_items_set_price"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/menu/menus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["menu_menus_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["menu_menus_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/menu/menus/{menu_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["menu_menus_archive"];
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["menu_menus_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/menu/menus/{menu_id}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["menu_menus_set_availability"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/menu/modifier-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["menu_modifier_groups_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["menu_modifier_groups_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/menu/modifier-groups/{group_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["menu_modifier_groups_update"];
+        post?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["menu_modifier_groups_archive"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/menu/tax-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["menu_tax_categories_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["menu_tax_categories_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/menu/tax-categories/{tax_category_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["menu_tax_categories_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * @description * `celery` - Celery
+         *     * `gluten` - Cereals containing gluten
+         *     * `crustaceans` - Crustaceans
+         *     * `eggs` - Eggs
+         *     * `fish` - Fish
+         *     * `lupin` - Lupin
+         *     * `milk` - Milk
+         *     * `molluscs` - Molluscs
+         *     * `mustard` - Mustard
+         *     * `tree_nuts` - Tree nuts
+         *     * `peanuts` - Peanuts
+         *     * `sesame` - Sesame
+         *     * `soy` - Soy
+         *     * `sulphites` - Sulphites
+         * @enum {string}
+         */
+        AllergensEnum: "celery" | "gluten" | "crustaceans" | "eggs" | "fish" | "lupin" | "milk" | "molluscs" | "mustard" | "tree_nuts" | "peanuts" | "sesame" | "soy" | "sulphites";
+        Catalog: {
+            currency: string;
+            menus: components["schemas"]["CatalogMenu"][];
+            categories: components["schemas"]["CatalogCategory"][];
+            items: components["schemas"]["CatalogItem"][];
+            modifier_groups: components["schemas"]["ModifierGroup"][];
+        };
+        CatalogCategory: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            menu_id: string;
+            name: string;
+            color_index: number;
+        };
+        CatalogItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            category_id: string;
+            name: string;
+            description: string;
+            price: {
+                amount: number;
+                currency: string;
+            };
+            tax_rate_bp: number;
+            is_86d: boolean;
+            allergens: string[];
+            dietary_tags: string[];
+            station: string;
+            course: string;
+            image_url: string;
+            modifier_group_ids: string[];
+        };
+        CatalogMenu: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            available_now: boolean;
+        };
+        Category: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            menu_id: string;
+            name: string;
+            sort_order: number;
+            color_index: number;
+        };
+        CategoryWriteRequest: {
+            /** Format: uuid */
+            menu_id: string;
+            name: string;
+            sort_order?: number;
+            color_index?: number;
+        };
+        /**
+         * @description * `starter` - Starter
+         *     * `main` - Main
+         *     * `dessert` - Dessert
+         *     * `drink` - Drink
+         * @enum {string}
+         */
+        CourseEnum: "starter" | "main" | "dessert" | "drink";
         Csrf: {
             csrf_token: string;
         };
@@ -291,6 +639,85 @@ export interface components {
             code: string;
             name: string;
         };
+        /**
+         * @description * `vegan` - Vegan
+         *     * `vegetarian` - Vegetarian
+         *     * `gluten_free` - Gluten-free
+         *     * `dairy_free` - Dairy-free
+         *     * `halal` - Halal
+         *     * `kosher` - Kosher
+         *     * `nut_free` - Nut-free
+         * @enum {string}
+         */
+        DietaryTagsEnum: "vegan" | "vegetarian" | "gluten_free" | "dairy_free" | "halal" | "kosher" | "nut_free";
+        EightySixEntry: {
+            /** Format: uuid */
+            item_id: string;
+            item_name: string;
+            reason: string;
+            /** Format: date-time */
+            since: string;
+        };
+        EightySixWriteRequest: {
+            is_86d: boolean;
+        };
+        Item: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            category_id: string;
+            name: string;
+            description: string;
+            price: {
+                amount: number;
+                currency: string;
+            };
+            price_override: {
+                amount: number;
+                currency: string;
+            } | null;
+            effective_price: {
+                amount: number;
+                currency: string;
+            };
+            /** Format: uuid */
+            tax_category_id: string | null;
+            image_url: string;
+            allergens: components["schemas"]["AllergensEnum"][];
+            dietary_tags: components["schemas"]["DietaryTagsEnum"][];
+            station: components["schemas"]["StationEnum"];
+            course: components["schemas"]["CourseEnum"];
+            sort_order: number;
+            is_active: boolean;
+            is_86d: boolean;
+            modifier_group_ids: string[];
+        };
+        ItemPriceWriteRequest: {
+            price_override: {
+                amount: number;
+                currency: string;
+            } | null;
+        };
+        ItemWriteRequest: {
+            /** Format: uuid */
+            category_id: string;
+            name: string;
+            description?: string;
+            price: {
+                amount: number;
+                currency: string;
+            };
+            /** Format: uuid */
+            tax_category_id?: string | null;
+            image_url?: string;
+            allergens?: components["schemas"]["AllergensEnum"][];
+            dietary_tags?: components["schemas"]["DietaryTagsEnum"][];
+            station?: components["schemas"]["StationEnum"];
+            course?: components["schemas"]["CourseEnum"];
+            sort_order?: number;
+            is_active?: boolean;
+            modifier_group_ids?: string[];
+        };
         Location: {
             /** Format: uuid */
             id: string;
@@ -319,6 +746,70 @@ export interface components {
             email: string;
             password: string;
         };
+        Menu: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            sort_order: number;
+            offered_here: boolean;
+            windows: components["schemas"]["MenuWindow"][];
+        };
+        MenuAvailabilityWriteRequest: {
+            offered: boolean;
+            windows?: components["schemas"]["MenuWindowRequest"][];
+        };
+        MenuWindow: {
+            weekday: number;
+            /** Format: time */
+            start_time: string;
+            /** Format: time */
+            end_time: string;
+        };
+        MenuWindowRequest: {
+            weekday: number;
+            /** Format: time */
+            start_time: string;
+            /** Format: time */
+            end_time: string;
+        };
+        MenuWriteRequest: {
+            name: string;
+            sort_order?: number;
+        };
+        ModifierGroup: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            min_select: number;
+            max_select: number;
+            options: components["schemas"]["ModifierOption"][];
+        };
+        ModifierGroupWriteRequest: {
+            name: string;
+            /** @default 0 */
+            min_select: number;
+            /** @default 1 */
+            max_select: number;
+            options: components["schemas"]["ModifierOptionWriteRequest"][];
+        };
+        ModifierOption: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            price_delta: {
+                amount: number;
+                currency: string;
+            };
+            child_group_ids: string[];
+        };
+        ModifierOptionWriteRequest: {
+            /** Format: uuid */
+            id?: string;
+            name: string;
+            /** @default 0 */
+            price_delta: number;
+            child_group_ids?: string[];
+        };
         PasswordResetConfirmRequest: {
             uid: string;
             token: string;
@@ -327,6 +818,37 @@ export interface components {
         PasswordResetRequest: {
             /** Format: email */
             email: string;
+        };
+        PatchedCategoryWriteRequest: {
+            /** Format: uuid */
+            menu_id?: string;
+            name?: string;
+            sort_order?: number;
+            color_index?: number;
+        };
+        PatchedItemWriteRequest: {
+            /** Format: uuid */
+            category_id?: string;
+            name?: string;
+            description?: string;
+            price?: {
+                amount: number;
+                currency: string;
+            };
+            /** Format: uuid */
+            tax_category_id?: string | null;
+            image_url?: string;
+            allergens?: components["schemas"]["AllergensEnum"][];
+            dietary_tags?: components["schemas"]["DietaryTagsEnum"][];
+            station?: components["schemas"]["StationEnum"];
+            course?: components["schemas"]["CourseEnum"];
+            sort_order?: number;
+            is_active?: boolean;
+            modifier_group_ids?: string[];
+        };
+        PatchedMenuWriteRequest: {
+            name?: string;
+            sort_order?: number;
         };
         PinLoginRequest: {
             pin: string;
@@ -343,6 +865,27 @@ export interface components {
          * @enum {string}
          */
         SessionKindEnum: "password" | "pin";
+        /**
+         * @description * `grill` - Grill
+         *     * `fry` - Fry
+         *     * `saute` - Sauté
+         *     * `cold` - Cold
+         *     * `pastry` - Pastry
+         *     * `bar` - Bar
+         *     * `none` - No kitchen ticket
+         * @enum {string}
+         */
+        StationEnum: "grill" | "fry" | "saute" | "cold" | "pastry" | "bar" | "none";
+        TaxCategory: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            rate_bp: number;
+        };
+        TaxCategoryWriteRequest: {
+            name: string;
+            rate_bp: number;
+        };
         User: {
             /** Format: uuid */
             id: string;
@@ -665,6 +1208,620 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeviceCode"];
+                };
+            };
+        };
+    };
+    menu_catalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Catalog"];
+                };
+            };
+        };
+    };
+    menu_categories_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"][];
+                };
+            };
+        };
+    };
+    menu_categories_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CategoryWriteRequest"];
+                "multipart/form-data": components["schemas"]["CategoryWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+        };
+    };
+    menu_categories_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    menu_categories_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCategoryWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCategoryWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCategoryWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+        };
+    };
+    menu_86_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EightySixEntry"][];
+                };
+            };
+        };
+    };
+    menu_items_list: {
+        parameters: {
+            query?: {
+                category_id?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Item"][];
+                };
+            };
+        };
+    };
+    menu_items_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ItemWriteRequest"];
+                "multipart/form-data": components["schemas"]["ItemWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Item"];
+                };
+            };
+        };
+    };
+    menu_items_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Item"];
+                };
+            };
+        };
+    };
+    menu_items_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    menu_items_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedItemWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedItemWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedItemWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Item"];
+                };
+            };
+        };
+    };
+    menu_items_set_86: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EightySixWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EightySixWriteRequest"];
+                "multipart/form-data": components["schemas"]["EightySixWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Item"];
+                };
+            };
+        };
+    };
+    menu_items_set_price: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemPriceWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ItemPriceWriteRequest"];
+                "multipart/form-data": components["schemas"]["ItemPriceWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Item"];
+                };
+            };
+        };
+    };
+    menu_menus_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Menu"][];
+                };
+            };
+        };
+    };
+    menu_menus_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MenuWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MenuWriteRequest"];
+                "multipart/form-data": components["schemas"]["MenuWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Menu"];
+                };
+            };
+        };
+    };
+    menu_menus_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                menu_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    menu_menus_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                menu_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedMenuWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedMenuWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedMenuWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Menu"];
+                };
+            };
+        };
+    };
+    menu_menus_set_availability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                menu_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MenuAvailabilityWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MenuAvailabilityWriteRequest"];
+                "multipart/form-data": components["schemas"]["MenuAvailabilityWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Menu"];
+                };
+            };
+        };
+    };
+    menu_modifier_groups_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModifierGroup"][];
+                };
+            };
+        };
+    };
+    menu_modifier_groups_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModifierGroupWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ModifierGroupWriteRequest"];
+                "multipart/form-data": components["schemas"]["ModifierGroupWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModifierGroup"];
+                };
+            };
+        };
+    };
+    menu_modifier_groups_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModifierGroupWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ModifierGroupWriteRequest"];
+                "multipart/form-data": components["schemas"]["ModifierGroupWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModifierGroup"];
+                };
+            };
+        };
+    };
+    menu_modifier_groups_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    menu_tax_categories_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxCategory"][];
+                };
+            };
+        };
+    };
+    menu_tax_categories_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaxCategoryWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TaxCategoryWriteRequest"];
+                "multipart/form-data": components["schemas"]["TaxCategoryWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxCategory"];
+                };
+            };
+        };
+    };
+    menu_tax_categories_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                tax_category_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaxCategoryWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TaxCategoryWriteRequest"];
+                "multipart/form-data": components["schemas"]["TaxCategoryWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxCategory"];
                 };
             };
         };
