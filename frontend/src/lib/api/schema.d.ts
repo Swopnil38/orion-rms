@@ -782,6 +782,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["expenses_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["expenses_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/expenses/{expense_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["expenses_delete"];
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["expenses_update"];
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/floor": {
         parameters: {
             query?: never;
@@ -1018,6 +1054,75 @@ export interface paths {
         put?: never;
         /** @description GST-06: everything ORION holds about a guest, as JSON (audited). */
         post: operations["guests_export"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/house-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description POS lists active accounts to charge (names only); managers see balances and all accounts. */
+        get: operations["house_accounts_list"];
+        put?: never;
+        /** @description POS lists active accounts to charge (names only); managers see balances and all accounts. */
+        post: operations["house_accounts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/house-accounts/{account_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["house_accounts_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/house-accounts/{account_id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Record money received against an account's balance. */
+        post: operations["house_accounts_settle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/house-accounts/{account_id}/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["house_accounts_statement"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2056,6 +2161,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/reports/food-cost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description FIN-04: theoretical vs actual food cost % and variance by ingredient. */
+        get: operations["reports_food_cost"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/reports/payroll.csv": {
         parameters: {
             query?: never;
@@ -2065,6 +2187,23 @@ export interface paths {
         };
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
         get: operations["reports_payroll_csv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/reports/pnl": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["finance_pnl"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2818,6 +2957,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/org/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Today at every location where the user holds ``reports.view``. */
+        get: operations["org_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/org/pnl": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Roll-up across the locations where the user may see the P&L (``finance.view``).
+         *
+         *     ``organization`` is needed only when the user's locations span several organizations;
+         *     ``locations`` (comma-separated ids) narrows the comparison.
+         */
+        get: operations["org_pnl"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3015,18 +3193,6 @@ export interface components {
             sort_order: number;
             color_index: number;
         };
-        /**
-         * @description * `produce` - Produce
-         *     * `protein` - Meat & fish
-         *     * `dairy` - Dairy
-         *     * `dry` - Dry goods
-         *     * `beverage` - Beverage
-         *     * `packaging` - Packaging
-         *     * `prep` - Prep item
-         *     * `other` - Other
-         * @enum {string}
-         */
-        CategoryEnum: "produce" | "protein" | "dairy" | "dry" | "beverage" | "packaging" | "prep" | "other";
         CategoryWriteRequest: {
             /** Format: uuid */
             menu_id: string;
@@ -3664,6 +3830,55 @@ export interface components {
                 currency: string;
             };
         };
+        Expense: {
+            /** Format: uuid */
+            id: string;
+            category: string;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            /** Format: date */
+            period_start: string;
+            /** Format: date */
+            period_end: string;
+            note: string;
+            readonly created_by_name: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        /**
+         * @description * `rent` - Rent
+         *     * `utilities` - Utilities
+         *     * `marketing` - Marketing
+         *     * `repairs` - Repairs and maintenance
+         *     * `supplies` - Supplies
+         *     * `other` - Other
+         * @enum {string}
+         */
+        ExpenseCategoryEnum: "rent" | "utilities" | "marketing" | "repairs" | "supplies" | "other";
+        ExpenseLine: {
+            category: string;
+            label: string;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+        };
+        ExpenseWriteRequest: {
+            category: components["schemas"]["ExpenseCategoryEnum"];
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            /** @description A calendar month (YYYY-MM); or give period_start and period_end. */
+            month?: string;
+            /** Format: date */
+            period_start?: string | null;
+            /** Format: date */
+            period_end?: string | null;
+            note?: string;
+        };
         Floor: {
             plans: components["schemas"]["FloorPlan"][];
             sections: components["schemas"]["Section"][];
@@ -3680,6 +3895,68 @@ export interface components {
             name: string;
             /** @default 0 */
             sort_order: number;
+        };
+        FoodCost: {
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            net_sales: {
+                amount: number;
+                currency: string;
+            };
+            theoretical_cost: {
+                amount: number;
+                currency: string;
+            };
+            actual_cost: {
+                amount: number;
+                currency: string;
+            };
+            variance_cost: {
+                amount: number;
+                currency: string;
+            };
+            theoretical_percent_bp: number | null;
+            actual_percent_bp: number | null;
+            variance_percent_bp: number | null;
+            lines: components["schemas"]["FoodCostLine"][];
+        };
+        FoodCostLine: {
+            /** Format: uuid */
+            ingredient_id: string;
+            ingredient_name: string;
+            base_unit: string;
+            /** Format: decimal */
+            theoretical_quantity: string;
+            /** Format: decimal */
+            actual_quantity: string;
+            /** Format: decimal */
+            variance_quantity: string;
+            /** Format: decimal */
+            waste_quantity: string;
+            /** Format: decimal */
+            count_adjustment_quantity: string;
+            theoretical_cost: {
+                amount: number;
+                currency: string;
+            };
+            actual_cost: {
+                amount: number;
+                currency: string;
+            };
+            variance_cost: {
+                amount: number;
+                currency: string;
+            };
+            waste_cost: {
+                amount: number;
+                currency: string;
+            };
+            count_adjustment_cost: {
+                amount: number;
+                currency: string;
+            };
         };
         Guest: {
             /** Format: uuid */
@@ -3743,11 +4020,111 @@ export interface components {
             tags?: string[];
             marketing_consent?: boolean;
         };
+        /**
+         * @description Everyone who can take payments sees names (to pick one); balances, limits and contact
+         *     details are null unless the viewer may manage house accounts.
+         */
+        HouseAccount: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            is_active: boolean;
+            readonly contact_name: string | null;
+            readonly email: string | null;
+            readonly phone: string | null;
+            readonly notes: string | null;
+            readonly credit_limit: {
+                amount: number;
+                currency: string;
+            } | null;
+            readonly balance: {
+                amount: number;
+                currency: string;
+            } | null;
+            readonly available_credit: {
+                amount: number;
+                currency: string;
+            } | null;
+        };
+        HouseAccountWriteRequest: {
+            name: string;
+            contact_name?: string;
+            email?: string;
+            phone?: string;
+            credit_limit: {
+                amount: number;
+                currency: string;
+            };
+            is_active?: boolean;
+            notes?: string;
+        };
+        HouseEntry: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            /** Format: date */
+            business_day: string;
+            /** Format: uuid */
+            location_id: string;
+            location_name: string;
+            /** Format: uuid */
+            payment_id: string | null;
+            readonly check_number: number | null;
+            method: string;
+            reference: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        HouseSettlementCreateRequest: {
+            /**
+             * Format: uuid
+             * @description Client-generated id (safe retries).
+             */
+            id?: string;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            method: components["schemas"]["MethodEnum"];
+            reference?: string;
+        };
+        HouseStatement: {
+            account: components["schemas"]["HouseAccount"];
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            opening_balance: {
+                amount: number;
+                currency: string;
+            };
+            charges: {
+                amount: number;
+                currency: string;
+            };
+            refunds: {
+                amount: number;
+                currency: string;
+            };
+            payments: {
+                amount: number;
+                currency: string;
+            };
+            closing_balance: {
+                amount: number;
+                currency: string;
+            };
+            entries: components["schemas"]["HouseEntry"][];
+        };
         Ingredient: {
             /** Format: uuid */
             id: string;
             name: string;
-            category: components["schemas"]["CategoryEnum"];
+            category: components["schemas"]["IngredientCategoryEnum"];
             base_unit: components["schemas"]["BaseUnitEnum"];
             allergens: string[];
             is_prep: boolean;
@@ -3758,11 +4135,23 @@ export interface components {
             stock: components["schemas"]["IngredientStock"] | null;
             below_reorder: boolean;
         };
+        /**
+         * @description * `produce` - Produce
+         *     * `protein` - Meat & fish
+         *     * `dairy` - Dairy
+         *     * `dry` - Dry goods
+         *     * `beverage` - Beverage
+         *     * `packaging` - Packaging
+         *     * `prep` - Prep item
+         *     * `other` - Other
+         * @enum {string}
+         */
+        IngredientCategoryEnum: "produce" | "protein" | "dairy" | "dry" | "beverage" | "packaging" | "prep" | "other";
         IngredientDetail: {
             /** Format: uuid */
             id: string;
             name: string;
-            category: components["schemas"]["CategoryEnum"];
+            category: components["schemas"]["IngredientCategoryEnum"];
             base_unit: components["schemas"]["BaseUnitEnum"];
             allergens: string[];
             is_prep: boolean;
@@ -3791,7 +4180,7 @@ export interface components {
         };
         IngredientWriteRequest: {
             name: string;
-            category?: components["schemas"]["CategoryEnum"];
+            category?: components["schemas"]["IngredientCategoryEnum"];
             base_unit: components["schemas"]["BaseUnitEnum"];
             allergens?: string[];
             is_prep?: boolean;
@@ -3943,6 +4332,34 @@ export interface components {
             roles: string[];
             permissions: string[];
         };
+        LocationOverview: {
+            /** Format: uuid */
+            location_id: string;
+            location_name: string;
+            /** Format: uuid */
+            organization_id: string;
+            organization_name: string;
+            currency: string;
+            /** Format: date */
+            business_day: string;
+            readonly net_sales: {
+                amount: number;
+                currency: string;
+            };
+            readonly open_sales: {
+                amount: number;
+                currency: string;
+            };
+            readonly labor_cost: {
+                amount: number;
+                currency: string;
+            };
+            checks: number;
+            covers: number;
+            open_checks: number;
+            labor_percent_bp: number | null;
+            open_alerts: number | null;
+        };
         LoginRequest: {
             /** Format: email */
             email: string;
@@ -3996,6 +4413,15 @@ export interface components {
             /** Format: uuid */
             other_check_id: string;
         };
+        /**
+         * @description * `cash` - Cash
+         *     * `check` - Check
+         *     * `card` - Card
+         *     * `bank_transfer` - Bank transfer
+         *     * `other` - Other
+         * @enum {string}
+         */
+        MethodEnum: "cash" | "check" | "card" | "bank_transfer" | "other";
         /**
          * @description * `table` - Table service
          *     * `counter` - Counter
@@ -4162,6 +4588,12 @@ export interface components {
             discount_limit_without_approval_bp: number;
             tip_presets_bp: number[];
         };
+        OrgPnL: {
+            /** Format: uuid */
+            organization_id: string;
+            total: components["schemas"]["PnL"];
+            locations: components["schemas"]["PnL"][];
+        };
         PO: {
             /** Format: uuid */
             id: string;
@@ -4241,6 +4673,20 @@ export interface components {
             guest_id?: string | null;
             notes?: string;
         };
+        PatchedExpenseWriteRequest: {
+            category?: components["schemas"]["ExpenseCategoryEnum"];
+            amount?: {
+                amount: number;
+                currency: string;
+            };
+            /** @description A calendar month (YYYY-MM); or give period_start and period_end. */
+            month?: string;
+            /** Format: date */
+            period_start?: string | null;
+            /** Format: date */
+            period_end?: string | null;
+            note?: string;
+        };
         PatchedGuestWriteRequest: {
             first_name?: string;
             last_name?: string;
@@ -4251,9 +4697,21 @@ export interface components {
             tags?: string[];
             marketing_consent?: boolean;
         };
+        PatchedHouseAccountWriteRequest: {
+            name?: string;
+            contact_name?: string;
+            email?: string;
+            phone?: string;
+            credit_limit?: {
+                amount: number;
+                currency: string;
+            };
+            is_active?: boolean;
+            notes?: string;
+        };
         PatchedIngredientWriteRequest: {
             name?: string;
-            category?: components["schemas"]["CategoryEnum"];
+            category?: components["schemas"]["IngredientCategoryEnum"];
             base_unit?: components["schemas"]["BaseUnitEnum"];
             allergens?: string[];
             is_prep?: boolean;
@@ -4376,6 +4834,8 @@ export interface components {
             failure_code: string;
             failure_message: string;
             seat: number | null;
+            /** Format: uuid */
+            house_account_id: string | null;
             /** Format: date-time */
             created_at: string;
             /** Format: date-time */
@@ -4410,6 +4870,10 @@ export interface components {
             };
             /** Format: uuid */
             drawer_id?: string | null;
+            /** Format: uuid */
+            house_account_id?: string | null;
+            /** @description House account: a manager's approval when the user cannot charge accounts. */
+            approval_token?: string;
         };
         PinLoginRequest: {
             pin: string;
@@ -4421,6 +4885,50 @@ export interface components {
                 amount: number;
                 currency: string;
             };
+        };
+        PnL: {
+            /** Format: uuid */
+            location_id: string | null;
+            name: string;
+            currency: string;
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            revenue: {
+                amount: number;
+                currency: string;
+            };
+            cogs: {
+                amount: number;
+                currency: string;
+            };
+            gross_profit: {
+                amount: number;
+                currency: string;
+            };
+            labor: {
+                amount: number;
+                currency: string;
+            };
+            prime_cost: {
+                amount: number;
+                currency: string;
+            };
+            expenses: components["schemas"]["ExpenseLine"][];
+            operating_expenses: {
+                amount: number;
+                currency: string;
+            };
+            net_operating_income: {
+                amount: number;
+                currency: string;
+            };
+            cogs_percent_bp: number | null;
+            labor_percent_bp: number | null;
+            prime_cost_percent_bp: number | null;
+            operating_expenses_percent_bp: number | null;
+            net_operating_income_percent_bp: number | null;
         };
         PrepBatch: {
             /** Format: uuid */
@@ -5134,9 +5642,10 @@ export interface components {
         /**
          * @description * `card` - card
          *     * `cash` - cash
+         *     * `house` - house
          * @enum {string}
          */
-        TenderEnum: "card" | "cash";
+        TenderEnum: "card" | "cash" | "house";
         TenderRow: {
             tender: string;
             count: number;
@@ -6857,6 +7366,108 @@ export interface operations {
             };
         };
     };
+    expenses_list: {
+        parameters: {
+            query?: {
+                /** @description Last business day */
+                end?: string;
+                /** @description First business day */
+                start?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Expense"][];
+                };
+            };
+        };
+    };
+    expenses_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpenseWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExpenseWriteRequest"];
+                "multipart/form-data": components["schemas"]["ExpenseWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Expense"];
+                };
+            };
+        };
+    };
+    expenses_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    expenses_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedExpenseWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedExpenseWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedExpenseWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Expense"];
+                };
+            };
+        };
+    };
     floor_retrieve: {
         parameters: {
             query?: never;
@@ -7302,6 +7913,135 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GuestExport"];
+                };
+            };
+        };
+    };
+    house_accounts_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseAccount"][];
+                };
+            };
+        };
+    };
+    house_accounts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HouseAccountWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["HouseAccountWriteRequest"];
+                "multipart/form-data": components["schemas"]["HouseAccountWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseAccount"];
+                };
+            };
+        };
+    };
+    house_accounts_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedHouseAccountWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedHouseAccountWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedHouseAccountWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseAccount"];
+                };
+            };
+        };
+    };
+    house_accounts_settle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HouseSettlementCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["HouseSettlementCreateRequest"];
+                "multipart/form-data": components["schemas"]["HouseSettlementCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseEntry"];
+                };
+            };
+        };
+    };
+    house_accounts_statement: {
+        parameters: {
+            query?: {
+                end?: string;
+                start?: string;
+            };
+            header?: never;
+            path: {
+                account_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseStatement"];
                 };
             };
         };
@@ -9444,6 +10184,34 @@ export interface operations {
             };
         };
     };
+    reports_food_cost: {
+        parameters: {
+            query?: {
+                /** @description Last business day */
+                end?: string;
+                export?: "csv";
+                /** @description First business day */
+                start?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodCost"];
+                    "text/csv": string;
+                };
+            };
+        };
+    };
     reports_payroll_csv: {
         parameters: {
             query?: {
@@ -9464,6 +10232,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    finance_pnl: {
+        parameters: {
+            query?: {
+                /** @description Last business day */
+                end?: string;
+                export?: "csv";
+                /** @description First business day */
+                start?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PnL"];
                     "text/csv": string;
                 };
             };
@@ -10907,6 +11703,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MarkReadResult"];
+                };
+            };
+        };
+    };
+    org_overview: {
+        parameters: {
+            query?: {
+                organization?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationOverview"][];
+                };
+            };
+        };
+    };
+    org_pnl: {
+        parameters: {
+            query?: {
+                /** @description Last business day */
+                end?: string;
+                /** @description Comma-separated */
+                locations?: string;
+                organization?: string;
+                /** @description First business day */
+                start?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrgPnL"];
                 };
             };
         };
