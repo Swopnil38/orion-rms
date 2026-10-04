@@ -109,3 +109,17 @@ def aging(station: Station, ticket: Ticket, *, now: Any = None) -> str:
     if seconds >= station.amber_after:
         return "amber"
     return "green"
+
+
+def ticket_minutes(location: Any, since: Any, until: Any = None) -> list[float]:
+    """Fire-to-done minutes of finished tickets fired in [since, until) (FIN-02)."""
+    qs = tickets(location).filter(
+        fired_at__gte=since, done_at__isnull=False, station__is_expo=False
+    )
+    if until is not None:
+        qs = qs.filter(fired_at__lt=until)
+    return [
+        (done - fired).total_seconds() / 60
+        for fired, done in qs.values_list("fired_at", "done_at")
+        if done is not None
+    ]

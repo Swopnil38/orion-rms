@@ -262,6 +262,60 @@ paths:
               schema:
                 $ref: '#/components/schemas/Approval'
           description: ''
+  /api/v1/locations/{location_id}/audit:
+    get:
+      operationId: audit_log
+      description: Read-only audit log (PLT-05). There is deliberately no write endpoint.
+      parameters:
+      - in: query
+        name: action
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      - in: query
+        name: actor_id
+        schema:
+          type: integer
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: object_id
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      - in: query
+        name: object_type
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      - in: query
+        name: since
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: until
+        schema:
+          type: string
+          format: date-time
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditPage'
+          description: ''
   /api/v1/locations/{location_id}/checks:
     get:
       operationId: checks_list
@@ -4717,6 +4771,237 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonCode'
           description: ''
+  /api/v1/locations/{location_id}/reports/dashboard:
+    get:
+      operationId: reports_dashboard
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+          description: ''
+  /api/v1/locations/{location_id}/reports/eod:
+    get:
+      operationId: reports_eod
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: day
+        schema:
+          type: string
+          format: date
+        description: Business day
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EndOfDay'
+          description: ''
+  /api/v1/locations/{location_id}/reports/eod.csv:
+    get:
+      operationId: reports_eod_csv
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: day
+        schema:
+          type: string
+          format: date
+        description: Business day
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: section
+        schema:
+          type: string
+          enum:
+          - category
+          - channel
+          - drawers
+          - item
+          - server
+          - summary
+          - tender
+          - voids
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+          description: ''
+  /api/v1/locations/{location_id}/reports/eod.pdf:
+    get:
+      operationId: reports_eod_pdf
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: day
+        schema:
+          type: string
+          format: date
+        description: Business day
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/locations/{location_id}/reports/payroll.csv:
+    get:
+      operationId: reports_payroll_csv
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: preset
+        schema:
+          type: string
+          enum:
+          - adp
+          - generic
+          - gusto
+      - in: query
+        name: week
+        schema:
+          type: string
+          format: date
+        description: Monday
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+          description: ''
+  /api/v1/locations/{location_id}/reports/shift:
+    get:
+      operationId: reports_shift
+      description: Your own shift report. Managers may pass ``user_id`` to see anyone's.
+      parameters:
+      - in: query
+        name: day
+        schema:
+          type: string
+          format: date
+        description: Business day
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: user_id
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShiftReport'
+          description: ''
+  /api/v1/locations/{location_id}/reports/tips:
+    get:
+      operationId: reports_tips
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: export
+        schema:
+          type: string
+          enum:
+          - csv
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: week
+        schema:
+          type: string
+          format: date
+        description: Monday
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TipPool'
+            text/csv:
+              schema:
+                type: string
+          description: ''
   /api/v1/locations/{location_id}/reservations:
     get:
       operationId: reservations_list
@@ -6696,6 +6981,71 @@ components:
       required:
       - action
       - pin
+    AuditEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        action:
+          type: string
+        object_type:
+          type: string
+        object_id:
+          type: string
+        actor_id:
+          type: integer
+          nullable: true
+        actor_name:
+          type: string
+          nullable: true
+          default: ''
+        device_id:
+          type: string
+          format: uuid
+          nullable: true
+        before:
+          nullable: true
+        after:
+          nullable: true
+        reason:
+          type: string
+        request_id:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - action
+      - actor_id
+      - after
+      - before
+      - created_at
+      - device_id
+      - id
+      - object_id
+      - object_type
+      - reason
+      - request_id
+    AuditPage:
+      type: object
+      properties:
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEntry'
+      required:
+      - next
+      - previous
+      - results
     Availability:
       type: object
       properties:
@@ -7865,6 +8215,34 @@ components:
       - location_id
       - name
       - revoked_at
+    Dashboard:
+      type: object
+      properties:
+        business_day:
+          type: string
+          format: date
+        as_of:
+          type: string
+          format: date-time
+        today:
+          $ref: '#/components/schemas/Snapshot'
+        last_week:
+          $ref: '#/components/schemas/Snapshot'
+        top_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopItem'
+        eighty_sixed:
+          type: array
+          items:
+            type: string
+      required:
+      - as_of
+      - business_day
+      - eighty_sixed
+      - last_week
+      - today
+      - top_items
     DecisionRequest:
       type: object
       properties:
@@ -8210,6 +8588,52 @@ components:
           maxLength: 40
       required:
       - name
+    DrawerRow:
+      type: object
+      properties:
+        drawer:
+          type: string
+        opened_by:
+          type: string
+        counted:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+          nullable: true
+        expected:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+          nullable: true
+        over_short:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+          nullable: true
+      required:
+      - counted
+      - drawer
+      - expected
+      - opened_by
+      - over_short
     DrawerSession:
       type: object
       description: '``expected_cash`` and ``over_short`` are null unless the viewer
@@ -8355,6 +8779,106 @@ components:
       - roles
       - user_id
       - wage_rates
+    EndOfDay:
+      type: object
+      properties:
+        location_name:
+          type: string
+        business_day:
+          type: string
+          format: date
+        totals:
+          $ref: '#/components/schemas/Totals'
+        by_category:
+          type: array
+          items:
+            $ref: '#/components/schemas/SalesRow'
+        by_item:
+          type: array
+          items:
+            $ref: '#/components/schemas/SalesRow'
+        by_server:
+          type: array
+          items:
+            $ref: '#/components/schemas/SalesRow'
+        by_channel:
+          type: array
+          items:
+            $ref: '#/components/schemas/SalesRow'
+        by_tender:
+          type: array
+          items:
+            $ref: '#/components/schemas/TenderRow'
+        voids:
+          type: array
+          items:
+            $ref: '#/components/schemas/VoidRow'
+        voided_checks:
+          type: integer
+        voided_checks_amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        comps:
+          type: array
+          items:
+            $ref: '#/components/schemas/SalesRow'
+        open_checks:
+          type: integer
+        labor_minutes:
+          type: integer
+        labor_cost:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        labor_percent_bp:
+          type: integer
+          nullable: true
+        drawers:
+          type: array
+          items:
+            $ref: '#/components/schemas/DrawerRow'
+        over_short_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - business_day
+      - by_category
+      - by_channel
+      - by_item
+      - by_server
+      - by_tender
+      - comps
+      - drawers
+      - labor_cost
+      - labor_minutes
+      - labor_percent_bp
+      - location_name
+      - open_checks
+      - over_short_total
+      - totals
+      - voided_checks
+      - voided_checks_amount
+      - voids
     Floor:
       type: object
       properties:
@@ -11103,6 +11627,80 @@ components:
         * `cold` - cold
         * `pastry` - pastry
         * `bar` - bar
+    SalesRow:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        quantity:
+          type: integer
+        checks:
+          type: integer
+        covers:
+          type: integer
+        gross:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        discounts:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        net:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tax:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tips:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - checks
+      - covers
+      - discounts
+      - gross
+      - key
+      - label
+      - net
+      - quantity
+      - tax
+      - tips
     SeatWriteRequest:
       type: object
       properties:
@@ -11337,6 +11935,84 @@ components:
       - starts_at
       - status
       - user_name
+    ShiftReport:
+      type: object
+      properties:
+        user_id:
+          type: integer
+        name:
+          type: string
+        business_day:
+          type: string
+          format: date
+        checks:
+          type: integer
+        covers:
+          type: integer
+        net:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tips:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        card_tips:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        cash_collected:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        cash_owed:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        open_checks:
+          type: integer
+      required:
+      - business_day
+      - card_tips
+      - cash_collected
+      - cash_owed
+      - checks
+      - covers
+      - name
+      - net
+      - open_checks
+      - tips
+      - user_id
     ShiftRequest:
       type: object
       properties:
@@ -11366,6 +12042,61 @@ components:
       - ends_at
       - role
       - starts_at
+    Snapshot:
+      type: object
+      properties:
+        net_sales:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        open_sales:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        checks:
+          type: integer
+        covers:
+          type: integer
+        open_checks:
+          type: integer
+        average_ticket_minutes:
+          type: number
+          format: double
+          nullable: true
+        labor_cost:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        labor_percent_bp:
+          type: integer
+          nullable: true
+      required:
+      - average_ticket_minutes
+      - checks
+      - covers
+      - labor_cost
+      - labor_percent_bp
+      - net_sales
+      - open_checks
+      - open_sales
     SplitPart:
       type: object
       properties:
@@ -11845,6 +12576,49 @@ components:
       description: |-
         * `card` - card
         * `cash` - cash
+    TenderRow:
+      type: object
+      properties:
+        tender:
+          type: string
+        count:
+          type: integer
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tips:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        refunds:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - amount
+      - count
+      - refunds
+      - tender
+      - tips
     Ticket:
       type: object
       properties:
@@ -12140,6 +12914,37 @@ components:
       required:
       - amount
       - percent_bp
+    TipPool:
+      type: object
+      properties:
+        method:
+          type: string
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        pool:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        shares:
+          type: array
+          items:
+            $ref: '#/components/schemas/TipShare'
+      required:
+      - end
+      - method
+      - pool
+      - shares
+      - start
     TipPoolMethodEnum:
       enum:
       - none
@@ -12150,6 +12955,166 @@ components:
         * `none` - none
         * `hours` - hours
         * `points` - points
+    TipShare:
+      type: object
+      properties:
+        user_id:
+          type: integer
+        name:
+          type: string
+        role:
+          type: string
+        minutes:
+          type: integer
+        points:
+          type: integer
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - amount
+      - minutes
+      - name
+      - points
+      - role
+      - user_id
+    TopItem:
+      type: object
+      properties:
+        name:
+          type: string
+        quantity:
+          type: integer
+        net:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - name
+      - net
+      - quantity
+    Totals:
+      type: object
+      properties:
+        gross:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        discounts:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        comps:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        net:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        service_charges:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tax:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tips:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        checks:
+          type: integer
+        covers:
+          type: integer
+        average_check:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        average_cover:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - average_check
+      - average_cover
+      - checks
+      - comps
+      - covers
+      - discounts
+      - gross
+      - net
+      - service_charges
+      - tax
+      - tips
     TransferRequest:
       type: object
       properties:
@@ -12251,6 +13216,40 @@ components:
         was_made:
           type: boolean
           nullable: true
+    VoidRow:
+      type: object
+      properties:
+        check_number:
+          type: integer
+        name:
+          type: string
+        quantity:
+          type: integer
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        reason:
+          type: string
+        was_made:
+          type: boolean
+          nullable: true
+        server:
+          type: string
+      required:
+      - amount
+      - check_number
+      - name
+      - quantity
+      - reason
+      - server
+      - was_made
     WageRate:
       type: object
       properties:
