@@ -3043,6 +3043,36 @@ paths:
               schema:
                 $ref: '#/components/schemas/PO'
           description: ''
+  /api/v1/locations/{location_id}/inventory/purchase-orders/{order_id}/pdf:
+    get:
+      operationId: inventory_purchase_orders_pdf
+      description: The PO as the PDF the supplier is emailed, for download or printing
+        (INV-04).
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/locations/{location_id}/inventory/purchase-orders/{order_id}/send:
     post:
       operationId: inventory_purchase_orders_send

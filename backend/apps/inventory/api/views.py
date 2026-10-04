@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from django.http import HttpResponse
 from django.utils import timezone
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
 from rest_framework.request import Request
@@ -12,7 +14,7 @@ from apps.core.api.base import LocationAPIView
 from apps.core.time import business_day
 from apps.menu import selectors as menu_selectors
 
-from .. import selectors, services
+from .. import pdf, selectors, services
 from . import serializers as s
 
 VIEW = "inventory.view"
@@ -389,6 +391,24 @@ class PurchaseOrderDetailView(InventoryBase):
             order=order, data=self.validated(s.POUpdateSerializer, partial=True)
         )
         return Response(self.po_body(order.id))
+
+
+class PurchaseOrderPdfView(InventoryBase):
+    """The PO as the PDF the supplier is emailed, for download or printing (INV-04)."""
+
+    required_permissions = {"get": VIEW}
+
+    @extend_schema(
+        responses={(200, "application/pdf"): OpenApiTypes.BINARY},
+        operation_id="inventory_purchase_orders_pdf",
+    )
+    def get(self, request: Request, location_id: str, order_id: str) -> HttpResponse:
+        order = selectors.get_purchase_order(self.location, order_id)
+        document = pdf.purchase_order_pdf(selectors.purchase_order_detail(order))
+        response = HttpResponse(document, content_type="application/pdf")
+        response["Content-Disposition"] = f'attachment; filename="PO-{order.number}.pdf"'
+        response["Cache-Control"] = "no-store"
+        return response
 
 
 class PurchaseOrderSendView(InventoryBase):
