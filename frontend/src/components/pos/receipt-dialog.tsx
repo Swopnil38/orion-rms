@@ -59,7 +59,11 @@ export function ReceiptDialog({ open, checkId, onClose }: { open: boolean; check
         <div className="flex max-h-[60dvh] flex-col gap-4 overflow-y-auto">
           <ReceiptView receipt={receipt.data} />
           <div className="flex flex-wrap gap-2">
-            <Button variant="primary" icon={<PrinterIcon aria-hidden weight="bold" className="size-5" />} onClick={() => window.print()}>
+            <Button
+              variant="primary"
+              icon={<PrinterIcon aria-hidden weight="bold" className="size-5" />}
+              onClick={() => window.print()}
+            >
               {t("print")}
             </Button>
           </div>
@@ -75,7 +79,11 @@ export function ReceiptDialog({ open, checkId, onClose }: { open: boolean; check
                 error={fieldError}
               />
             </div>
-            <Button type="submit" loading={email.isPending} icon={<EnvelopeSimpleIcon aria-hidden weight="bold" className="size-5" />}>
+            <Button
+              type="submit"
+              loading={email.isPending}
+              icon={<EnvelopeSimpleIcon aria-hidden weight="bold" className="size-5" />}
+            >
               {t("send")}
             </Button>
           </form>
@@ -123,7 +131,9 @@ export function ReceiptView({ receipt }: { receipt: Receipt }) {
           <Row key={i} label={d.name} value={neg(d.amount)} />
         ))}
         <Row label={t("subtotal")} value={receipt.subtotal} />
-        {receipt.service_charge_total.amount ? <Row label={t("serviceCharge")} value={receipt.service_charge_total} /> : null}
+        {receipt.service_charge_total.amount ? (
+          <Row label={t("serviceCharge")} value={receipt.service_charge_total} />
+        ) : null}
         <Row label={receipt.prices_include_tax ? t("taxIncluded") : t("tax")} value={receipt.tax_total} />
         <Row label={t("total")} value={receipt.total} strong />
         {receipt.tip_total.amount ? <Row label={t("tip")} value={receipt.tip_total} /> : null}
@@ -138,7 +148,10 @@ export function ReceiptView({ receipt }: { receipt: Receipt }) {
             />
           ))}
           {receipt.payments.some((p) => p.change.amount) ? (
-            <Row label={t("change")} value={{ ...receipt.total, amount: receipt.payments.reduce((s, p) => s + p.change.amount, 0) }} />
+            <Row
+              label={t("change")}
+              value={{ ...receipt.total, amount: receipt.payments.reduce((s, p) => s + p.change.amount, 0) }}
+            />
           ) : null}
           {receipt.balance_due.amount ? <Row label={t("balance")} value={receipt.balance_due} strong /> : null}
         </dl>

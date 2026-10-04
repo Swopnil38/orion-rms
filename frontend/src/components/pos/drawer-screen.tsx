@@ -31,7 +31,8 @@ import { ReasonPicker } from "./reason-picker";
 function asMoney(value: unknown): Money | null {
   if (value && typeof value === "object" && "amount" in value && "currency" in value) {
     const v = value as { amount: unknown; currency: unknown };
-    if (typeof v.amount === "number" && typeof v.currency === "string") return { amount: v.amount, currency: v.currency };
+    if (typeof v.amount === "number" && typeof v.currency === "string")
+      return { amount: v.amount, currency: v.currency };
   }
   return null;
 }
@@ -50,7 +51,11 @@ export function DrawerScreen({ onBack }: { onBack: () => void }) {
     <div className="flex flex-1 justify-center overflow-y-auto p-6">
       <div className="flex w-full max-w-4xl flex-col gap-6">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" icon={<ArrowLeftIcon aria-hidden weight="bold" className="size-5" />} onClick={onBack}>
+          <Button
+            variant="ghost"
+            icon={<ArrowLeftIcon aria-hidden weight="bold" className="size-5" />}
+            onClick={onBack}
+          >
             {t("back")}
           </Button>
           <h1 className="text-h1 font-bold">{t("title")}</h1>
@@ -136,7 +141,8 @@ function DrawerCard({
   const [amount, setAmount] = useState<number | null>(null);
   const [reason, setReason] = useState("");
   const [result, setResult] = useState<DrawerSession | null>(null);
-  const time = (iso: string) => format.dateTime(new Date(iso), { hour: "numeric", minute: "2-digit", timeZone: location.timezone });
+  const time = (iso: string) =>
+    format.dateTime(new Date(iso), { hour: "numeric", minute: "2-digit", timeZone: location.timezone });
   const expected = asMoney(open?.expected_cash);
 
   const finish = () => {
@@ -160,10 +166,18 @@ function DrawerCard({
       );
     } else if (dialog) {
       movement.mutate(
-        { sessionId: open.id, kind: dialog, amount, reason: reason || t(dialog === "pay_in" ? "payInDefault" : "payOutDefault") },
+        {
+          sessionId: open.id,
+          kind: dialog,
+          amount,
+          reason: reason || t(dialog === "pay_in" ? "payInDefault" : "payOutDefault"),
+        },
         {
           onSuccess: () => {
-            toast({ tone: "success", title: t(dialog === "pay_in" ? "paidIn" : "paidOut", { amount: money({ amount, currency }) }) });
+            toast({
+              tone: "success",
+              title: t(dialog === "pay_in" ? "paidIn" : "paidOut", { amount: money({ amount, currency }) }),
+            });
             finish();
           },
           onError: fail,
@@ -235,7 +249,14 @@ function DrawerCard({
           }}
         >
           <div className="flex-1">
-            <MoneyInput label={t("countedFloat")} value={float} onChange={setFloat} currency={currency} invalidMessage={t("badAmount")} name={`float-${drawerId}`} />
+            <MoneyInput
+              label={t("countedFloat")}
+              value={float}
+              onChange={setFloat}
+              currency={currency}
+              invalidMessage={t("badAmount")}
+              name={`float-${drawerId}`}
+            />
           </div>
           <Button type="submit" variant="primary" disabled={float === null} loading={openDrawer.isPending}>
             {t("openDrawer")}
@@ -248,11 +269,17 @@ function DrawerCard({
             const overShort = asMoney(s.over_short);
             return (
               <li key={s.id} className="flex flex-wrap items-center gap-2 text-label">
-                <span className="flex-1 text-muted">{t("closedSession", { time: s.closed_at ? time(s.closed_at) : "—" })}</span>
+                <span className="flex-1 text-muted">
+                  {t("closedSession", { time: s.closed_at ? time(s.closed_at) : "—" })}
+                </span>
                 {s.counted_cash ? <MoneyText value={s.counted_cash} /> : null}
                 {overShort ? (
                   <Badge tone={overShort.amount === 0 ? "success" : "warning"}>
-                    {overShort.amount === 0 ? t("balanced") : overShort.amount > 0 ? t("over", { amount: money(overShort) }) : t("short", { amount: money({ ...overShort, amount: -overShort.amount }) })}
+                    {overShort.amount === 0
+                      ? t("balanced")
+                      : overShort.amount > 0
+                        ? t("over", { amount: money(overShort) })
+                        : t("short", { amount: money({ ...overShort, amount: -overShort.amount }) })}
                   </Badge>
                 ) : null}
               </li>
@@ -290,7 +317,9 @@ function DrawerCard({
             invalidMessage={t("badAmount")}
             autoFocus
           />
-          {dialog === "pay_out" ? <ReasonPicker kind="pay_out" label={t("reason")} value={reason} onChange={setReason} /> : null}
+          {dialog === "pay_out" ? (
+            <ReasonPicker kind="pay_out" label={t("reason")} value={reason} onChange={setReason} />
+          ) : null}
         </div>
       </Dialog>
 
@@ -339,4 +368,3 @@ function CloseResult({ session }: { session: DrawerSession }) {
     </dl>
   );
 }
-

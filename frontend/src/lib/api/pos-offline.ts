@@ -183,7 +183,8 @@ export function estimate(check: Check, ctx: OverlayContext): Check {
   const active = check.items.filter((i) => ACTIVE_STATUSES.has(i.status));
   const rate = (itemId: string) => ctx.catalog?.items.find((c) => c.id === itemId)?.tax_rate_bp ?? 0;
   const s = ctx.settings;
-  const gratuity = s && s.auto_gratuity_party_size && check.covers >= s.auto_gratuity_party_size ? s.auto_gratuity_bp : 0;
+  const gratuity =
+    s && s.auto_gratuity_party_size && check.covers >= s.auto_gratuity_party_size ? s.auto_gratuity_bp : 0;
   const activeIds = new Set(active.map((i) => i.id));
   const discounts = check.discounts.filter((d) => d.order_item_id === null || activeIds.has(d.order_item_id));
   const result = price(
@@ -295,7 +296,11 @@ export function overlayCheck(
         check = {
           ...check,
           items: check.items.map((i) =>
-            ids ? (ids.includes(i.id) && (i.status === "unsent" || i.status === "held") ? sent(i) : i) : sendIfUnsent(i),
+            ids
+              ? ids.includes(i.id) && (i.status === "unsent" || i.status === "held")
+                ? sent(i)
+                : i
+              : sendIfUnsent(i),
           ),
         };
         break;

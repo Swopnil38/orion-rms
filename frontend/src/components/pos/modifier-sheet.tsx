@@ -11,7 +11,15 @@ import { Sheet } from "@/components/ui/sheet";
 import { cn } from "@/lib/cn";
 import type { Catalog } from "@/lib/api/orders";
 
-import { problems, toPicks, toggleOption, visibleGroups, type ModifierGroup, type ModifierPick, type Selection } from "./modifiers";
+import {
+  problems,
+  toPicks,
+  toggleOption,
+  visibleGroups,
+  type ModifierGroup,
+  type ModifierPick,
+  type Selection,
+} from "./modifiers";
 
 type CatalogItem = Catalog["items"][number];
 
@@ -47,7 +55,15 @@ export function ModifierSheet({
   );
 }
 
-function ModifierForm({ item, groups, onAdd }: { item: CatalogItem; groups: ModifierGroup[]; onAdd: (c: ModifierChoice) => void }) {
+function ModifierForm({
+  item,
+  groups,
+  onAdd,
+}: {
+  item: CatalogItem;
+  groups: ModifierGroup[];
+  onAdd: (c: ModifierChoice) => void;
+}) {
   const t = useTranslations("pos.modifiers");
   const [selection, setSelection] = useState<Selection>({});
   const [notes, setNotes] = useState("");
@@ -74,7 +90,11 @@ function ModifierForm({ item, groups, onAdd }: { item: CatalogItem; groups: Modi
         e.preventDefault();
         setTried(true);
         if (missing.length) return;
-        onAdd({ modifiers: toPicks(item.modifier_group_ids, groups, selection), notes: notes.trim(), allergy: allergy.trim() });
+        onAdd({
+          modifiers: toPicks(item.modifier_group_ids, groups, selection),
+          notes: notes.trim(),
+          allergy: allergy.trim(),
+        });
       }}
     >
       {shown.map(({ key, group, depth }) => {
@@ -110,7 +130,9 @@ function ModifierForm({ item, groups, onAdd }: { item: CatalogItem; groups: Modi
                     className={cn(
                       "flex min-h-14 items-center justify-between gap-2 rounded-md border px-3 text-left",
                       "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-                      on ? "border-primary bg-primary text-primary-fg" : "border-border-strong bg-surface hover:bg-surface-sunken",
+                      on
+                        ? "border-primary bg-primary text-primary-fg"
+                        : "border-border-strong bg-surface hover:bg-surface-sunken",
                     )}
                   >
                     <span className="flex items-center gap-2 font-medium">
@@ -125,13 +147,21 @@ function ModifierForm({ item, groups, onAdd }: { item: CatalogItem; groups: Modi
             {problem ? (
               <p id={`${key}-err`} role="alert" className="flex items-center gap-1 text-caption text-danger">
                 <WarningOctagonIcon aria-hidden className="size-4" />
-                {problem.kind === "min" ? t("needMore", { group: group.name, rule: rule(group) }) : t("tooMany", { group: group.name })}
+                {problem.kind === "min"
+                  ? t("needMore", { group: group.name, rule: rule(group) })
+                  : t("tooMany", { group: group.name })}
               </p>
             ) : null}
           </fieldset>
         );
       })}
-      <Input label={t("notes")} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={200} placeholder={t("notesPlaceholder")} />
+      <Input
+        label={t("notes")}
+        value={notes}
+        onChange={(e) => setNotes(e.target.value)}
+        maxLength={200}
+        placeholder={t("notesPlaceholder")}
+      />
       <Input
         label={t("allergy")}
         value={allergy}

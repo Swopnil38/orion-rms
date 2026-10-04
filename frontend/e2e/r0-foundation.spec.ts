@@ -42,7 +42,7 @@ test("GM registers a POS tablet and a server signs in with a PIN", async ({ page
   await expect(pos.getByRole("alert").filter({ hasText: "Wrong PIN" })).toBeVisible();
 
   for (const digit of "5000") await pos.getByRole("button", { name: `Digit ${digit}` }).click();
-  await expect(pos.getByText("Signed in as Sofia Server")).toBeVisible();
+  await expect(pos.getByRole("heading", { name: "Tables" })).toBeVisible();
 
   // The GM sees the new tablet in the device list.
   await page.reload();

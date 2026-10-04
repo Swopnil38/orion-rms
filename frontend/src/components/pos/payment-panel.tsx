@@ -1,6 +1,13 @@
 "use client";
 
-import { ArrowLeftIcon, CreditCardIcon, MoneyIcon, SealCheckIcon, WarningOctagonIcon, WifiSlashIcon } from "@phosphor-icons/react";
+import {
+  ArrowLeftIcon,
+  CreditCardIcon,
+  MoneyIcon,
+  SealCheckIcon,
+  WarningOctagonIcon,
+  WifiSlashIcon,
+} from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -91,7 +98,11 @@ export function PaymentPanel({
       ? 0
       : tip === "custom"
         ? (customTip ?? 0)
-        : proportionalTip(tipOptions.find((o) => o.percent_bp === tip)?.amount.amount ?? 0, payAmount, check.total.amount);
+        : proportionalTip(
+            tipOptions.find((o) => o.percent_bp === tip)?.amount.amount ?? 0,
+            payAmount,
+            check.total.amount,
+          );
   const cardPayment = payments.data?.payments.find((p) => p.id === cardPaymentId) ?? card.data;
   const cardOffline = !online;
   const unsentOnTable = check.mode === "table" && check.items.some((i) => i.status === "unsent" || i.status === "held");
@@ -114,7 +125,10 @@ export function PaymentPanel({
         onSuccess: (p) => {
           setCardPaymentId(p.id);
           if (p.status === "succeeded") {
-            toast({ tone: "success", title: t("cardApproved", { amount: format({ amount: p.amount.amount + p.tip.amount, currency }) }) });
+            toast({
+              tone: "success",
+              title: t("cardApproved", { amount: format({ amount: p.amount.amount + p.tip.amount, currency }) }),
+            });
             resetForNext();
           }
         },
@@ -129,7 +143,12 @@ export function PaymentPanel({
   const takeCash = () => {
     const given = tendered ?? payAmount + tipAmount;
     if (given < payAmount + tipAmount) return;
-    queue.payCash(check.id, check.table_label, { amount: payAmount, tip: tipAmount, tendered: given, seat, drawer_id: drawerId || null }, currency);
+    queue.payCash(
+      check.id,
+      check.table_label,
+      { amount: payAmount, tip: tipAmount, tendered: given, seat, drawer_id: drawerId || null },
+      currency,
+    );
     toast({
       tone: "success",
       title: t("cashTaken"),
@@ -184,9 +203,19 @@ export function PaymentPanel({
                 { value: "items", label: t("splitItems") },
               ]}
             />
-            {mode !== "full" && (!online || syncing) ? <p className="text-label text-muted">{t("splitNeedsSync")}</p> : null}
+            {mode !== "full" && (!online || syncing) ? (
+              <p className="text-label text-muted">{t("splitNeedsSync")}</p>
+            ) : null}
             {mode === "even" ? (
-              <Stepper label={t("ways")} value={ways} onChange={setWays} min={2} max={20} decreaseLabel={t("fewerWays")} increaseLabel={t("moreWays")} />
+              <Stepper
+                label={t("ways")}
+                value={ways}
+                onChange={setWays}
+                min={2}
+                max={20}
+                decreaseLabel={t("fewerWays")}
+                increaseLabel={t("moreWays")}
+              />
             ) : null}
             {mode === "items" ? (
               <fieldset className="grid grid-cols-2 gap-2">
@@ -199,7 +228,9 @@ export function PaymentPanel({
                         type="checkbox"
                         className="size-5"
                         checked={itemIds.includes(i.id)}
-                        onChange={(e) => setItemIds((s) => (e.target.checked ? [...s, i.id] : s.filter((x) => x !== i.id)))}
+                        onChange={(e) =>
+                          setItemIds((s) => (e.target.checked ? [...s, i.id] : s.filter((x) => x !== i.id)))
+                        }
                       />
                       <span className="flex-1">{t("itemLine", { qty: i.quantity, name: i.name })}</span>
                       <MoneyText value={i.line_total} className="text-label" />
@@ -244,7 +275,9 @@ export function PaymentPanel({
                 onChange={setAmount}
                 currency={currency}
                 invalidMessage={t("badAmount")}
-                helper={payAmount < due ? t("partial", { left: format({ amount: due - payAmount, currency }) }) : undefined}
+                helper={
+                  payAmount < due ? t("partial", { left: format({ amount: due - payAmount, currency }) }) : undefined
+                }
                 error={amount !== null && amount > due ? t("tooMuch") : undefined}
               />
             </div>
@@ -258,7 +291,10 @@ export function PaymentPanel({
                   value: o.percent_bp as TipChoice,
                   label: t("tipPreset", {
                     percent: o.percent_bp / 100,
-                    amount: format({ amount: proportionalTip(o.amount.amount, payAmount, check.total.amount), currency }),
+                    amount: format({
+                      amount: proportionalTip(o.amount.amount, payAmount, check.total.amount),
+                      currency,
+                    }),
                   }),
                 })),
                 { value: "custom", label: t("customTip") },
@@ -266,7 +302,13 @@ export function PaymentPanel({
             />
             {tip === "custom" ? (
               <div className="max-w-xs">
-                <MoneyInput label={t("customTipLabel")} value={customTip} onChange={setCustomTip} currency={currency} invalidMessage={t("badAmount")} />
+                <MoneyInput
+                  label={t("customTipLabel")}
+                  value={customTip}
+                  onChange={setCustomTip}
+                  currency={currency}
+                  invalidMessage={t("badAmount")}
+                />
               </div>
             ) : null}
           </section>
@@ -299,7 +341,12 @@ export function PaymentPanel({
                   }}
                 >
                   <div className="flex-1">
-                    <Input label={t("readerId")} helper={t("readerHelp")} value={readerDraft} onChange={(e) => setReaderDraft(e.target.value)} />
+                    <Input
+                      label={t("readerId")}
+                      helper={t("readerHelp")}
+                      value={readerDraft}
+                      onChange={(e) => setReaderDraft(e.target.value)}
+                    />
                   </div>
                   <Button type="submit">{t("saveReader")}</Button>
                 </form>
@@ -315,7 +362,11 @@ export function PaymentPanel({
                     <div className="flex items-center gap-3 rounded-md bg-info-bg p-3 text-info">
                       <Spinner />
                       <span className="flex-1">{t("waitingForCard")}</span>
-                      <Button size="sm" loading={cancel.isPending} onClick={() => cancel.mutate(cardPayment.id, { onError: fail })}>
+                      <Button
+                        size="sm"
+                        loading={cancel.isPending}
+                        onClick={() => cancel.mutate(cardPayment.id, { onError: fail })}
+                      >
                         {t("cancelCard")}
                       </Button>
                     </div>
@@ -342,7 +393,12 @@ export function PaymentPanel({
               <div className="flex flex-col gap-3">
                 <div className="flex flex-wrap gap-2">
                   {quickTenders(payAmount + tipAmount).map((v) => (
-                    <Button key={v} size="lg" variant={tendered === v ? "primary" : "secondary"} onClick={() => setTendered(v)}>
+                    <Button
+                      key={v}
+                      size="lg"
+                      variant={tendered === v ? "primary" : "secondary"}
+                      onClick={() => setTendered(v)}
+                    >
                       {format({ amount: v, currency })}
                     </Button>
                   ))}
@@ -358,7 +414,12 @@ export function PaymentPanel({
                   />
                 </div>
                 <p className="text-h3" aria-live="polite">
-                  {t("change", { amount: format({ amount: Math.max(0, (tendered ?? payAmount + tipAmount) - payAmount - tipAmount), currency }) })}
+                  {t("change", {
+                    amount: format({
+                      amount: Math.max(0, (tendered ?? payAmount + tipAmount) - payAmount - tipAmount),
+                      currency,
+                    }),
+                  })}
                 </p>
                 <Button
                   variant="primary"
@@ -384,7 +445,10 @@ function CloseSection({ check, unsentOnTable, overpaid }: { check: Check; unsent
   const t = useTranslations("pos.pay");
   const { queue } = usePos();
   return (
-    <section className="flex flex-col gap-3 rounded-md border border-success bg-success-bg p-4 text-success" aria-live="polite">
+    <section
+      className="flex flex-col gap-3 rounded-md border border-success bg-success-bg p-4 text-success"
+      aria-live="polite"
+    >
       <p className="flex items-center gap-2 text-h3 font-semibold">
         <SealCheckIcon aria-hidden weight="bold" className="size-6" />
         {overpaid ? t("overpaid") : t("paidInFull")}
@@ -427,7 +491,9 @@ export function PaymentsList({
           <li key={p.id} className="flex items-center gap-3 rounded-md border border-border p-3">
             <span className="flex flex-1 flex-col">
               <span>
-                {p.tender === "card" ? t("cardLine", { brand: p.card_brand || t("card"), last4: p.card_last4 || "····" }) : t("cashLine")}
+                {p.tender === "card"
+                  ? t("cardLine", { brand: p.card_brand || t("card"), last4: p.card_last4 || "····" })
+                  : t("cashLine")}
               </span>
               {p.refunded_amount.amount || p.refunded_tip.amount ? (
                 <span className="text-caption text-muted">
@@ -436,7 +502,9 @@ export function PaymentsList({
                 </span>
               ) : null}
             </span>
-            <Badge tone={p.status === "succeeded" ? "success" : p.status === "pending" ? "info" : "danger"}>{t(`status.${p.status}`)}</Badge>
+            <Badge tone={p.status === "succeeded" ? "success" : p.status === "pending" ? "info" : "danger"}>
+              {t(`status.${p.status}`)}
+            </Badge>
             <MoneyText value={{ amount: p.amount.amount + p.tip.amount, currency }} className="font-semibold" />
             {p.status === "succeeded" || p.status === "partially_refunded" ? (
               <Button size="sm" variant="ghost" disabled={!online} onClick={() => setRefunding(p)}>

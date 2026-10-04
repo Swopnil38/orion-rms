@@ -1,6 +1,14 @@
 "use client";
 
-import { ArrowsLeftRightIcon, PrinterIcon, ProhibitIcon, TagIcon, UserSwitchIcon, UsersThreeIcon, XIcon } from "@phosphor-icons/react";
+import {
+  ArrowsLeftRightIcon,
+  PrinterIcon,
+  ProhibitIcon,
+  TagIcon,
+  UserSwitchIcon,
+  UsersThreeIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 
@@ -85,18 +93,33 @@ export function CheckActionsSheet({
                   {t("print")}
                 </Button>
               </li>
-              {item("covers", <UsersThreeIcon aria-hidden weight="bold" className="size-5" />, t("section.covers"), false)}
+              {item(
+                "covers",
+                <UsersThreeIcon aria-hidden weight="bold" className="size-5" />,
+                t("section.covers"),
+                false,
+              )}
               {item("discount", <TagIcon aria-hidden weight="bold" className="size-5" />, t("section.discount"))}
               {check.mode === "table"
-                ? item("transfer", <ArrowsLeftRightIcon aria-hidden weight="bold" className="size-5" />, t("section.transfer"))
+                ? item(
+                    "transfer",
+                    <ArrowsLeftRightIcon aria-hidden weight="bold" className="size-5" />,
+                    t("section.transfer"),
+                  )
                 : null}
               {check.mode === "table"
-                ? item("merge", <ArrowsLeftRightIcon aria-hidden weight="bold" className="size-5" />, t("section.merge"))
+                ? item(
+                    "merge",
+                    <ArrowsLeftRightIcon aria-hidden weight="bold" className="size-5" />,
+                    t("section.merge"),
+                  )
                 : null}
               {item("server", <UserSwitchIcon aria-hidden weight="bold" className="size-5" />, t("section.server"))}
               {item("void", <ProhibitIcon aria-hidden weight="bold" className="size-5" />, t("section.void"))}
             </ul>
-            {!live ? <p className="text-caption text-muted">{syncing ? t("waitForSync") : t("needsConnection")}</p> : null}
+            {!live ? (
+              <p className="text-caption text-muted">{syncing ? t("waitForSync") : t("needsConnection")}</p>
+            ) : null}
           </div>
         ) : (
           <div className="flex flex-col gap-4">
@@ -131,7 +154,15 @@ function CoversForm({ check, onDone }: { check: Check; onDone: () => void }) {
   const [covers, setCovers] = useState(check.covers);
   return (
     <div className="flex flex-col gap-4">
-      <Stepper label={t("covers")} value={covers} onChange={setCovers} min={1} max={500} decreaseLabel={t("fewer")} increaseLabel={t("more")} />
+      <Stepper
+        label={t("covers")}
+        value={covers}
+        onChange={setCovers}
+        min={1}
+        max={500}
+        decreaseLabel={t("fewer")}
+        increaseLabel={t("more")}
+      />
       <Button
         variant="primary"
         size="lg"
@@ -208,7 +239,12 @@ function DiscountForm({ check, onDone }: { check: Check; onDone: () => void }) {
       {configured.length ? (
         <div className="flex flex-wrap gap-2">
           {configured.map((d) => (
-            <Button key={d.id} size="lg" disabled={discount.isPending} onClick={() => void apply({ discountId: d.id, name: d.name })}>
+            <Button
+              key={d.id}
+              size="lg"
+              disabled={discount.isPending}
+              onClick={() => void apply({ discountId: d.id, name: d.name })}
+            >
               {d.name}
             </Button>
           ))}
@@ -226,9 +262,20 @@ function DiscountForm({ check, onDone }: { check: Check; onDone: () => void }) {
           ]}
         />
         {kind === "percent" ? (
-          <Input label={t("percentLabel")} inputMode="decimal" value={percent} onChange={(e) => setPercent(e.target.value.trim())} />
+          <Input
+            label={t("percentLabel")}
+            inputMode="decimal"
+            value={percent}
+            onChange={(e) => setPercent(e.target.value.trim())}
+          />
         ) : (
-          <MoneyInput label={t("amountLabel")} value={amount} onChange={setAmount} currency={currency} invalidMessage={t("badAmount")} />
+          <MoneyInput
+            label={t("amountLabel")}
+            value={amount}
+            onChange={setAmount}
+            currency={currency}
+            invalidMessage={t("badAmount")}
+          />
         )}
         {error ? (
           <p role="alert" className="text-label text-danger">
@@ -243,7 +290,17 @@ function DiscountForm({ check, onDone }: { check: Check; onDone: () => void }) {
   );
 }
 
-function OtherChecks({ check, value, onChange, label }: { check: Check; value: string; onChange: (id: string) => void; label: string }) {
+function OtherChecks({
+  check,
+  value,
+  onChange,
+  label,
+}: {
+  check: Check;
+  value: string;
+  onChange: (id: string) => void;
+  label: string;
+}) {
   const t = useTranslations("pos.actions");
   const { loc } = usePos();
   const title = useCheckTitle();
@@ -254,7 +311,12 @@ function OtherChecks({ check, value, onChange, label }: { check: Check; value: s
       <span className="text-label font-medium" aria-hidden>
         {label}
       </span>
-      <ChoiceChips label={label} value={value} onChange={onChange} options={others.map((c) => ({ value: c.id, label: title(c) }))} />
+      <ChoiceChips
+        label={label}
+        value={value}
+        onChange={onChange}
+        options={others.map((c) => ({ value: c.id, label: title(c) }))}
+      />
     </div>
   );
 }
@@ -339,7 +401,12 @@ function ServerForm({ check, onDone }: { check: Check; onDone: () => void }) {
   return (
     <div className="flex flex-col gap-4">
       {servers.length ? (
-        <ChoiceChips label={t("newServer")} value={server} onChange={setServerId} options={servers.map((s) => ({ value: s.id, label: s.name }))} />
+        <ChoiceChips
+          label={t("newServer")}
+          value={server}
+          onChange={setServerId}
+          options={servers.map((s) => ({ value: s.id, label: s.name }))}
+        />
       ) : (
         <p className="text-muted">{t("noServers")}</p>
       )}
