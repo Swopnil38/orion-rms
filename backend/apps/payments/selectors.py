@@ -19,6 +19,7 @@ from .models import (
     DrawerSession,
     DrawerStatus,
     Payment,
+    PaymentEntry,
     PaymentStatus,
 )
 
@@ -152,3 +153,23 @@ def tip_options(location: Any, check: Any) -> list[TipOption]:
 
 def paid_payments(location: Any, check_id: UUID) -> QuerySet[Payment]:
     return payments_for_check(location, check_id).filter(status__in=PAID_STATUSES)
+
+
+# --- Reporting reads (FIN-01) --------------------------------------------------------------------
+
+
+def ledger_for_checks(location: Any, check_ids: list[UUID]) -> QuerySet[PaymentEntry]:
+    """Charge and refund entries for these checks, whatever day they were recorded."""
+    return PaymentEntry.objects.filter(
+        organization_id=location.organization_id, location=location, check_ref_id__in=check_ids
+    )
+
+
+def ledger_between(location: Any, start: date, end: date) -> QuerySet[PaymentEntry]:
+    """Entries recorded on business days in [start, end) (tip pooling)."""
+    return PaymentEntry.objects.filter(
+        organization_id=location.organization_id,
+        location=location,
+        business_day__gte=start,
+        business_day__lt=end,
+    )

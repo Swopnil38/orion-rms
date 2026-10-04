@@ -122,3 +122,16 @@ Architectural decisions live in `docs/adr/`.
 - **Manager time edits** require a reason and are audited with before/after.
 - **Documents** are encrypted (Fernet) before they reach object storage; uploads, views and deletes are audited; downloads are `no-store`.
 - **Wages** are visible only to `staff.wages` (owner, GM). Shift managers see the schedule's labor cost total but not individual rates through the employee API.
+
+## R1 — Audit log viewer, reports, tips and payroll (PLT-05, FIN-01..03, STF-06)
+
+- **Audit log API is read-only** (`GET /locations/{id}/audit`, owner and GM). It has filters (action or action prefix such as `orders.`, actor, object, time range) and cursor pages. There is still no endpoint that writes or deletes entries.
+- **Sales rule**: net = check total − service charge − tax, so tax-inclusive and exclusive locations report the same way; gross = net + discounts and comps. Only closed checks count as sales. Voided checks and voided items are listed separately. Breakdowns (item, category, server, channel) always add back up to the totals.
+- **Tips and payments in the EOD** come from the payment ledger for that day's checks, so a refund taken the next morning still lands on the day the sale belongs to.
+- **Labor %** = wages for worked time (no overtime premium) ÷ net sales. Overtime pay is in the timesheet and payroll export.
+- **Server shift report**: everyone can see their own; managers can see anyone's. "Cash owed" = cash collected (including cash tips) − card tips owed to the server.
+- **Dashboard** compares today so far with the same weekday last week **up to the same time of day**, so an afternoon look isn't compared with a full evening. Reports are computed on demand for R1; pre-aggregated daily tables (Architecture §11) come when a location's data makes that necessary.
+- **Tip pooling**: none (servers keep their checks' tips), by hours, or by hours × role points. Shares use the largest remainder, so they add up to the cent.
+- **Payroll CSV** presets: generic, Gusto and ADP hours-import shapes. Providers change templates, so the export notes that columns should be checked against the provider's current template.
+- **EOD email**: a beat task every 30 minutes emails the previous business day's report (PDF attached) to owners and GMs once the day has ended, deduplicated per location, day and address.
+- **CSV safety**: text cells starting with `= + - @` are prefixed with `'` so spreadsheets don't run them as formulas.

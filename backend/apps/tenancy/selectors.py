@@ -48,3 +48,8 @@ def devices_for_location(location: Location) -> QuerySet[Device]:
 
 def get_device_at_location(location: Location, device_id: UUID | str) -> Device | None:
     return Device.objects.for_location(location).filter(pk=device_id).first()
+
+
+def all_locations() -> QuerySet[Location]:
+    """Every location, for scheduled jobs that run per location (e.g. EOD emails)."""
+    return Location.objects.select_related("organization").order_by("created_at")

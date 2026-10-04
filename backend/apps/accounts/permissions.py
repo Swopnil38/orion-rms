@@ -66,6 +66,10 @@ KITCHEN_VIEW = "kitchen.view"
 KITCHEN_BUMP = "kitchen.bump"
 KITCHEN_MANAGE = "kitchen.manage_stations"
 
+AUDIT_VIEW = "audit.view"
+REPORTS_VIEW = "reports.view"
+REPORTS_SELF = "reports.self"  # own shift report: sales, tips, cash owed
+
 STAFF_SELF = "staff.self"  # own schedule, availability, time off, swaps, clock
 STAFF_VIEW = "staff.view"
 STAFF_MANAGE = "staff.manage"
@@ -126,6 +130,9 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     ),
     KITCHEN_BUMP: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF, Role.COOK}),
     KITCHEN_MANAGE: frozenset({Role.OWNER, Role.GM, Role.CHEF}),
+    AUDIT_VIEW: frozenset({Role.OWNER, Role.GM}),
+    REPORTS_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
+    REPORTS_SELF: ALL_ROLES,
     STAFF_SELF: ALL_ROLES,
     STAFF_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
     STAFF_MANAGE: frozenset({Role.OWNER, Role.GM}),

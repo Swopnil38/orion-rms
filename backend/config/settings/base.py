@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "apps.payments",
     "apps.kitchen",
     "apps.staff",
+    "apps.reporting",
 ]
 
 MIDDLEWARE = [
@@ -113,6 +114,10 @@ CELERY_BEAT_SCHEDULE = {
     "fire-due-courses": {
         "task": "apps.orders.tasks.fire_due_courses",
         "schedule": 30,
+    },
+    "send-eod-reports": {
+        "task": "apps.reporting.tasks.send_eod_reports",
+        "schedule": 1800,
     },
 }
 CELERY_TIMEZONE = "UTC"
