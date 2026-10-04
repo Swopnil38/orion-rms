@@ -1,0 +1,14 @@
+from django.apps import AppConfig
+
+
+class IntelligenceConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "apps.intelligence"
+    label = "intelligence"
+
+    def ready(self) -> None:
+        from apps.core import realtime
+
+        from . import actions, handlers  # noqa: F401  (register executors and event handlers)
+
+        realtime.register_topic("alerts", "alerts.view")
