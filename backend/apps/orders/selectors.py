@@ -1,0 +1,117 @@
+from __future__ import annotations
+
+from datetime import date
+from typing import Any
+from uuid import UUID
+
+from django.db.models import Prefetch, QuerySet
+
+from apps.core.lookups import get_or_404
+
+from .models import (
+    ACTIVE_ITEM_STATUSES,
+    AppliedDiscount,
+    Check,
+    CheckStatus,
+    Discount,
+    OrderItem,
+    OrderSettings,
+    ReasonCode,
+)
+
+
+def checks(location: Any) -> QuerySet[Check]:
+    return Check.objects.filter(organization_id=location.organization_id, location=location)
+
+
+def checks_with_lines(location: Any) -> QuerySet[Check]:
+    return checks(location).prefetch_related(
+        Prefetch("items", queryset=OrderItem.objects.order_by("sort_order", "created_at")),
+        Prefetch("discounts", queryset=AppliedDiscount.objects.filter(removed_at__isnull=True)),
+    )
+
+
+def open_checks(
+    location: Any, *, server_id: int | None = None, seating_id: UUID | None = None
+) -> QuerySet[Check]:
+    qs = checks_with_lines(location).filter(status=CheckStatus.OPEN).select_related("server")
+    if server_id is not None:
+        qs = qs.filter(server_id=server_id)
+    if seating_id is not None:
+        qs = qs.filter(seating_id=seating_id)
+    return qs.order_by("opened_at")
+
+
+def closed_checks(location: Any, *, business_day: date) -> QuerySet[Check]:
+    return (
+        checks_with_lines(location)
+        .filter(business_day=business_day)
+        .exclude(status=CheckStatus.OPEN)
+        .select_related("server")
+        .order_by("-closed_at")
+    )
+
+
+def get_check(location: Any, check_id: UUID | str, *, lock: bool = False) -> Check:
+    qs = checks(location)
+    if lock:
+        qs = qs.select_for_update()
+    return get_or_404(qs, check_id)
+
+
+def get_check_detail(location: Any, check_id: UUID | str) -> Check:
+    return get_or_404(checks_with_lines(location).select_related("server"), check_id)
+
+
+def get_item(location: Any, item_id: UUID | str) -> OrderItem:
+    return get_or_404(
+        OrderItem.objects.filter(
+            organization_id=location.organization_id, check_ref__location=location
+        ).select_related("check_ref"),
+        item_id,
+    )
+
+
+def items_by_ids(location: Any, item_ids: list[UUID]) -> list[OrderItem]:
+    """Order items at ``location`` (for the kitchen and inventory after a send)."""
+    return list(
+        OrderItem.objects.filter(
+            organization_id=location.organization_id,
+            check_ref__location=location,
+            pk__in=item_ids,
+        )
+        .select_related("check_ref", "check_ref__server")
+        .order_by("sort_order", "created_at")
+    )
+
+
+def active_items(check: Check) -> QuerySet[OrderItem]:
+    return OrderItem.objects.filter(check_ref=check, status__in=ACTIVE_ITEM_STATUSES)
+
+
+def discounts(org: Any) -> QuerySet[Discount]:
+    return Discount.objects.filter(organization=org, is_active=True).order_by("name")
+
+
+def get_discount(org: Any, discount_id: UUID | str) -> Discount:
+    return get_or_404(discounts(org), discount_id)
+
+
+def reason_codes(org: Any, *, kind: str | None = None) -> QuerySet[ReasonCode]:
+    qs = ReasonCode.objects.filter(organization=org, is_active=True)
+    if kind:
+        qs = qs.filter(kind=kind)
+    return qs.order_by("kind", "label")
+
+
+def get_reason_code(org: Any, reason_id: UUID | str) -> ReasonCode:
+    return get_or_404(reason_codes(org), reason_id)
+
+
+def order_settings(location: Any) -> OrderSettings:
+    found = OrderSettings.objects.filter(location=location).first()
+    return found or OrderSettings(organization_id=location.organization_id, location=location)
+
+
+def checks_for_day(location: Any, business_day: date) -> QuerySet[Check]:
+    return checks(location).filter(business_day=business_day)
