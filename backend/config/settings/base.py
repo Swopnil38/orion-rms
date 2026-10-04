@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "apps.inventory",
     "apps.floor",
     "apps.orders",
+    "apps.payments",
 ]
 
 MIDDLEWARE = [
@@ -171,6 +172,8 @@ ORION_FAKE_WEBHOOK_SECRET = env("ORION_FAKE_WEBHOOK_SECRET", default="fake-webho
 TWILIO_ACCOUNT_SID = env("TWILIO_ACCOUNT_SID", default="")
 TWILIO_AUTH_TOKEN = env("TWILIO_AUTH_TOKEN", default="")
 TWILIO_FROM_NUMBER = env("TWILIO_FROM_NUMBER", default="")
+STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", default="")
+STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", default="")
 # Staging: only these email addresses / phone numbers receive real messages (comma-separated).
 ORION_OUTBOUND_ALLOWLIST = env.list("ORION_OUTBOUND_ALLOWLIST", default=[])
 

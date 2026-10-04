@@ -1,0 +1,656 @@
+"""Payments, refunds and cash drawers (POS-04, POS-07, POS-08).
+
+Card payments are three steps so no database transaction is held open across a network call:
+record a pending payment (reserving that part of the balance), call the gateway with the payment
+ID as idempotency key, then apply the result. A Stripe webhook can deliver the same result later;
+applying it twice is a no-op.
+"""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+from uuid import UUID
+
+from django.db import transaction
+from django.utils import timezone
+
+from apps.accounts import permissions as perms
+from apps.accounts import services as accounts
+from apps.audit import services as audit
+from apps.core import errors, realtime
+from apps.core.events import publish
+from apps.core.time import business_day
+from apps.integrations import registry
+from apps.integrations.stripe_gateway import Intent
+from apps.notifications import services as notifications
+from apps.orders import selectors as orders_selectors
+from apps.orders import services as orders
+
+from . import selectors
+from .events import PaymentFailed, PaymentRefunded, PaymentSucceeded
+from .models import (
+    PAID_STATUSES,
+    CashDrawer,
+    DrawerMovement,
+    DrawerMovementKind,
+    DrawerSession,
+    DrawerStatus,
+    EntryKind,
+    Payment,
+    PaymentEntry,
+    PaymentStatus,
+    Refund,
+    RefundStatus,
+    Tender,
+)
+
+logger = logging.getLogger(__name__)
+
+
+def _actor(actor: Any) -> Any:
+    return actor if getattr(actor, "pk", None) else None
+
+
+def _money(value: Any, name: str, *, minimum: int = 0) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError(f"{name} must be integer minor units")
+    if value < minimum:
+        raise errors.ValidationError(fields={name: [f"Must be at least {minimum}."]})
+    return value
+
+
+def _broadcast(payment: Payment) -> None:
+    realtime.broadcast(
+        payment.location_id,
+        "pos",
+        "payment.result",
+        {
+            "payment_id": str(payment.id),
+            "check_id": str(payment.check_ref_id),
+            "status": payment.status,
+        },
+    )
+
+
+def _reserve(location: Any, check_id: UUID | str, amount: int) -> Any:
+    """Lock the check and make sure ``amount`` fits in what is due and not already pending."""
+    check = orders_selectors.get_check(location, check_id, lock=True)
+    if check.status != "open":
+        raise errors.InvalidTransition("This check is closed.", code="check_closed")
+    available = check.balance_due - selectors.pending_amount(location, check.id)
+    if amount > available:
+        raise errors.BusinessRuleViolation(
+            "That is more than the balance due.",
+            code="overpayment",
+            fields={"balance_due": [str(max(available, 0))]},
+        )
+    return check
+
+
+def _replayed(location: Any, client_id: UUID | None) -> Payment | None:
+    if client_id is None:
+        return None
+    existing = Payment.objects.filter(pk=client_id).first()
+    if existing is not None and existing.location_id != location.id:
+        raise errors.Conflict("That id is already used.", code="id_conflict")
+    return existing
+
+
+def _succeed(payment: Payment, *, actor: Any = None) -> Payment:
+    """Mark a locked pending payment succeeded and record it everywhere. Call inside atomic."""
+    payment.status = PaymentStatus.SUCCEEDED
+    payment.succeeded_at = timezone.now()
+    payment.save()
+    check = orders_selectors.get_check(payment.location, payment.check_ref_id)
+    orders.apply_payment(
+        check=check,
+        amount=int(payment.amount),
+        tip=int(payment.tip),
+        confirmed_by_gateway=payment.tender == Tender.CARD,
+    )
+    PaymentEntry.objects.create(
+        organization_id=payment.organization_id,
+        location_id=payment.location_id,
+        payment=payment,
+        check_ref_id=payment.check_ref_id,
+        kind=EntryKind.CHARGE,
+        tender=payment.tender,
+        amount=payment.amount,
+        tip=payment.tip,
+        business_day=payment.business_day,
+        staff=payment.created_by,
+        dedupe_key=f"charge:{payment.id}",
+    )
+    publish(
+        PaymentSucceeded(
+            organization_id=payment.organization_id,
+            location_id=payment.location_id,
+            check_id=payment.check_ref_id,
+            payment_id=payment.id,
+            tender=payment.tender,
+            amount=int(payment.amount),
+            tip=int(payment.tip),
+        )
+    )
+    _broadcast(payment)
+    return payment
+
+
+def _fail(
+    payment: Payment, code: str, message: str, *, status: str = PaymentStatus.FAILED
+) -> Payment:
+    payment.status = status
+    payment.failure_code = code[:64]
+    payment.failure_message = message[:200]
+    payment.save()
+    publish(
+        PaymentFailed(
+            organization_id=payment.organization_id,
+            location_id=payment.location_id,
+            check_id=payment.check_ref_id,
+            payment_id=payment.id,
+            failure_code=payment.failure_code,
+        )
+    )
+    _broadcast(payment)
+    return payment
+
+
+# --- Card (Stripe Terminal) --------------------------------------------------------------------
+
+
+def start_card_payment(
+    *,
+    location: Any,
+    check_id: UUID | str,
+    amount: int,
+    actor: Any,
+    reader_id: str,
+    tip: int = 0,
+    seat: int | None = None,
+    client_id: UUID | None = None,
+) -> Payment:
+    """Charge a card on a reader. Returns the payment: succeeded, failed or still pending."""
+    _money(amount, "amount", minimum=1)
+    _money(tip, "tip")
+    with transaction.atomic():
+        existing = _replayed(location, client_id)
+        if existing is not None:
+            return existing
+        check = _reserve(location, check_id, amount)
+        kwargs: dict[str, Any] = {"pk": client_id} if client_id else {}
+        payment = Payment.objects.create(
+            **kwargs,
+            organization_id=location.organization_id,
+            location=location,
+            check_ref=check,
+            tender=Tender.CARD,
+            amount=amount,
+            tip=tip,
+            seat=seat,
+            reader_id=reader_id[:64],
+            business_day=business_day(location, timezone.now()),
+            created_by=_actor(actor),
+        )
+    gateway = registry.payments()
+    try:
+        intent = gateway.create_intent(
+            amount=amount + tip,
+            currency=location.currency,
+            idempotency_key=str(payment.id),
+            metadata={
+                "payment_id": str(payment.id),
+                "check_id": str(check.id),
+                "location_id": str(location.id),
+            },
+        )
+        with transaction.atomic():
+            Payment.objects.filter(pk=payment.pk).update(provider_intent_id=intent.id)
+        intent = gateway.process_on_reader(intent_id=intent.id, reader_id=reader_id)
+    except Exception:
+        logger.exception("card gateway call failed", extra={"payment_id": str(payment.id)})
+        return apply_intent(
+            payment_id=payment.id,
+            intent=Intent(
+                id="",
+                status="requires_payment_method",
+                failure_code="gateway_unavailable",
+                failure_message="The card reader could not be reached. Try again.",
+            ),
+        )
+    return apply_intent(payment_id=payment.id, intent=intent)
+
+
+@transaction.atomic
+def apply_intent(*, payment_id: UUID, intent: Intent) -> Payment:
+    """Apply a gateway result to a payment. Repeats (webhook after sync result) are no-ops."""
+    payment = Payment.objects.select_for_update().select_related("location").get(pk=payment_id)
+    if payment.status != PaymentStatus.PENDING:
+        return payment
+    if intent.id and not payment.provider_intent_id:
+        payment.provider_intent_id = intent.id
+    if intent.card_brand:
+        payment.card_brand = intent.card_brand[:16]
+        payment.card_last4 = intent.card_last4[:4]
+    if intent.status == "succeeded":
+        return _succeed(payment)
+    if intent.status in ("requires_payment_method", "canceled"):
+        return _fail(
+            payment,
+            intent.failure_code or "card_declined",
+            intent.failure_message or "The card was declined.",
+            status=PaymentStatus.CANCELED if intent.status == "canceled" else PaymentStatus.FAILED,
+        )
+    payment.save()
+    return payment  # processing: the webhook finishes it
+
+
+def cancel_payment(*, payment: Payment, actor: Any = None) -> Payment:
+    if payment.status != PaymentStatus.PENDING:
+        raise errors.InvalidTransition("Only pending payments can be canceled.", code="not_pending")
+    if payment.provider_intent_id:
+        intent = registry.payments().cancel_intent(intent_id=payment.provider_intent_id)
+    else:
+        intent = Intent(id="", status="canceled")
+    return apply_intent(payment_id=payment.id, intent=intent)
+
+
+def terminal_connection_token(*, location: Any) -> str:
+    return registry.payments().connection_token(location_ref=str(location.id))
+
+
+def record_stripe_event(event: dict[str, Any]) -> Payment | None:
+    """Process a verified Stripe event (Architecture §7.3)."""
+    kind = event.get("type", "")
+    obj = (event.get("data") or {}).get("object") or {}
+    if kind not in (
+        "payment_intent.succeeded",
+        "payment_intent.payment_failed",
+        "payment_intent.canceled",
+    ):
+        return None
+    payment = selectors.payment_by_intent(str(obj.get("id", "")))
+    if payment is None:
+        logger.warning("stripe event for unknown intent", extra={"event_id": event.get("id")})
+        return None
+    charge = obj.get("latest_charge") if isinstance(obj.get("latest_charge"), dict) else {}
+    card = ((charge or {}).get("payment_method_details") or {}).get("card_present") or {}
+    error = obj.get("last_payment_error") or {}
+    status = {
+        "payment_intent.succeeded": "succeeded",
+        "payment_intent.payment_failed": "requires_payment_method",
+        "payment_intent.canceled": "canceled",
+    }[kind]
+    return apply_intent(
+        payment_id=payment.id,
+        intent=Intent(
+            id=str(obj["id"]),
+            status=status,
+            card_brand=str(card.get("brand", "")),
+            card_last4=str(card.get("last4", "")),
+            failure_code=str(error.get("decline_code") or error.get("code") or ""),
+            failure_message=str(error.get("message", "")),
+        ),
+    )
+
+
+# --- Cash --------------------------------------------------------------------------------------
+
+
+def _session_for(location: Any, drawer_id: UUID | None) -> DrawerSession:
+    open_ = selectors.open_sessions(location).select_for_update(of=("self",))
+    if drawer_id is not None:
+        open_ = open_.filter(drawer_id=drawer_id)
+    found = list(open_[:2])
+    if not found:
+        raise errors.BusinessRuleViolation("Open a cash drawer first.", code="no_open_drawer")
+    if len(found) > 1:
+        raise errors.ValidationError(
+            "Pick which drawer.", code="drawer_required", fields={"drawer_id": ["Required."]}
+        )
+    return found[0]
+
+
+@transaction.atomic
+def pay_cash(
+    *,
+    location: Any,
+    check_id: UUID | str,
+    amount: int,
+    tendered: int,
+    actor: Any,
+    tip: int = 0,
+    seat: int | None = None,
+    drawer_id: UUID | None = None,
+    client_id: UUID | None = None,
+) -> Payment:
+    """Take cash, with change computed by the server. Works for offline replays via client_id."""
+    _money(amount, "amount", minimum=1)
+    _money(tip, "tip")
+    _money(tendered, "tendered")
+    existing = _replayed(location, client_id)
+    if existing is not None:
+        return existing
+    if tendered < amount + tip:
+        raise errors.ValidationError(
+            "Not enough cash for the amount and tip.", fields={"tendered": ["Too little."]}
+        )
+    check = _reserve(location, check_id, amount)
+    session = _session_for(location, drawer_id)
+    kwargs: dict[str, Any] = {"pk": client_id} if client_id else {}
+    payment = Payment.objects.create(
+        **kwargs,
+        organization_id=location.organization_id,
+        location=location,
+        check_ref=check,
+        tender=Tender.CASH,
+        amount=amount,
+        tip=tip,
+        seat=seat,
+        cash_tendered=tendered,
+        change_given=tendered - amount - tip,
+        drawer_session=session,
+        business_day=business_day(location, timezone.now()),
+        created_by=_actor(actor),
+    )
+    DrawerMovement.objects.create(
+        organization_id=location.organization_id,
+        location=location,
+        session=session,
+        kind=DrawerMovementKind.SALE,
+        amount=amount + tip,
+        payment=payment,
+        actor=_actor(actor),
+        dedupe_key=f"sale:{payment.id}",
+    )
+    return _succeed(payment, actor=actor)
+
+
+# --- Refunds -----------------------------------------------------------------------------------
+
+
+def refund(
+    *,
+    payment: Payment,
+    amount: int,
+    reason: str,
+    actor: Any,
+    tip_amount: int = 0,
+    approval_token: str | None = None,
+    drawer_id: UUID | None = None,
+) -> Refund:
+    """Full or partial refund with manager approval (POS-04). Audited."""
+    _money(amount, "amount")
+    _money(tip_amount, "tip_amount")
+    if amount + tip_amount <= 0:
+        raise errors.ValidationError(fields={"amount": ["Enter an amount to refund."]})
+    if not reason.strip():
+        raise errors.ValidationError(fields={"reason": ["A reason is required."]})
+    location = payment.location
+    with transaction.atomic():
+        locked = Payment.objects.select_for_update().get(pk=payment.pk)
+        if locked.status not in PAID_STATUSES:
+            raise errors.InvalidTransition("Only paid payments can be refunded.", code="not_paid")
+        if amount > locked.amount - locked.refunded_amount or tip_amount > (
+            locked.tip - locked.refunded_tip
+        ):
+            raise errors.BusinessRuleViolation(
+                "That is more than is left to refund.", code="over_refund"
+            )
+        approver = accounts.authorize(
+            location=location,
+            actor=actor,
+            action=perms.PAYMENTS_REFUND,
+            approval_token=approval_token,
+        )
+        session = _session_for(location, drawer_id) if locked.tender == Tender.CASH else None
+        pending = Refund.objects.create(
+            organization_id=location.organization_id,
+            location=location,
+            payment=locked,
+            amount=amount,
+            tip_amount=tip_amount,
+            reason=reason[:80],
+            approved_by=approver,
+            drawer_session=session,
+            created_by=_actor(actor),
+        )
+    if locked.tender == Tender.CARD:
+        try:
+            result = registry.payments().refund(
+                intent_id=locked.provider_intent_id or "",
+                amount=amount + tip_amount,
+                idempotency_key=f"refund-{pending.id}",
+            )
+        except Exception:
+            logger.exception("refund gateway call failed", extra={"refund_id": str(pending.id)})
+            Refund.objects.filter(pk=pending.pk).update(status=RefundStatus.FAILED)
+            raise errors.Conflict(
+                "The card refund could not be sent. Try again.", code="gateway_unavailable"
+            ) from None
+        if result.status == "failed":
+            Refund.objects.filter(pk=pending.pk).update(status=RefundStatus.FAILED)
+            raise errors.BusinessRuleViolation("The card refund was refused.", code="refund_failed")
+        provider_id = result.id
+    else:
+        provider_id = ""
+    return _complete_refund(pending.id, provider_id=provider_id, actor=actor)
+
+
+@transaction.atomic
+def _complete_refund(refund_id: UUID, *, provider_id: str, actor: Any) -> Refund:
+    done = Refund.objects.select_for_update().select_related("payment").get(pk=refund_id)
+    if done.status == RefundStatus.SUCCEEDED:
+        return done
+    payment = Payment.objects.select_for_update().get(pk=done.payment_id)
+    done.status = RefundStatus.SUCCEEDED
+    done.provider_refund_id = provider_id
+    done.save()
+    payment.refunded_amount = int(payment.refunded_amount) + int(done.amount)
+    payment.refunded_tip = int(payment.refunded_tip) + int(done.tip_amount)
+    fully = payment.refunded_amount == payment.amount and payment.refunded_tip == payment.tip
+    payment.status = PaymentStatus.REFUNDED if fully else PaymentStatus.PARTIALLY_REFUNDED
+    payment.save()
+    location = payment.location
+    check = orders_selectors.get_check(location, payment.check_ref_id)
+    orders.apply_payment(check=check, amount=-int(done.amount), tip=-int(done.tip_amount))
+    day = business_day(location, timezone.now())
+    PaymentEntry.objects.create(
+        organization_id=payment.organization_id,
+        location_id=payment.location_id,
+        payment=payment,
+        refund=done,
+        check_ref_id=payment.check_ref_id,
+        kind=EntryKind.REFUND,
+        tender=payment.tender,
+        amount=-int(done.amount),
+        tip=-int(done.tip_amount),
+        business_day=day,
+        staff=_actor(actor),
+        dedupe_key=f"refund:{done.id}",
+    )
+    if done.drawer_session_id:
+        DrawerMovement.objects.create(
+            organization_id=payment.organization_id,
+            location_id=payment.location_id,
+            session_id=done.drawer_session_id,
+            kind=DrawerMovementKind.REFUND,
+            amount=-(int(done.amount) + int(done.tip_amount)),
+            payment=payment,
+            reason=done.reason,
+            actor=_actor(actor),
+            dedupe_key=f"refund:{done.id}",
+        )
+    audit.record(
+        organization_id=payment.organization_id,
+        location_id=payment.location_id,
+        actor_id=getattr(actor, "pk", None),
+        action="payments.refunded",
+        object_type="payment",
+        object_id=str(payment.id),
+        before={
+            "status": PaymentStatus.SUCCEEDED,
+            "refunded": int(payment.refunded_amount) - int(done.amount),
+        },
+        after={
+            "status": payment.status,
+            "refunded": int(payment.refunded_amount),
+            "amount": int(done.amount),
+            "tip_amount": int(done.tip_amount),
+            "approved_by": done.approved_by_id,
+        },
+        reason=done.reason,
+    )
+    publish(
+        PaymentRefunded(
+            organization_id=payment.organization_id,
+            location_id=payment.location_id,
+            check_id=payment.check_ref_id,
+            payment_id=payment.id,
+            refund_id=done.id,
+            amount=int(done.amount),
+        )
+    )
+    _broadcast(payment)
+    return done
+
+
+# --- Cash drawers (POS-08) ---------------------------------------------------------------------
+
+
+@transaction.atomic
+def save_drawer(*, location: Any, name: str, drawer: CashDrawer | None = None) -> CashDrawer:
+    target = drawer or CashDrawer(organization_id=location.organization_id, location=location)
+    target.name = name.strip()[:40]
+    if not target.name:
+        raise errors.ValidationError(fields={"name": ["Give the drawer a name."]})
+    target.save()
+    return target
+
+
+@transaction.atomic
+def open_drawer(
+    *, location: Any, drawer_id: UUID | str, opening_float: int, actor: Any
+) -> DrawerSession:
+    _money(opening_float, "opening_float")
+    drawer = CashDrawer.objects.select_for_update().get(
+        pk=selectors.get_drawer(location, drawer_id).pk
+    )
+    if selectors.open_sessions(location).filter(drawer=drawer).exists():
+        raise errors.Conflict("This drawer is already open.", code="drawer_open")
+    now = timezone.now()
+    session = DrawerSession.objects.create(
+        organization_id=location.organization_id,
+        location=location,
+        drawer=drawer,
+        business_day=business_day(location, now),
+        opened_by=actor,
+        opened_at=now,
+        opening_float=opening_float,
+        created_by=actor,
+    )
+    DrawerMovement.objects.create(
+        organization_id=location.organization_id,
+        location=location,
+        session=session,
+        kind=DrawerMovementKind.FLOAT,
+        amount=opening_float,
+        actor=actor,
+        dedupe_key=f"float:{session.id}",
+    )
+    audit.record(
+        organization_id=location.organization_id,
+        location_id=location.id,
+        actor_id=actor.pk,
+        action="payments.drawer_opened",
+        object_type="drawer_session",
+        object_id=str(session.id),
+        after={"drawer": drawer.name, "opening_float": opening_float},
+    )
+    return session
+
+
+@transaction.atomic
+def pay_in_out(
+    *, session: DrawerSession, kind: str, amount: int, reason: str, actor: Any
+) -> DrawerMovement:
+    _money(amount, "amount", minimum=1)
+    if kind not in (DrawerMovementKind.PAY_IN, DrawerMovementKind.PAY_OUT):
+        raise errors.ValidationError(fields={"kind": ["Use pay_in or pay_out."]})
+    if not reason.strip():
+        raise errors.ValidationError(fields={"reason": ["A reason is required."]})
+    session = DrawerSession.objects.select_for_update().get(pk=session.pk)
+    if session.status != DrawerStatus.OPEN:
+        raise errors.InvalidTransition("This drawer is closed.", code="drawer_closed")
+    signed = amount if kind == DrawerMovementKind.PAY_IN else -amount
+    if signed < 0 and selectors.expected_cash(session) + signed < 0:
+        raise errors.BusinessRuleViolation(
+            "There is not that much cash in the drawer.", code="insufficient_cash"
+        )
+    movement = DrawerMovement.objects.create(
+        organization_id=session.organization_id,
+        location_id=session.location_id,
+        session=session,
+        kind=kind,
+        amount=signed,
+        reason=reason[:80],
+        actor=actor,
+    )
+    audit.record(
+        organization_id=session.organization_id,
+        location_id=session.location_id,
+        actor_id=actor.pk,
+        action=f"payments.{kind}",
+        object_type="drawer_session",
+        object_id=str(session.id),
+        after={"amount": amount},
+        reason=reason,
+    )
+    return movement
+
+
+@transaction.atomic
+def close_drawer(*, session: DrawerSession, counted_cash: int, actor: Any) -> DrawerSession:
+    """Blind close: the counter enters what they counted; over/short is computed here."""
+    _money(counted_cash, "counted_cash")
+    session = DrawerSession.objects.select_for_update().get(pk=session.pk)
+    if session.status != DrawerStatus.OPEN:
+        raise errors.InvalidTransition("This drawer is already closed.", code="drawer_closed")
+    expected = selectors.expected_cash(session)
+    session.status = DrawerStatus.CLOSED
+    session.closed_by = actor
+    session.closed_at = timezone.now()
+    session.counted_cash = counted_cash
+    session.expected_cash = expected
+    session.over_short = counted_cash - expected
+    session.save()
+    audit.record(
+        organization_id=session.organization_id,
+        location_id=session.location_id,
+        actor_id=actor.pk,
+        action="payments.drawer_closed",
+        object_type="drawer_session",
+        object_id=str(session.id),
+        after={"counted": counted_cash, "expected": expected, "over_short": session.over_short},
+    )
+    return session
+
+
+# --- Receipts (POS-07) -------------------------------------------------------------------------
+
+
+def email_receipt(*, location: Any, check_id: UUID | str, email: str, actor: Any = None) -> bool:
+    from .receipts import receipt_data, receipt_text
+
+    data = receipt_data(location, check_id)
+    message = notifications.send_email(
+        organization_id=location.organization_id,
+        location_id=location.id,
+        to=email,
+        subject=f"Your receipt from {data['location_name']}",
+        body=receipt_text(data),
+        kind="receipt",
+        dedupe_key=f"receipt:{data['check_id']}:{data['version']}:{email.lower()}",
+    )
+    return message is not None
