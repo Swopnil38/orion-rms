@@ -17,6 +17,8 @@ from apps.accounts.permissions import Role
 from apps.tenancy import services as tenancy_services
 from apps.tenancy.models import Brand, Location, Organization
 
+from ..seed.menu import seed_menu
+
 DEMO_PASSWORD = "orion-demo-2026"  # noqa: S105 - local demo data only
 DEMO_DOMAIN = "demo.orion.local"
 
@@ -82,6 +84,8 @@ class Command(BaseCommand):
                 location=None if role == Role.OWNER else location,
             )
             accounts_services.set_pin(user=user, organization=org, pin=pin)
+
+        seed_menu(org, location)
 
         codes = {
             kind: tenancy_services.issue_device_code(location=location, kind=kind, actor=None)
