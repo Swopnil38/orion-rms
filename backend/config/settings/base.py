@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "apps.orders",
     "apps.payments",
     "apps.kitchen",
+    "apps.staff",
 ]
 
 MIDDLEWARE = [
@@ -151,6 +152,24 @@ ORION_FRONTEND_URL = env("ORION_FRONTEND_URL", default="http://localhost:3000")
 # Product defaults that are still open questions with the owner (PRD §7). Locations
 # override these; they only seed new locations.
 ORION_DEFAULT_CURRENCY = env("ORION_DEFAULT_CURRENCY", default="USD")
+# Fernet key for encrypted documents; derived from SECRET_KEY when empty (local/test only).
+ORION_FIELD_ENCRYPTION_KEY = env("ORION_FIELD_ENCRYPTION_KEY", default="")
+
+# Files: S3 (MinIO locally) when configured, private, signed URLs only (Architecture §2.1).
+AWS_S3_ENDPOINT_URL = env("AWS_S3_ENDPOINT_URL", default="") or None
+AWS_STORAGE_BUCKET_NAME = env("AWS_STORAGE_BUCKET_NAME", default="orion")
+AWS_DEFAULT_ACL = None
+AWS_QUERYSTRING_AUTH = True
+AWS_QUERYSTRING_EXPIRE = 300
+STORAGES = {
+    "default": {
+        "BACKEND": "storages.backends.s3.S3Storage"
+        if AWS_S3_ENDPOINT_URL or env("AWS_ACCESS_KEY_ID", default="")
+        else "django.core.files.storage.FileSystemStorage"
+    },
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+MEDIA_ROOT = env("MEDIA_ROOT", default=str(BASE_DIR / "media"))
 ORION_DEFAULT_TIMEZONE = env("ORION_DEFAULT_TIMEZONE", default="America/New_York")
 ORION_DEFAULT_LOCALE = env("ORION_DEFAULT_LOCALE", default="en-US")
 
