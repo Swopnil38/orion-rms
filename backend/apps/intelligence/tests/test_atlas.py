@@ -9,15 +9,15 @@ import pytest
 from django.test import override_settings
 from freezegun import freeze_time
 
+from apps.integrations.weather.open_meteo import parse
 from apps.intelligence.atlas import forecast as atlas
 from apps.intelligence.atlas.holidays import holiday_on, us_holidays
 from apps.intelligence.models import Forecast
-from apps.integrations.weather.open_meteo import parse
 from apps.menu.tests.factories import make_menu
 from apps.staff import services as staff
 from apps.tenancy import services as tenancy
 
-from .factories import sold, weather  # noqa: F401  (fixture)
+from .factories import sold
 
 pytestmark = pytest.mark.django_db
 
@@ -255,7 +255,12 @@ def test_ai_atlas_forecast_api_covers_by_hour_and_top_items(tenant_a, client_for
     assert body["day"] == "2026-10-06"
     assert body["covers"]["value"] == "12.22"
     assert body["covers_by_hour"] == [
-        {"value": "12.22", "lower": body["covers"]["lower"], "upper": body["covers"]["upper"], "hour": 19}
+        {
+            "value": "12.22",
+            "lower": body["covers"]["lower"],
+            "upper": body["covers"]["upper"],
+            "hour": 19,
+        }
     ]
     assert body["top_items"][0]["name"] == "Burger"
     assert body["sales"]["value"]["currency"] == "USD"
@@ -272,7 +277,9 @@ def test_ai_atlas_forecast_api_chef_sees_covers_but_not_money(tenant_a, client_f
 
 
 @freeze_time("2026-10-06 13:00:00")
-def test_ai_atlas_forecast_api_denied_roles_and_other_tenants(tenant_a, tenant_b, client_for) -> None:  # type: ignore[no-untyped-def]
+def test_ai_atlas_forecast_api_denied_roles_and_other_tenants(
+    tenant_a, tenant_b, client_for
+) -> None:  # type: ignore[no-untyped-def]
     assert client_for(tenant_a.user("server")).get(url(tenant_a)).status_code == 403
     assert client_for(tenant_b.user("owner")).get(url(tenant_a)).status_code == 404
     bad = client_for(tenant_a.user("gm")).get(url(tenant_a) + "?day=tomorrow")

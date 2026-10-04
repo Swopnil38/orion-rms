@@ -98,7 +98,9 @@ def test_inv08_suggests_one_po_per_supplier_with_explained_quantities(tenant_a) 
         data={"preferred_supplier_id": kitchen.supplier.id},
     )
     stock_up(tenant_a, kitchen.beef, 4000, 1)
-    inv.set_stock_settings(ingredient=kitchen.beef, location=tenant_a.location, data={"par_level": 2000})
+    inv.set_stock_settings(
+        ingredient=kitchen.beef, location=tenant_a.location, data={"par_level": 2000}
+    )
     assert atlas.generate_purchase_suggestions(tenant_a.location, DAY) == 1
     rec = Recommendation.objects.get(kind="atlas.purchase_order")
     assert rec.domain == "atlas" and rec.view_permission == perms.INVENTORY_PURCHASE
