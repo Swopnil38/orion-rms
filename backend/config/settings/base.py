@@ -35,7 +35,9 @@ INSTALLED_APPS = [
     "apps.integrations",
     "apps.notifications",
     "apps.menu",
+    "apps.guests",
     "apps.inventory",
+    "apps.floor",
 ]
 
 MIDDLEWARE = [
@@ -94,6 +96,17 @@ CELERY_RESULT_BACKEND = None
 CELERY_TASK_ACKS_LATE = True
 CELERY_TASK_REJECT_ON_WORKER_LOST = True
 CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
+# Periodic jobs (synced into django-celery-beat's tables at beat start-up).
+CELERY_BEAT_SCHEDULE = {
+    "purge-idempotency-records": {
+        "task": "apps.core.tasks.purge_idempotency_records",
+        "schedule": 3600,
+    },
+    "send-reservation-reminders": {
+        "task": "apps.floor.tasks.send_reservation_reminders",
+        "schedule": 900,
+    },
+}
 CELERY_TIMEZONE = "UTC"
 
 AUTH_USER_MODEL = "accounts.User"

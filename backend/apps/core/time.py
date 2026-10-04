@@ -19,3 +19,11 @@ def business_day(location: HasBusinessDaySettings, at: datetime) -> date:
     if local.time() < location.business_day_cutoff:
         return local.date() - timedelta(days=1)
     return local.date()
+
+
+def business_day_bounds(location: HasBusinessDaySettings, day: date) -> tuple[datetime, datetime]:
+    """The [start, end) instants of a business day at a location (cutoff to cutoff)."""
+    tz = ZoneInfo(location.timezone)
+    start = datetime.combine(day, location.business_day_cutoff, tzinfo=tz)
+    end = datetime.combine(day + timedelta(days=1), location.business_day_cutoff, tzinfo=tz)
+    return start, end

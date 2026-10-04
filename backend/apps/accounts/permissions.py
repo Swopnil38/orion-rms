@@ -39,6 +39,15 @@ INVENTORY_COUNT = "inventory.count"
 INVENTORY_APPROVE_COUNT = "inventory.approve_count"
 INVENTORY_PURCHASE = "inventory.purchase"
 INVENTORY_PREP = "inventory.prep"
+# Guests (GST-01, GST-06)
+GUESTS_VIEW = "guests.view"
+GUESTS_EDIT = "guests.edit"
+GUESTS_PRIVACY = "guests.privacy"
+# Floor (FOH-01..04)
+FLOOR_VIEW = "floor.view"
+FLOOR_EDIT_PLAN = "floor.edit_plan"
+FLOOR_MANAGE_RESERVATIONS = "floor.manage_reservations"
+FLOOR_SEAT = "floor.seat"
 
 ALL_ROLES = frozenset(Role.values)
 
@@ -59,6 +68,21 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     INVENTORY_APPROVE_COUNT: frozenset({Role.OWNER, Role.GM, Role.CHEF}),
     INVENTORY_PURCHASE: frozenset({Role.OWNER, Role.GM, Role.CHEF}),
     INVENTORY_PREP: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF, Role.COOK}),
+    GUESTS_VIEW: frozenset(
+        {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.HOST, Role.SERVER, Role.CASHIER}
+    ),
+    GUESTS_EDIT: frozenset(
+        {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.HOST, Role.SERVER, Role.CASHIER}
+    ),
+    GUESTS_PRIVACY: frozenset({Role.OWNER, Role.GM}),
+    FLOOR_VIEW: frozenset(
+        {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.HOST, Role.SERVER, Role.CASHIER, Role.STAFF}
+    ),
+    FLOOR_EDIT_PLAN: frozenset({Role.OWNER, Role.GM}),
+    FLOOR_MANAGE_RESERVATIONS: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.HOST}),
+    FLOOR_SEAT: frozenset(
+        {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.HOST, Role.SERVER, Role.STAFF}
+    ),
 }
 
 ALL_PERMISSIONS = frozenset(PERMISSION_ROLES)
