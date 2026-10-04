@@ -544,6 +544,59 @@ def add_prep_task(
 
 
 @transaction.atomic
+def sync_generated_prep_tasks(
+    *, location: Any, business_day: date, source: str, tasks: list[dict[str, Any]]
+) -> list[PrepTask]:
+    """Make the open generated prep tasks of ``source`` for the day match ``tasks``
+    (KDS-06 R2: the ATLAS prep list). Idempotent: re-running with the same input changes
+    nothing. Tasks already done and manual tasks are never touched; a generated task no longer
+    needed is removed only while it is still open."""
+    if source == "manual":
+        raise errors.ValidationError(fields={"source": ["Generated tasks need a source."]})
+    org = location.organization
+    existing = {
+        t.ingredient_id: t
+        for t in PrepTask.objects.select_for_update().filter(
+            location=location, business_day=business_day, source=source
+        )
+    }
+    wanted: dict[UUID, dict[str, Any]] = {}
+    for row in tasks:
+        ingredient = selectors.get_ingredient(org, row["ingredient_id"])
+        wanted[ingredient.id] = {
+            "ingredient": ingredient,
+            "quantity": _positive(Decimal(row["quantity"]), "quantity"),
+            "note": str(row.get("note", ""))[:200],
+        }
+    for ing_id, old in existing.items():
+        if ing_id not in wanted and old.done_at is None:
+            old.delete()
+    out = []
+    for ing_id, row in wanted.items():
+        found = existing.get(ing_id)
+        if found is None:
+            task = PrepTask.objects.create(
+                organization=org,
+                location=location,
+                business_day=business_day,
+                ingredient=row["ingredient"],
+                quantity=row["quantity"],
+                note=row["note"],
+                source=source,
+            )
+        else:
+            task = found
+            if task.done_at is None and (task.quantity, task.note) != (
+                row["quantity"],
+                row["note"],
+            ):
+                task.quantity, task.note = row["quantity"], row["note"]
+                task.save(update_fields=["quantity", "note", "updated_at"])
+        out.append(task)
+    return out
+
+
+@transaction.atomic
 def set_prep_task_done(*, task: PrepTask, done: bool, actor: Any = None) -> PrepTask:
     task = PrepTask.objects.select_for_update().get(pk=task.pk)
     task.done_at = timezone.now() if done else None

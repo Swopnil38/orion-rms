@@ -13,6 +13,7 @@ from django.conf import settings
 from .email import DjangoEmail, EmailSender
 from .sms import FakeSms, SmsSender, TwilioSms
 from .stripe_gateway import FakeGateway, PaymentGateway, StripeGateway
+from .weather import FakeWeather, OpenMeteoWeather, WeatherProvider
 
 
 def live() -> bool:
@@ -55,3 +56,19 @@ def payments() -> PaymentGateway:
 def fake_gateway() -> FakeGateway:
     """The in-memory card gateway (tests and local only)."""
     return _fake_gateway()
+
+
+@cache
+def _fake_weather() -> FakeWeather:
+    return FakeWeather()
+
+
+def weather() -> WeatherProvider:
+    if live():
+        return OpenMeteoWeather()
+    return _fake_weather()
+
+
+def fake_weather() -> FakeWeather:
+    """The deterministic weather source (tests and local only)."""
+    return _fake_weather()

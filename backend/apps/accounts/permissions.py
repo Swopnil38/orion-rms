@@ -70,6 +70,8 @@ AUDIT_VIEW = "audit.view"
 ALERTS_VIEW = "alerts.view"  # the feed itself; each alert also needs its own view permission
 REPORTS_VIEW = "reports.view"
 REPORTS_SELF = "reports.self"  # own shift report: sales, tips, cash owed
+# ATLAS demand forecast (covers and item counts, no money detail): managers and the chef (prep)
+FORECAST_VIEW = "forecast.view"
 
 STAFF_SELF = "staff.self"  # own schedule, availability, time off, swaps, clock
 STAFF_VIEW = "staff.view"
@@ -135,6 +137,7 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     ALERTS_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
     REPORTS_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
     REPORTS_SELF: ALL_ROLES,
+    FORECAST_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
     STAFF_SELF: ALL_ROLES,
     STAFF_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
     STAFF_MANAGE: frozenset({Role.OWNER, Role.GM}),

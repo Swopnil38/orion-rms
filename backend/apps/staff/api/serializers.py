@@ -50,6 +50,25 @@ class EmployeeSerializer(serializers.Serializer):
     certifications = CertificationSerializer(many=True)
 
 
+class DaypartSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=20)
+    start = serializers.RegexField(r"^\d{2}:\d{2}$")
+    end = serializers.RegexField(r"^\d{2}:\d{2}$")
+
+
+class RoleStandardSerializer(serializers.Serializer):
+    covers_per_hour = serializers.IntegerField(min_value=1, max_value=500)
+    min_staff = serializers.IntegerField(min_value=0, max_value=50)
+    certification = serializers.CharField(max_length=80, allow_blank=True, required=False)
+
+
+class LaborStandardsSerializer(serializers.Serializer):
+    """STF-07: what one person covers per hour, by role, and the dayparts to staff."""
+
+    dayparts = DaypartSerializer(many=True)
+    roles = serializers.DictField(child=RoleStandardSerializer())
+
+
 class LaborSettingsSerializer(serializers.Serializer):
     weekly_overtime_hours = serializers.DecimalField(max_digits=5, decimal_places=2, min_value=0)
     daily_overtime_hours = serializers.DecimalField(
@@ -63,6 +82,7 @@ class LaborSettingsSerializer(serializers.Serializer):
     geofence_radius_m = serializers.IntegerField(min_value=20, max_value=5000)
     tip_pool_method = serializers.ChoiceField(choices=["none", "hours", "points"])
     tip_pool_role_points = serializers.DictField(child=serializers.IntegerField(min_value=0))
+    labor_standards = LaborStandardsSerializer()
 
 
 class AvailabilityRowSerializer(serializers.Serializer):

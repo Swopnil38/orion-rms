@@ -2146,6 +2146,38 @@ paths:
               schema:
                 $ref: '#/components/schemas/Floor'
           description: ''
+  /api/v1/locations/{location_id}/forecast:
+    get:
+      operationId: forecast_retrieve
+      description: |-
+        AI-ATLAS: the stored demand forecast for a day (covers by hour, busiest items).
+
+        ``forecast.view`` rather than ``reports.view`` so the chef can plan prep from it; the sales
+        estimate is money and is only included for people who also hold ``reports.view``.
+      parameters:
+      - in: query
+        name: day
+        schema:
+          type: string
+          format: date
+        description: Business day
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forecast'
+          description: ''
   /api/v1/locations/{location_id}/guests:
     get:
       operationId: guests_search
@@ -8480,6 +8512,41 @@ components:
       - last_week
       - today
       - top_items
+    Daypart:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 20
+        start:
+          type: string
+          pattern: ^\d{2}:\d{2}$
+        end:
+          type: string
+          pattern: ^\d{2}:\d{2}$
+      required:
+      - end
+      - name
+      - start
+    DaypartRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 20
+        start:
+          type: string
+          minLength: 1
+          pattern: ^\d{2}:\d{2}$
+        end:
+          type: string
+          minLength: 1
+          pattern: ^\d{2}:\d{2}$
+      required:
+      - end
+      - name
+      - start
     DecisionRequest:
       type: object
       properties:
@@ -9116,6 +9183,25 @@ components:
       - voided_checks
       - voided_checks_amount
       - voids
+    Estimate:
+      type: object
+      properties:
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        lower:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        upper:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - lower
+      - upper
+      - value
     Floor:
       type: object
       properties:
@@ -9165,6 +9251,44 @@ components:
           default: 0
       required:
       - name
+    Forecast:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        model_version:
+          type: string
+        generated_at:
+          type: string
+          format: date-time
+          nullable: true
+        covers:
+          allOf:
+          - $ref: '#/components/schemas/Estimate'
+          nullable: true
+        sales:
+          allOf:
+          - $ref: '#/components/schemas/SalesEstimate'
+          nullable: true
+        covers_by_hour:
+          type: array
+          items:
+            $ref: '#/components/schemas/HourEstimate'
+        top_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemEstimate'
+        inputs: {}
+      required:
+      - covers
+      - covers_by_hour
+      - day
+      - generated_at
+      - inputs
+      - model_version
+      - sales
+      - top_items
     Guest:
       type: object
       properties:
@@ -9339,6 +9463,28 @@ components:
             maxLength: 40
         marketing_consent:
           type: boolean
+    HourEstimate:
+      type: object
+      properties:
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        lower:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        upper:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        hour:
+          type: integer
+      required:
+      - hour
+      - lower
+      - upper
+      - value
     Ingredient:
       type: object
       properties:
@@ -9602,6 +9748,32 @@ components:
       - sort_order
       - station
       - tax_category_id
+    ItemEstimate:
+      type: object
+      properties:
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        lower:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        upper:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        item_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - item_id
+      - lower
+      - name
+      - upper
+      - value
     ItemInRequest:
       type: object
       properties:
@@ -9768,12 +9940,15 @@ components:
           additionalProperties:
             type: integer
             minimum: 0
+        labor_standards:
+          $ref: '#/components/schemas/LaborStandards'
       required:
       - daily_overtime_hours
       - early_clock_in_grace_minutes
       - geofence_lat
       - geofence_lng
       - geofence_radius_m
+      - labor_standards
       - min_rest_hours
       - overtime_multiplier_bp
       - tip_pool_method
@@ -9824,17 +9999,52 @@ components:
           additionalProperties:
             type: integer
             minimum: 0
+        labor_standards:
+          $ref: '#/components/schemas/LaborStandardsRequest'
       required:
       - daily_overtime_hours
       - early_clock_in_grace_minutes
       - geofence_lat
       - geofence_lng
       - geofence_radius_m
+      - labor_standards
       - min_rest_hours
       - overtime_multiplier_bp
       - tip_pool_method
       - tip_pool_role_points
       - weekly_overtime_hours
+    LaborStandards:
+      type: object
+      description: 'STF-07: what one person covers per hour, by role, and the dayparts
+        to staff.'
+      properties:
+        dayparts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Daypart'
+        roles:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/RoleStandard'
+      required:
+      - dayparts
+      - roles
+    LaborStandardsRequest:
+      type: object
+      description: 'STF-07: what one person covers per hour, by role, and the dayparts
+        to staff.'
+      properties:
+        dayparts:
+          type: array
+          items:
+            $ref: '#/components/schemas/DaypartRequest'
+        roles:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/RoleStandardRequest'
+      required:
+      - dayparts
+      - roles
     LayoutWriteRequest:
       type: object
       properties:
@@ -11938,6 +12148,40 @@ components:
       required:
       - party_size
       - starts_at
+    RoleStandard:
+      type: object
+      properties:
+        covers_per_hour:
+          type: integer
+          maximum: 500
+          minimum: 1
+        min_staff:
+          type: integer
+          maximum: 50
+          minimum: 0
+        certification:
+          type: string
+          maxLength: 80
+      required:
+      - covers_per_hour
+      - min_staff
+    RoleStandardRequest:
+      type: object
+      properties:
+        covers_per_hour:
+          type: integer
+          maximum: 500
+          minimum: 1
+        min_staff:
+          type: integer
+          maximum: 50
+          minimum: 0
+        certification:
+          type: string
+          maxLength: 80
+      required:
+      - covers_per_hour
+      - min_staff
     RoutesEnum:
       enum:
       - grill
@@ -11954,6 +12198,43 @@ components:
         * `cold` - cold
         * `pastry` - pastry
         * `bar` - bar
+    SalesEstimate:
+      type: object
+      properties:
+        value:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        lower:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        upper:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - lower
+      - upper
+      - value
     SalesRow:
       type: object
       properties:
