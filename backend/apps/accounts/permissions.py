@@ -62,6 +62,10 @@ PAYMENTS_REFUND = "payments.refund"
 PAYMENTS_CASH_DRAWER = "payments.cash_drawer"
 PAYMENTS_CASH_VARIANCE = "payments.cash_variance"
 
+KITCHEN_VIEW = "kitchen.view"
+KITCHEN_BUMP = "kitchen.bump"
+KITCHEN_MANAGE = "kitchen.manage_stations"
+
 ALL_ROLES = frozenset(Role.values)
 
 PERMISSION_ROLES: dict[str, frozenset[str]] = {
@@ -109,6 +113,11 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     PAYMENTS_REFUND: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
     PAYMENTS_CASH_DRAWER: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CASHIER}),
     PAYMENTS_CASH_VARIANCE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
+    KITCHEN_VIEW: frozenset(
+        {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF, Role.COOK, Role.SERVER}
+    ),
+    KITCHEN_BUMP: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF, Role.COOK}),
+    KITCHEN_MANAGE: frozenset({Role.OWNER, Role.GM, Role.CHEF}),
 }
 
 ALL_PERMISSIONS = frozenset(PERMISSION_ROLES)
@@ -116,3 +125,9 @@ ALL_PERMISSIONS = frozenset(PERMISSION_ROLES)
 
 def permissions_for_roles(roles: frozenset[str] | set[str]) -> frozenset[str]:
     return frozenset(perm for perm, allowed in PERMISSION_ROLES.items() if allowed & set(roles))
+
+
+# What a KDS device can do with no one signed in (Architecture §6): kitchen screens only.
+KDS_DEVICE_PERMISSIONS = frozenset(
+    {KITCHEN_VIEW, KITCHEN_BUMP, MENU_VIEW, MENU_EIGHTY_SIX, INVENTORY_PREP}
+)

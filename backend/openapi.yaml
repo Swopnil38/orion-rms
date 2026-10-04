@@ -3358,6 +3358,315 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/locations/{location_id}/kitchen/stations:
+    get:
+      operationId: kitchen_stations_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Station'
+          description: ''
+    post:
+      operationId: kitchen_stations_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StationRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Station'
+          description: ''
+  /api/v1/locations/{location_id}/kitchen/stations/{station_id}:
+    put:
+      operationId: kitchen_stations_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: station_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StationRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Station'
+          description: ''
+  /api/v1/locations/{location_id}/kitchen/stations/{station_id}/all-day:
+    get:
+      operationId: kitchen_all_day
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: station_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AllDay'
+          description: ''
+  /api/v1/locations/{location_id}/kitchen/stations/{station_id}/board:
+    get:
+      operationId: kitchen_board
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: include_done
+        schema:
+          type: boolean
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: station_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Board'
+          description: ''
+  /api/v1/locations/{location_id}/kitchen/stations/{station_id}/recall:
+    post:
+      operationId: kitchen_recall
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: station_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+  /api/v1/locations/{location_id}/kitchen/ticket-items/{item_id}/acknowledge-allergy:
+    post:
+      operationId: v1_locations_kitchen_ticket_items_acknowledge_allergy_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+  /api/v1/locations/{location_id}/kitchen/ticket-items/{item_id}/bump:
+    post:
+      operationId: v1_locations_kitchen_ticket_items_bump_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+  /api/v1/locations/{location_id}/kitchen/tickets/{ticket_id}/bump:
+    post:
+      operationId: v1_locations_kitchen_tickets_bump_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: ticket_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+  /api/v1/locations/{location_id}/kitchen/tickets/{ticket_id}/start:
+    post:
+      operationId: v1_locations_kitchen_tickets_start_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: ticket_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
   /api/v1/locations/{location_id}/menu/catalog:
     get:
       operationId: menu_catalog
@@ -4867,6 +5176,16 @@ components:
       required:
       - ingredient_id
       - quantity
+    AllDay:
+      type: object
+      properties:
+        name:
+          type: string
+        quantity:
+          type: integer
+      required:
+      - name
+      - quantity
     AllergensEnum:
       enum:
       - celery
@@ -5002,6 +5321,22 @@ components:
         * `g` - Gram
         * `ml` - Millilitre
         * `each` - Each
+    Board:
+      type: object
+      properties:
+        station:
+          $ref: '#/components/schemas/Station'
+        server_time:
+          type: string
+          format: date-time
+        tickets:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ticket'
+      required:
+      - server_time
+      - station
+      - tickets
     Catalog:
       type: object
       properties:
@@ -8962,6 +9297,22 @@ components:
       required:
       - party_size
       - starts_at
+    RoutesEnum:
+      enum:
+      - grill
+      - fry
+      - saute
+      - cold
+      - pastry
+      - bar
+      type: string
+      description: |-
+        * `grill` - grill
+        * `fry` - fry
+        * `saute` - saute
+        * `cold` - cold
+        * `pastry` - pastry
+        * `bar` - bar
     SeatWriteRequest:
       type: object
       properties:
@@ -9171,6 +9522,42 @@ components:
       - amount
       - label
       - seat
+    Station:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 40
+        routes:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutesEnum'
+        is_expo:
+          type: boolean
+          default: false
+        sort_order:
+          type: integer
+          minimum: 0
+          default: 0
+        amber_after:
+          type: integer
+          minimum: 1
+          default: 300
+        orange_after:
+          type: integer
+          minimum: 1
+          default: 600
+        red_after:
+          type: integer
+          minimum: 1
+          default: 900
+      required:
+      - id
+      - name
     StationEnum:
       enum:
       - grill
@@ -9189,6 +9576,38 @@ components:
         * `pastry` - Pastry
         * `bar` - Bar
         * `none` - No kitchen ticket
+    StationRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 40
+        routes:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutesEnum'
+        is_expo:
+          type: boolean
+          default: false
+        sort_order:
+          type: integer
+          minimum: 0
+          default: 0
+        amber_after:
+          type: integer
+          minimum: 1
+          default: 300
+        orange_after:
+          type: integer
+          minimum: 1
+          default: 600
+        red_after:
+          type: integer
+          minimum: 1
+          default: 900
+      required:
+      - name
     StockCountStatusEnum:
       enum:
       - open
@@ -9469,6 +9888,114 @@ components:
       description: |-
         * `card` - card
         * `cash` - cash
+    Ticket:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        station_id:
+          type: string
+          format: uuid
+        check_id:
+          type: string
+          format: uuid
+        check_number:
+          type: integer
+        mode:
+          type: string
+        table_label:
+          type: string
+        server_name:
+          type: string
+        status:
+          type: string
+        fired_at:
+          type: string
+          format: date-time
+        done_at:
+          type: string
+          format: date-time
+          nullable: true
+        recalled_at:
+          type: string
+          format: date-time
+          nullable: true
+        age_seconds:
+          type: integer
+          readOnly: true
+        aging:
+          type: string
+          readOnly: true
+        version:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketItem'
+      required:
+      - age_seconds
+      - aging
+      - check_id
+      - check_number
+      - done_at
+      - fired_at
+      - id
+      - items
+      - mode
+      - recalled_at
+      - server_name
+      - station_id
+      - status
+      - table_label
+      - version
+    TicketItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        order_item_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        quantity:
+          type: integer
+        seat:
+          type: integer
+        course:
+          type: string
+        modifiers:
+          type: array
+          items:
+            type: string
+        notes:
+          type: string
+        allergy:
+          type: string
+        allergy_acknowledged:
+          type: boolean
+          readOnly: true
+        status:
+          type: string
+        ready:
+          type: boolean
+          description: 'For expo: a station has bumped this item.'
+          readOnly: true
+      required:
+      - allergy
+      - allergy_acknowledged
+      - course
+      - id
+      - modifiers
+      - name
+      - notes
+      - order_item_id
+      - quantity
+      - ready
+      - seat
+      - status
     TipOption:
       type: object
       properties:
