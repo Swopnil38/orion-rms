@@ -25,6 +25,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { Toaster } from "@/components/ui/toast";
@@ -161,6 +162,7 @@ export function DeskShell({
               {access.location.name}
             </Link>
             <div className="ml-auto flex items-center gap-3">
+              <NotificationBell />
               <span className="hidden text-label text-muted sm:inline">{session.user.full_name}</span>
               <Button
                 variant="ghost"
