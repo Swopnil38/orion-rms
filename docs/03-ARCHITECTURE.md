@@ -132,7 +132,7 @@ orion/
 │   │   ├── tenancy/              # Organization, Brand, Location, Device
 │   │   ├── accounts/             # User, Membership(role@location), auth, PIN, permissions
 │   │   ├── audit/                # append-only AuditEntry
-│   │   ├── menu/                 # Menu, Category, Item, ModifierGroup, Recipe
+│   │   ├── menu/                 # Menu, Category, Item, ModifierGroup, TaxCategory, 86 list
 │   │   ├── orders/               # Check, OrderItem, Course, discounts, voids (POS domain)
 │   │   ├── payments/             # Payment, Refund, CashDrawer, Stripe adapter
 │   │   ├── kitchen/              # Station, Ticket, TicketItem, PrepList, WasteEntry
@@ -282,6 +282,8 @@ Published in-process by services via `core.events.publish(event)`, dispatched **
 | `RecommendationCreated` | intelligence | notifications, realtime (alerts feed) |
 
 If an event-driven step must be durable (e.g. sending SMS), the handler enqueues a Celery task; tasks are idempotent and keyed by event ID.
+
+**Direction rule.** A handler lives in the app that imports the event, so only a *higher* app can subscribe to a *lower* app's event (e.g. `kitchen` subscribes to `OrderItemsSent`). Where the table lists a consumer that sits *below* the producer (inventory depleting on send, orders marking items made on bump, orders recording a payment, floor updating table state on close, menu auto-86 from inventory), the producer calls the lower app's service directly after commit (`transaction.on_commit`, with a Celery retry when the step must be durable). The effect is the same; the import graph stays one-way and `import-linter` keeps enforcing it.
 
 ---
 
