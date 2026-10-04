@@ -10157,6 +10157,10 @@ components:
           type: string
           format: date-time
           nullable: true
+        made_at:
+          type: string
+          format: date-time
+          nullable: true
         voided_at:
           type: string
           format: date-time
@@ -10175,6 +10179,7 @@ components:
       - line_subtotal
       - line_tax
       - line_total
+      - made_at
       - modifiers
       - modifiers_total
       - name
