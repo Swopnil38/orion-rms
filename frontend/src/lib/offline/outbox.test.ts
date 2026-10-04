@@ -75,3 +75,11 @@ describe("outbox", () => {
     expect(o.useOutboxStore.getState().entries[0]?.body).toEqual({ x: 1 });
   });
 });
+
+describe("isRetryable", () => {
+  it("retries a request that is still in progress under the same idempotency key", async () => {
+    const { isRetryable } = await fresh();
+    expect(isRetryable(new ApiError(409, { code: "request_in_progress", message: "busy" }))).toBe(true);
+    expect(isRetryable(new ApiError(409, { code: "conflict", message: "no" }))).toBe(false);
+  });
+});
