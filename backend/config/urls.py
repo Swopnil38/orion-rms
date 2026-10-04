@@ -8,7 +8,9 @@ from apps.core.api.views import healthz, readyz
 api_v1 = [
     path("", include("apps.accounts.api.urls")),
     path("", include("apps.tenancy.api.urls")),
+    path("", include("apps.notifications.api.urls")),
     path("", include("apps.menu.api.urls")),
+    path("", include("apps.inventory.api.urls")),
 ]
 
 urlpatterns = [

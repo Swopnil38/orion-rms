@@ -22,6 +22,8 @@ from rest_framework.request import Request
 from . import errors
 
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+# Inbound provider webhooks: no session or CSRF; the view must verify the provider signature.
+WEBHOOK = "__webhook__"
 PUBLIC = "__public__"
 AUTHENTICATED = "__authenticated__"
 
@@ -83,6 +85,8 @@ class OrionPermission(BasePermission):
         required = required_permission_for(view, request)
         if required is None:
             return False
+        if required == WEBHOOK:
+            return True
         if required == PUBLIC:
             if (request.method or "").upper() not in SAFE_METHODS:
                 _enforce_csrf(request)

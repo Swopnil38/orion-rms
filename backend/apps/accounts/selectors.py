@@ -53,3 +53,18 @@ def accessible_locations(user: User) -> list[LocationAccess]:
             LocationAccess(location=location, roles=roles, permissions=permissions_for_roles(roles))
         )
     return result
+
+
+def users_with_permission(location: Any, permission: str) -> list[int]:
+    """IDs of active users holding ``permission`` at ``location`` (for notifications)."""
+    from .permissions import PERMISSION_ROLES
+
+    roles = PERMISSION_ROLES.get(permission, frozenset())
+    return list(
+        Membership.objects.filter(
+            organization_id=location.organization_id, role__in=roles, user__is_active=True
+        )
+        .filter(Q(location__isnull=True) | Q(location_id=location.id))
+        .values_list("user_id", flat=True)
+        .distinct()
+    )

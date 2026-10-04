@@ -25,18 +25,18 @@ Update this file in the same PR as the work.
 | PLT-03 | R0 | Roles and permissions | Done | #1 |
 | PLT-04 | R0 | Device registration | Done | #1 |
 | PLT-05 | R1 | Audit log | In progress (append-only model, DB trigger, device and role events audited in R0) | R0 PR |
-| PLT-06 | R1 | Notifications | Not started |  |
-| MNU-01 | R1 | Menu structure | In progress (backend API done; manager UI next) | menu PR |
-| MNU-02 | R1 | Items | In progress (backend API done; manager UI next) | menu PR |
-| MNU-03 | R1 | Modifiers | In progress (backend API done; manager UI next) | menu PR |
-| MNU-04 | R1 | Recipes | Not started |  |
-| MNU-05 | R1 | 86 list | In progress (backend API done; manager UI next) | menu PR |
+| PLT-06 | R1 | Notifications | In progress (in-app center, email + SMS behind adapters with fakes, inbound SMS webhook; UI next) | inventory PR |
+| MNU-01 | R1 | Menu structure | In progress (backend API done; manager UI next) | #2 |
+| MNU-02 | R1 | Items | In progress (backend API done; manager UI next) | #2 |
+| MNU-03 | R1 | Modifiers | In progress (backend API done; manager UI next) | #2 |
+| MNU-04 | R1 | Recipes | In progress (backend: recipes, sub-recipes, cycle check, plate cost; UI next) | inventory PR |
+| MNU-05 | R1 | 86 list | In progress (backend API done; manager UI next) | #2 |
 | POS-01 | R1 | Order entry | Not started |  |
 | POS-02 | R1 | Tables and checks | Not started |  |
 | POS-03 | R1 | Course firing | Not started |  |
 | POS-04 | R1 | Payments | Not started |  |
 | POS-05 | R1 | Discounts, voids, comps | Not started |  |
-| POS-06 | R1 | Taxes and service charges | In progress (tax categories and location rates; check math lands with POS-01) | menu PR |
+| POS-06 | R1 | Taxes and service charges | In progress (tax categories and location rates; check math lands with POS-01) | #2 |
 | POS-07 | R1 | Receipts | Not started |  |
 | POS-08 | R1 | Cash management | Not started |  |
 | POS-09 | R1 | Offline resilience | Not started |  |
@@ -45,17 +45,17 @@ Update this file in the same PR as the work.
 | KDS-03 | R1 | Ticket aging | Not started |  |
 | KDS-04 | R1 | Allergy acknowledgement | Not started |  |
 | KDS-05 | R1 | Bump, recall, all-day view | Not started |  |
-| KDS-06 | R1 | Prep list & waste log | Not started |  |
+| KDS-06 | R1 | Prep list & waste log | In progress (prep list + waste API done; KDS screen next) | inventory PR |
 | FOH-01 | R1 | Floor plan editor | Not started |  |
 | FOH-02 | R1 | Live floor map | Not started |  |
 | FOH-03 | R1 | Reservations | Not started |  |
 | FOH-04 | R1 | Waitlist | Not started |  |
-| INV-01 | R1 | Ingredients | Not started |  |
-| INV-02 | R1 | Stock ledger | Not started |  |
-| INV-03 | R1 | Real-time depletion | Not started |  |
-| INV-04 | R1 | Suppliers & purchase orders | Not started |  |
-| INV-05 | R1 | Stock counts | Not started |  |
-| INV-06 | R1 | Prep production | Not started |  |
+| INV-01 | R1 | Ingredients | In progress (backend API done; screens next) | inventory PR |
+| INV-02 | R1 | Stock ledger | In progress (backend API done; screens next) | inventory PR |
+| INV-03 | R1 | Real-time depletion | In progress (backend API done; screens next) | inventory PR |
+| INV-04 | R1 | Suppliers & purchase orders | In progress (backend API done; screens next) | inventory PR |
+| INV-05 | R1 | Stock counts | In progress (backend API done; screens next) | inventory PR |
+| INV-06 | R1 | Prep production | In progress (backend API done; screens next) | inventory PR |
 | STF-01 | R1 | Employees | Not started |  |
 | STF-02 | R1 | Availability & time off | Not started |  |
 | STF-03 | R1 | Schedule builder | Not started |  |

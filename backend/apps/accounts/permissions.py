@@ -31,6 +31,14 @@ SELF_PROFILE = "self.profile"
 MENU_VIEW = "menu.view"
 MENU_EDIT = "menu.edit"
 MENU_EIGHTY_SIX = "menu.eighty_six"
+# Inventory (MNU-04, INV-01..06, KDS-06)
+INVENTORY_VIEW = "inventory.view"
+INVENTORY_EDIT = "inventory.edit"
+INVENTORY_RECEIVE = "inventory.receive"
+INVENTORY_COUNT = "inventory.count"
+INVENTORY_APPROVE_COUNT = "inventory.approve_count"
+INVENTORY_PURCHASE = "inventory.purchase"
+INVENTORY_PREP = "inventory.prep"
 
 ALL_ROLES = frozenset(Role.values)
 
@@ -44,6 +52,13 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     MENU_EIGHTY_SIX: frozenset(
         {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF, Role.COOK, Role.SERVER, Role.CASHIER}
     ),
+    INVENTORY_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF, Role.COOK}),
+    INVENTORY_EDIT: frozenset({Role.OWNER, Role.GM, Role.CHEF}),
+    INVENTORY_RECEIVE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
+    INVENTORY_COUNT: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF, Role.COOK}),
+    INVENTORY_APPROVE_COUNT: frozenset({Role.OWNER, Role.GM, Role.CHEF}),
+    INVENTORY_PURCHASE: frozenset({Role.OWNER, Role.GM, Role.CHEF}),
+    INVENTORY_PREP: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF, Role.COOK}),
 }
 
 ALL_PERMISSIONS = frozenset(PERMISSION_ROLES)

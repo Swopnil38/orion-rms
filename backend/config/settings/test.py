@@ -20,5 +20,7 @@ REST_FRAMEWORK = {
         "auth": "1000/min",
         "pin": "1000/min",
         "device_register": "1000/min",
+        "webhook": "1000/min",
+        "public": "1000/min",
     },
 }

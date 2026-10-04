@@ -32,7 +32,10 @@ INSTALLED_APPS = [
     "apps.tenancy",
     "apps.accounts",
     "apps.audit",
+    "apps.integrations",
+    "apps.notifications",
     "apps.menu",
+    "apps.inventory",
 ]
 
 MIDDLEWARE = [
@@ -145,6 +148,13 @@ EMAIL_PORT = env.int("EMAIL_PORT", default=1025)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="ORION <no-reply@orion.local>")
 
 INTEGRATIONS_MODE = env("INTEGRATIONS_MODE", default="fake")
+# Shared secret the fake adapters expect on inbound webhooks (local/test only).
+ORION_FAKE_WEBHOOK_SECRET = env("ORION_FAKE_WEBHOOK_SECRET", default="fake-webhook-secret")
+TWILIO_ACCOUNT_SID = env("TWILIO_ACCOUNT_SID", default="")
+TWILIO_AUTH_TOKEN = env("TWILIO_AUTH_TOKEN", default="")
+TWILIO_FROM_NUMBER = env("TWILIO_FROM_NUMBER", default="")
+# Staging: only these email addresses / phone numbers receive real messages (comma-separated).
+ORION_OUTBOUND_ALLOWLIST = env.list("ORION_OUTBOUND_ALLOWLIST", default=[])
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["apps.accounts.authentication.SessionAuthentication"],
@@ -158,6 +168,8 @@ REST_FRAMEWORK = {
         "auth": "20/min",
         "pin": "30/min",
         "device_register": "10/min",
+        "webhook": "600/min",
+        "public": "60/min",
     },
 }
 
@@ -167,7 +179,11 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
-    "ENUM_NAME_OVERRIDES": {"DeviceKindEnum": "apps.tenancy.models.DeviceKind"},
+    "ENUM_NAME_OVERRIDES": {
+        "DeviceKindEnum": "apps.tenancy.models.DeviceKind",
+        "PurchaseOrderStatusEnum": "apps.inventory.models.POStatus",
+        "StockCountStatusEnum": "apps.inventory.models.CountStatus",
+    },
 }
 
 LOGGING = {

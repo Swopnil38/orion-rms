@@ -232,6 +232,447 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/inventory/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["inventory_counts_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["inventory_counts_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/counts/{count_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["inventory_counts_retrieve"];
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["inventory_counts_record"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/counts/{count_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["v1_locations_inventory_counts_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/counts/{count_id}/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["v1_locations_inventory_counts_discard_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/counts/{count_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["v1_locations_inventory_counts_submit_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/ingredients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["inventory_ingredients_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["inventory_ingredients_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/ingredients/{ingredient_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["inventory_ingredients_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["inventory_ingredients_archive"];
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["inventory_ingredients_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/ingredients/{ingredient_id}/recipe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["inventory_prep_recipe_retrieve"];
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["inventory_prep_recipe_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/ingredients/{ingredient_id}/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["inventory_ingredients_set_stock"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/items/{item_id}/recipe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["inventory_item_recipe_retrieve"];
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["inventory_item_recipe_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/modifier-options/{option_id}/adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["inventory_modifier_adjustments_retrieve"];
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["inventory_modifier_adjustments_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/plate-costs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Theoretical plate cost of every item with a recipe, for the menu screen (MNU-04). */
+        get: operations["inventory_plate_costs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/prep-batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["inventory_prep_batches_produce"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/prep-tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["inventory_prep_tasks_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["inventory_prep_tasks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/prep-tasks/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["inventory_prep_tasks_set_done"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/purchase-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["inventory_purchase_orders_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["inventory_purchase_orders_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/purchase-orders/{order_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["inventory_purchase_orders_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["inventory_purchase_orders_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/purchase-orders/{order_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["inventory_purchase_orders_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/purchase-orders/{order_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["inventory_purchase_orders_send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description J-07: receive a delivery against a PO or ad hoc. Requires an Idempotency-Key. */
+        post: operations["inventory_receive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/suppliers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["inventory_suppliers_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["inventory_suppliers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/suppliers/{supplier_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["inventory_suppliers_archive"];
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["inventory_suppliers_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/waste": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["inventory_waste_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["inventory_waste_log"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/zones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["inventory_zones_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["inventory_zones_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/inventory/zones/{zone_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["inventory_zones_update"];
+        post?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["inventory_zones_archive"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/menu/catalog": {
         parameters: {
             query?: never;
@@ -497,10 +938,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The signed-in user's notification center (PLT-06): newest first, last 50. */
+        get: operations["notifications_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["notifications_mark_read"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Adjustment: {
+            /** Format: uuid */
+            ingredient_id: string;
+            /** Format: decimal */
+            quantity: string;
+        };
+        AdjustmentList: {
+            adjustments: components["schemas"]["Adjustment"][];
+        };
+        AdjustmentListRequest: {
+            adjustments: components["schemas"]["AdjustmentRequest"][];
+        };
+        AdjustmentRequest: {
+            /** Format: uuid */
+            ingredient_id: string;
+            /** Format: decimal */
+            quantity: string;
+        };
         /**
          * @description * `celery` - Celery
          *     * `gluten` - Cereals containing gluten
@@ -519,6 +1011,13 @@ export interface components {
          * @enum {string}
          */
         AllergensEnum: "celery" | "gluten" | "crustaceans" | "eggs" | "fish" | "lupin" | "milk" | "molluscs" | "mustard" | "tree_nuts" | "peanuts" | "sesame" | "soy" | "sulphites";
+        /**
+         * @description * `g` - Gram
+         *     * `ml` - Millilitre
+         *     * `each` - Each
+         * @enum {string}
+         */
+        BaseUnitEnum: "g" | "ml" | "each";
         Catalog: {
             currency: string;
             menus: components["schemas"]["CatalogMenu"][];
@@ -569,12 +1068,79 @@ export interface components {
             sort_order: number;
             color_index: number;
         };
+        /**
+         * @description * `produce` - Produce
+         *     * `protein` - Meat & fish
+         *     * `dairy` - Dairy
+         *     * `dry` - Dry goods
+         *     * `beverage` - Beverage
+         *     * `packaging` - Packaging
+         *     * `prep` - Prep item
+         *     * `other` - Other
+         * @enum {string}
+         */
+        CategoryEnum: "produce" | "protein" | "dairy" | "dry" | "beverage" | "packaging" | "prep" | "other";
         CategoryWriteRequest: {
             /** Format: uuid */
             menu_id: string;
             name: string;
             sort_order?: number;
             color_index?: number;
+        };
+        CostLine: {
+            /** Format: uuid */
+            ingredient_id: string;
+            ingredient_name: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            yield_factor: string;
+            /** Format: decimal */
+            unit_cost: string;
+            cost: {
+                amount: number;
+                currency: string;
+            };
+        };
+        Count: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            storage_zone_id: string | null;
+            status: components["schemas"]["StockCountStatusEnum"];
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            submitted_at: string | null;
+            /** Format: date-time */
+            approved_at: string | null;
+        };
+        CountDetail: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            storage_zone_id: string | null;
+            status: components["schemas"]["StockCountStatusEnum"];
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            submitted_at: string | null;
+            /** Format: date-time */
+            approved_at: string | null;
+            lines: components["schemas"]["VarianceLine"][];
+        };
+        CountLineWriteRequest: {
+            /** Format: uuid */
+            ingredient_id: string;
+            /** Format: decimal */
+            counted_quantity: string;
+        };
+        CountLinesWriteRequest: {
+            lines: components["schemas"]["CountLineWriteRequest"][];
+        };
+        CountStartRequest: {
+            /** Format: uuid */
+            storage_zone_id?: string | null;
         };
         /**
          * @description * `starter` - Starter
@@ -661,6 +1227,63 @@ export interface components {
         EightySixWriteRequest: {
             is_86d: boolean;
         };
+        Ingredient: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            category: components["schemas"]["CategoryEnum"];
+            base_unit: components["schemas"]["BaseUnitEnum"];
+            allergens: string[];
+            is_prep: boolean;
+            shelf_life_days: number | null;
+            /** Format: uuid */
+            preferred_supplier_id: string | null;
+            purchase_units: components["schemas"]["PurchaseUnit"][];
+            stock: components["schemas"]["IngredientStock"] | null;
+            below_reorder: boolean;
+        };
+        IngredientDetail: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            category: components["schemas"]["CategoryEnum"];
+            base_unit: components["schemas"]["BaseUnitEnum"];
+            allergens: string[];
+            is_prep: boolean;
+            shelf_life_days: number | null;
+            /** Format: uuid */
+            preferred_supplier_id: string | null;
+            purchase_units: components["schemas"]["PurchaseUnit"][];
+            stock: components["schemas"]["IngredientStock"] | null;
+            below_reorder: boolean;
+            movements: components["schemas"]["Movement"][];
+            cost_history: components["schemas"]["Movement"][];
+        };
+        IngredientStock: {
+            /** Format: uuid */
+            storage_zone_id: string | null;
+            /** Format: decimal */
+            par_level: string;
+            /** Format: decimal */
+            reorder_point: string;
+            /** Format: decimal */
+            on_hand: string;
+            /** Format: decimal */
+            avg_unit_cost: string;
+            /** Format: decimal */
+            last_unit_cost: string;
+        };
+        IngredientWriteRequest: {
+            name: string;
+            category?: components["schemas"]["CategoryEnum"];
+            base_unit: components["schemas"]["BaseUnitEnum"];
+            allergens?: string[];
+            is_prep?: boolean;
+            shelf_life_days?: number | null;
+            /** Format: uuid */
+            preferred_supplier_id?: string | null;
+            purchase_units?: components["schemas"]["PurchaseUnitRequest"][];
+        };
         Item: {
             /** Format: uuid */
             id: string;
@@ -746,6 +1369,12 @@ export interface components {
             email: string;
             password: string;
         };
+        MarkReadRequest: {
+            ids?: string[] | null;
+        };
+        MarkReadResult: {
+            updated: number;
+        };
         Menu: {
             /** Format: uuid */
             id: string;
@@ -810,6 +1439,106 @@ export interface components {
             price_delta: number;
             child_group_ids?: string[];
         };
+        Movement: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["MovementKindEnum"];
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            unit_cost: string;
+            reason: string;
+            source_type: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        /**
+         * @description * `receive` - Received
+         *     * `sale` - Sale depletion
+         *     * `sale_reversal` - Void reversal
+         *     * `waste` - Waste
+         *     * `transfer_in` - Transfer in
+         *     * `transfer_out` - Transfer out
+         *     * `count` - Count adjustment
+         *     * `prep_produced` - Prep produced
+         *     * `prep_used` - Used in prep
+         * @enum {string}
+         */
+        MovementKindEnum: "receive" | "sale" | "sale_reversal" | "waste" | "transfer_in" | "transfer_out" | "count" | "prep_produced" | "prep_used";
+        Notification: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            title: string;
+            body: string;
+            link: string;
+            /** Format: uuid */
+            location_id: string | null;
+            /** Format: date-time */
+            read_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        NotificationList: {
+            unread: number;
+            results: components["schemas"]["Notification"][];
+        };
+        PO: {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            /** Format: uuid */
+            supplier_id: string;
+            supplier_name: string;
+            status: components["schemas"]["PurchaseOrderStatusEnum"];
+            /** Format: date */
+            expected_on: string | null;
+            notes: string;
+            /** Format: date-time */
+            sent_at: string | null;
+            source: string;
+            /** Format: date-time */
+            created_at: string;
+            lines: components["schemas"]["POLine"][];
+        };
+        POLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ingredient_id: string;
+            ingredient_name: string;
+            /** Format: uuid */
+            purchase_unit_id: string | null;
+            readonly unit_name: string;
+            /** Format: decimal */
+            quantity: string;
+            unit_price: {
+                amount: number;
+                currency: string;
+            };
+            /** Format: decimal */
+            received_quantity: string;
+        };
+        POLineWriteRequest: {
+            /** Format: uuid */
+            ingredient_id: string;
+            /** Format: uuid */
+            purchase_unit_id?: string | null;
+            /** Format: decimal */
+            quantity: string;
+            unit_price: {
+                amount: number;
+                currency: string;
+            };
+        };
+        POWriteRequest: {
+            /** Format: uuid */
+            supplier_id: string;
+            /** Format: date */
+            expected_on?: string | null;
+            notes?: string;
+            lines: components["schemas"]["POLineWriteRequest"][];
+        };
         PasswordResetConfirmRequest: {
             uid: string;
             token: string;
@@ -825,6 +1554,17 @@ export interface components {
             name?: string;
             sort_order?: number;
             color_index?: number;
+        };
+        PatchedIngredientWriteRequest: {
+            name?: string;
+            category?: components["schemas"]["CategoryEnum"];
+            base_unit?: components["schemas"]["BaseUnitEnum"];
+            allergens?: string[];
+            is_prep?: boolean;
+            shelf_life_days?: number | null;
+            /** Format: uuid */
+            preferred_supplier_id?: string | null;
+            purchase_units?: components["schemas"]["PurchaseUnitRequest"][];
         };
         PatchedItemWriteRequest: {
             /** Format: uuid */
@@ -850,8 +1590,176 @@ export interface components {
             name?: string;
             sort_order?: number;
         };
+        PatchedPOUpdateRequest: {
+            /** Format: date */
+            expected_on?: string | null;
+            notes?: string;
+            lines?: components["schemas"]["POLineWriteRequest"][];
+        };
+        PatchedPrepTaskDoneRequest: {
+            done?: boolean;
+        };
+        PatchedSupplierWriteRequest: {
+            name?: string;
+            contact_name?: string;
+            email?: string;
+            phone?: string;
+            lead_time_days?: number;
+            minimum_order?: {
+                amount: number;
+                currency: string;
+            };
+            order_days?: number[];
+            notes?: string;
+        };
         PinLoginRequest: {
             pin: string;
+        };
+        PlateCost: {
+            /** Format: uuid */
+            item_id: string;
+            plate_cost: {
+                amount: number;
+                currency: string;
+            };
+        };
+        PrepBatch: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ingredient_id: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            unit_cost: string;
+            /** Format: date-time */
+            expires_at: string | null;
+        };
+        PrepBatchWriteRequest: {
+            /** Format: uuid */
+            ingredient_id: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: uuid */
+            task_id?: string | null;
+        };
+        PrepTask: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            business_day: string;
+            /** Format: uuid */
+            ingredient_id: string;
+            ingredient_name: string;
+            base_unit: string;
+            /** Format: decimal */
+            quantity: string;
+            note: string;
+            source: string;
+            /** Format: date-time */
+            done_at: string | null;
+        };
+        PrepTaskWriteRequest: {
+            /** Format: date */
+            business_day: string;
+            /** Format: uuid */
+            ingredient_id: string;
+            /** Format: decimal */
+            quantity: string;
+            note?: string;
+        };
+        /**
+         * @description * `draft` - Draft
+         *     * `sent` - Sent
+         *     * `partially_received` - Partially received
+         *     * `received` - Received
+         *     * `canceled` - Canceled
+         * @enum {string}
+         */
+        PurchaseOrderStatusEnum: "draft" | "sent" | "partially_received" | "received" | "canceled";
+        PurchaseUnit: {
+            /** Format: uuid */
+            id?: string;
+            name: string;
+            /** Format: decimal */
+            base_quantity: string;
+            /** Format: uuid */
+            supplier_id?: string | null;
+        };
+        PurchaseUnitRequest: {
+            /** Format: uuid */
+            id?: string;
+            name: string;
+            /** Format: decimal */
+            base_quantity: string;
+            /** Format: uuid */
+            supplier_id?: string | null;
+        };
+        /**
+         * @description * `overproduction` - Overproduction
+         *     * `spoiled` - Spoiled
+         *     * `dropped` - Dropped
+         *     * `returned` - Returned
+         * @enum {string}
+         */
+        ReasonEnum: "overproduction" | "spoiled" | "dropped" | "returned";
+        Receipt: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            order_id: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        ReceiptLineWriteRequest: {
+            /** Format: uuid */
+            order_line_id?: string | null;
+            /** Format: uuid */
+            ingredient_id: string;
+            /** Format: uuid */
+            purchase_unit_id?: string | null;
+            /** Format: decimal */
+            quantity: string;
+            unit_price: {
+                amount: number;
+                currency: string;
+            };
+        };
+        ReceiptWriteRequest: {
+            /** Format: uuid */
+            order_id?: string | null;
+            /** Format: uuid */
+            supplier_id?: string | null;
+            notes?: string;
+            lines: components["schemas"]["ReceiptLineWriteRequest"][];
+        };
+        Recipe: {
+            /** Format: decimal */
+            yield_quantity: string;
+            lines: components["schemas"]["CostLine"][];
+            plate_cost: {
+                amount: number;
+                currency: string;
+            };
+        };
+        RecipeLineRequest: {
+            /** Format: uuid */
+            ingredient_id: string;
+            /** Format: decimal */
+            quantity: string;
+            /**
+             * Format: decimal
+             * @default 1.0000
+             */
+            yield_factor: string;
+        };
+        RecipeWriteRequest: {
+            /**
+             * Format: decimal
+             * @default 1.0000
+             */
+            yield_quantity: string;
+            lines: components["schemas"]["RecipeLineRequest"][];
         };
         Session: {
             user: components["schemas"]["User"];
@@ -876,6 +1784,50 @@ export interface components {
          * @enum {string}
          */
         StationEnum: "grill" | "fry" | "saute" | "cold" | "pastry" | "bar" | "none";
+        /**
+         * @description * `open` - Open
+         *     * `submitted` - Submitted
+         *     * `approved` - Approved
+         *     * `discarded` - Discarded
+         * @enum {string}
+         */
+        StockCountStatusEnum: "open" | "submitted" | "approved" | "discarded";
+        StockSettingsWriteRequest: {
+            /** Format: uuid */
+            storage_zone_id?: string | null;
+            /** Format: decimal */
+            par_level?: string;
+            /** Format: decimal */
+            reorder_point?: string;
+        };
+        Supplier: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            contact_name: string;
+            email: string;
+            phone: string;
+            lead_time_days: number;
+            minimum_order: {
+                amount: number;
+                currency: string;
+            };
+            order_days: number[];
+            notes: string;
+        };
+        SupplierWriteRequest: {
+            name: string;
+            contact_name?: string;
+            email?: string;
+            phone?: string;
+            lead_time_days?: number;
+            minimum_order?: {
+                amount: number;
+                currency: string;
+            };
+            order_days?: number[];
+            notes?: string;
+        };
         TaxCategory: {
             /** Format: uuid */
             id: string;
@@ -892,6 +1844,63 @@ export interface components {
             /** Format: email */
             email: string;
             full_name: string;
+        };
+        VarianceLine: {
+            /** Format: uuid */
+            ingredient_id: string;
+            ingredient_name: string;
+            base_unit: string;
+            /** Format: decimal */
+            expected: string;
+            /** Format: decimal */
+            counted: string;
+            /** Format: decimal */
+            variance: string;
+            variance_value: {
+                amount: number;
+                currency: string;
+            };
+        };
+        Waste: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ingredient_id: string | null;
+            /** Format: uuid */
+            item_id: string | null;
+            readonly name: string;
+            /** Format: decimal */
+            quantity: string;
+            reason: components["schemas"]["ReasonEnum"];
+            cost: {
+                amount: number;
+                currency: string;
+            };
+            note: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        WasteWriteRequest: {
+            /** Format: uuid */
+            ingredient_id?: string | null;
+            /** Format: uuid */
+            item_id?: string | null;
+            /** Format: decimal */
+            quantity: string;
+            reason: components["schemas"]["ReasonEnum"];
+            note?: string;
+        };
+        Zone: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /** @default 0 */
+            sort_order: number;
+        };
+        ZoneRequest: {
+            name: string;
+            /** @default 0 */
+            sort_order: number;
         };
     };
     responses: never;
@@ -1209,6 +2218,1007 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["DeviceCode"];
                 };
+            };
+        };
+    };
+    inventory_counts_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Count"][];
+                };
+            };
+        };
+    };
+    inventory_counts_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CountStartRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CountStartRequest"];
+                "multipart/form-data": components["schemas"]["CountStartRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountDetail"];
+                };
+            };
+        };
+    };
+    inventory_counts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                count_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountDetail"];
+                };
+            };
+        };
+    };
+    inventory_counts_record: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                count_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CountLinesWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CountLinesWriteRequest"];
+                "multipart/form-data": components["schemas"]["CountLinesWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountDetail"];
+                };
+            };
+        };
+    };
+    v1_locations_inventory_counts_approve_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                count_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountDetail"];
+                };
+            };
+        };
+    };
+    v1_locations_inventory_counts_discard_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                count_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountDetail"];
+                };
+            };
+        };
+    };
+    v1_locations_inventory_counts_submit_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                count_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountDetail"];
+                };
+            };
+        };
+    };
+    inventory_ingredients_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ingredient"][];
+                };
+            };
+        };
+    };
+    inventory_ingredients_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IngredientWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["IngredientWriteRequest"];
+                "multipart/form-data": components["schemas"]["IngredientWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngredientDetail"];
+                };
+            };
+        };
+    };
+    inventory_ingredients_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ingredient_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngredientDetail"];
+                };
+            };
+        };
+    };
+    inventory_ingredients_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ingredient_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    inventory_ingredients_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ingredient_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedIngredientWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedIngredientWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedIngredientWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngredientDetail"];
+                };
+            };
+        };
+    };
+    inventory_prep_recipe_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ingredient_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recipe"];
+                };
+            };
+        };
+    };
+    inventory_prep_recipe_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ingredient_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RecipeWriteRequest"];
+                "multipart/form-data": components["schemas"]["RecipeWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recipe"];
+                };
+            };
+        };
+    };
+    inventory_ingredients_set_stock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ingredient_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["StockSettingsWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StockSettingsWriteRequest"];
+                "multipart/form-data": components["schemas"]["StockSettingsWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngredientDetail"];
+                };
+            };
+        };
+    };
+    inventory_item_recipe_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recipe"];
+                };
+            };
+        };
+    };
+    inventory_item_recipe_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RecipeWriteRequest"];
+                "multipart/form-data": components["schemas"]["RecipeWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recipe"];
+                };
+            };
+        };
+    };
+    inventory_modifier_adjustments_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                option_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdjustmentList"];
+                };
+            };
+        };
+    };
+    inventory_modifier_adjustments_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                option_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustmentListRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AdjustmentListRequest"];
+                "multipart/form-data": components["schemas"]["AdjustmentListRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdjustmentList"];
+                };
+            };
+        };
+    };
+    inventory_plate_costs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlateCost"][];
+                };
+            };
+        };
+    };
+    inventory_prep_batches_produce: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrepBatchWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PrepBatchWriteRequest"];
+                "multipart/form-data": components["schemas"]["PrepBatchWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrepBatch"];
+                };
+            };
+        };
+    };
+    inventory_prep_tasks_list: {
+        parameters: {
+            query?: {
+                /** @description Business day, YYYY-MM-DD; default today */
+                day?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrepTask"][];
+                };
+            };
+        };
+    };
+    inventory_prep_tasks_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrepTaskWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PrepTaskWriteRequest"];
+                "multipart/form-data": components["schemas"]["PrepTaskWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrepTask"];
+                };
+            };
+        };
+    };
+    inventory_prep_tasks_set_done: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPrepTaskDoneRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPrepTaskDoneRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPrepTaskDoneRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrepTask"];
+                };
+            };
+        };
+    };
+    inventory_purchase_orders_list: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PO"][];
+                };
+            };
+        };
+    };
+    inventory_purchase_orders_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["POWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["POWriteRequest"];
+                "multipart/form-data": components["schemas"]["POWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PO"];
+                };
+            };
+        };
+    };
+    inventory_purchase_orders_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PO"];
+                };
+            };
+        };
+    };
+    inventory_purchase_orders_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPOUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPOUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPOUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PO"];
+                };
+            };
+        };
+    };
+    inventory_purchase_orders_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PO"];
+                };
+            };
+        };
+    };
+    inventory_purchase_orders_send: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PO"];
+                };
+            };
+        };
+    };
+    inventory_receive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReceiptWriteRequest"];
+                "multipart/form-data": components["schemas"]["ReceiptWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    inventory_suppliers_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"][];
+                };
+            };
+        };
+    };
+    inventory_suppliers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SupplierWriteRequest"];
+                "multipart/form-data": components["schemas"]["SupplierWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
+                };
+            };
+        };
+    };
+    inventory_suppliers_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                supplier_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    inventory_suppliers_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                supplier_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSupplierWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSupplierWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedSupplierWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
+                };
+            };
+        };
+    };
+    inventory_waste_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Waste"][];
+                };
+            };
+        };
+    };
+    inventory_waste_log: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WasteWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["WasteWriteRequest"];
+                "multipart/form-data": components["schemas"]["WasteWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Waste"];
+                };
+            };
+        };
+    };
+    inventory_zones_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Zone"][];
+                };
+            };
+        };
+    };
+    inventory_zones_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ZoneRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ZoneRequest"];
+                "multipart/form-data": components["schemas"]["ZoneRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Zone"];
+                };
+            };
+        };
+    };
+    inventory_zones_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                zone_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ZoneRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ZoneRequest"];
+                "multipart/form-data": components["schemas"]["ZoneRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Zone"];
+                };
+            };
+        };
+    };
+    inventory_zones_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                zone_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -1822,6 +3832,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaxCategory"];
+                };
+            };
+        };
+    };
+    notifications_list: {
+        parameters: {
+            query?: {
+                unread?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationList"];
+                };
+            };
+        };
+    };
+    notifications_mark_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MarkReadRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MarkReadRequest"];
+                "multipart/form-data": components["schemas"]["MarkReadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarkReadResult"];
                 };
             };
         };
