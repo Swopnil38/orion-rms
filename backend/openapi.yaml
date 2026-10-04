@@ -310,6 +310,596 @@ paths:
               schema:
                 $ref: '#/components/schemas/DeviceCode'
           description: ''
+  /api/v1/locations/{location_id}/floor:
+    get:
+      operationId: floor_retrieve
+      description: 'The live floor (FOH-02): every table with its state, party, server
+        and next booking.'
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Floor'
+          description: ''
+  /api/v1/locations/{location_id}/floor/plans:
+    post:
+      operationId: floor_plans_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FloorPlanRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FloorPlanRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FloorPlanRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FloorPlan'
+          description: ''
+  /api/v1/locations/{location_id}/floor/plans/{plan_id}:
+    put:
+      operationId: floor_plans_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: plan_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FloorPlanRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FloorPlanRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FloorPlanRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FloorPlan'
+          description: ''
+    delete:
+      operationId: floor_plans_archive
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: plan_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/locations/{location_id}/floor/plans/{plan_id}/layout:
+    put:
+      operationId: floor_plans_save_layout
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: plan_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LayoutWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LayoutWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LayoutWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Floor'
+          description: ''
+  /api/v1/locations/{location_id}/floor/seatings:
+    post:
+      operationId: floor_seat
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeatWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SeatWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SeatWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Seating'
+          description: ''
+  /api/v1/locations/{location_id}/floor/seatings/{seating_id}:
+    patch:
+      operationId: floor_seatings_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: seating_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSeatingUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSeatingUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSeatingUpdateRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Seating'
+          description: ''
+  /api/v1/locations/{location_id}/floor/seatings/{seating_id}/clear:
+    post:
+      operationId: floor_seatings_clear
+      description: The party left without a check (or the host clears the table).
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: seating_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Seating'
+          description: ''
+  /api/v1/locations/{location_id}/floor/sections:
+    post:
+      operationId: floor_sections_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SectionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SectionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SectionRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Section'
+          description: ''
+  /api/v1/locations/{location_id}/floor/sections/{section_id}:
+    put:
+      operationId: floor_sections_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: section_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SectionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SectionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SectionRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Section'
+          description: ''
+    delete:
+      operationId: floor_sections_archive
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: section_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/locations/{location_id}/floor/tables/{table_id}/clean:
+    post:
+      operationId: floor_tables_mark_clean
+      description: 'The busser taps the table: Needs cleaning → Available (J-01 step
+        8).'
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: table_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Floor'
+          description: ''
+  /api/v1/locations/{location_id}/guests:
+    get:
+      operationId: guests_search
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: q
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Guest'
+          description: ''
+    post:
+      operationId: guests_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuestWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GuestWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GuestWriteRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestDetail'
+          description: ''
+  /api/v1/locations/{location_id}/guests/{guest_id}:
+    get:
+      operationId: guests_retrieve
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: guest_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestDetail'
+          description: ''
+    patch:
+      operationId: guests_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: guest_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGuestWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedGuestWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedGuestWriteRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestDetail'
+          description: ''
+  /api/v1/locations/{location_id}/guests/{guest_id}/anonymize:
+    post:
+      operationId: guests_anonymize
+      description: 'GST-06: delete a guest''s personal data; financial records are
+        kept without the name.'
+      parameters:
+      - in: path
+        name: guest_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnonymizeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AnonymizeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AnonymizeRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/locations/{location_id}/guests/{guest_id}/export:
+    post:
+      operationId: guests_export
+      description: 'GST-06: everything ORION holds about a guest, as JSON (audited).'
+      parameters:
+      - in: path
+        name: guest_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestExport'
+          description: ''
   /api/v1/locations/{location_id}/inventory/counts:
     get:
       operationId: inventory_counts_list
@@ -2411,6 +3001,373 @@ paths:
               schema:
                 $ref: '#/components/schemas/TaxCategory'
           description: ''
+  /api/v1/locations/{location_id}/reservations:
+    get:
+      operationId: reservations_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: day
+        schema:
+          type: string
+        description: Business day YYYY-MM-DD; default today
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reservation'
+          description: ''
+    post:
+      operationId: reservations_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReservationWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReservationWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+          description: ''
+  /api/v1/locations/{location_id}/reservations/{reservation_id}:
+    get:
+      operationId: reservations_retrieve
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: reservation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+          description: ''
+    patch:
+      operationId: reservations_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: reservation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedReservationUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedReservationUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedReservationUpdateRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+          description: ''
+  /api/v1/locations/{location_id}/reservations/{reservation_id}/actions:
+    post:
+      operationId: reservations_action
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: reservation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationActionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReservationActionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReservationActionRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+          description: ''
+  /api/v1/locations/{location_id}/reservations/availability:
+    get:
+      operationId: reservations_availability
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: duration_minutes
+        schema:
+          type: integer
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: party_size
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: starts_at
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Availability'
+          description: ''
+  /api/v1/locations/{location_id}/reservations/settings:
+    get:
+      operationId: reservation_settings_retrieve
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationSettings'
+          description: ''
+    put:
+      operationId: reservation_settings_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationSettingsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReservationSettingsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReservationSettingsRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationSettings'
+          description: ''
+  /api/v1/locations/{location_id}/waitlist:
+    get:
+      operationId: waitlist_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WaitlistEntry'
+          description: ''
+    post:
+      operationId: waitlist_add
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WaitlistWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WaitlistWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WaitlistWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WaitlistEntry'
+          description: ''
+  /api/v1/locations/{location_id}/waitlist/{entry_id}/actions:
+    post:
+      operationId: waitlist_action
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: entry_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WaitlistActionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WaitlistActionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WaitlistActionRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WaitlistEntry'
+          description: ''
   /api/v1/notifications:
     get:
       operationId: notifications_list
@@ -2535,6 +3492,21 @@ components:
         * `sesame` - Sesame
         * `soy` - Soy
         * `sulphites` - Sulphites
+    AnonymizeRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 200
+    Availability:
+      type: object
+      properties:
+        tables:
+          type: array
+          items:
+            $ref: '#/components/schemas/Table'
+      required:
+      - tables
     BaseUnitEnum:
       enum:
       - g
@@ -3037,6 +4009,229 @@ components:
           type: boolean
       required:
       - is_86d
+    Floor:
+      type: object
+      properties:
+        plans:
+          type: array
+          items:
+            $ref: '#/components/schemas/FloorPlan'
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/Section'
+        tables:
+          type: array
+          items:
+            $ref: '#/components/schemas/TableState'
+      required:
+      - plans
+      - sections
+      - tables
+    FloorPlan:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        sort_order:
+          type: integer
+          minimum: 0
+          default: 0
+      required:
+      - id
+      - name
+    FloorPlanRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        sort_order:
+          type: integer
+          minimum: 0
+          default: 0
+      required:
+      - name
+    Guest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        first_name:
+          type: string
+        last_name:
+          type: string
+        display_name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        notes:
+          type: string
+        allergies:
+          type: array
+          items:
+            type: string
+        tags:
+          type: array
+          items:
+            type: string
+        visit_count:
+          type: integer
+        no_show_count:
+          type: integer
+        last_visit_at:
+          type: string
+          format: date-time
+          nullable: true
+        marketing_consent:
+          type: boolean
+      required:
+      - allergies
+      - display_name
+      - email
+      - first_name
+      - id
+      - last_name
+      - last_visit_at
+      - marketing_consent
+      - no_show_count
+      - notes
+      - phone
+      - tags
+      - visit_count
+    GuestDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        first_name:
+          type: string
+        last_name:
+          type: string
+        display_name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        notes:
+          type: string
+        allergies:
+          type: array
+          items:
+            type: string
+        tags:
+          type: array
+          items:
+            type: string
+        visit_count:
+          type: integer
+        no_show_count:
+          type: integer
+        last_visit_at:
+          type: string
+          format: date-time
+          nullable: true
+        marketing_consent:
+          type: boolean
+        visits:
+          type: array
+          items:
+            $ref: '#/components/schemas/GuestVisit'
+      required:
+      - allergies
+      - display_name
+      - email
+      - first_name
+      - id
+      - last_name
+      - last_visit_at
+      - marketing_consent
+      - no_show_count
+      - notes
+      - phone
+      - tags
+      - visit_count
+      - visits
+    GuestExport:
+      type: object
+      properties:
+        guest:
+          type: object
+          additionalProperties: {}
+        visits:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - guest
+      - visits
+    GuestVisit:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        location_name:
+          type: string
+        source:
+          type: string
+        visited_at:
+          type: string
+          format: date-time
+        covers:
+          type: integer
+      required:
+      - covers
+      - id
+      - location_name
+      - source
+      - visited_at
+    GuestWriteRequest:
+      type: object
+      properties:
+        first_name:
+          type: string
+          maxLength: 80
+        last_name:
+          type: string
+          maxLength: 80
+        phone:
+          type: string
+          maxLength: 32
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        notes:
+          type: string
+        allergies:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+        tags:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+        marketing_consent:
+          type: boolean
     Ingredient:
       type: object
       properties:
@@ -3374,6 +4569,15 @@ components:
       - category_id
       - name
       - price
+    LayoutWriteRequest:
+      type: object
+      properties:
+        tables:
+          type: array
+          items:
+            $ref: '#/components/schemas/TableRequest'
+      required:
+      - tables
     Location:
       type: object
       properties:
@@ -3918,6 +5122,40 @@ components:
           type: integer
           maximum: 11
           minimum: 0
+    PatchedGuestWriteRequest:
+      type: object
+      properties:
+        first_name:
+          type: string
+          maxLength: 80
+        last_name:
+          type: string
+          maxLength: 80
+        phone:
+          type: string
+          maxLength: 32
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        notes:
+          type: string
+        allergies:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+        tags:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+        marketing_consent:
+          type: boolean
     PatchedIngredientWriteRequest:
       type: object
       properties:
@@ -4031,6 +5269,50 @@ components:
       properties:
         done:
           type: boolean
+    PatchedReservationUpdateRequest:
+      type: object
+      properties:
+        party_size:
+          type: integer
+          maximum: 200
+          minimum: 1
+        starts_at:
+          type: string
+          format: date-time
+        duration_minutes:
+          type: integer
+          maximum: 600
+          minimum: 15
+        notes:
+          type: string
+        occasion:
+          type: string
+          maxLength: 40
+        tags:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+        table_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+    PatchedSeatingUpdateRequest:
+      type: object
+      properties:
+        table_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        server_id:
+          type: integer
+          nullable: true
+        merge_seating_id:
+          type: string
+          format: uuid
     PatchedSupplierWriteRequest:
       type: object
       properties:
@@ -4395,6 +5677,371 @@ components:
             $ref: '#/components/schemas/RecipeLineRequest'
       required:
       - lines
+    Reservation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        guest_id:
+          type: string
+          format: uuid
+        guest_name:
+          type: string
+        guest_phone:
+          type: string
+        guest_notes:
+          type: string
+        guest_allergies:
+          type: array
+          items:
+            type: string
+        guest_visit_count:
+          type: integer
+        guest_no_show_count:
+          type: integer
+        party_size:
+          type: integer
+        starts_at:
+          type: string
+          format: date-time
+        duration_minutes:
+          type: integer
+        status:
+          $ref: '#/components/schemas/ReservationStatusEnum'
+        notes:
+          type: string
+        occasion:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        source:
+          type: string
+        is_late:
+          type: boolean
+        arrived_at:
+          type: string
+          format: date-time
+          nullable: true
+        table_ids:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - arrived_at
+      - duration_minutes
+      - guest_allergies
+      - guest_id
+      - guest_name
+      - guest_no_show_count
+      - guest_notes
+      - guest_phone
+      - guest_visit_count
+      - id
+      - is_late
+      - notes
+      - occasion
+      - party_size
+      - source
+      - starts_at
+      - status
+      - table_ids
+      - tags
+    ReservationActionActionEnum:
+      enum:
+      - confirm
+      - arrive
+      - cancel
+      - no_show
+      type: string
+      description: |-
+        * `confirm` - confirm
+        * `arrive` - arrive
+        * `cancel` - cancel
+        * `no_show` - no_show
+    ReservationActionRequest:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/ReservationActionActionEnum'
+        reason:
+          type: string
+          maxLength: 200
+      required:
+      - action
+    ReservationSettings:
+      type: object
+      properties:
+        max_covers_per_slot:
+          type: integer
+          maximum: 1000
+          minimum: 0
+        durations:
+          type: object
+          additionalProperties:
+            type: integer
+            maximum: 600
+            minimum: 15
+        default_duration_minutes:
+          type: integer
+          maximum: 600
+          minimum: 15
+        reminder_hours:
+          type: integer
+          maximum: 72
+          minimum: 1
+        late_after_minutes:
+          type: integer
+          maximum: 120
+          minimum: 0
+        upcoming_window_minutes:
+          type: integer
+          maximum: 240
+          minimum: 0
+      required:
+      - default_duration_minutes
+      - durations
+      - late_after_minutes
+      - max_covers_per_slot
+      - reminder_hours
+      - upcoming_window_minutes
+    ReservationSettingsRequest:
+      type: object
+      properties:
+        max_covers_per_slot:
+          type: integer
+          maximum: 1000
+          minimum: 0
+        durations:
+          type: object
+          additionalProperties:
+            type: integer
+            maximum: 600
+            minimum: 15
+        default_duration_minutes:
+          type: integer
+          maximum: 600
+          minimum: 15
+        reminder_hours:
+          type: integer
+          maximum: 72
+          minimum: 1
+        late_after_minutes:
+          type: integer
+          maximum: 120
+          minimum: 0
+        upcoming_window_minutes:
+          type: integer
+          maximum: 240
+          minimum: 0
+      required:
+      - default_duration_minutes
+      - durations
+      - late_after_minutes
+      - max_covers_per_slot
+      - reminder_hours
+      - upcoming_window_minutes
+    ReservationStatusEnum:
+      enum:
+      - booked
+      - confirmed
+      - arrived
+      - seated
+      - completed
+      - canceled
+      - no_show
+      type: string
+      description: |-
+        * `booked` - Booked
+        * `confirmed` - Confirmed
+        * `arrived` - Arrived
+        * `seated` - Seated
+        * `completed` - Completed
+        * `canceled` - Canceled
+        * `no_show` - No-show
+    ReservationWriteRequest:
+      type: object
+      properties:
+        guest_id:
+          type: string
+          format: uuid
+          nullable: true
+        guest_name:
+          type: string
+          maxLength: 160
+        guest_phone:
+          type: string
+          maxLength: 32
+        guest_email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        party_size:
+          type: integer
+          maximum: 200
+          minimum: 1
+        starts_at:
+          type: string
+          format: date-time
+        duration_minutes:
+          type: integer
+          maximum: 600
+          minimum: 15
+          nullable: true
+        notes:
+          type: string
+        occasion:
+          type: string
+          maxLength: 40
+        tags:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+        table_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - party_size
+      - starts_at
+    SeatWriteRequest:
+      type: object
+      properties:
+        table_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 1
+        covers:
+          type: integer
+          maximum: 200
+          minimum: 1
+        reservation_id:
+          type: string
+          format: uuid
+          nullable: true
+        waitlist_entry_id:
+          type: string
+          format: uuid
+          nullable: true
+        guest_id:
+          type: string
+          format: uuid
+          nullable: true
+        server_id:
+          type: integer
+          nullable: true
+        notes:
+          type: string
+      required:
+      - covers
+      - table_ids
+    Seating:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        table_ids:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        covers:
+          type: integer
+        status:
+          $ref: '#/components/schemas/SeatingStatusEnum'
+        seated_at:
+          type: string
+          format: date-time
+        guest_id:
+          type: string
+          format: uuid
+          nullable: true
+        guest_name:
+          type: string
+          readOnly: true
+        reservation_id:
+          type: string
+          format: uuid
+          nullable: true
+        server_id:
+          type: integer
+          nullable: true
+        server_name:
+          type: string
+          readOnly: true
+        notes:
+          type: string
+      required:
+      - covers
+      - guest_id
+      - guest_name
+      - id
+      - notes
+      - reservation_id
+      - seated_at
+      - server_id
+      - server_name
+      - status
+      - table_ids
+    SeatingStatusEnum:
+      enum:
+      - seated
+      - ordered
+      - mains_out
+      - check_dropped
+      - paid
+      - closed
+      type: string
+      description: |-
+        * `seated` - Seated
+        * `ordered` - Ordered
+        * `mains_out` - Mains out
+        * `check_dropped` - Check dropped
+        * `paid` - Paid
+        * `closed` - Closed
+    Section:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        color_index:
+          type: integer
+          maximum: 11
+          minimum: 0
+          default: 0
+      required:
+      - id
+      - name
+    SectionRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        color_index:
+          type: integer
+          maximum: 11
+          minimum: 0
+          default: 0
+      required:
+      - name
     Session:
       type: object
       properties:
@@ -4423,6 +6070,20 @@ components:
       description: |-
         * `password` - password
         * `pin` - pin
+    ShapeEnum:
+      enum:
+      - round
+      - square
+      - rect
+      - booth
+      - bar
+      type: string
+      description: |-
+        * `round` - Round
+        * `square` - Square
+        * `rect` - Rectangle
+        * `booth` - Booth
+        * `bar` - Bar seat
     StationEnum:
       enum:
       - grill
@@ -4553,6 +6214,138 @@ components:
           type: string
       required:
       - name
+    Table:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        floor_plan_id:
+          type: string
+          format: uuid
+          readOnly: true
+        section_id:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+          maxLength: 16
+        shape:
+          $ref: '#/components/schemas/ShapeEnum'
+        zone:
+          $ref: '#/components/schemas/ZoneEnum'
+        seats_min:
+          type: integer
+          maximum: 40
+          minimum: 1
+        seats_max:
+          type: integer
+          maximum: 40
+          minimum: 1
+        x:
+          type: integer
+          maximum: 4000
+          minimum: 0
+        y:
+          type: integer
+          maximum: 4000
+          minimum: 0
+        width:
+          type: integer
+          maximum: 800
+          minimum: 20
+        height:
+          type: integer
+          maximum: 800
+          minimum: 20
+        rotation:
+          type: integer
+          maximum: 359
+          minimum: -359
+        combinable:
+          type: boolean
+        reservable:
+          type: boolean
+      required:
+      - floor_plan_id
+      - name
+    TableRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        section_id:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+          minLength: 1
+          maxLength: 16
+        shape:
+          $ref: '#/components/schemas/ShapeEnum'
+        zone:
+          $ref: '#/components/schemas/ZoneEnum'
+        seats_min:
+          type: integer
+          maximum: 40
+          minimum: 1
+        seats_max:
+          type: integer
+          maximum: 40
+          minimum: 1
+        x:
+          type: integer
+          maximum: 4000
+          minimum: 0
+        y:
+          type: integer
+          maximum: 4000
+          minimum: 0
+        width:
+          type: integer
+          maximum: 800
+          minimum: 20
+        height:
+          type: integer
+          maximum: 800
+          minimum: 20
+        rotation:
+          type: integer
+          maximum: 359
+          minimum: -359
+        combinable:
+          type: boolean
+        reservable:
+          type: boolean
+      required:
+      - name
+    TableState:
+      type: object
+      properties:
+        table:
+          $ref: '#/components/schemas/Table'
+        section_name:
+          type: string
+          readOnly: true
+        state:
+          type: string
+        seating:
+          allOf:
+          - $ref: '#/components/schemas/Seating'
+          nullable: true
+        upcoming:
+          allOf:
+          - $ref: '#/components/schemas/Upcoming'
+          nullable: true
+      required:
+      - seating
+      - section_name
+      - state
+      - table
+      - upcoming
     TaxCategory:
       type: object
       properties:
@@ -4581,6 +6374,24 @@ components:
       required:
       - name
       - rate_bp
+    Upcoming:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        starts_at:
+          type: string
+          format: date-time
+        party_size:
+          type: integer
+        guest_name:
+          type: string
+      required:
+      - guest_name
+      - id
+      - party_size
+      - starts_at
     User:
       type: object
       properties:
@@ -4636,6 +6447,111 @@ components:
       - ingredient_name
       - variance
       - variance_value
+    WaitlistActionActionEnum:
+      enum:
+      - notify
+      - cancel
+      - left
+      type: string
+      description: |-
+        * `notify` - notify
+        * `cancel` - cancel
+        * `left` - left
+    WaitlistActionRequest:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/WaitlistActionActionEnum'
+      required:
+      - action
+    WaitlistEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        guest_id:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+        phone:
+          type: string
+        party_size:
+          type: integer
+        quoted_minutes:
+          type: integer
+        status:
+          $ref: '#/components/schemas/WaitlistEntryStatusEnum'
+        notes:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        notified_at:
+          type: string
+          format: date-time
+          nullable: true
+        seated_at:
+          type: string
+          format: date-time
+          nullable: true
+        actual_wait_minutes:
+          type: integer
+          nullable: true
+      required:
+      - actual_wait_minutes
+      - created_at
+      - guest_id
+      - id
+      - name
+      - notes
+      - notified_at
+      - party_size
+      - phone
+      - quoted_minutes
+      - seated_at
+      - status
+    WaitlistEntryStatusEnum:
+      enum:
+      - waiting
+      - notified
+      - seated
+      - canceled
+      - left
+      type: string
+      description: |-
+        * `waiting` - Waiting
+        * `notified` - Notified
+        * `seated` - Seated
+        * `canceled` - Canceled
+        * `left` - Left
+    WaitlistWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        phone:
+          type: string
+          maxLength: 32
+        party_size:
+          type: integer
+          maximum: 100
+          minimum: 1
+        quoted_minutes:
+          type: integer
+          maximum: 300
+          minimum: 0
+        notes:
+          type: string
+          maxLength: 200
+      required:
+      - name
+      - party_size
+      - quoted_minutes
     Waste:
       type: object
       properties:
@@ -4724,6 +6640,16 @@ components:
       required:
       - id
       - name
+    ZoneEnum:
+      enum:
+      - indoor
+      - patio
+      - bar
+      type: string
+      description: |-
+        * `indoor` - Indoor
+        * `patio` - Patio
+        * `bar` - Bar
     ZoneRequest:
       type: object
       properties:

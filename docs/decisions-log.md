@@ -54,3 +54,17 @@ Architectural decisions live in `docs/adr/`.
 - **Purchase order numbers** are sequential per location. Sending emails the supplier a PDF (reportlab) when they have an email address. Receiving accepts partial quantities, substitutions and price changes; the order becomes `partially_received` until every line is fully received.
 - **Who does what**: inventory view for kitchen and managers (not servers/hosts); receiving and counting by shift managers and kitchen; count approval, purchasing and ingredient edits by owner, GM and chef.
 - **Recipes and waste/prep live in `inventory`**; the KDS screens call these endpoints.
+
+## R1 — Floor, reservations, waitlist and guests (FOH-01..04, GST-01, GST-06)
+
+- **No double-booking is enforced by Postgres**: each table held for a reservation is a `ReservationTable` row with a time range, under an exclusion constraint (same table, overlapping range, active). Ranges are half-open, so back-to-back bookings are fine. Requires the `btree_gist` extension.
+- **Table states** come from the live `Seating` (seated → ordered → mains out → check dropped → paid), then `needs_cleaning`, then "reserved" when an active booking holds the table within the location's upcoming window (default 60 min), else available. Orders (higher layer) will move the seating status and close it when the check closes; the host can also clear a table.
+- **Combined tables**: a seating or reservation can span several tables if all are combinable. "Merge tables" folds one seated party into another.
+- **Default durations** by party size are a per-location table (e.g. ≤2: 90 min, ≤4: 105, ≤6: 120, else 120). **Capacity** is optional: max covers starting in any 15-minute slot.
+- **Messages**: SMS when the guest has a phone, otherwise email. Confirmation on booking, a change notice when the time moves, a cancellation notice, and one reminder `reminder_hours` (default 24) before; bookings made less than 2 hours ahead get no reminder. A beat task checks every 15 minutes.
+- **Late and no-show**: arriving more than `late_after_minutes` (default 15) after the start marks the booking late. A booking can only be marked no-show after its start time, and it increments the guest's no-show count.
+- **Waitlist**: adding a guest with a phone texts their place and quote; "Notify" texts "your table is ready"; replying C or CANCEL removes the sender's most recent active entry (one shared SMS number across orgs, so the reply is matched by phone). Quoted vs actual wait is kept on the entry.
+- **Guests are organization-wide** (one profile across locations). Phones are normalized to E.164 with a US default country (PRD §7 assumption) and are the first match key, then email.
+- **GST-06**: export returns JSON (guest, visits, plus every registered provider); delete anonymizes in place (name becomes "Deleted guest", contact, notes, allergies and tags cleared) so reservations and checks keep their numbers. Both are owner/GM only and audited. Apps that store guest-linked data register an exporter and anonymizer in `apps.guests.registry`.
+- **Realtime**: `core.realtime.broadcast` sends after commit to `loc.<id>.<topic>`; clients subscribe on `/ws/` per topic, and the server checks the topic's permission at that location (404-style error otherwise). Floor changes go out on the `host` topic; clients refetch.
+- **Guests sit below floor** in the layering (floor, orders and later apps use guest services directly).
