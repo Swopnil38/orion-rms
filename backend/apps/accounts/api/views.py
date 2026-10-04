@@ -3,7 +3,6 @@ from typing import Any
 from django.conf import settings
 from django.contrib.auth import login, logout
 from django.middleware.csrf import get_token
-from django.views.decorators.csrf import ensure_csrf_cookie
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.request import Request
@@ -62,7 +61,6 @@ class CsrfView(APIView):
 
     @extend_schema(responses=CsrfSerializer, operation_id="auth_csrf")
     def get(self, request: Request) -> Response:
-        ensure_csrf_cookie(lambda r: None)
         return Response({"csrf_token": get_token(request._request)})
 
 

@@ -21,6 +21,7 @@ from rest_framework.request import Request
 
 from . import errors
 
+SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 PUBLIC = "__public__"
 AUTHENTICATED = "__authenticated__"
 
@@ -61,12 +62,30 @@ def required_permission_for(view: Any, request: Request) -> str | None:
     return declared.get(method)
 
 
+def _enforce_csrf(request: Request) -> None:
+    """DRF only checks CSRF for authenticated sessions; public writes (login, PIN login, device
+    registration) must not be forgeable cross-site either."""
+    from django.middleware.csrf import CsrfViewMiddleware
+    from rest_framework.exceptions import PermissionDenied as DRFPermissionDenied
+
+    raw = request._request
+    if getattr(raw, "_dont_enforce_csrf_checks", False):
+        return
+    check = CsrfViewMiddleware(lambda req: None)  # type: ignore[arg-type]
+    check.process_request(raw)
+    reason = check.process_view(raw, lambda req: None, (), {})  # type: ignore[arg-type,return-value]
+    if reason:
+        raise DRFPermissionDenied(f"CSRF failed: {reason.reason_phrase}")
+
+
 class OrionPermission(BasePermission):
     def has_permission(self, request: Request, view: Any) -> bool:
         required = required_permission_for(view, request)
         if required is None:
             return False
         if required == PUBLIC:
+            if (request.method or "").upper() not in SAFE_METHODS:
+                _enforce_csrf(request)
             return True
         if not (request.user and request.user.is_authenticated):
             from rest_framework.exceptions import NotAuthenticated
