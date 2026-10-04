@@ -34,17 +34,17 @@ Update this file in the same PR as the work.
 | POS-01 | R1 | Order entry | In progress (backend API done; POS screens next) | #5 |
 | POS-02 | R1 | Tables and checks | In progress (backend API done; POS screens next) | #5 |
 | POS-03 | R1 | Course firing | In progress (backend API done; POS screens next) | #5 |
-| POS-04 | R1 | Payments | In progress (backend API done; POS screens next) | payments PR |
+| POS-04 | R1 | Payments | In progress (backend API done; POS screens next) | #6 |
 | POS-05 | R1 | Discounts, voids, comps | In progress (backend API done; POS screens next) | #5 |
 | POS-06 | R1 | Taxes and service charges | In progress (backend API done; POS screens next) | #2, #5 |
-| POS-07 | R1 | Receipts | In progress (receipt data, text and email done; browser printer drivers next) | payments PR |
-| POS-08 | R1 | Cash management | In progress (backend API done; POS screens next) | payments PR |
+| POS-07 | R1 | Receipts | In progress (receipt data, text and email done; browser printer drivers next) | #6 |
+| POS-08 | R1 | Cash management | In progress (backend API done; POS screens next) | #6 |
 | POS-09 | R1 | Offline resilience | Not started |  |
-| KDS-01 | R1 | Station routing | Not started |  |
-| KDS-02 | R1 | Live tickets | Not started |  |
-| KDS-03 | R1 | Ticket aging | Not started |  |
-| KDS-04 | R1 | Allergy acknowledgement | Not started |  |
-| KDS-05 | R1 | Bump, recall, all-day view | Not started |  |
+| KDS-01 | R1 | Station routing | In progress (backend API + realtime done; KDS screen next) | kitchen PR |
+| KDS-02 | R1 | Live tickets | In progress (backend API + realtime done; KDS screen next) | kitchen PR |
+| KDS-03 | R1 | Ticket aging | In progress (backend API + realtime done; KDS screen next) | kitchen PR |
+| KDS-04 | R1 | Allergy acknowledgement | In progress (backend API + realtime done; KDS screen next) | kitchen PR |
+| KDS-05 | R1 | Bump, recall, all-day view | In progress (backend API + realtime done; KDS screen next) | kitchen PR |
 | KDS-06 | R1 | Prep list & waste log | In progress (prep list + waste API done; KDS screen next) | #3 |
 | FOH-01 | R1 | Floor plan editor | In progress (backend API + realtime done; host and manager screens next) | #4 |
 | FOH-02 | R1 | Live floor map | In progress (backend API + realtime done; host and manager screens next) | #4 |

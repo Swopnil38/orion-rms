@@ -1,0 +1,111 @@
+from __future__ import annotations
+
+from collections import defaultdict
+from dataclasses import dataclass
+from datetime import timedelta
+from typing import Any
+from uuid import UUID
+
+from django.db.models import Prefetch, QuerySet
+from django.utils import timezone
+
+from apps.core.lookups import get_or_404
+
+from .models import Station, Ticket, TicketItem, TicketItemStatus, TicketStatus
+
+RECENT_DONE = timedelta(minutes=10)
+
+
+def stations(location: Any) -> QuerySet[Station]:
+    return Station.objects.filter(
+        organization_id=location.organization_id, location=location, is_active=True
+    ).order_by("sort_order", "name")
+
+
+def get_station(location: Any, station_id: UUID | str) -> Station:
+    return get_or_404(stations(location), station_id)
+
+
+def tickets(location: Any) -> QuerySet[Ticket]:
+    return Ticket.objects.filter(organization_id=location.organization_id, location=location)
+
+
+def get_ticket(location: Any, ticket_id: UUID | str) -> Ticket:
+    return get_or_404(tickets(location).select_related("station"), ticket_id)
+
+
+def get_ticket_item(location: Any, item_id: UUID | str) -> TicketItem:
+    return get_or_404(
+        TicketItem.objects.filter(
+            organization_id=location.organization_id, ticket__location=location
+        ).select_related("ticket"),
+        item_id,
+    )
+
+
+def station_board(station: Station, *, include_done: bool = False) -> list[Ticket]:
+    """Open tickets oldest fire time first (KDS-02); optionally the last few minutes' done ones."""
+    qs = (
+        Ticket.objects.filter(station=station)
+        .prefetch_related(
+            Prefetch("items", queryset=TicketItem.objects.order_by("course", "seat", "created_at"))
+        )
+        .order_by("fired_at", "created_at")
+    )
+    if include_done:
+        cutoff = timezone.now() - RECENT_DONE
+        return list(qs.exclude(status=TicketStatus.DONE)) + list(
+            qs.filter(status=TicketStatus.DONE, done_at__gte=cutoff).order_by("-done_at")
+        )
+    return list(qs.exclude(status=TicketStatus.DONE))
+
+
+def ready_order_items(location: Any, order_item_ids: list[UUID]) -> set[UUID]:
+    """Order items a (non-expo) station has bumped: expo shows them as ready."""
+    return set(
+        TicketItem.objects.filter(
+            organization_id=location.organization_id,
+            ticket__location=location,
+            ticket__station__is_expo=False,
+            order_item_id__in=order_item_ids,
+            status=TicketItemStatus.DONE,
+        ).values_list("order_item_id", flat=True)
+    )
+
+
+def last_bumped(station: Station) -> Ticket | None:
+    return (
+        Ticket.objects.filter(station=station, status=TicketStatus.DONE)
+        .order_by("-done_at")
+        .first()
+    )
+
+
+@dataclass(frozen=True)
+class AllDayRow:
+    name: str
+    quantity: int
+
+
+def all_day(station: Station) -> list[AllDayRow]:
+    """KDS-05: how many of each item are still to make across open tickets."""
+    totals: dict[str, int] = defaultdict(int)
+    for name, qty in TicketItem.objects.filter(
+        ticket__station=station,
+        ticket__status__in=(TicketStatus.NEW, TicketStatus.IN_PROGRESS),
+        status=TicketItemStatus.PENDING,
+    ).values_list("name", "quantity"):
+        totals[name] += qty
+    return [AllDayRow(name=n, quantity=q) for n, q in sorted(totals.items(), key=lambda kv: -kv[1])]
+
+
+def aging(station: Station, ticket: Ticket, *, now: Any = None) -> str:
+    """KDS-03 colour for a ticket's age."""
+    seconds = ((now or timezone.now()) - ticket.fired_at).total_seconds()
+    if seconds >= station.red_after:
+        return "red"
+    if seconds >= station.orange_after:
+        return "orange"
+    if seconds >= station.amber_after:
+        return "amber"
+    return "green"
