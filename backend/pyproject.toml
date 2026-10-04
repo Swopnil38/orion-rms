@@ -1,0 +1,109 @@
+[project]
+name = "orion-backend"
+version = "0.1.0"
+description = "ORION restaurant operating system: Django backend"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=5.2,<5.3",
+    "djangorestframework>=3.16",
+    "drf-spectacular>=0.28",
+    "django-environ>=0.12",
+    "django-filter>=25.1",
+    "psycopg[binary]>=3.2",
+    "redis>=5.2",
+    "django-redis>=5.4",
+    "channels>=4.2",
+    "channels-redis>=4.2",
+    "celery>=5.5",
+    "django-celery-beat>=2.8",
+    "structlog>=25.1",
+    "uvicorn[standard]>=0.34",
+    "gunicorn>=23.0",
+    "uvicorn-worker>=0.3",
+    "uuid6>=2024.7.10",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.11",
+    "mypy>=1.15",
+    "django-stubs[compatible-mypy]>=5.2",
+    "djangorestframework-stubs[compatible-mypy]>=3.16",
+    "pytest>=8.3",
+    "pytest-django>=4.11",
+    "pytest-asyncio>=0.26",
+    "factory-boy>=3.3",
+    "freezegun>=1.5",
+    "import-linter>=2.3",
+    "pip-audit>=2.9",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S", "C4", "SIM", "RUF"]
+ignore = ["RUF012"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106"]
+"tests/**" = ["S101", "S105", "S106"]
+"conftest.py" = ["S105", "S106"]
+"apps/core/management/**" = ["S106"]
+"apps/*/management/**" = ["S106"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+addopts = "-q --strict-markers"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+ignore_missing_imports = true
+exclude = ["migrations/", "tests/"]
+
+check_untyped_defs = true
+warn_unused_ignores = true
+
+# Strict typing for business logic (CLAUDE.md §6).
+[[tool.mypy.overrides]]
+module = ["apps.*.services", "apps.*.selectors"]
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_calls = true
+warn_return_any = true
+strict_equality = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings.test"
+
+[tool.importlinter]
+root_package = "apps"
+include_external_packages = false
+
+[[tool.importlinter.contracts]]
+name = "Domain layering (Architecture §4.1): lower apps never import higher apps"
+type = "layers"
+layers = [
+    "(apps.assistant)",
+    "(apps.reporting) | (apps.intelligence)",
+    "(apps.payments) | (apps.kitchen)",
+    "(apps.orders)",
+    "(apps.inventory) | (apps.floor) | (apps.staff) | (apps.guests)",
+    "(apps.menu)",
+    "apps.audit",
+    "apps.accounts",
+    "apps.tenancy",
+    "apps.core",
+]
+ignore_imports = [
+    "apps.*.tests.** -> apps.**",
+    "apps.*.management.** -> apps.**",
+]

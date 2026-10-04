@@ -1,0 +1,95 @@
+"""Create the "Demo Bistro" organization for local development and demos.
+
+Idempotent: running it twice leaves one copy. Later releases extend it with menu, staff
+schedules and sales history as those features land.
+"""
+
+from datetime import time
+from typing import Any
+
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
+
+from apps.accounts import services as accounts_services
+from apps.accounts.models import User
+from apps.accounts.permissions import Role
+from apps.tenancy import services as tenancy_services
+from apps.tenancy.models import Brand, Location, Organization
+
+DEMO_PASSWORD = "orion-demo-2026"  # noqa: S105 - local demo data only
+DEMO_DOMAIN = "demo.orion.local"
+
+DEMO_STAFF: list[tuple[str, str, str, str]] = [
+    # email local part, full name, role, PIN
+    ("owner", "Olivia Owner", Role.OWNER, "1000"),
+    ("gm", "Gabe Manager", Role.GM, "2000"),
+    ("shift", "Sam Shiftlead", Role.SHIFT_MANAGER, "3000"),
+    ("chef", "Carmen Chef", Role.CHEF, "4000"),
+    ("server", "Sofia Server", Role.SERVER, "5000"),
+    ("server2", "Diego Server", Role.SERVER, "5001"),
+    ("cashier", "Casey Cashier", Role.CASHIER, "6000"),
+    ("host", "Hana Host", Role.HOST, "7000"),
+    ("cook", "Kofi Cook", Role.COOK, "8000"),
+    ("staff", "Theo Busser", Role.STAFF, "9000"),
+]
+
+
+class Command(BaseCommand):
+    help = "Create the Demo Bistro organization, location and staff (local/dev only)."
+
+    def add_arguments(self, parser: Any) -> None:
+        parser.add_argument(
+            "--allow-non-debug",
+            action="store_true",
+            help="Run even when DEBUG is off (staging demo environments only).",
+        )
+
+    @transaction.atomic
+    def handle(self, *args: Any, **options: Any) -> None:
+        if not settings.DEBUG and not options["allow_non_debug"]:
+            raise CommandError("seed_demo only runs with DEBUG on (or --allow-non-debug).")
+
+        org = Organization.objects.filter(slug="demo-bistro-group").first()
+        if org is None:
+            org = tenancy_services.create_organization(
+                name="Demo Bistro Group", slug="demo-bistro-group"
+            )
+        brand = Brand.objects.filter(organization=org, name="Demo Bistro").first()
+        if brand is None:
+            brand = tenancy_services.create_brand(organization=org, name="Demo Bistro")
+        location = Location.objects.filter(organization=org, slug="downtown").first()
+        if location is None:
+            location = tenancy_services.create_location(
+                brand=brand,
+                name="Demo Bistro Downtown",
+                slug="downtown",
+                business_day_cutoff=time(4, 0),
+            )
+
+        for local, full_name, role, pin in DEMO_STAFF:
+            email = f"{local}@{DEMO_DOMAIN}"
+            user = User.objects.filter(email=email).first()
+            if user is None:
+                user = accounts_services.create_user(
+                    email=email, full_name=full_name, password=DEMO_PASSWORD
+                )
+            # The owner is org-wide; everyone else works at the Downtown location.
+            accounts_services.grant_role(
+                user=user,
+                organization=org,
+                role=role,
+                location=None if role == Role.OWNER else location,
+            )
+            accounts_services.set_pin(user=user, organization=org, pin=pin)
+
+        codes = {
+            kind: tenancy_services.issue_device_code(location=location, kind=kind, actor=None)
+            for kind in ("pos", "kds", "host")
+        }
+
+        self.stdout.write(self.style.SUCCESS(f"Demo Bistro ready (location id {location.id})."))
+        self.stdout.write(f"Sign in as any of {', '.join(s[0] for s in DEMO_STAFF)}@{DEMO_DOMAIN}")
+        self.stdout.write(f"Password: {DEMO_PASSWORD}  ·  PINs: owner 1000 … staff 9000")
+        for kind, issued in codes.items():
+            self.stdout.write(f"{kind.upper()} device code (15 min): {issued.code}")
