@@ -495,6 +495,179 @@ paths:
               schema:
                 $ref: '#/components/schemas/Approval'
           description: ''
+  /api/v1/locations/{location_id}/assistant/conversations:
+    get:
+      operationId: assistant_conversations_list
+      description: 'AI-ASSIST-01: the asking user''s own conversations at this location.'
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationPage'
+          description: ''
+    post:
+      operationId: assistant_conversations_create
+      description: 'AI-ASSIST-01: the asking user''s own conversations at this location.'
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConversationCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConversationCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConversationCreateRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+          description: ''
+  /api/v1/locations/{location_id}/assistant/conversations/{conversation_id}:
+    get:
+      operationId: assistant_conversations_retrieve
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: conversation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationDetail'
+          description: ''
+  /api/v1/locations/{location_id}/assistant/conversations/{conversation_id}/messages:
+    post:
+      operationId: assistant_messages_create
+      description: Ask a question; the assistant's reply comes back when the turn
+        is complete.
+      parameters:
+      - in: path
+        name: conversation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AskRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AskRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AskRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reply'
+          description: ''
+  /api/v1/locations/{location_id}/assistant/conversations/{conversation_id}/messages/stream:
+    post:
+      operationId: assistant_messages_stream
+      description: |-
+        Same as ``messages`` but streams Server-Sent Events: ``tool_call`` as each lookup
+        finishes, then one ``reply`` with the same body as the JSON endpoint.
+      parameters:
+      - in: path
+        name: conversation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - event-stream
+          - json
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AskRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AskRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AskRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            text/event-stream:
+              schema:
+                type: string
+          description: 'SSE: `tool_call` events, then a final `reply` event.'
   /api/v1/locations/{location_id}/audit:
     get:
       operationId: audit_log
@@ -7218,6 +7391,15 @@ components:
       type: object
       properties:
         payload: {}
+    AskRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 4000
+      required:
+      - text
     AuditEntry:
       type: object
       properties:
@@ -8243,6 +8425,80 @@ components:
           type: string
       required:
       - secret
+    Conversation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - id
+      - title
+      - updated_at
+    ConversationCreateRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          default: ''
+          maxLength: 200
+    ConversationDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+        tool_calls:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToolCall'
+      required:
+      - created_at
+      - id
+      - messages
+      - title
+      - tool_calls
+      - updated_at
+    ConversationPage:
+      type: object
+      properties:
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Conversation'
+      required:
+      - next
+      - previous
+      - results
     CostLine:
       type: object
       properties:
@@ -10050,6 +10306,27 @@ components:
           format: uuid
       required:
       - other_check_id
+    Message:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        role:
+          type: string
+        text:
+          type: string
+        stop_reason:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - id
+      - role
+      - stop_reason
+      - text
     ModeEnum:
       enum:
       - table
@@ -11703,6 +11980,25 @@ components:
       required:
       - amount
       - reason
+    Reply:
+      type: object
+      properties:
+        conversation_id:
+          type: string
+          format: uuid
+        message:
+          $ref: '#/components/schemas/Message'
+        tool_calls:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToolCall'
+        usage:
+          $ref: '#/components/schemas/Usage'
+      required:
+      - conversation_id
+      - message
+      - tool_calls
+      - usage
     Reservation:
       type: object
       properties:
@@ -13322,6 +13618,33 @@ components:
       - points
       - role
       - user_id
+    ToolCall:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        message_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        input: {}
+        error:
+          type: string
+        duration_ms:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - duration_ms
+      - error
+      - id
+      - input
+      - message_id
+      - name
     TopItem:
       type: object
       properties:
@@ -13485,6 +13808,16 @@ components:
       - id
       - party_size
       - starts_at
+    Usage:
+      type: object
+      properties:
+        tokens_in:
+          type: integer
+        tokens_out:
+          type: integer
+      required:
+      - tokens_in
+      - tokens_out
     User:
       type: object
       properties:

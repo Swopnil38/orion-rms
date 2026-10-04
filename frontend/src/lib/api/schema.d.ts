@@ -303,6 +303,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/assistant/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description AI-ASSIST-01: the asking user's own conversations at this location. */
+        get: operations["assistant_conversations_list"];
+        put?: never;
+        /** @description AI-ASSIST-01: the asking user's own conversations at this location. */
+        post: operations["assistant_conversations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/assistant/conversations/{conversation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["assistant_conversations_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/assistant/conversations/{conversation_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ask a question; the assistant's reply comes back when the turn is complete. */
+        post: operations["assistant_messages_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/assistant/conversations/{conversation_id}/messages/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Same as ``messages`` but streams Server-Sent Events: ``tool_call`` as each lookup
+         *     finishes, then one ``reply`` with the same body as the JSON endpoint.
+         */
+        post: operations["assistant_messages_stream"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/audit": {
         parameters: {
             query?: never;
@@ -2900,6 +2972,9 @@ export interface components {
         ApproveRequest: {
             payload?: unknown;
         };
+        AskRequest: {
+            text: string;
+        };
         AuditEntry: {
             /** Format: uuid */
             id: string;
@@ -3300,6 +3375,37 @@ export interface components {
         };
         ConnectionToken: {
             secret: string;
+        };
+        Conversation: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        ConversationCreateRequest: {
+            /** @default  */
+            title: string;
+        };
+        ConversationDetail: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+            messages: components["schemas"]["Message"][];
+            tool_calls: components["schemas"]["ToolCall"][];
+        };
+        ConversationPage: {
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["Conversation"][];
         };
         CostLine: {
             /** Format: uuid */
@@ -3996,6 +4102,15 @@ export interface components {
             /** Format: uuid */
             other_check_id: string;
         };
+        Message: {
+            /** Format: uuid */
+            id: string;
+            role: string;
+            text: string;
+            stop_reason: string;
+            /** Format: date-time */
+            created_at: string;
+        };
         /**
          * @description * `table` - Table service
          *     * `counter` - Counter
@@ -4670,6 +4785,13 @@ export interface components {
             /** Format: uuid */
             drawer_id?: string | null;
         };
+        Reply: {
+            /** Format: uuid */
+            conversation_id: string;
+            message: components["schemas"]["Message"];
+            tool_calls: components["schemas"]["ToolCall"][];
+            usage: components["schemas"]["Usage"];
+        };
         Reservation: {
             /** Format: uuid */
             id: string;
@@ -5297,6 +5419,18 @@ export interface components {
                 currency: string;
             };
         };
+        ToolCall: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            message_id: string;
+            name: string;
+            input: unknown;
+            error: string;
+            duration_ms: number;
+            /** Format: date-time */
+            created_at: string;
+        };
         TopItem: {
             name: string;
             quantity: number;
@@ -5357,6 +5491,10 @@ export interface components {
             starts_at: string;
             party_size: number;
             guest_name: string;
+        };
+        Usage: {
+            tokens_in: number;
+            tokens_out: number;
         };
         User: {
             /** Format: uuid */
@@ -5968,6 +6106,135 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Approval"];
+                };
+            };
+        };
+    };
+    assistant_conversations_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationPage"];
+                };
+            };
+        };
+    };
+    assistant_conversations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ConversationCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConversationCreateRequest"];
+                "multipart/form-data": components["schemas"]["ConversationCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Conversation"];
+                };
+            };
+        };
+    };
+    assistant_conversations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetail"];
+                };
+            };
+        };
+    };
+    assistant_messages_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AskRequest"];
+                "multipart/form-data": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reply"];
+                };
+            };
+        };
+    };
+    assistant_messages_stream: {
+        parameters: {
+            query?: {
+                format?: "event-stream" | "json";
+            };
+            header?: never;
+            path: {
+                conversation_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AskRequest"];
+                "multipart/form-data": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            /** @description SSE: `tool_call` events, then a final `reply` event. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
                 };
             };
         };

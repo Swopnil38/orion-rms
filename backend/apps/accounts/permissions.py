@@ -79,6 +79,8 @@ STAFF_DOCUMENTS = "staff.documents"
 STAFF_SCHEDULE = "staff.schedule"
 STAFF_APPROVE_TIME = "staff.approve_time"
 
+ASSISTANT_USE = "assistant.use"  # AI-ASSIST-01: chat with the ORION Assistant
+
 ALL_ROLES = frozenset(Role.values)
 
 PERMISSION_ROLES: dict[str, frozenset[str]] = {
@@ -142,6 +144,7 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     STAFF_DOCUMENTS: frozenset({Role.OWNER, Role.GM}),
     STAFF_SCHEDULE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
     STAFF_APPROVE_TIME: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
+    ASSISTANT_USE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
 }
 
 ALL_PERMISSIONS = frozenset(PERMISSION_ROLES)
