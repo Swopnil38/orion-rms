@@ -25,7 +25,11 @@ export function ShiftReportScreen({ onBack }: { onBack: () => void }) {
     <div className="flex flex-1 justify-center overflow-y-auto p-6">
       <div className="flex w-full max-w-3xl flex-col gap-6">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" icon={<ArrowLeftIcon aria-hidden weight="bold" className="size-5" />} onClick={onBack}>
+          <Button
+            variant="ghost"
+            icon={<ArrowLeftIcon aria-hidden weight="bold" className="size-5" />}
+            onClick={onBack}
+          >
             {t("back")}
           </Button>
           <h1 className="text-h1 font-bold">{t("title")}</h1>

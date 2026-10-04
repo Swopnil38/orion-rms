@@ -71,7 +71,10 @@ async function pick(pos: Page, category: string, item: string) {
 }
 
 async function seat(pos: Page, n: number) {
-  await pos.getByRole("radiogroup", { name: "Seat" }).getByRole("radio", { name: `Seat ${n}` }).click();
+  await pos
+    .getByRole("radiogroup", { name: "Seat" })
+    .getByRole("radio", { name: `Seat ${n}` })
+    .click();
 }
 
 test.describe.serial("POS", () => {
@@ -134,7 +137,9 @@ test.describe.serial("POS", () => {
     await mains.getByRole("button", { name: "Hold" }).click();
     await pos.getByRole("dialog", { name: "Hold Mains" }).getByRole("button", { name: "Hold", exact: true }).click();
     await expect(mains.getByText("Held").first()).toBeVisible();
-    await panel(pos).getByRole("button", { name: /^Send 2 items/ }).click();
+    await panel(pos)
+      .getByRole("button", { name: /^Send 2 items/ })
+      .click();
     await expect(panel(pos).getByRole("button", { name: "Send", exact: true })).toBeDisabled();
     await mains.getByRole("button", { name: "Fire" }).click();
     await expect(mains.getByText("Held")).toHaveCount(0);
@@ -169,10 +174,14 @@ test.describe.serial("POS", () => {
   test("J-03: voiding a sent item needs a reason and a manager PIN", async () => {
     await openTable(pos, "5", 2);
     await pick(pos, "Drinks", "Espresso");
-    await panel(pos).getByRole("button", { name: /^Send 1 item/ }).click();
+    await panel(pos)
+      .getByRole("button", { name: /^Send 1 item/ })
+      .click();
     await expect(pos.getByText(/changes? syncing/)).toHaveCount(0);
 
-    await panel(pos).getByRole("button", { name: /Espresso/ }).click();
+    await panel(pos)
+      .getByRole("button", { name: /Espresso/ })
+      .click();
     const line = pos.getByRole("dialog", { name: "1× Espresso" });
     await line.getByRole("button", { name: "Void 1× Espresso" }).click();
     await expect(line.getByRole("alert").filter({ hasText: "Pick a reason first." })).toBeVisible();
@@ -184,7 +193,7 @@ test.describe.serial("POS", () => {
     await expect(approval.getByText("Void 1× Espresso on table 5")).toBeVisible();
     await expectAccessible(pos);
     await enterPin(approval, PINS.shift);
-    await expect(pos.getByText("Espresso voided")).toBeVisible();
+    await expect(pos.getByText("Espresso voided", { exact: true })).toBeVisible();
     await expect(panel(pos).getByText("Voided")).toBeVisible();
     await pos.getByRole("navigation", { name: "Menu categories" }).getByRole("button", { name: "Tables" }).click();
   });
@@ -200,7 +209,9 @@ test.describe.serial("POS", () => {
     await seat(pos, 2);
     await pick(pos, "Drinks", "Lemonade");
     await expect(panel(pos).getByText("Estimated on this tablet until it syncs.")).toBeVisible();
-    await panel(pos).getByRole("button", { name: /^Send 2 items/ }).click();
+    await panel(pos)
+      .getByRole("button", { name: /^Send 2 items/ })
+      .click();
     await panel(pos).getByRole("button", { name: "Pay" }).click();
     await expect(pos.getByText("Card payments need a connection.", { exact: false })).toHaveCount(0);
     await pos.getByRole("radio", { name: "Cash" }).click();

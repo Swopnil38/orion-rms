@@ -43,7 +43,17 @@ export function LineSheet({
   );
 }
 
-function LineBody({ check, item, live, onClose }: { check: Check; item: OrderItem; live: boolean; onClose: () => void }) {
+function LineBody({
+  check,
+  item,
+  live,
+  onClose,
+}: {
+  check: Check;
+  item: OrderItem;
+  live: boolean;
+  onClose: () => void;
+}) {
   const t = useTranslations("pos.line");
   const { queue } = usePos();
   const pending = item.status === "unsent" || item.status === "held";
@@ -67,7 +77,9 @@ function LineBody({ check, item, live, onClose }: { check: Check; item: OrderIte
       ) : null}
       {item.status === "sent" ? <VoidLine check={check} item={item} live={live} onClose={onClose} /> : null}
       {active && !item.is_comp ? <CompOrDiscountLine check={check} item={item} live={live} onClose={onClose} /> : null}
-      {item.status === "voided" ? <p className="text-muted">{t("voidedBecause", { reason: item.void_reason })}</p> : null}
+      {item.status === "voided" ? (
+        <p className="text-muted">{t("voidedBecause", { reason: item.void_reason })}</p>
+      ) : null}
     </div>
   );
 }
@@ -142,7 +154,17 @@ function EditLine({ check, item, onClose }: { check: Check; item: OrderItem; onC
   );
 }
 
-function VoidLine({ check, item, live, onClose }: { check: Check; item: OrderItem; live: boolean; onClose: () => void }) {
+function VoidLine({
+  check,
+  item,
+  live,
+  onClose,
+}: {
+  check: Check;
+  item: OrderItem;
+  live: boolean;
+  onClose: () => void;
+}) {
   const t = useTranslations("pos.line");
   const { loc, approve, fail, online: connected } = usePos();
   const online = connected && live;
@@ -275,7 +297,12 @@ function CompOrDiscountLine({
       {discounts.length ? (
         <div className="flex flex-wrap gap-2">
           {discounts.map((d) => (
-            <Button key={d.id} size="sm" disabled={!online || discount.isPending} onClick={() => void applyDiscount(d.id ?? "", d.name)}>
+            <Button
+              key={d.id}
+              size="sm"
+              disabled={!online || discount.isPending}
+              onClick={() => void applyDiscount(d.id ?? "", d.name)}
+            >
               {d.name}
             </Button>
           ))}

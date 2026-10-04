@@ -97,7 +97,10 @@ export function OrderScreen({
   const currentSeat = seat ?? (isCounter ? 0 : 1);
   const tableName = check.table_label;
 
-  const add = (item: CatalogItem, picks?: { modifiers: { option_id: string; children?: { option_id: string }[] }[]; notes: string; allergy: string }) => {
+  const add = (
+    item: CatalogItem,
+    picks?: { modifiers: { option_id: string; children?: { option_id: string }[] }[]; notes: string; allergy: string },
+  ) => {
     queue.addItems(check.id, tableName, [
       {
         item_id: item.id,
@@ -122,7 +125,10 @@ export function OrderScreen({
   return (
     <div className="flex min-h-0 flex-1">
       {/* Category rail (160 px) */}
-      <nav aria-label={t("categories")} className="flex w-40 shrink-0 flex-col gap-2 overflow-y-auto border-r border-border bg-surface p-2">
+      <nav
+        aria-label={t("categories")}
+        className="flex w-40 shrink-0 flex-col gap-2 overflow-y-auto border-r border-border bg-surface p-2"
+      >
         <Button variant="ghost" icon={<ArrowLeftIcon aria-hidden weight="bold" className="size-5" />} onClick={leave}>
           {t("tables")}
         </Button>
@@ -145,7 +151,10 @@ export function OrderScreen({
       </nav>
 
       {/* Item grid or payment */}
-      <section aria-label={paying ? t("payment") : t("items")} className="flex min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+      <section
+        aria-label={paying ? t("payment") : t("items")}
+        className="flex min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-4"
+      >
         {paying ? (
           <PaymentPanel check={check} overlaid={overlaid} onDone={() => setPaying(false)} onClosed={onBack} />
         ) : (
@@ -173,7 +182,10 @@ export function OrderScreen({
                     onChange={setSeat}
                     options={[
                       { value: 0, label: t("shared") },
-                      ...Array.from({ length: seatCount }, (_, i) => ({ value: i + 1, label: t("seatN", { n: i + 1 }) })),
+                      ...Array.from({ length: seatCount }, (_, i) => ({
+                        value: i + 1,
+                        label: t("seatN", { n: i + 1 }),
+                      })),
                     ]}
                   />
                 </ChipRow>

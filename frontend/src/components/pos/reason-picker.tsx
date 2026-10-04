@@ -24,7 +24,9 @@ export function ReasonPicker({
   const tc = useTranslations("common");
   const { loc } = usePos();
   const reasons = useReasonCodes(loc);
-  const options = (reasons.data ?? []).filter((r) => r.kind === kind && r.is_active).map((r) => ({ value: r.label, label: r.label }));
+  const options = (reasons.data ?? [])
+    .filter((r) => r.kind === kind && r.is_active)
+    .map((r) => ({ value: r.label, label: r.label }));
   return (
     <div className="flex flex-col gap-2">
       <span className="text-label font-medium" aria-hidden>

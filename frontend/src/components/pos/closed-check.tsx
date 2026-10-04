@@ -48,7 +48,12 @@ export function ClosedCheck({ check, onBack }: { check: Check; onBack: () => voi
   return (
     <div className="flex flex-1 justify-center overflow-y-auto p-6">
       <div className="flex w-full max-w-2xl flex-col gap-6">
-        <Button variant="ghost" className="self-start" icon={<ArrowLeftIcon aria-hidden weight="bold" className="size-5" />} onClick={onBack}>
+        <Button
+          variant="ghost"
+          className="self-start"
+          icon={<ArrowLeftIcon aria-hidden weight="bold" className="size-5" />}
+          onClick={onBack}
+        >
           {t("backToTables")}
         </Button>
         <Card className="flex flex-col gap-4">
@@ -57,7 +62,11 @@ export function ClosedCheck({ check, onBack }: { check: Check; onBack: () => voi
             <div className="flex-1">
               <h1 className="text-h1 font-bold">{title(check)}</h1>
               <p className="text-muted">
-                {voided ? t("voided") : check.mode === "counter" && check.number ? t("orderReady", { number: check.number }) : t("closed")}
+                {voided
+                  ? t("voided")
+                  : check.mode === "counter" && check.number
+                    ? t("orderReady", { number: check.number })
+                    : t("closed")}
               </p>
             </div>
             <Badge tone={voided ? "danger" : "success"}>{voided ? t("voidedBadge") : t("closedBadge")}</Badge>
@@ -124,7 +133,13 @@ export function ClosedCheck({ check, onBack }: { check: Check; onBack: () => voi
           </>
         }
       >
-        <Input label={t("reason")} value={reason} maxLength={200} error={error ?? undefined} onChange={(e) => setReason(e.target.value)} />
+        <Input
+          label={t("reason")}
+          value={reason}
+          maxLength={200}
+          error={error ?? undefined}
+          onChange={(e) => setReason(e.target.value)}
+        />
       </Dialog>
     </div>
   );

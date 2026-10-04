@@ -31,7 +31,10 @@ import { usePos } from "./pos-context";
 const VISIBLE = new Set(["unsent", "held", "sent", "voided"]);
 
 export function groupByCourse(items: OrderItem[]): { course: string; items: OrderItem[] }[] {
-  const order = [...COURSES, ...new Set(items.map((i) => i.course).filter((c) => !(COURSES as readonly string[]).includes(c)))];
+  const order = [
+    ...COURSES,
+    ...new Set(items.map((i) => i.course).filter((c) => !(COURSES as readonly string[]).includes(c))),
+  ];
   return order
     .map((course) => ({ course, items: items.filter((i) => i.course === course && VISIBLE.has(i.status)) }))
     .filter((g) => g.items.length > 0);
@@ -111,9 +114,16 @@ export function CheckPanel({
               <section key={g.course} aria-label={t(`courseName.${g.course}`)} className="border-b border-border">
                 <div className="flex items-center gap-2 bg-surface-sunken px-4 py-2">
                   <h3 className="flex-1 text-label font-semibold">{t(`courseName.${g.course}`)}</h3>
-                  {held.length ? <Badge tone="warning">{held[0]?.fire_at ? <FireAt at={held[0].fire_at} /> : t("held")}</Badge> : null}
+                  {held.length ? (
+                    <Badge tone="warning">{held[0]?.fire_at ? <FireAt at={held[0].fire_at} /> : t("held")}</Badge>
+                  ) : null}
                   {pending.length && !held.length ? (
-                    <Button size="sm" variant="ghost" icon={<HandIcon aria-hidden className="size-4" />} onClick={() => setHoldCourse(g.course)}>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<HandIcon aria-hidden className="size-4" />}
+                      onClick={() => setHoldCourse(g.course)}
+                    >
                       {t("hold")}
                     </Button>
                   ) : null}
@@ -183,7 +193,13 @@ export function CheckPanel({
       </div>
 
       <LineSheet check={check} item={line} syncing={overlaid?.syncing ?? false} onClose={() => setLineId(null)} />
-      <CheckActionsSheet open={actions} check={check} syncing={overlaid?.syncing ?? false} onClose={() => setActions(false)} onOpenCheck={onOpenCheck} />
+      <CheckActionsSheet
+        open={actions}
+        check={check}
+        syncing={overlaid?.syncing ?? false}
+        onClose={() => setActions(false)}
+        onOpenCheck={onOpenCheck}
+      />
       <HoldDialog
         course={holdCourse}
         onClose={() => setHoldCourse(null)}
@@ -223,7 +239,13 @@ function FireAt({ at }: { at: string }) {
   const t = useTranslations("pos.check");
   const format = useFormatter();
   const { location } = useSurface();
-  return <>{t("firesAt", { time: format.dateTime(new Date(at), { hour: "numeric", minute: "2-digit", timeZone: location.timezone }) })}</>;
+  return (
+    <>
+      {t("firesAt", {
+        time: format.dateTime(new Date(at), { hour: "numeric", minute: "2-digit", timeZone: location.timezone }),
+      })}
+    </>
+  );
 }
 
 /** CheckLine (§4.8): seat chip, qty, name, modifiers indented, price right; unsent dashed, voided struck. */
@@ -298,7 +320,15 @@ function Totals({ check, estimated }: { check: Check; estimated: boolean }) {
   );
 }
 
-function HoldDialog({ course, onClose, onHold }: { course: string | null; onClose: () => void; onHold: (fireAt: string | null) => void }) {
+function HoldDialog({
+  course,
+  onClose,
+  onHold,
+}: {
+  course: string | null;
+  onClose: () => void;
+  onHold: (fireAt: string | null) => void;
+}) {
   const t = useTranslations("pos.check");
   const tc = useTranslations("common");
   const [time, setTime] = useState("");
@@ -333,7 +363,14 @@ function HoldDialog({ course, onClose, onHold }: { course: string | null; onClos
         </>
       }
     >
-      <Input type="time" label={t("fireAt")} helper={t("fireAtHelp")} value={time} error={error ?? undefined} onChange={(e) => setTime(e.target.value)} />
+      <Input
+        type="time"
+        label={t("fireAt")}
+        helper={t("fireAtHelp")}
+        value={time}
+        error={error ?? undefined}
+        onChange={(e) => setTime(e.target.value)}
+      />
     </Dialog>
   );
 }

@@ -1,6 +1,13 @@
 "use client";
 
-import { CashRegisterIcon, ChartBarIcon, ListIcon, MapTrifoldIcon, ReceiptIcon, StorefrontIcon } from "@phosphor-icons/react";
+import {
+  CashRegisterIcon,
+  ChartBarIcon,
+  ListIcon,
+  MapTrifoldIcon,
+  ReceiptIcon,
+  StorefrontIcon,
+} from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
@@ -32,7 +39,13 @@ import { checksForTable, displayState, layoutBox } from "./tables";
 type ListTab = "mine" | "all" | "closed";
 
 /** Home screen: the floor (list or map) and open checks; counter mode for quick service (J-02). */
-export function TablesScreen({ onOpen, onNavigate }: { onOpen: (checkId: string) => void; onNavigate: (v: PosView) => void }) {
+export function TablesScreen({
+  onOpen,
+  onNavigate,
+}: {
+  onOpen: (checkId: string) => void;
+  onNavigate: (v: PosView) => void;
+}) {
   const t = useTranslations("pos.tables");
   const tc = useTranslations("common");
   const { loc, queue, online, fail } = usePos();
@@ -67,7 +80,11 @@ export function TablesScreen({ onOpen, onNavigate }: { onOpen: (checkId: string)
   const seatAndOpen = async (table: FloorTable) => {
     try {
       if (online && canSeat) {
-        const seating = await seat.mutateAsync({ tableId: table.table.id ?? "", covers, serverId: staffId ?? undefined });
+        const seating = await seat.mutateAsync({
+          tableId: table.table.id ?? "",
+          covers,
+          serverId: staffId ?? undefined,
+        });
         onOpen(queue.openCheck({ mode: "table", seating_id: seating.id, covers }));
       } else {
         // Offline: the check carries the table name; the host's floor catches up when we sync.
@@ -167,7 +184,13 @@ export function TablesScreen({ onOpen, onNavigate }: { onOpen: (checkId: string)
             }
           />
         ) : (
-          <FloorTables mode={mode} tables={tables} checks={checks} now={now} onPick={(table) => void openTable(table)} />
+          <FloorTables
+            mode={mode}
+            tables={tables}
+            checks={checks}
+            now={now}
+            onPick={(table) => void openTable(table)}
+          />
         )}
       </section>
 
@@ -272,7 +295,9 @@ function TableDialogBody({
   return (
     <div className="flex flex-col gap-6">
       {table.upcoming ? (
-        <p className="text-muted">{t("reservedFor", { name: table.upcoming.guest_name, size: table.upcoming.party_size })}</p>
+        <p className="text-muted">
+          {t("reservedFor", { name: table.upcoming.guest_name, size: table.upcoming.party_size })}
+        </p>
       ) : null}
       <Stepper
         label={t("covers")}
@@ -305,7 +330,9 @@ function FloorTables({
 }) {
   const t = useTranslations("pos.tables");
   const minutes = (table: FloorTable) =>
-    table.seating && now ? Math.max(0, Math.floor((now.getTime() - Date.parse(table.seating.seated_at)) / 60_000)) : null;
+    table.seating && now
+      ? Math.max(0, Math.floor((now.getTime() - Date.parse(table.seating.seated_at)) / 60_000))
+      : null;
   const zones = useMemo(() => {
     const byZone = new Map<string, FloorTable[]>();
     for (const table of tables) {
@@ -382,7 +409,10 @@ function OpenChecksPanel({
   const rows = tab === "mine" ? mine : tab === "all" ? checks : (closed.data ?? []);
 
   return (
-    <aside aria-labelledby="pos-checks-title" className="flex w-100 shrink-0 flex-col border-l border-border bg-surface">
+    <aside
+      aria-labelledby="pos-checks-title"
+      className="flex w-100 shrink-0 flex-col border-l border-border bg-surface"
+    >
       <div className="flex flex-col gap-3 border-b border-border p-4">
         <h2 id="pos-checks-title" className="text-h2 font-semibold">
           {t("checks")}

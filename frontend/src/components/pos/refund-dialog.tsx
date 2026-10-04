@@ -14,7 +14,15 @@ import { usePos } from "./pos-context";
 import { ReasonPicker } from "./reason-picker";
 
 /** Refund all or part of a payment, with a reason and manager approval (POS-04). */
-export function RefundDialog({ checkId, payment, onClose }: { checkId: string; payment: Payment | null; onClose: () => void }) {
+export function RefundDialog({
+  checkId,
+  payment,
+  onClose,
+}: {
+  checkId: string;
+  payment: Payment | null;
+  onClose: () => void;
+}) {
   const t = useTranslations("pos.refund");
   const tc = useTranslations("common");
   return (
@@ -45,13 +53,21 @@ function RefundForm({ checkId, payment, onClose }: { checkId: string; payment: P
 
   const submit = async () => {
     if (!reason) return setError(t("pickReason"));
-    if ((amount ?? 0) > maxAmount || (tip ?? 0) > maxTip || (amount ?? 0) + (tip ?? 0) <= 0) return setError(t("badAmount"));
+    if ((amount ?? 0) > maxAmount || (tip ?? 0) > maxTip || (amount ?? 0) + (tip ?? 0) <= 0)
+      return setError(t("badAmount"));
     setError(null);
     try {
       const done = await approve(
         "payments.refund",
         (token) =>
-          refund.mutateAsync({ paymentId: payment.id, amount: amount ?? 0, tip: tip ?? 0, reason, token, drawerId: drawerId || null }),
+          refund.mutateAsync({
+            paymentId: payment.id,
+            amount: amount ?? 0,
+            tip: tip ?? 0,
+            reason,
+            token,
+            drawerId: drawerId || null,
+          }),
         t("approval", { amount: format({ amount: (amount ?? 0) + (tip ?? 0), currency }) }),
       );
       if (done) {

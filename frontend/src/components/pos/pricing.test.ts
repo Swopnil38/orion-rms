@@ -17,10 +17,7 @@ interface Fixture {
 
 // The same fixtures the backend pricing tests use, so the offline estimate can't drift.
 const FIXTURES = JSON.parse(
-  readFileSync(
-    resolve(process.cwd(), "../backend/apps/orders/tests/fixtures/pricing.json"),
-    "utf8",
-  ),
+  readFileSync(resolve(process.cwd(), "../backend/apps/orders/tests/fixtures/pricing.json"), "utf8"),
 ) as Fixture[];
 
 const LINE_FIELDS: Record<string, keyof LineOut> = {

@@ -148,7 +148,8 @@ export function useServers(loc: string, openChecks: CheckSummary[]) {
   return useMemo(() => {
     const byId = new Map<number, string>();
     for (const e of team.data ?? []) {
-      if (e.roles.some((r) => ["server", "cashier", "shift_manager", "gm", "owner"].includes(r))) byId.set(e.user_id, e.name);
+      if (e.roles.some((r) => ["server", "cashier", "shift_manager", "gm", "owner"].includes(r)))
+        byId.set(e.user_id, e.name);
     }
     for (const c of openChecks) byId.set(c.server_id, c.server_name);
     if (user && staffId !== null) byId.set(staffId, user.name);
@@ -224,7 +225,9 @@ export function useOpenChecks(loc: string) {
   const query = useServerOpenChecks(loc);
   const checks = useMemo(
     () =>
-      overlayOpenChecks(query.data ?? [], entries, ctx, (id) => queryClient.getQueryData<Check>(posKeys.check(loc, id))),
+      overlayOpenChecks(query.data ?? [], entries, ctx, (id) =>
+        queryClient.getQueryData<Check>(posKeys.check(loc, id)),
+      ),
     [query.data, entries, ctx, queryClient, loc],
   );
   return { ...query, checks };
@@ -439,7 +442,9 @@ export function useCheckMutations(loc: string, checkId: string) {
           }),
         );
         return unwrap(
-          await api.GET("/api/v1/locations/{location_id}/checks/{check_id}", { params: { path: checkPath(loc, checkId) } }),
+          await api.GET("/api/v1/locations/{location_id}/checks/{check_id}", {
+            params: { path: checkPath(loc, checkId) },
+          }),
         );
       },
       onSuccess: done,
@@ -564,7 +569,8 @@ export function usePosLiveUpdates(loc: string, onItemReady?: (checkId: string) =
       if (event.event === "check.updated" && checkId) {
         const cached = queryClient.getQueryData<Check>(posKeys.check(loc, checkId));
         const version = Number(event.data.version ?? 0);
-        if (cached && cached.version < version) void queryClient.invalidateQueries({ queryKey: posKeys.check(loc, checkId) });
+        if (cached && cached.version < version)
+          void queryClient.invalidateQueries({ queryKey: posKeys.check(loc, checkId) });
         void queryClient.invalidateQueries({ queryKey: posKeys.openChecks(loc) });
       } else if (event.event === "payment.result" && checkId) {
         void queryClient.invalidateQueries({ queryKey: ["pos", loc, "payments", checkId] });
@@ -576,7 +582,9 @@ export function usePosLiveUpdates(loc: string, onItemReady?: (checkId: string) =
         const itemId = String(event.data.item_id ?? "");
         const is86d = Boolean(event.data.is_86d);
         queryClient.setQueryData<Schemas["Catalog"]>(posKeys.catalog(loc), (catalog) =>
-          catalog ? { ...catalog, items: catalog.items.map((i) => (i.id === itemId ? { ...i, is_86d: is86d } : i)) } : catalog,
+          catalog
+            ? { ...catalog, items: catalog.items.map((i) => (i.id === itemId ? { ...i, is_86d: is86d } : i)) }
+            : catalog,
         );
         void queryClient.invalidateQueries({ queryKey: posKeys.catalog(loc) });
       }

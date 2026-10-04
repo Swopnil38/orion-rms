@@ -19,13 +19,16 @@ export function checksForTable(table: FloorTable, checks: CheckSummary[]): Check
   return checks.filter(
     (c) =>
       c.mode === "table" &&
-      ((seatingId !== null && c.seating_id === seatingId) || (c.seating_id === null && c.table_label === table.table.name)),
+      ((seatingId !== null && c.seating_id === seatingId) ||
+        (c.seating_id === null && c.table_label === table.table.name)),
   );
 }
 
 /** What the tile shows. A table with an open check is at least "seated", even before the floor refreshes. */
 export function displayState(table: FloorTable, openChecks: number): TableStateName {
-  const state = (TABLE_STATES as readonly string[]).includes(table.state) ? (table.state as TableStateName) : "available";
+  const state = (TABLE_STATES as readonly string[]).includes(table.state)
+    ? (table.state as TableStateName)
+    : "available";
   if (openChecks > 0 && (state === "available" || state === "reserved" || state === "needs_cleaning")) return "seated";
   return state;
 }
