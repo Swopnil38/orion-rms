@@ -382,3 +382,60 @@ def roles_by_user(location: Any, user_ids: list[int], start: date, end: date) ->
     ):
         counts[e.user_id][e.role] += worked_minutes(e) or 1
     return {u: max(r.items(), key=lambda kv: kv[1])[0] for u, r in counts.items()}
+
+
+# --- Assisted scheduling inputs (STF-07) ---------------------------------------------------------
+
+
+@dataclass
+class SchedulingContext:
+    """Everything a schedule generator needs to respect hard constraints for a date range."""
+
+    rules: LaborSettings
+    members: list[Any]  # accounts StaffMember (user, roles)
+    availability: dict[int, list[Availability]]
+    time_off: dict[int, list[TimeOffRequest]]  # approved only
+    certifications: dict[int, list[Certification]]
+    shifts: list[Shift]  # existing shifts from two days before to two days after the range
+
+
+def scheduling_context(location: Any, start: date, end: date) -> SchedulingContext:
+    """Inputs for days in [start, end): staff, availability, approved time off,
+    certifications and the shifts already around that range."""
+    tz = ZoneInfo(location.timezone)
+    members = staff_at(location)
+    user_ids = [m.user.pk for m in members]
+    avail: dict[int, list[Availability]] = defaultdict(list)
+    for a in Availability.objects.filter(location=location, user_id__in=user_ids):
+        avail[a.user_id].append(a)
+    offs: dict[int, list[TimeOffRequest]] = defaultdict(list)
+    for t in TimeOffRequest.objects.filter(
+        location=location,
+        user_id__in=user_ids,
+        status=RequestStatus.APPROVED,
+        ends_on__gte=start,
+        starts_on__lt=end,
+    ):
+        offs[t.user_id].append(t)
+    certs: dict[int, list[Certification]] = defaultdict(list)
+    for c in Certification.objects.filter(
+        organization_id=location.organization_id, user_id__in=user_ids
+    ):
+        certs[c.user_id].append(c)
+    around = list(
+        shifts(location)
+        .filter(
+            starts_at__gte=datetime.combine(start - timedelta(days=2), datetime.min.time(), tz),
+            starts_at__lt=datetime.combine(end + timedelta(days=2), datetime.min.time(), tz),
+        )
+        .select_related("week")
+        .order_by("starts_at")
+    )
+    return SchedulingContext(
+        rules=labor_settings(location),
+        members=members,
+        availability=dict(avail),
+        time_off=dict(offs),
+        certifications=dict(certs),
+        shifts=around,
+    )

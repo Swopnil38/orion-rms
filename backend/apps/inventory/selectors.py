@@ -422,6 +422,60 @@ def modifier_adjustments(option: Any) -> list[dict[str, Any]]:
     ]
 
 
+@dataclass(frozen=True)
+class PrepRecipe:
+    yield_quantity: Decimal  # base units of the prep item one batch makes
+    lines: tuple[tuple[UUID, Decimal], ...]  # (ingredient id, gross base units per batch)
+
+
+def item_recipe_usage(org: Any, item_ids: Iterable[UUID]) -> dict[UUID, dict[UUID, Decimal]]:
+    """Menu item id → {ingredient id → base units used per portion} (ATLAS).
+
+    Same arithmetic as sale depletion (recipe quantity ÷ yield factor), without modifiers.
+    Prep ingredients appear as themselves, not exploded."""
+    usage: dict[UUID, dict[UUID, Decimal]] = defaultdict(lambda: defaultdict(Decimal))
+    for item_id, ing_id, qty, yield_factor in RecipeLine.objects.filter(
+        organization=org, recipe__item_id__in=list(item_ids)
+    ).values_list("recipe__item_id", "ingredient_id", "quantity", "yield_factor"):
+        usage[item_id][ing_id] += qty / yield_factor
+    return {k: dict(v) for k, v in usage.items()}
+
+
+def prep_recipes(org: Any) -> dict[UUID, PrepRecipe]:
+    """Prep ingredient id → its batch recipe (ATLAS prep lists and purchasing)."""
+    lines: dict[UUID, list[tuple[UUID, Decimal]]] = defaultdict(list)
+    yields: dict[UUID, Decimal] = {}
+    for prep_id, yield_qty, ing_id, qty, yield_factor in RecipeLine.objects.filter(
+        organization=org, recipe__prep_ingredient__isnull=False
+    ).values_list(
+        "recipe__prep_ingredient_id",
+        "recipe__yield_quantity",
+        "ingredient_id",
+        "quantity",
+        "yield_factor",
+    ):
+        yields[prep_id] = yield_qty
+        lines[prep_id].append((ing_id, qty / yield_factor))
+    return {
+        pid: PrepRecipe(yield_quantity=yields[pid], lines=tuple(ls)) for pid, ls in lines.items()
+    }
+
+
+def open_order_quantities(location: Any) -> dict[UUID, Decimal]:
+    """Ingredient id → base units still to arrive on draft, sent or part-received POs."""
+    out: dict[UUID, Decimal] = defaultdict(Decimal)
+    for line in PurchaseOrderLine.objects.filter(
+        order__location=location,
+        order__organization_id=location.organization_id,
+        order__status__in=["draft", "sent", "partially_received"],
+    ).select_related("purchase_unit"):
+        per = line.purchase_unit.base_quantity if line.purchase_unit else Decimal(1)
+        remaining = line.quantity - line.received_quantity
+        if remaining > 0:
+            out[line.ingredient_id] += remaining * per
+    return dict(out)
+
+
 def movements_between(
     location: Any, kinds: Iterable[str], since: Any, until: Any
 ) -> QuerySet[StockMovement]:

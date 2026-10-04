@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import logging
+from datetime import timedelta
+
 from celery import shared_task
 from django.core.cache import cache
 from django.utils import timezone
@@ -7,8 +10,12 @@ from django.utils import timezone
 from apps.core.time import business_day
 from apps.tenancy import selectors as tenancy
 
-from . import services
+from . import atlas, selectors, services
+from .atlas import forecast
+from .vanguard import schedule as vanguard
 from .vault import rules as vault
+
+logger = logging.getLogger(__name__)
 
 
 @shared_task(acks_late=True)
@@ -23,6 +30,52 @@ def run_daily_rules() -> int:
         if not cache.add(f"intel-daily:{location.id}:{today.isoformat()}", 1, timeout=3 * 86400):
             continue
         made += vault.generate(location, today)
+    return made
+
+
+@shared_task(acks_late=True)
+def run_atlas() -> int:
+    """Nightly ATLAS (forecast, prep list, suggested POs) and VANGUARD staffing warnings, once
+    per location and business day. A failing location is logged and retried on the next run."""
+    made = 0
+    now = timezone.now()
+    for location in tenancy.all_locations():
+        today = business_day(location, now)
+        key = f"atlas-daily:{location.id}:{today.isoformat()}"
+        if not cache.add(key, 1, timeout=3 * 86400):
+            continue
+        try:
+            made += atlas.generate(location, today)
+            made += vanguard.staffing_warnings(location, today)
+        except Exception:
+            cache.delete(key)
+            logger.exception("atlas run failed", extra={"location_id": str(location.id)})
+    return made
+
+
+@shared_task(acks_late=True)
+def run_weekly_schedule() -> int:
+    """Draft next week's schedule once per location and week (VANGUARD, STF-07)."""
+    made = 0
+    now = timezone.now()
+    for location in tenancy.all_locations():
+        today = business_day(location, now)
+        next_week = today - timedelta(days=today.weekday()) + timedelta(days=7)
+        key = f"vanguard-week:{location.id}:{next_week.isoformat()}"
+        if not cache.add(key, 1, timeout=8 * 86400):
+            continue
+        try:
+            if not selectors.forecast_rows(
+                location,
+                subject="covers",
+                days=[next_week + timedelta(days=i) for i in range(7)],
+                model_version=forecast.MODEL_VERSION,
+            ).exists():
+                forecast.generate_forecasts(location, today)
+            made += vanguard.generate_draft_schedule(location, next_week)
+        except Exception:
+            cache.delete(key)
+            logger.exception("draft schedule failed", extra={"location_id": str(location.id)})
     return made
 
 
