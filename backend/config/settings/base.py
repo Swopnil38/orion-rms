@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "apps.reporting",
     "apps.intelligence",
     "apps.finance",
+    "apps.assistant",
 ]
 
 MIDDLEWARE = [
@@ -221,6 +222,14 @@ TWILIO_AUTH_TOKEN = env("TWILIO_AUTH_TOKEN", default="")
 TWILIO_FROM_NUMBER = env("TWILIO_FROM_NUMBER", default="")
 STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", default="")
 STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", default="")
+# ORION Assistant (AI-ASSIST-01) on the Anthropic Claude API (INT-06).
+ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY", default="")
+ANTHROPIC_MODEL = env("ANTHROPIC_MODEL", default="claude-sonnet-5-5")
+ANTHROPIC_TIMEOUT_SECONDS = env.int("ANTHROPIC_TIMEOUT_SECONDS", default=30)
+ASSISTANT_MONTHLY_TOKEN_BUDGET = env.int("ASSISTANT_MONTHLY_TOKEN_BUDGET", default=2_000_000)
+ASSISTANT_MAX_TOOL_ROUNDS = env.int("ASSISTANT_MAX_TOOL_ROUNDS", default=5)
+ASSISTANT_MAX_TOKENS = env.int("ASSISTANT_MAX_TOKENS", default=8000)
+ASSISTANT_TURN_SECONDS = env.int("ASSISTANT_TURN_SECONDS", default=90)
 # Staging: only these email addresses / phone numbers receive real messages (comma-separated).
 ORION_OUTBOUND_ALLOWLIST = env.list("ORION_OUTBOUND_ALLOWLIST", default=[])
 # ATLAS holiday adjustment (apps/intelligence/atlas/holidays.py): "us" or "none", and
@@ -242,6 +251,7 @@ REST_FRAMEWORK = {
         "device_register": "10/min",
         "webhook": "600/min",
         "public": "60/min",
+        "assistant": "20/min",
     },
 }
 
