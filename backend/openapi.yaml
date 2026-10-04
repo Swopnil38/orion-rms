@@ -310,6 +310,1311 @@ paths:
               schema:
                 $ref: '#/components/schemas/DeviceCode'
           description: ''
+  /api/v1/locations/{location_id}/inventory/counts:
+    get:
+      operationId: inventory_counts_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Count'
+          description: ''
+    post:
+      operationId: inventory_counts_start
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CountStartRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CountStartRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CountStartRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountDetail'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/counts/{count_id}:
+    get:
+      operationId: inventory_counts_retrieve
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: count_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountDetail'
+          description: ''
+    put:
+      operationId: inventory_counts_record
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: count_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CountLinesWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CountLinesWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CountLinesWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountDetail'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/counts/{count_id}/approve:
+    post:
+      operationId: v1_locations_inventory_counts_approve_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: count_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountDetail'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/counts/{count_id}/discard:
+    post:
+      operationId: v1_locations_inventory_counts_discard_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: count_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountDetail'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/counts/{count_id}/submit:
+    post:
+      operationId: v1_locations_inventory_counts_submit_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: count_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountDetail'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/ingredients:
+    get:
+      operationId: inventory_ingredients_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ingredient'
+          description: ''
+    post:
+      operationId: inventory_ingredients_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IngredientWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/IngredientWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IngredientWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngredientDetail'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/ingredients/{ingredient_id}:
+    get:
+      operationId: inventory_ingredients_retrieve
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: ingredient_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngredientDetail'
+          description: ''
+    patch:
+      operationId: inventory_ingredients_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: ingredient_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedIngredientWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedIngredientWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedIngredientWriteRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngredientDetail'
+          description: ''
+    delete:
+      operationId: inventory_ingredients_archive
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: ingredient_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/locations/{location_id}/inventory/ingredients/{ingredient_id}/recipe:
+    get:
+      operationId: inventory_prep_recipe_retrieve
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: ingredient_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recipe'
+          description: ''
+    put:
+      operationId: inventory_prep_recipe_save
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: ingredient_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecipeWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RecipeWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RecipeWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recipe'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/ingredients/{ingredient_id}/stock:
+    put:
+      operationId: inventory_ingredients_set_stock
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: ingredient_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockSettingsWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StockSettingsWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StockSettingsWriteRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngredientDetail'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/items/{item_id}/recipe:
+    get:
+      operationId: inventory_item_recipe_retrieve
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recipe'
+          description: ''
+    put:
+      operationId: inventory_item_recipe_save
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecipeWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RecipeWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RecipeWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recipe'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/modifier-options/{option_id}/adjustments:
+    get:
+      operationId: inventory_modifier_adjustments_retrieve
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: option_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdjustmentList'
+          description: ''
+    put:
+      operationId: inventory_modifier_adjustments_save
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: option_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdjustmentListRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdjustmentListRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdjustmentListRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdjustmentList'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/plate-costs:
+    get:
+      operationId: inventory_plate_costs
+      description: Theoretical plate cost of every item with a recipe, for the menu
+        screen (MNU-04).
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlateCost'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/prep-batches:
+    post:
+      operationId: inventory_prep_batches_produce
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrepBatchWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PrepBatchWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PrepBatchWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrepBatch'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/prep-tasks:
+    get:
+      operationId: inventory_prep_tasks_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: day
+        schema:
+          type: string
+        description: Business day, YYYY-MM-DD; default today
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PrepTask'
+          description: ''
+    post:
+      operationId: inventory_prep_tasks_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrepTaskWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PrepTaskWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PrepTaskWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrepTask'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/prep-tasks/{task_id}:
+    patch:
+      operationId: inventory_prep_tasks_set_done
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPrepTaskDoneRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPrepTaskDoneRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPrepTaskDoneRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrepTask'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/purchase-orders:
+    get:
+      operationId: inventory_purchase_orders_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PO'
+          description: ''
+    post:
+      operationId: inventory_purchase_orders_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/POWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/POWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/POWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PO'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/purchase-orders/{order_id}:
+    get:
+      operationId: inventory_purchase_orders_retrieve
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PO'
+          description: ''
+    patch:
+      operationId: inventory_purchase_orders_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPOUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPOUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPOUpdateRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PO'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/purchase-orders/{order_id}/cancel:
+    post:
+      operationId: inventory_purchase_orders_cancel
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PO'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/purchase-orders/{order_id}/send:
+    post:
+      operationId: inventory_purchase_orders_send
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PO'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/receipts:
+    post:
+      operationId: inventory_receive
+      description: 'J-07: receive a delivery against a PO or ad hoc. Requires an Idempotency-Key.'
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReceiptWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReceiptWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReceiptWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/suppliers:
+    get:
+      operationId: inventory_suppliers_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Supplier'
+          description: ''
+    post:
+      operationId: inventory_suppliers_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupplierWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupplierWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/suppliers/{supplier_id}:
+    patch:
+      operationId: inventory_suppliers_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: supplier_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierWriteRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+    delete:
+      operationId: inventory_suppliers_archive
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: supplier_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/locations/{location_id}/inventory/waste:
+    get:
+      operationId: inventory_waste_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Waste'
+          description: ''
+    post:
+      operationId: inventory_waste_log
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WasteWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WasteWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WasteWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Waste'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/zones:
+    get:
+      operationId: inventory_zones_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Zone'
+          description: ''
+    post:
+      operationId: inventory_zones_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ZoneRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ZoneRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ZoneRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Zone'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/zones/{zone_id}:
+    put:
+      operationId: inventory_zones_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: zone_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ZoneRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ZoneRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ZoneRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Zone'
+          description: ''
+    delete:
+      operationId: inventory_zones_archive
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: zone_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/locations/{location_id}/menu/catalog:
     get:
       operationId: menu_catalog
@@ -1106,8 +2411,98 @@ paths:
               schema:
                 $ref: '#/components/schemas/TaxCategory'
           description: ''
+  /api/v1/notifications:
+    get:
+      operationId: notifications_list
+      description: 'The signed-in user''s notification center (PLT-06): newest first,
+        last 50.'
+      parameters:
+      - in: query
+        name: unread
+        schema:
+          type: boolean
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationList'
+          description: ''
+  /api/v1/notifications/read:
+    post:
+      operationId: notifications_mark_read
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkReadRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MarkReadRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MarkReadRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarkReadResult'
+          description: ''
 components:
   schemas:
+    Adjustment:
+      type: object
+      properties:
+        ingredient_id:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+      required:
+      - ingredient_id
+      - quantity
+    AdjustmentList:
+      type: object
+      properties:
+        adjustments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Adjustment'
+      required:
+      - adjustments
+    AdjustmentListRequest:
+      type: object
+      properties:
+        adjustments:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdjustmentRequest'
+      required:
+      - adjustments
+    AdjustmentRequest:
+      type: object
+      properties:
+        ingredient_id:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+      required:
+      - ingredient_id
+      - quantity
     AllergensEnum:
       enum:
       - celery
@@ -1140,6 +2535,16 @@ components:
         * `sesame` - Sesame
         * `soy` - Soy
         * `sulphites` - Sulphites
+    BaseUnitEnum:
+      enum:
+      - g
+      - ml
+      - each
+      type: string
+      description: |-
+        * `g` - Gram
+        * `ml` - Millilitre
+        * `each` - Each
     Catalog:
       type: object
       properties:
@@ -1280,6 +2685,26 @@ components:
       - menu_id
       - name
       - sort_order
+    CategoryEnum:
+      enum:
+      - produce
+      - protein
+      - dairy
+      - dry
+      - beverage
+      - packaging
+      - prep
+      - other
+      type: string
+      description: |-
+        * `produce` - Produce
+        * `protein` - Meat & fish
+        * `dairy` - Dairy
+        * `dry` - Dry goods
+        * `beverage` - Beverage
+        * `packaging` - Packaging
+        * `prep` - Prep item
+        * `other` - Other
     CategoryWriteRequest:
       type: object
       properties:
@@ -1300,6 +2725,137 @@ components:
       required:
       - menu_id
       - name
+    CostLine:
+      type: object
+      properties:
+        ingredient_id:
+          type: string
+          format: uuid
+        ingredient_name:
+          type: string
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        yield_factor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,4})?$
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        cost:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - cost
+      - ingredient_id
+      - ingredient_name
+      - quantity
+      - unit_cost
+      - yield_factor
+    Count:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        storage_zone_id:
+          type: string
+          format: uuid
+          nullable: true
+        status:
+          $ref: '#/components/schemas/StockCountStatusEnum'
+        created_at:
+          type: string
+          format: date-time
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        approved_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - approved_at
+      - created_at
+      - id
+      - status
+      - storage_zone_id
+      - submitted_at
+    CountDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        storage_zone_id:
+          type: string
+          format: uuid
+          nullable: true
+        status:
+          $ref: '#/components/schemas/StockCountStatusEnum'
+        created_at:
+          type: string
+          format: date-time
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        approved_at:
+          type: string
+          format: date-time
+          nullable: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/VarianceLine'
+      required:
+      - approved_at
+      - created_at
+      - id
+      - lines
+      - status
+      - storage_zone_id
+      - submitted_at
+    CountLineWriteRequest:
+      type: object
+      properties:
+        ingredient_id:
+          type: string
+          format: uuid
+        counted_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+      required:
+      - counted_quantity
+      - ingredient_id
+    CountLinesWriteRequest:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CountLineWriteRequest'
+      required:
+      - lines
+    CountStartRequest:
+      type: object
+      properties:
+        storage_zone_id:
+          type: string
+          format: uuid
+          nullable: true
     CourseEnum:
       enum:
       - starter
@@ -1481,6 +3037,178 @@ components:
           type: boolean
       required:
       - is_86d
+    Ingredient:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        base_unit:
+          $ref: '#/components/schemas/BaseUnitEnum'
+        allergens:
+          type: array
+          items:
+            type: string
+        is_prep:
+          type: boolean
+        shelf_life_days:
+          type: integer
+          nullable: true
+        preferred_supplier_id:
+          type: string
+          format: uuid
+          nullable: true
+        purchase_units:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseUnit'
+        stock:
+          allOf:
+          - $ref: '#/components/schemas/IngredientStock'
+          nullable: true
+        below_reorder:
+          type: boolean
+      required:
+      - allergens
+      - base_unit
+      - below_reorder
+      - category
+      - id
+      - is_prep
+      - name
+      - preferred_supplier_id
+      - purchase_units
+      - shelf_life_days
+      - stock
+    IngredientDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        base_unit:
+          $ref: '#/components/schemas/BaseUnitEnum'
+        allergens:
+          type: array
+          items:
+            type: string
+        is_prep:
+          type: boolean
+        shelf_life_days:
+          type: integer
+          nullable: true
+        preferred_supplier_id:
+          type: string
+          format: uuid
+          nullable: true
+        purchase_units:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseUnit'
+        stock:
+          allOf:
+          - $ref: '#/components/schemas/IngredientStock'
+          nullable: true
+        below_reorder:
+          type: boolean
+        movements:
+          type: array
+          items:
+            $ref: '#/components/schemas/Movement'
+        cost_history:
+          type: array
+          items:
+            $ref: '#/components/schemas/Movement'
+      required:
+      - allergens
+      - base_unit
+      - below_reorder
+      - category
+      - cost_history
+      - id
+      - is_prep
+      - movements
+      - name
+      - preferred_supplier_id
+      - purchase_units
+      - shelf_life_days
+      - stock
+    IngredientStock:
+      type: object
+      properties:
+        storage_zone_id:
+          type: string
+          format: uuid
+          nullable: true
+        par_level:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        reorder_point:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        on_hand:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        avg_unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        last_unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+      required:
+      - avg_unit_cost
+      - last_unit_cost
+      - on_hand
+      - par_level
+      - reorder_point
+      - storage_zone_id
+    IngredientWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        base_unit:
+          $ref: '#/components/schemas/BaseUnitEnum'
+        allergens:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 16
+        is_prep:
+          type: boolean
+        shelf_life_days:
+          type: integer
+          minimum: 1
+          nullable: true
+        preferred_supplier_id:
+          type: string
+          format: uuid
+          nullable: true
+        purchase_units:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseUnitRequest'
+      required:
+      - base_unit
+      - name
     Item:
       type: object
       properties:
@@ -1721,6 +3449,22 @@ components:
       required:
       - email
       - password
+    MarkReadRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          nullable: true
+    MarkReadResult:
+      type: object
+      properties:
+        updated:
+          type: integer
+      required:
+      - updated
     Menu:
       type: object
       properties:
@@ -1892,6 +3636,243 @@ components:
             format: uuid
       required:
       - name
+    Movement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/MovementKindEnum'
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        reason:
+          type: string
+        source_type:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - id
+      - kind
+      - quantity
+      - reason
+      - source_type
+      - unit_cost
+    MovementKindEnum:
+      enum:
+      - receive
+      - sale
+      - sale_reversal
+      - waste
+      - transfer_in
+      - transfer_out
+      - count
+      - prep_produced
+      - prep_used
+      type: string
+      description: |-
+        * `receive` - Received
+        * `sale` - Sale depletion
+        * `sale_reversal` - Void reversal
+        * `waste` - Waste
+        * `transfer_in` - Transfer in
+        * `transfer_out` - Transfer out
+        * `count` - Count adjustment
+        * `prep_produced` - Prep produced
+        * `prep_used` - Used in prep
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+        link:
+          type: string
+        location_id:
+          type: string
+          format: uuid
+          nullable: true
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - body
+      - created_at
+      - id
+      - kind
+      - link
+      - location_id
+      - read_at
+      - title
+    NotificationList:
+      type: object
+      properties:
+        unread:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+      required:
+      - results
+      - unread
+    PO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+        supplier_id:
+          type: string
+          format: uuid
+        supplier_name:
+          type: string
+        status:
+          $ref: '#/components/schemas/PurchaseOrderStatusEnum'
+        expected_on:
+          type: string
+          format: date
+          nullable: true
+        notes:
+          type: string
+        sent_at:
+          type: string
+          format: date-time
+          nullable: true
+        source:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/POLine'
+      required:
+      - created_at
+      - expected_on
+      - id
+      - lines
+      - notes
+      - number
+      - sent_at
+      - source
+      - status
+      - supplier_id
+      - supplier_name
+    POLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        ingredient_id:
+          type: string
+          format: uuid
+        ingredient_name:
+          type: string
+        purchase_unit_id:
+          type: string
+          format: uuid
+          nullable: true
+        unit_name:
+          type: string
+          readOnly: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        unit_price:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        received_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+      required:
+      - id
+      - ingredient_id
+      - ingredient_name
+      - purchase_unit_id
+      - quantity
+      - received_quantity
+      - unit_name
+      - unit_price
+    POLineWriteRequest:
+      type: object
+      properties:
+        ingredient_id:
+          type: string
+          format: uuid
+        purchase_unit_id:
+          type: string
+          format: uuid
+          nullable: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        unit_price:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - ingredient_id
+      - quantity
+      - unit_price
+    POWriteRequest:
+      type: object
+      properties:
+        supplier_id:
+          type: string
+          format: uuid
+        expected_on:
+          type: string
+          format: date
+          nullable: true
+        notes:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/POLineWriteRequest'
+      required:
+      - lines
+      - supplier_id
     PasswordResetConfirmRequest:
       type: object
       properties:
@@ -1937,6 +3918,37 @@ components:
           type: integer
           maximum: 11
           minimum: 0
+    PatchedIngredientWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        base_unit:
+          $ref: '#/components/schemas/BaseUnitEnum'
+        allergens:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 16
+        is_prep:
+          type: boolean
+        shelf_life_days:
+          type: integer
+          minimum: 1
+          nullable: true
+        preferred_supplier_id:
+          type: string
+          format: uuid
+          nullable: true
+        purchase_units:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseUnitRequest'
     PatchedItemWriteRequest:
       type: object
       properties:
@@ -2001,6 +4013,65 @@ components:
         sort_order:
           type: integer
           minimum: 0
+    PatchedPOUpdateRequest:
+      type: object
+      properties:
+        expected_on:
+          type: string
+          format: date
+          nullable: true
+        notes:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/POLineWriteRequest'
+    PatchedPrepTaskDoneRequest:
+      type: object
+      properties:
+        done:
+          type: boolean
+    PatchedSupplierWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        contact_name:
+          type: string
+          maxLength: 120
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          maxLength: 32
+        lead_time_days:
+          type: integer
+          maximum: 60
+          minimum: 0
+        minimum_order:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        order_days:
+          type: array
+          items:
+            type: integer
+            maximum: 6
+            minimum: 0
+        notes:
+          type: string
     PinLoginRequest:
       type: object
       properties:
@@ -2011,6 +4082,319 @@ components:
           pattern: ^\d{4,6}$
       required:
       - pin
+    PlateCost:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        plate_cost:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - item_id
+      - plate_cost
+    PrepBatch:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        ingredient_id:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - expires_at
+      - id
+      - ingredient_id
+      - quantity
+      - unit_cost
+    PrepBatchWriteRequest:
+      type: object
+      properties:
+        ingredient_id:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        task_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - ingredient_id
+      - quantity
+    PrepTask:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        business_day:
+          type: string
+          format: date
+        ingredient_id:
+          type: string
+          format: uuid
+        ingredient_name:
+          type: string
+        base_unit:
+          type: string
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        note:
+          type: string
+        source:
+          type: string
+        done_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - base_unit
+      - business_day
+      - done_at
+      - id
+      - ingredient_id
+      - ingredient_name
+      - note
+      - quantity
+      - source
+    PrepTaskWriteRequest:
+      type: object
+      properties:
+        business_day:
+          type: string
+          format: date
+        ingredient_id:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        note:
+          type: string
+          maxLength: 200
+      required:
+      - business_day
+      - ingredient_id
+      - quantity
+    PurchaseOrderStatusEnum:
+      enum:
+      - draft
+      - sent
+      - partially_received
+      - received
+      - canceled
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `sent` - Sent
+        * `partially_received` - Partially received
+        * `received` - Received
+        * `canceled` - Canceled
+    PurchaseUnit:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 80
+        base_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        supplier_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - base_quantity
+      - name
+    PurchaseUnitRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        base_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        supplier_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - base_quantity
+      - name
+    ReasonEnum:
+      enum:
+      - overproduction
+      - spoiled
+      - dropped
+      - returned
+      type: string
+      description: |-
+        * `overproduction` - Overproduction
+        * `spoiled` - Spoiled
+        * `dropped` - Dropped
+        * `returned` - Returned
+    Receipt:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        order_id:
+          type: string
+          format: uuid
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - id
+      - order_id
+    ReceiptLineWriteRequest:
+      type: object
+      properties:
+        order_line_id:
+          type: string
+          format: uuid
+          nullable: true
+        ingredient_id:
+          type: string
+          format: uuid
+        purchase_unit_id:
+          type: string
+          format: uuid
+          nullable: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        unit_price:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - ingredient_id
+      - quantity
+      - unit_price
+    ReceiptWriteRequest:
+      type: object
+      properties:
+        order_id:
+          type: string
+          format: uuid
+          nullable: true
+        supplier_id:
+          type: string
+          format: uuid
+          nullable: true
+        notes:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReceiptLineWriteRequest'
+      required:
+      - lines
+    Recipe:
+      type: object
+      properties:
+        yield_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CostLine'
+        plate_cost:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - lines
+      - plate_cost
+      - yield_quantity
+    RecipeLineRequest:
+      type: object
+      properties:
+        ingredient_id:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        yield_factor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,4})?$
+          default: '1.0000'
+      required:
+      - ingredient_id
+      - quantity
+    RecipeWriteRequest:
+      type: object
+      properties:
+        yield_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          default: '1.0000'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecipeLineRequest'
+      required:
+      - lines
     Session:
       type: object
       properties:
@@ -2057,6 +4441,118 @@ components:
         * `pastry` - Pastry
         * `bar` - Bar
         * `none` - No kitchen ticket
+    StockCountStatusEnum:
+      enum:
+      - open
+      - submitted
+      - approved
+      - discarded
+      type: string
+      description: |-
+        * `open` - Open
+        * `submitted` - Submitted
+        * `approved` - Approved
+        * `discarded` - Discarded
+    StockSettingsWriteRequest:
+      type: object
+      properties:
+        storage_zone_id:
+          type: string
+          format: uuid
+          nullable: true
+        par_level:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        reorder_point:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+    Supplier:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        contact_name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        lead_time_days:
+          type: integer
+        minimum_order:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        order_days:
+          type: array
+          items:
+            type: integer
+        notes:
+          type: string
+      required:
+      - contact_name
+      - email
+      - id
+      - lead_time_days
+      - minimum_order
+      - name
+      - notes
+      - order_days
+      - phone
+    SupplierWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        contact_name:
+          type: string
+          maxLength: 120
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          maxLength: 32
+        lead_time_days:
+          type: integer
+          maximum: 60
+          minimum: 0
+        minimum_order:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        order_days:
+          type: array
+          items:
+            type: integer
+            maximum: 6
+            minimum: 0
+        notes:
+          type: string
+      required:
+      - name
     TaxCategory:
       type: object
       properties:
@@ -2100,6 +4596,147 @@ components:
       - email
       - full_name
       - id
+    VarianceLine:
+      type: object
+      properties:
+        ingredient_id:
+          type: string
+          format: uuid
+        ingredient_name:
+          type: string
+        base_unit:
+          type: string
+        expected:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        counted:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        variance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        variance_value:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - base_unit
+      - counted
+      - expected
+      - ingredient_id
+      - ingredient_name
+      - variance
+      - variance_value
+    Waste:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        ingredient_id:
+          type: string
+          format: uuid
+          nullable: true
+        item_id:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+          readOnly: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        reason:
+          $ref: '#/components/schemas/ReasonEnum'
+        cost:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        note:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - cost
+      - created_at
+      - id
+      - ingredient_id
+      - item_id
+      - name
+      - note
+      - quantity
+      - reason
+    WasteWriteRequest:
+      type: object
+      properties:
+        ingredient_id:
+          type: string
+          format: uuid
+          nullable: true
+        item_id:
+          type: string
+          format: uuid
+          nullable: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        reason:
+          $ref: '#/components/schemas/ReasonEnum'
+        note:
+          type: string
+          maxLength: 200
+      required:
+      - quantity
+      - reason
+    Zone:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        sort_order:
+          type: integer
+          minimum: 0
+          default: 0
+      required:
+      - id
+      - name
+    ZoneRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        sort_order:
+          type: integer
+          minimum: 0
+          default: 0
+      required:
+      - name
   securitySchemes:
     sessionAuth:
       type: apiKey

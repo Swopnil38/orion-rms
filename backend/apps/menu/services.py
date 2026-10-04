@@ -55,7 +55,7 @@ def _check_price(value: Any, field: str = "price") -> None:
         raise errors.ValidationError(fields={field: ["Price must be zero or more, in cents."]})
 
 
-# --- Menus and availability (MNU-01) -----------------------------------------------------------
+# --- Menus and availability (MNU-01) -------------------------------------------------------------
 
 
 @transaction.atomic
@@ -112,7 +112,7 @@ def set_menu_availability(
     )
 
 
-# --- Categories ------------------------------------------------------------------------------
+# --- Categories ----------------------------------------------------------------------------------
 
 
 @transaction.atomic
@@ -147,7 +147,7 @@ def update_category(*, category: Category, data: dict[str, Any]) -> Category:
     return category
 
 
-# --- Items (MNU-02) ----------------------------------------------------------------------------
+# --- Items (MNU-02) ------------------------------------------------------------------------------
 
 
 @transaction.atomic
@@ -240,7 +240,7 @@ def set_location_price(
     return settings
 
 
-# --- 86 list (MNU-05) --------------------------------------------------------------------------
+# --- 86 list (MNU-05) ----------------------------------------------------------------------------
 
 
 @transaction.atomic
@@ -268,7 +268,7 @@ def set_86(
     return settings
 
 
-# --- Modifiers (MNU-03) ------------------------------------------------------------------------
+# --- Modifiers (MNU-03) --------------------------------------------------------------------------
 
 
 def _validate_group_limits(min_select: int, max_select: int) -> None:
@@ -335,7 +335,7 @@ def save_modifier_group(
     return group
 
 
-# --- Taxes (POS-06) --------------------------------------------------------------------------
+# --- Taxes (POS-06) ------------------------------------------------------------------------------
 
 
 @transaction.atomic
