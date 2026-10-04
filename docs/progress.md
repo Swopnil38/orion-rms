@@ -21,7 +21,7 @@ Update this file in the same PR as the work.
 | ID | Release | Feature | Status | PR |
 |---|---|---|---|---|
 | PLT-01 | R0 | Organizations, brands, locations | Done | #1 |
-| PLT-02 | R0 | Authentication | Done (MFA is R2) | #1 |
+| PLT-02 | R0 | Authentication | Done; MFA (TOTP, owners and GMs) done in R2 | #1, #12 |
 | PLT-03 | R0 | Roles and permissions | Done | #1 |
 | PLT-04 | R0 | Device registration | Done | #1 |
 | PLT-05 | R1 | Audit log | In progress (read-only audit API with filters; viewer screen next) | reports PR |
@@ -34,7 +34,7 @@ Update this file in the same PR as the work.
 | POS-01 | R1 | Order entry | In progress (backend API done; POS screens next) | #5 |
 | POS-02 | R1 | Tables and checks | In progress (backend API done; POS screens next) | #5 |
 | POS-03 | R1 | Course firing | In progress (backend API done; POS screens next) | #5 |
-| POS-04 | R1 | Payments | In progress (backend API done; POS screens next) | #6 |
+| POS-04 | R1 | Payments | In progress (backend API and R2 house accounts done; POS screens next) | #6, #12 |
 | POS-05 | R1 | Discounts, voids, comps | In progress (backend API done; POS screens next) | #5 |
 | POS-06 | R1 | Taxes and service charges | In progress (backend API done; POS screens next) | #2, #5 |
 | POS-07 | R1 | Receipts | In progress (receipt data, text and email done; browser printer drivers next) | #6 |
@@ -72,20 +72,20 @@ Update this file in the same PR as the work.
 | INT-03 | R1 | Twilio | Not started |  |
 | INT-04 | R1 | ESC/POS printers via print bridge | Not started |  |
 | PLT-07 | R2 | Alerts feed | In progress (backend API done; screen next) | #11 |
-| KDS-07 | R2 | Kitchen pacing (NEXUS) | Not started |  |
-| INV-07 | R2 | Transfers | Not started |  |
-| INV-08 | R2 | Suggested purchase orders (ATLAS) | Not started |  |
-| STF-07 | R2 | Assisted scheduling (VANGUARD) | Not started |  |
-| FIN-04 | R2 | Food cost | Not started |  |
-| FIN-05 | R2 | P&L lite | Not started |  |
-| AI-ASSIST-01 | R2 | ORION Assistant | Not started |  |
-| AI-ATLAS | R2 | Demand & inventory | Not started |  |
-| AI-NEXUS | R2 | Kitchen orchestration | Not started |  |
-| AI-HOST | R2 | FOH intelligence | Not started |  |
-| AI-VANGUARD | R2 | Workforce | Not started |  |
+| KDS-07 | R2 | Kitchen pacing (NEXUS) | Done (backend: cook times, station load, pacing, late-ticket alerts; no screen yet) | #12 |
+| INV-07 | R2 | Transfers | Done (backend; no screen yet) | #12 |
+| INV-08 | R2 | Suggested purchase orders (ATLAS) | Done (backend; approve in alerts feed) | #12 |
+| STF-07 | R2 | Assisted scheduling (VANGUARD) | Done (backend: draft schedule, understaffed warning; no screen yet) | #12 |
+| FIN-04 | R2 | Food cost | Done (backend + CSV; no screen yet) | #12 |
+| FIN-05 | R2 | P&L lite | Done (backend: expenses, P&L, org roll-up; no screen yet) | #12 |
+| AI-ASSIST-01 | R2 | ORION Assistant | Done (backend: tools, drafts only, logging, budget, SSE; chat screen next) | #12 |
+| AI-ATLAS | R2 | Demand & inventory | Done (backend: forecast, prep list, suggested POs) | #12 |
+| AI-NEXUS | R2 | Kitchen orchestration | Done (backend) | #12 |
+| AI-HOST | R2 | FOH intelligence | Done (backend: table suggestion, turn times, waitlist ETA, no-show risk) | #12 |
+| AI-VANGUARD | R2 | Workforce | Done (backend) | #12 |
 | AI-VAULT | R2 | Money & loss | In progress (v1 rules + daily reconciliation done; screen next) | #11 |
-| INT-05 | R2 | Weather API (Open-Meteo) | Not started |  |
-| INT-06 | R2 | Anthropic Claude API | Not started |  |
+| INT-05 | R2 | Weather API (Open-Meteo) | Done (Open-Meteo + fake adapter) | #12 |
+| INT-06 | R2 | Anthropic Claude API | Done (Anthropic adapter + fake) | #12 |
 | MNU-06 | R3 | Menu engineering (SAGE) | Not started |  |
 | POS-10 | R3 | Upsell suggestions | Not started |  |
 | FOH-05 | R3 | Online booking widget | Not started |  |
