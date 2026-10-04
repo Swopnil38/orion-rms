@@ -29,3 +29,5 @@ next-env.d.ts
 .idea/
 .vscode/
 .claude/worktrees/
+dump.rdb
+*.rdb
