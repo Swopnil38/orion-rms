@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 /** Desk data table primitives (Design System §4.4). TanStack Table builds on these. */
 export function Table({ className, ...props }: HTMLAttributes<HTMLTableElement>) {
   return (
-    <div className="w-full overflow-x-auto rounded-lg border border-border bg-surface shadow-1">
+    <div tabIndex={0} className="w-full overflow-x-auto rounded-lg border border-border bg-surface shadow-1">
       <table className={cn("w-full border-collapse text-body", className)} {...props} />
     </div>
   );
