@@ -10,7 +10,7 @@ import { useLocationFormat } from "@/components/staff/use-location-format";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { MetricCard } from "@/components/ui/metric-card";
+import { StatStrip, StatTile } from "@/components/ui/stat-strip";
 import { MoneyText } from "@/components/ui/money";
 import { PageHeader } from "@/components/ui/page-header";
 import { TBody, THead, Table, Td, Th, Tr } from "@/components/ui/table";
@@ -47,8 +47,8 @@ export function AccountsPage() {
             />
           ) : (
             <div className="flex flex-col gap-6">
-              <section aria-label={t("summary")} className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-                <MetricCard
+              <StatStrip label={t("summary")} className="mb-0 lg:grid-cols-3">
+                <StatTile
                   label={t("totalOwed")}
                   value={
                     <MoneyText
@@ -59,15 +59,15 @@ export function AccountsPage() {
                     />
                   }
                 />
-                <MetricCard label={t("openAccounts")} value={accounts.filter((a) => a.is_active).length} />
-                <MetricCard
+                <StatTile label={t("openAccounts")} value={accounts.filter((a) => a.is_active).length} />
+                <StatTile
                   label={t("nearLimitCount")}
                   value={
                     accounts.filter((a) => a.is_active && (a.balance?.amount ?? 0) > 0 && utilizationBp(a) >= 8000)
                       .length
                   }
                 />
-              </section>
+              </StatStrip>
               <Table>
                 <caption className="sr-only">{t("tableCaption")}</caption>
                 <THead>

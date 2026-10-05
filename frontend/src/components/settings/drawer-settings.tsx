@@ -53,17 +53,26 @@ export function DrawerSettings({ locationId }: { locationId: string }) {
           body={t("drawersEmptyBody")}
         />
       ) : (
-        <ul className="mb-4 flex flex-col divide-y divide-border rounded-md border border-border bg-surface">
+        <ul className="mb-6 flex flex-col divide-y divide-border rounded-lg border border-border bg-surface shadow-1">
           {drawers.data.map((d) => (
-            <li key={d.id} className="flex min-h-11 items-center gap-3 px-4">
-              <CashRegisterIcon aria-hidden className="size-5 text-muted" />
+            <li key={d.id} className="flex min-h-14 items-center gap-3 px-4">
+              <span
+                aria-hidden
+                className="flex size-9 items-center justify-center rounded-md bg-surface-sunken text-muted"
+              >
+                <CashRegisterIcon className="size-5" />
+              </span>
               <span className="font-medium">{d.name}</span>
             </li>
           ))}
         </ul>
       )}
       {canCreate ? (
-        <form onSubmit={submit} noValidate className="flex items-start gap-2">
+        <form
+          onSubmit={submit}
+          noValidate
+          className="flex items-start gap-2 rounded-lg border border-border bg-surface p-4 shadow-1"
+        >
           <div className="flex-1">
             <CellInput
               label={t("drawerName")}

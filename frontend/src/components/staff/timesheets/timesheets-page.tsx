@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MoneyText } from "@/components/ui/money";
-import { MetricCard } from "@/components/ui/metric-card";
+import { StatStrip, StatTile } from "@/components/ui/stat-strip";
 import { PageHeader } from "@/components/ui/page-header";
 import { TBody, THead, Table, Td, Th, Tr } from "@/components/ui/table";
 import { PAYROLL_PRESETS, type PayrollPreset } from "@/lib/api/reports";
@@ -97,11 +97,11 @@ function DayEntries({ day, today, onDayChange }: { day: string; today: string; o
             />
           ) : (
             <>
-              <section aria-label={t("daySummary")} className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-                <MetricCard label={t("summaryPeople")} value={new Set(rows.map((e) => e.user_id)).size} />
-                <MetricCard label={t("summaryHours")} value={fmt.hours(sumBy(rows, (e) => workedMinutes(e, now)))} />
-                <MetricCard label={t("summaryOnClock")} value={rows.filter((e) => !e.clock_out).length} />
-              </section>
+              <StatStrip label={t("daySummary")} className="mb-0 lg:grid-cols-3">
+                <StatTile label={t("summaryPeople")} value={new Set(rows.map((e) => e.user_id)).size} />
+                <StatTile label={t("summaryHours")} value={fmt.hours(sumBy(rows, (e) => workedMinutes(e, now)))} />
+                <StatTile label={t("summaryOnClock")} value={rows.filter((e) => !e.clock_out).length} />
+              </StatStrip>
               <Table>
                 <caption className="sr-only">{t("entriesCaption", { day: fmt.dayLong(day) })}</caption>
                 <THead>
@@ -197,17 +197,17 @@ function WeeklyTimesheet({
             />
           ) : (
             <>
-              <section aria-label={t("weekSummary")} className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-                <MetricCard
+              <StatStrip label={t("weekSummary")} className="mb-0 lg:grid-cols-3">
+                <StatTile
                   label={t("summaryHours")}
                   value={fmt.hours(sumBy(rows, (r) => r.regular_minutes + r.overtime_minutes))}
                 />
-                <MetricCard label={t("overtime")} value={fmt.hours(sumBy(rows, (r) => r.overtime_minutes))} />
-                <MetricCard
+                <StatTile label={t("overtime")} value={fmt.hours(sumBy(rows, (r) => r.overtime_minutes))} />
+                <StatTile
                   label={t("totalPay")}
                   value={<MoneyText value={{ amount: sumBy(rows, (r) => r.total_pay.amount), currency }} />}
                 />
-              </section>
+              </StatStrip>
               <Table>
                 <caption className="sr-only">{t("weekCaption", { week: fmt.date(week) })}</caption>
                 <THead>
