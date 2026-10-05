@@ -119,7 +119,7 @@ Update this file in the same PR as the work.
 | J-08 Building the weekly schedule | Done (Playwright) |
 | J-09 Clocking in and out | Done (Playwright) |
 | J-10 Morning briefing with intelligence (`e2e/j10-morning-briefing.spec.ts`: alerts with reasons and approve/snooze/dismiss, draft week, Vault, forecast by hour, prep list) | Done (Playwright). The Today dashboard itself has no intelligence cards; the briefing is the Alerts feed plus Forecast |
-| J-11 Asking the ORION Assistant (`e2e/assistant.spec.ts`) | Partial (Playwright covers asking, the data chip and the answer; approving an assistant draft is not in a journey) |
-| J-12 Guest books online and orders at the table (`e2e/r3-guest.spec.ts`: FOH-05 booking and FOH-06 QR order, confirm, pay) | Partial (two separate specs; one run does not link the booking to the table, and KDS arrival and loyalty points are not asserted) |
+| J-11 Asking the ORION Assistant (`e2e/assistant.spec.ts`: ask, data chip and answer; then the assistant drafts a shift, the manager approves it and the staff service creates it as the approver, with the audit trail and recommendation state asserted; a dismissed draft changes nothing) | Done (Playwright) |
+| J-12 Guest books online and orders at the table (`e2e/r3-guest.spec.ts`: one run from the online booking, host check-in and seating, QR order, server confirm, KDS ticket, guest pays a share and the rest, loyalty points on the booking's guest, booking completed; FOH-05 and FOH-06 keep their own specs) | Done (Playwright). The journey plays the card gateway (signed webhook) and the background worker, see decisions log |
 | J-13 Menu engineering review (`e2e/r3-guest-experience.spec.ts`) | Done (Playwright) |
 | R4 integrations desk: API keys and webhooks, accounting and reconciliation, delivery mapping and failure queue, Google Reserve (`e2e/r4-integrations.spec.ts`) | Done (Playwright) |
