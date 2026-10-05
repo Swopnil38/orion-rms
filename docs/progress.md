@@ -86,7 +86,7 @@ Update this file in the same PR as the work.
 | AI-VAULT | R2 | Money & loss | Done (API and screen) | #11, this PR |
 | INT-05 | R2 | Weather API (Open-Meteo) | Done (Open-Meteo + fake adapter) | #12 |
 | INT-06 | R2 | Anthropic Claude API | Done (Anthropic adapter + fake) | #12 |
-| MNU-06 | R3 | Menu engineering (SAGE) | Done (backend: engagement matrix, price suggestions, margin erosion, description drafts; screens next) | this PR |
+| MNU-06 | R3 | Menu engineering (SAGE) | Done (backend: menu matrix, price suggestions, margin erosion, description drafts; screens next) | this PR |
 | POS-10 | R3 | Upsell suggestions | Done (backend: selector, endpoints, switch, acceptance event; order-screen UI next) | this PR |
 | FOH-05 | R3 | Online booking widget | Done (backend: public availability, booking, signed manage links, deposit holds; widget next) | this PR |
 | FOH-06 | R3 | QR table ordering & pay | Done (backend: signed table QR, public menu, guest orders, pay, split, receipt; page next) | this PR |
