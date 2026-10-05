@@ -117,6 +117,10 @@ PARTNERS_VIEW = "partners.view"  # see connections, delivery orders, the failure
 PARTNERS_OPERATE = "partners.operate"  # accept/reject orders, map items, retry failed jobs
 PARTNERS_MANAGE = "partners.manage"  # connect a provider, credentials, auto-accept, menu sync
 
+# Receipt and kitchen printers (INT-04, POS-07)
+PRINT_USE = "print.use"  # print a receipt or chit, send a test page, see printers and the queue
+PRINT_MANAGE = "print.manage"  # add printers, bridge tokens, retry failed jobs
+
 ALL_ROLES = frozenset(Role.values)
 
 PERMISSION_ROLES: dict[str, frozenset[str]] = {
@@ -209,6 +213,10 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     PARTNERS_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
     PARTNERS_OPERATE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
     PARTNERS_MANAGE: frozenset({Role.OWNER, Role.GM}),
+    PRINT_USE: frozenset(
+        {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.SERVER, Role.CASHIER, Role.CHEF, Role.COOK}
+    ),
+    PRINT_MANAGE: frozenset({Role.OWNER, Role.GM}),
 }
 
 ALL_PERMISSIONS = frozenset(PERMISSION_ROLES)
