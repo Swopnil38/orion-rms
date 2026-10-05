@@ -4307,6 +4307,11 @@ export interface components {
         };
         Employee: {
             user_id: number;
+            /**
+             * Format: uuid
+             * @description Stable public id; used by owner-only actions.
+             */
+            public_id: string;
             name: string;
             /** Format: email */
             email: string;

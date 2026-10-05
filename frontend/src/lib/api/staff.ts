@@ -548,3 +548,15 @@ export function useTimesheet(loc: string, week: string) {
       ),
   });
 }
+
+/** An owner removes a person's authenticator and recovery codes; they enrol again at next sign-in (PLT-02). */
+export function useResetMfa(loc: string) {
+  return useMutation({
+    mutationFn: async (publicId: string) =>
+      unwrap(
+        await api.POST("/api/v1/locations/{location_id}/users/{user_id}/mfa-reset", {
+          params: { path: { location_id: loc, user_id: publicId } },
+        }),
+      ),
+  });
+}

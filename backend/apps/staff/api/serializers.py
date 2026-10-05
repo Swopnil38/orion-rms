@@ -42,6 +42,7 @@ class DocumentUploadSerializer(serializers.Serializer):
 
 class EmployeeSerializer(serializers.Serializer):
     user_id = serializers.IntegerField()
+    public_id = serializers.UUIDField(help_text="Stable public id; used by owner-only actions.")
     name = serializers.CharField()
     email = serializers.EmailField()
     roles = serializers.ListField(child=serializers.CharField())

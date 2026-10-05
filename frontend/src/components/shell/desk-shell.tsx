@@ -2,6 +2,7 @@
 
 import {
   AddressBookIcon,
+  BankIcon,
   BookOpenTextIcon,
   CalendarCheckIcon,
   CalendarIcon,
@@ -54,6 +55,7 @@ export function DeskShell({
 }) {
   const t = useTranslations("nav");
   const tc = useTranslations("common");
+  const th = useTranslations("houseAccounts");
   const pathname = usePathname();
   const router = useRouter();
   const logout = useLogout();
@@ -76,6 +78,12 @@ export function DeskShell({
     { href: `${base}/schedule`, label: t("schedule"), icon: CalendarIcon, permission: "staff.schedule" },
     { href: `${base}/team`, label: t("team"), icon: UsersThreeIcon, permission: "staff.view" },
     { href: `${base}/timesheets`, label: t("timesheets"), icon: ClockIcon, permission: "staff.approve_time" },
+    {
+      href: `${base}/accounts`,
+      label: th("navLabel"),
+      icon: BankIcon,
+      permission: "payments.house_accounts",
+    },
     { href: `${base}/guests`, label: t("guests"), icon: AddressBookIcon, permission: "guests.view" },
     { href: `${base}/settings`, label: t("settings"), icon: GearIcon, permission: "orders.manage_settings" },
     { href: `${base}/audit`, label: t("audit"), icon: ListChecksIcon, permission: "audit.view" },
