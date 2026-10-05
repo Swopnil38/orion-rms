@@ -98,8 +98,8 @@ function ClockBody({ me }: { me: Me }) {
 
   return (
     <>
-      <h1 className="text-h2 font-bold">{t("clockTitle")}</h1>
-      <Card className="flex flex-col gap-4 p-4">
+      <h1 className="text-h1 font-bold tracking-tight">{t("clockTitle")}</h1>
+      <Card className="flex flex-col gap-5 p-6">
         <div role="status" aria-live="polite" className="flex flex-col gap-2">
           {entry ? (
             <>
@@ -111,13 +111,14 @@ function ClockBody({ me }: { me: Me }) {
                   ? t("onBreakSince", { time: fmt.time(openBreak.started_at) })
                   : t("onClockSince", { time: fmt.time(entry.clock_in), role: roleLabel(entry.role) })}
               </p>
-              <p className="tabular text-display font-bold">{fmt.clock(worked)}</p>
+              <p className="tabular text-display font-bold tracking-tight">{fmt.clock(worked)}</p>
               <p className="text-caption text-muted">{t("workedSoFar")}</p>
             </>
           ) : (
             <>
               <Badge className="self-start">{t("statusOff")}</Badge>
-              <p className="text-body">
+              <p className="tabular text-display font-bold tracking-tight">{fmt.time(nowIso)}</p>
+              <p className="text-body text-muted">
                 {nextShift
                   ? t("nextShift", {
                       day: fmt.dayLong(toZoned(nextShift.starts_at, fmt.timeZone).date),
@@ -143,6 +144,7 @@ function ClockBody({ me }: { me: Me }) {
               size="xl"
               variant="primary"
               fullWidth
+              className="h-20 text-h2"
               loading={busy === "in"}
               disabled={busy !== null || !role}
               icon={<SignInIcon aria-hidden className="size-6" />}

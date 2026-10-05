@@ -26,6 +26,7 @@ import {
   type Shift,
   type Swap,
 } from "@/lib/api/staff";
+import { cn } from "@/lib/cn";
 import { useSurface } from "@/lib/surface";
 
 /** Staff app home (J-08): my published shifts, open shifts to pick up, and offered shifts. */
@@ -66,9 +67,9 @@ function ScheduleBody({ me }: { me: Me }) {
 
   return (
     <>
-      <h1 className="text-h2 font-bold">{t("scheduleTitle", { name: me.name.split(" ")[0] })}</h1>
+      <h1 className="text-h1 font-bold tracking-tight">{t("scheduleTitle", { name: me.name.split(" ")[0] })}</h1>
       <section aria-labelledby="my-shifts" className="flex flex-col gap-3">
-        <h2 id="my-shifts" className="text-h3 font-semibold">
+        <h2 id="my-shifts" className="text-h3 font-semibold tracking-tight">
           {t("myShifts")}
         </h2>
         {me.upcoming_shifts.length === 0 ? (
@@ -79,9 +80,10 @@ function ScheduleBody({ me }: { me: Me }) {
           />
         ) : (
           <ul className="flex flex-col gap-3">
-            {me.upcoming_shifts.map((shift) => (
+            {me.upcoming_shifts.map((shift, index) => (
               <MyShiftCard
                 key={shift.id}
+                hero={index === 0}
                 shift={shift}
                 offer={myOffer(shift.id)}
                 started={Date.parse(shift.starts_at) <= now}
@@ -92,7 +94,7 @@ function ScheduleBody({ me }: { me: Me }) {
       </section>
 
       <section aria-labelledby="open-shifts" className="flex flex-col gap-3">
-        <h2 id="open-shifts" className="text-h3 font-semibold">
+        <h2 id="open-shifts" className="text-h3 font-semibold tracking-tight">
           {t("openShifts")}
         </h2>
         <p className="text-label text-muted">{t("openShiftsHint")}</p>
@@ -116,7 +118,7 @@ function ScheduleBody({ me }: { me: Me }) {
       </section>
 
       <section aria-labelledby="offered-shifts" className="flex flex-col gap-3">
-        <h2 id="offered-shifts" className="text-h3 font-semibold">
+        <h2 id="offered-shifts" className="text-h3 font-semibold tracking-tight">
           {t("offeredShifts")}
         </h2>
         {offered.length === 0 ? (
@@ -133,24 +135,57 @@ function ScheduleBody({ me }: { me: Me }) {
   );
 }
 
-function ShiftSummary({ shift, who }: { shift: Shift; who?: string }) {
+function ShiftSummary({ shift, who, hero = false }: { shift: Shift; who?: string; hero?: boolean }) {
+  const t = useTranslations("staffApp");
   const fmt = useLocationFormat();
   const roleLabel = useRoleLabel();
   const day = toZoned(shift.starts_at, fmt.timeZone).date;
+  const detail = `${roleLabel(shift.role)}${who ? ` · ${who}` : ""}${shift.notes ? ` · ${shift.notes}` : ""}`;
+  if (hero) {
+    return (
+      <div className="flex flex-col gap-1">
+        <span className="flex items-center gap-2 text-label font-semibold tracking-wide text-sidebar-muted uppercase">
+          <CalendarBlankIcon aria-hidden weight="bold" className="size-4" />
+          {t("nextShiftLabel")}
+        </span>
+        <span className="text-h3 font-semibold">{fmt.dayLong(day)}</span>
+        <span className="tabular text-display font-bold tracking-tight">
+          {fmt.timeRange(shift.starts_at, shift.ends_at)}
+        </span>
+        <span className="text-body text-sidebar-muted">{detail}</span>
+      </div>
+    );
+  }
   return (
-    <div className="flex flex-col gap-1">
-      <span className="text-label font-semibold text-muted">{fmt.dayLong(day)}</span>
-      <span className="tabular text-h3 font-semibold">{fmt.timeRange(shift.starts_at, shift.ends_at)}</span>
-      <span className="text-label text-muted">
-        {roleLabel(shift.role)}
-        {who ? ` · ${who}` : ""}
-        {shift.notes ? ` · ${shift.notes}` : ""}
+    <div className="flex items-center gap-4">
+      <span
+        aria-hidden
+        className="tabular flex size-14 shrink-0 flex-col items-center justify-center rounded-md bg-surface-sunken text-h2 leading-none font-bold"
+      >
+        {Number(day.slice(8, 10))}
       </span>
+      <div className="flex min-w-0 flex-col gap-1">
+        <span className="text-label font-semibold text-muted">{fmt.dayLong(day)}</span>
+        <span className="tabular text-h3 leading-tight font-semibold">
+          {fmt.timeRange(shift.starts_at, shift.ends_at)}
+        </span>
+        <span className="truncate text-label text-muted">{detail}</span>
+      </div>
     </div>
   );
 }
 
-function MyShiftCard({ shift, offer, started }: { shift: Shift; offer: Swap | undefined; started: boolean }) {
+function MyShiftCard({
+  shift,
+  offer,
+  started,
+  hero = false,
+}: {
+  shift: Shift;
+  offer: Swap | undefined;
+  started: boolean;
+  hero?: boolean;
+}) {
   const t = useTranslations("staffApp");
   const { location } = useSurface();
   const fmt = useLocationFormat();
@@ -160,8 +195,8 @@ function MyShiftCard({ shift, offer, started }: { shift: Shift; offer: Swap | un
   const day = toZoned(shift.starts_at, fmt.timeZone).date;
   return (
     <li>
-      <Card className="flex flex-col gap-3 p-4">
-        <ShiftSummary shift={shift} />
+      <Card className={cn("flex flex-col gap-4 p-4", hero && "border-0 bg-sidebar p-6 text-sidebar-fg shadow-2")}>
+        <ShiftSummary shift={shift} hero={hero} />
         {offer ? (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Badge
@@ -171,8 +206,8 @@ function MyShiftCard({ shift, offer, started }: { shift: Shift; offer: Swap | un
               {offer.status === "claimed" ? t("offerClaimed", { name: offer.claimed_by_name }) : t("offerOpen")}
             </Badge>
             <Button
-              size="md"
-              variant="ghost"
+              size="lg"
+              variant={hero ? "secondary" : "ghost"}
               loading={cancel.isPending}
               onClick={() =>
                 cancel.mutate(offer.id, { onSuccess: () => toast({ tone: "success", title: t("offerCancelled") }) })
@@ -183,9 +218,10 @@ function MyShiftCard({ shift, offer, started }: { shift: Shift; offer: Swap | un
           </div>
         ) : !started ? (
           <Button
-            size="md"
+            size="lg"
             variant="secondary"
-            icon={<ArrowsLeftRightIcon aria-hidden className="size-4" />}
+            fullWidth
+            icon={<ArrowsLeftRightIcon aria-hidden className="size-5" />}
             onClick={() => setConfirm(true)}
           >
             {t("offerShift")}
@@ -228,9 +264,10 @@ function OpenShiftCard({ shift, requested, taken }: { shift: Shift; requested: b
           <Badge>{t("pickupTaken")}</Badge>
         ) : (
           <Button
-            size="md"
+            size="lg"
             variant="primary"
-            icon={<HandGrabbingIcon aria-hidden className="size-4" />}
+            fullWidth
+            icon={<HandGrabbingIcon aria-hidden className="size-5" />}
             loading={claim.isPending}
             onClick={() =>
               claim.mutate(shift.id, { onSuccess: () => toast({ tone: "success", title: t("pickupSent") }) })
@@ -254,9 +291,10 @@ function OfferedShiftCard({ swap }: { swap: Swap }) {
       <Card className="flex flex-col gap-3 p-4">
         <ShiftSummary shift={swap.shift} who={t("offeredBy", { name: swap.shift.user_name })} />
         <Button
-          size="md"
+          size="lg"
           variant="primary"
-          icon={<HandGrabbingIcon aria-hidden className="size-4" />}
+          fullWidth
+          icon={<HandGrabbingIcon aria-hidden className="size-5" />}
           loading={claim.isPending}
           onClick={() => claim.mutate(swap.id, { onSuccess: () => toast({ tone: "success", title: t("pickupSent") }) })}
         >

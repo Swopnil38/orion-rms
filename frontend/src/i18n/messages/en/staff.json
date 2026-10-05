@@ -323,6 +323,7 @@
     "tabRequests": "Requests",
     "tabMe": "Me",
     "scheduleTitle": "Hi {name}",
+    "nextShiftLabel": "Your next shift",
     "myShifts": "My upcoming shifts",
     "noShiftsTitle": "No shifts yet",
     "noShiftsBody": "Your shifts show here once your manager publishes the schedule.",
