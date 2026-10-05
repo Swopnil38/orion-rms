@@ -81,10 +81,10 @@ def test_int10_owner_revokes_a_key_and_it_stops_working_at_once(
 ) -> None:
     key, plaintext = make_key()
     client = bearer(plaintext)
-    assert client.get("/api/v1/public/locations").status_code == 200
+    assert client.get("/api/v1/open/locations").status_code == 200
     owner = client_for(tenant_a.user("owner"))
     assert owner.delete(mgmt(tenant_a) + f"/api-keys/{key.id}").status_code == 204
-    assert client.get("/api/v1/public/locations").status_code == 401
+    assert client.get("/api/v1/open/locations").status_code == 401
     assert owner.delete(mgmt(tenant_a) + f"/api-keys/{key.id}").status_code == 204  # idempotent
     assert AuditEntry.objects.filter(action="api_key.revoked").count() == 1
     assert owner.get(mgmt(tenant_a) + "/api-keys").json()[0]["revoked_at"]
@@ -109,13 +109,13 @@ def test_int10_bad_credentials_are_rejected_uniformly(tenant_a, make_key, api) -
         client = type(api)()
         if header:
             client.credentials(HTTP_AUTHORIZATION=header)
-        r = client.get("/api/v1/public/locations")
+        r = client.get("/api/v1/open/locations")
         assert r.status_code == 401 and r.json()["error"]["code"] == "invalid_api_key", header
     # A logged-in browser session is not an API credential.
-    assert api.get("/api/v1/public/locations").status_code == 401
+    assert api.get("/api/v1/open/locations").status_code == 401
     _, plain = make_key(expires_at=timezone.now() + timedelta(seconds=30))
     with freeze_time(timezone.now() + timedelta(minutes=5)):
-        assert bearer(plain).get("/api/v1/public/locations").status_code == 401
+        assert bearer(plain).get("/api/v1/open/locations").status_code == 401
     assert key
 
 
@@ -123,18 +123,18 @@ def test_int10_scopes_limit_each_endpoint(tenant_a, make_key) -> None:
     _, plaintext = make_key(scopes=["menu:read"])
     client = bearer(plaintext)
     loc = tenant_a.location.id
-    assert client.get("/api/v1/public/menu", {"location": loc}).status_code == 200
+    assert client.get("/api/v1/open/menu", {"location": loc}).status_code == 200
     for path in ("checks", "sales", "inventory"):
-        r = client.get(f"/api/v1/public/{path}", {"location": loc})
+        r = client.get(f"/api/v1/open/{path}", {"location": loc})
         assert r.status_code == 403 and r.json()["error"]["code"] == "insufficient_scope", path
-    assert client.get("/api/v1/public/locations").status_code == 200  # any valid key
+    assert client.get("/api/v1/open/locations").status_code == 200  # any valid key
 
 
 def test_int10_every_public_route_declares_a_scope() -> None:
     from apps.publicapi.api.views import ApiKeyAPIView
     from tests.routes import api_routes
 
-    public = [r for r in api_routes() if r.pattern.startswith("api/v1/public/")]
+    public = [r for r in api_routes() if r.pattern.startswith("api/v1/open/")]
     assert len(public) >= 5
     for route in public:
         assert issubclass(route.view_class, ApiKeyAPIView), route.pattern
@@ -147,24 +147,24 @@ def test_int10_per_key_rate_limit_with_headers_and_reset(tenant_a, make_key) -> 
     _, other = make_key(rate=2)
     with freeze_time("2026-10-05 12:00:10") as clock:
         client = bearer(slow)
-        first = client.get("/api/v1/public/locations")
+        first = client.get("/api/v1/open/locations")
         assert (
             first.headers["X-RateLimit-Limit"] == "2"
             and first.headers["X-RateLimit-Remaining"] == "1"
         )
-        assert client.get("/api/v1/public/locations").status_code == 200
-        limited = client.get("/api/v1/public/locations")
+        assert client.get("/api/v1/open/locations").status_code == 200
+        limited = client.get("/api/v1/open/locations")
         assert limited.status_code == 429 and limited.json()["error"]["code"] == "rate_limited"
         assert limited.headers["Retry-After"] == "50"
-        assert bearer(other).get("/api/v1/public/locations").status_code == 200  # own budget
+        assert bearer(other).get("/api/v1/open/locations").status_code == 200  # own budget
         clock.tick(timedelta(seconds=51))
-        assert client.get("/api/v1/public/locations").status_code == 200
+        assert client.get("/api/v1/open/locations").status_code == 200
 
 
 def test_int10_last_used_is_recorded(tenant_a, make_key) -> None:
     key, plaintext = make_key()
     assert key.last_used_at is None
-    bearer(plaintext).get("/api/v1/public/locations")
+    bearer(plaintext).get("/api/v1/open/locations")
     key.refresh_from_db()
     assert key.last_used_at is not None
 
@@ -174,7 +174,7 @@ def test_int10_last_used_is_recorded(tenant_a, make_key) -> None:
 
 def test_int10_menu_endpoint(tenant_a, tenant_b, menu, make_key) -> None:
     _, plaintext = make_key()
-    r = bearer(plaintext).get("/api/v1/public/menu", {"location": tenant_a.location.id})
+    r = bearer(plaintext).get("/api/v1/open/menu", {"location": tenant_a.location.id})
     assert r.status_code == 200
     body = r.json()
     names = {i["name"]: i for i in body["items"]}
@@ -186,16 +186,16 @@ def test_int10_menu_endpoint(tenant_a, tenant_b, menu, make_key) -> None:
 def test_int10_location_param_is_required_and_org_scoped(tenant_a, tenant_b, make_key) -> None:
     _, plaintext = make_key()
     client = bearer(plaintext)
-    assert client.get("/api/v1/public/menu").status_code == 400
-    assert client.get("/api/v1/public/menu", {"location": "nope"}).status_code == 400
-    r = client.get("/api/v1/public/menu", {"location": tenant_b.location.id})
+    assert client.get("/api/v1/open/menu").status_code == 400
+    assert client.get("/api/v1/open/menu", {"location": "nope"}).status_code == 400
+    r = client.get("/api/v1/open/menu", {"location": tenant_b.location.id})
     assert r.status_code == 404 and r.json()["error"]["code"] == "not_found"
     for path in ("checks", "sales", "inventory"):
         assert (
-            client.get(f"/api/v1/public/{path}", {"location": tenant_b.location.id}).status_code
+            client.get(f"/api/v1/open/{path}", {"location": tenant_b.location.id}).status_code
             == 404
         )
-    ids = [x["id"] for x in client.get("/api/v1/public/locations").json()]
+    ids = [x["id"] for x in client.get("/api/v1/open/locations").json()]
     assert ids == [str(tenant_a.location.id)]
 
 
@@ -215,7 +215,7 @@ def test_int10_checks_and_sales_endpoints(tenant_a, menu, make_key) -> None:
         _, plaintext = make_key()
         client = bearer(plaintext)
         loc = tenant_a.location.id
-        r = client.get("/api/v1/public/checks", {"location": loc})
+        r = client.get("/api/v1/open/checks", {"location": loc})
         assert r.status_code == 200
         page = r.json()
         assert page["count"] == 1 and page["currency"] == "USD"
@@ -223,21 +223,21 @@ def test_int10_checks_and_sales_endpoints(tenant_a, menu, make_key) -> None:
         assert row["total"] == int(done.total) and row["status"] == "closed"
         assert {ln["name"] for ln in row["lines"]} == {"Fries", "Soda"}
         assert "server" not in row and "guest" not in row  # no staff or guest personal data
-        assert client.get("/api/v1/public/checks", {"location": loc, "limit": 0}).status_code == 400
+        assert client.get("/api/v1/open/checks", {"location": loc, "limit": 0}).status_code == 400
         assert (
-            client.get("/api/v1/public/checks", {"location": loc, "business_day": "x"}).status_code
+            client.get("/api/v1/open/checks", {"location": loc, "business_day": "x"}).status_code
             == 400
         )
-        empty = client.get("/api/v1/public/checks", {"location": loc, "offset": 5}).json()
+        empty = client.get("/api/v1/open/checks", {"location": loc, "offset": 5}).json()
         assert empty["count"] == 1 and empty["results"] == []
 
-        sales = client.get("/api/v1/public/sales", {"location": loc}).json()
+        sales = client.get("/api/v1/open/sales", {"location": loc}).json()
         (day,) = sales["days"]
         assert day["checks"] == 1 and day["tips"] == 100
         assert day["net"] == int(done.total) - int(done.tax_total)
         assert day["by_tender"][0]["tender"] == "cash"
         too_long = client.get(
-            "/api/v1/public/sales", {"location": loc, "start": "2026-01-01", "end": "2026-10-05"}
+            "/api/v1/open/sales", {"location": loc, "start": "2026-01-01", "end": "2026-10-05"}
         )
         assert too_long.status_code == 400
 
@@ -249,7 +249,7 @@ def test_int10_inventory_endpoint(tenant_a, make_key) -> None:
     stock_up(tenant_a, k.potato, 5000, 1)
     _, plaintext = make_key()
     rows = (
-        bearer(plaintext).get("/api/v1/public/inventory", {"location": tenant_a.location.id}).json()
+        bearer(plaintext).get("/api/v1/open/inventory", {"location": tenant_a.location.id}).json()
     )
     potato = next(r for r in rows if r["name"] == "Potato")
     assert potato["on_hand"].startswith("5000") and potato["below_reorder"] is False

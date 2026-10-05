@@ -449,6 +449,7 @@ class PublicSurveyView(APIView):
 
     required_permissions = {"get": PUBLIC, "post": PUBLIC}
     authentication_classes: list[Any] = []
+    public_no_csrf = True  # token link, no cookies or session: nothing for CSRF to protect
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "feedback"
 
@@ -478,6 +479,7 @@ class PublicUnsubscribeView(APIView):
 
     required_permissions = {"get": PUBLIC, "post": PUBLIC}
     authentication_classes: list[Any] = []
+    public_no_csrf = True  # token link, no cookies or session: nothing for CSRF to protect
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "feedback"
 

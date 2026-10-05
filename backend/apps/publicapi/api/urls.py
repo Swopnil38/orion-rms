@@ -19,9 +19,9 @@ urlpatterns = [
     path(P + "webhook-deliveries/<uuid:delivery_id>", v.DeliveryDetailView.as_view()),
     path(P + "webhook-deliveries/<uuid:delivery_id>/redeliver", v.DeliveryRedeliverView.as_view()),
     # Public REST API, authenticated by API key
-    path("public/locations", v.PublicLocationsView.as_view()),
-    path("public/menu", v.PublicMenuView.as_view()),
-    path("public/checks", v.PublicChecksView.as_view()),
-    path("public/sales", v.PublicSalesView.as_view()),
-    path("public/inventory", v.PublicInventoryView.as_view()),
+    path("open/locations", v.PublicLocationsView.as_view()),
+    path("open/menu", v.PublicMenuView.as_view()),
+    path("open/checks", v.PublicChecksView.as_view()),
+    path("open/sales", v.PublicSalesView.as_view()),
+    path("open/inventory", v.PublicInventoryView.as_view()),
 ]
