@@ -128,8 +128,11 @@ export function AssistantPage() {
           </Button>
         }
       />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[18rem_1fr]">
-        <nav aria-label={t("conversations")} className="flex flex-col gap-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_1fr]">
+        <nav
+          aria-label={t("conversations")}
+          className="flex h-fit flex-col gap-2 rounded-lg border border-border bg-surface p-3 shadow-1"
+        >
           {conversations.isPending ? (
             <Skeleton rows={4} />
           ) : conversations.isError ? (
@@ -151,9 +154,9 @@ export function AssistantPage() {
                       setError(null);
                     }}
                     className={cn(
-                      "flex w-full flex-col items-start rounded-sm px-3 py-2 text-left hover:bg-surface-sunken",
+                      "flex w-full flex-col items-start rounded-md px-3 py-2 text-left hover:bg-surface-sunken",
                       "focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-50",
-                      c.id === activeId && "bg-surface-sunken font-semibold",
+                      c.id === activeId && "bg-ai-bg font-semibold text-ai",
                     )}
                   >
                     <span className="line-clamp-2 text-body">{c.title || t("untitled")}</span>
@@ -167,7 +170,7 @@ export function AssistantPage() {
 
         <section
           aria-label={t("chat")}
-          className="flex min-h-[24rem] flex-col gap-4 rounded-md border border-border bg-surface p-4"
+          className="flex min-h-[28rem] flex-col gap-4 rounded-lg border border-border bg-surface p-6 shadow-1"
         >
           <div
             role="log"
@@ -184,7 +187,10 @@ export function AssistantPage() {
             ) : null}
             {(detail.data?.messages ?? []).map((m) =>
               m.role === "user" ? (
-                <div key={m.id} className="ml-auto max-w-[85%] rounded-md bg-primary px-3 py-2 text-primary-fg">
+                <div
+                  key={m.id}
+                  className="ml-auto max-w-[85%] rounded-lg rounded-br-sm bg-primary px-4 py-2.5 text-primary-fg"
+                >
                   <p className="text-body break-words whitespace-pre-wrap">{m.text}</p>
                 </div>
               ) : (
@@ -194,7 +200,7 @@ export function AssistantPage() {
             {trailing.length > 0 && !pending ? <ToolChips calls={trailing} /> : null}
             {pending ? (
               <>
-                <div className="ml-auto max-w-[85%] rounded-md bg-primary px-3 py-2 text-primary-fg">
+                <div className="ml-auto max-w-[85%] rounded-lg rounded-br-sm bg-primary px-4 py-2.5 text-primary-fg">
                   <p className="text-body break-words whitespace-pre-wrap">{pending.text}</p>
                 </div>
                 <div className="flex flex-col gap-2" role="status" aria-label={t("working")}>
@@ -226,7 +232,7 @@ export function AssistantPage() {
             </div>
           ) : null}
 
-          <form onSubmit={onSubmit} className="flex flex-col gap-2">
+          <form onSubmit={onSubmit} className="flex flex-col gap-2 border-t border-border pt-4">
             <TextareaField
               label={t("askLabel")}
               placeholder={t("askPlaceholder")}
@@ -263,7 +269,7 @@ function AnswerBubble({ stopReason, text, calls }: { stopReason: string; text: s
       <ToolChips calls={calls} />
       <div
         className={cn(
-          "rounded-md px-3 py-2",
+          "rounded-lg rounded-bl-sm px-4 py-2.5",
           notice === "budget" || notice === "unavailable"
             ? "border border-warning bg-warning-bg text-text"
             : "bg-surface-sunken",
