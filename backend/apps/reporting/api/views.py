@@ -158,6 +158,43 @@ class DashboardView(ReportBase):
         )
 
 
+class TrendView(ReportBase):
+    required_permissions = {"get": VIEW}
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                "days",
+                OpenApiTypes.INT,
+                required=False,
+                description=(
+                    f"Business days to include, ending today "
+                    f"({selectors.TREND_MIN_DAYS}-{selectors.TREND_MAX_DAYS}, default 14)"
+                ),
+            )
+        ],
+        responses=s.TrendSerializer,
+        operation_id="reports_trend",
+    )
+    def get(self, request: Request, location_id: str) -> Response:
+        raw = request.query_params.get("days", "14")
+        try:
+            days = int(raw)
+        except ValueError:
+            days = 0
+        if not selectors.TREND_MIN_DAYS <= days <= selectors.TREND_MAX_DAYS:
+            raise errors.ValidationError(
+                fields={
+                    "days": [
+                        f"Pick between {selectors.TREND_MIN_DAYS} and {selectors.TREND_MAX_DAYS}."
+                    ]
+                }
+            )
+        return Response(
+            s.TrendSerializer(selectors.trend(self.location, days=days), context=self.ctx()).data
+        )
+
+
 class TipPoolView(ReportBase):
     required_permissions = {"get": VIEW}
 

@@ -3724,6 +3724,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/reports/trend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["reports_trend"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/reservations": {
         parameters: {
             query?: never;
@@ -10114,6 +10131,39 @@ export interface components {
             to_location_id: string;
             notes?: string;
             lines: components["schemas"]["TransferLineWriteRequest"][];
+        };
+        Trend: {
+            /** Format: date */
+            business_day: string;
+            days: components["schemas"]["TrendDay"][];
+            hourly: components["schemas"]["TrendHour"][];
+            sales_by_channel: components["schemas"]["TrendChannel"][];
+        };
+        TrendChannel: {
+            channel: string;
+            net_sales: {
+                amount: number;
+                currency: string;
+            };
+            checks: number;
+        };
+        TrendDay: {
+            /** Format: date */
+            business_day: string;
+            net_sales: {
+                amount: number;
+                currency: string;
+            };
+            covers: number;
+            checks: number;
+        };
+        TrendHour: {
+            hour: number;
+            net_sales: {
+                amount: number;
+                currency: string;
+            };
+            checks: number;
         };
         Turn: {
             minutes: number;
@@ -17081,6 +17131,30 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TipPool"];
                     "text/csv": string;
+                };
+            };
+        };
+    };
+    reports_trend: {
+        parameters: {
+            query?: {
+                /** @description Business days to include, ending today (2-90, default 14) */
+                days?: number;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Trend"];
                 };
             };
         };

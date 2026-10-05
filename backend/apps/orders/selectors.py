@@ -3,8 +3,10 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
-from django.db.models import Prefetch, QuerySet, Sum
+from django.db.models import Count, Prefetch, QuerySet, Sum
+from django.db.models.functions import ExtractHour
 
 from apps.core.lookups import get_or_404
 
@@ -152,6 +154,51 @@ def items_between(location: Any, start: date, end: date) -> QuerySet[OrderItem]:
         check_ref__business_day__gte=start,
         check_ref__business_day__lt=end,
     ).select_related("check_ref")
+
+
+_SALES_SUMS = {
+    "t": Sum("total"),
+    "s": Sum("service_charge_total"),
+    "x": Sum("tax_total"),
+    "covers": Sum("covers"),
+    "checks": Count("id"),
+}
+
+
+def _sales_rows(qs: QuerySet[Check], key: str) -> dict[Any, dict[str, int]]:
+    """One aggregate query: closed-check sales grouped by ``key`` (net = total - service - tax)."""
+    rows = qs.filter(status=CheckStatus.CLOSED).values(key).order_by().annotate(**_SALES_SUMS)
+    return {
+        r[key]: {
+            "net": int(r["t"] or 0) - int(r["s"] or 0) - int(r["x"] or 0),
+            "covers": int(r["covers"] or 0),
+            "checks": int(r["checks"]),
+        }
+        for r in rows
+    }
+
+
+def closed_sales_by_day(location: Any, start: date, end: date) -> dict[date, dict[str, int]]:
+    """Closed-check net/covers/checks per business day in [start, end) (empty days absent)."""
+    return _sales_rows(
+        checks(location).filter(business_day__gte=start, business_day__lt=end), "business_day"
+    )
+
+
+def closed_sales_by_hour(location: Any, day: date) -> dict[int, dict[str, int]]:
+    """Closed-check sales of one business day by local hour of closing (0..23)."""
+    tz = ZoneInfo(location.timezone)
+    qs = (
+        checks(location)
+        .filter(business_day=day, closed_at__isnull=False)
+        .annotate(hour=ExtractHour("closed_at", tzinfo=tz))
+    )
+    return _sales_rows(qs, "hour")
+
+
+def closed_sales_by_mode(location: Any, day: date) -> dict[str, dict[str, int]]:
+    """Closed-check sales of one business day by check mode (the EOD "channel")."""
+    return _sales_rows(checks(location).filter(business_day=day), "mode")
 
 
 # --- Guest reads (GST-02, GST-03) ----------------------------------------------------------------
