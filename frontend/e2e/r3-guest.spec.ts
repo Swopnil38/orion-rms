@@ -100,10 +100,10 @@ test("FOH-05: a deposit date asks for a card, and a card the gateway has not con
   const csrf = (await desk.cookies()).find((c) => c.name === "csrftoken")?.value ?? "";
   const setDeposit = async (perCover: number) => {
     const res = await gm.request.put(`/api/v1/locations/${locationId}/public/settings`, {
-      headers: { "X-CSRFToken": csrf },
-      data: { deposit_per_cover: perCover },
+      headers: { "X-CSRFToken": csrf, "Idempotency-Key": `e2e-deposit-${perCover}-${Date.now()}` },
+      data: { deposit_per_cover: perCover, booking_max_days_ahead: perCover > 0 ? 7 : 60 },
     });
-    expect(res.ok()).toBeTruthy();
+    expect(res.ok(), `${res.status()} ${await res.text()}`).toBeTruthy();
   };
 
   await setDeposit(500);
