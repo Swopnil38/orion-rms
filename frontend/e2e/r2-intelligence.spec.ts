@@ -117,7 +117,12 @@ test("AI-VAULT, AI-ATLAS forecast and prep: each screen loads with its explanati
 
   await nav(page, "Forecast");
   await expect(page.getByRole("heading", { name: "Forecast", level: 1 })).toBeVisible();
-  await expect(page.getByText("Expected covers", { exact: true })).toBeVisible();
+  // The demo bistro is closed Mondays, so a Monday has no forecast: step to the next day.
+  const covers = page.getByText("Expected covers", { exact: true });
+  const closed = page.getByText("No forecast for this day yet");
+  await expect(covers.or(closed)).toBeVisible();
+  if (await closed.isVisible()) await page.getByRole("button", { name: "Next day" }).click();
+  await expect(covers).toBeVisible();
   await expect(page.getByRole("heading", { name: "What drives this forecast" })).toBeVisible();
   await expect(page.getByText(/Baseline: \d+ same weekdays?/)).toBeVisible();
   await expect(page.getByRole("table", { name: /Expected covers by hour/ })).toBeVisible();
