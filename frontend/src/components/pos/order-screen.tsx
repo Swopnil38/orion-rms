@@ -17,6 +17,7 @@ import { CheckPanel } from "./check-panel";
 import { COURSES } from "./courses";
 import { ClosedCheck } from "./closed-check";
 import { ModifierSheet } from "./modifier-sheet";
+import { UpsellStrip } from "./upsell-strip";
 import { PaymentPanel } from "./payment-panel";
 import { useCheckTitle, usePos } from "./pos-context";
 import { ChoiceChips } from "./stepper";
@@ -214,6 +215,7 @@ export function OrderScreen({
                 </ChipRow>
               ) : null}
             </div>
+            <UpsellStrip check={check} catalog={catalog.data} onPick={tapItem} />
             {catalog.isPending && !catalog.data ? (
               <div className="flex justify-center p-10">
                 <Spinner label={tc("loading")} className="size-8" />

@@ -168,7 +168,7 @@ export function ReservationsDesk() {
               <Th>{t("time")}</Th>
               <Th>{t("guest")}</Th>
               <Th numeric>{t("partySize")}</Th>
-              <Th>{t("status")}</Th>
+              <Th>{t("statusColumn")}</Th>
               <Th>{t("tables")}</Th>
               <Th>{t("details")}</Th>
               <Th>

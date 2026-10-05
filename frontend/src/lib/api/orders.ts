@@ -485,6 +485,17 @@ export function useCheckMutations(loc: string, checkId: string) {
         ),
       onSuccess: done,
     }),
+    /** GST-03: attach (or remove) the guest on an open check so points and rewards apply. Needs a connection. */
+    setGuest: useMutation({
+      mutationFn: async (guestId: string | null) =>
+        unwrap(
+          await api.PATCH("/api/v1/locations/{location_id}/checks/{check_id}", {
+            params: { path: checkPath(loc, checkId) },
+            body: { guest_id: guestId },
+          }),
+        ),
+      onSuccess: done,
+    }),
     action: useMutation({
       mutationFn: async (v: { action: "reopen" | "void" | "print" | "close"; reason?: string; token?: string }) =>
         unwrap(

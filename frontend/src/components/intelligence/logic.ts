@@ -227,3 +227,68 @@ export function bandLayout(value: number, lower: number, upper: number, max: num
   const left = pct(lower);
   return { bandLeft: left, bandWidth: Math.max(0, pct(upper) - left), marker: pct(value) };
 }
+
+// --- AI-SAGE and AI-PULSE previews -------------------------------------------------------------
+
+export interface PricePayload {
+  item_id: string;
+  current_price: number;
+  new_price: number;
+}
+
+/** Narrows the payload of a `sage.price_change`. */
+export function parsePricePayload(payload: unknown): PricePayload | null {
+  if (!isRecord(payload) || typeof payload.item_id !== "string") return null;
+  const { current_price: current, new_price: next } = payload;
+  if (!Number.isInteger(current) || !Number.isInteger(next)) return null;
+  return { item_id: payload.item_id, current_price: Number(current), new_price: Number(next) };
+}
+
+/** The server's cap on a suggested price rise, in basis points (MNU-06). */
+export const MAX_RISE_BP = 800;
+
+/** The only prices the server accepts: above today's price, at most 8% higher. */
+export function priceBounds(current: number): { low: number; high: number } {
+  return { low: current + 1, high: current + Math.floor((current * MAX_RISE_BP) / 10_000) };
+}
+
+/** True when a typed price (minor units) is inside the allowed range. */
+export function priceInBounds(current: number, price: number | null): boolean {
+  if (price === null) return false;
+  const { low, high } = priceBounds(current);
+  return price >= low && price <= high;
+}
+
+/** Price rise in basis points, rounded down, for display next to the new price. */
+export function riseBp(current: number, next: number): number {
+  return current > 0 ? Math.floor(((next - current) * 10_000) / current) : 0;
+}
+
+export interface DescriptionPayload {
+  item_id: string;
+  description: string;
+}
+
+export function parseDescriptionPayload(payload: unknown): DescriptionPayload | null {
+  if (!isRecord(payload) || typeof payload.item_id !== "string" || typeof payload.description !== "string") return null;
+  return { item_id: payload.item_id, description: payload.description };
+}
+
+export interface WinbackPayload {
+  name: string;
+  segment_name: string;
+  channel: string;
+  subject: string;
+  body: string;
+}
+
+export function parseWinbackPayload(payload: unknown): WinbackPayload | null {
+  if (!isRecord(payload) || typeof payload.body !== "string" || typeof payload.channel !== "string") return null;
+  return {
+    name: String(payload.name ?? ""),
+    segment_name: String(payload.segment_name ?? ""),
+    channel: payload.channel,
+    subject: String(payload.subject ?? ""),
+    body: payload.body,
+  };
+}

@@ -1,12 +1,15 @@
 // One file per surface so work on different surfaces never edits the same file.
 import core from "./core.json";
 import assistant from "./assistant.json";
+import engagement from "./engagement.json";
 import host from "./host.json";
+import integrations from "./integrations.json";
 import intelligence from "./intelligence.json";
 import kds from "./kds.json";
 import manager from "./manager.json";
 import money from "./money.json";
 import pos from "./pos.json";
+import publicGuest from "./public.json";
 import reports from "./reports.json";
 import staff from "./staff.json";
 
@@ -21,6 +24,9 @@ const messages = {
   ...intelligence,
   ...assistant,
   ...money,
+  ...integrations,
+  ...engagement,
+  ...publicGuest,
 };
 
 export default messages;
