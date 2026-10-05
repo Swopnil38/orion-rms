@@ -112,6 +112,11 @@ ASSISTANT_USE = "assistant.use"  # AI-ASSIST-01: chat with the ORION Assistant
 # Public guest surfaces (FOH-05 online booking, FOH-06 QR ordering): settings, QR codes
 PUBLIC_MANAGE = "public.manage"
 
+# Channel partners (INT-07 delivery, INT-09 Reserve with Google)
+PARTNERS_VIEW = "partners.view"  # see connections, delivery orders, the failure queue
+PARTNERS_OPERATE = "partners.operate"  # accept/reject orders, map items, retry failed jobs
+PARTNERS_MANAGE = "partners.manage"  # connect a provider, credentials, auto-accept, menu sync
+
 ALL_ROLES = frozenset(Role.values)
 
 PERMISSION_ROLES: dict[str, frozenset[str]] = {
@@ -201,6 +206,9 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     STAFF_APPROVE_TIME: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
     ASSISTANT_USE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
     PUBLIC_MANAGE: frozenset({Role.OWNER, Role.GM}),
+    PARTNERS_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
+    PARTNERS_OPERATE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
+    PARTNERS_MANAGE: frozenset({Role.OWNER, Role.GM}),
 }
 
 ALL_PERMISSIONS = frozenset(PERMISSION_ROLES)

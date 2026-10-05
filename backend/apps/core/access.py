@@ -27,6 +27,11 @@ WEBHOOK = "__webhook__"
 # Reachable by anyone, signed in or not. Every PUBLIC endpoint is a deliberate decision: it must
 # appear in ``PUBLIC_ENDPOINTS`` in ``tests/test_permissions_coverage.py`` with a reason, must be
 # throttled, and (public/ routes) must scope all data from a slug or signed token.
+# Inbound partner calls (delivery aggregators, Reserve with Google) on a tenant-less URL: no
+# session or CSRF; the view must verify the per-connection signature and answer an unknown store
+# exactly like a bad signature (401). tests/test_permissions_coverage.py calls every route
+# carrying this marker unsigned and requires 401.
+SIGNED_PARTNER = "__signed_partner__"
 PUBLIC = "__public__"
 AUTHENTICATED = "__authenticated__"
 
@@ -101,7 +106,7 @@ class OrionPermission(BasePermission):
         required = required_permission_for(view, request)
         if required is None:
             return False
-        if required == WEBHOOK:
+        if required in (WEBHOOK, SIGNED_PARTNER):
             return True
         if required == PUBLIC:
             # A public write needs CSRF protection unless the view opts out with
