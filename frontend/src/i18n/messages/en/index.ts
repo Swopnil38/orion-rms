@@ -5,10 +5,11 @@ import host from "./host.json";
 import intelligence from "./intelligence.json";
 import kds from "./kds.json";
 import manager from "./manager.json";
+import money from "./money.json";
 import pos from "./pos.json";
 import reports from "./reports.json";
 import staff from "./staff.json";
 
-const messages = { ...core, ...kds, ...pos, ...host, ...manager, ...staff, ...reports, ...intelligence, ...assistant };
+const messages = { ...core, ...kds, ...pos, ...host, ...manager, ...staff, ...reports, ...intelligence, ...assistant, ...money };
 
 export default messages;

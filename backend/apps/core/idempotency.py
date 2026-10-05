@@ -64,7 +64,10 @@ class IdempotencyMiddleware:
         response = self.get_response(request)
         record: IdempotencyRecord | None = getattr(request, "_idempotency_record", None)
         if record is not None:
-            if response.status_code >= 500:
+            if getattr(response, "streaming", False):
+                # A stream has no stored body to replay; free the key rather than 500 on it.
+                IdempotencyRecord.objects.filter(pk=record.pk).delete()
+            elif response.status_code >= 500:
                 # Let the client retry with the same key after a server failure.
                 IdempotencyRecord.objects.filter(pk=record.pk).delete()
             else:

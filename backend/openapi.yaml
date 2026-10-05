@@ -11519,6 +11519,10 @@ components:
       properties:
         user_id:
           type: integer
+        public_id:
+          type: string
+          format: uuid
+          description: Stable public id; used by owner-only actions.
         name:
           type: string
         email:
@@ -11546,6 +11550,7 @@ components:
       - email
       - name
       - profile
+      - public_id
       - roles
       - user_id
       - wage_rates

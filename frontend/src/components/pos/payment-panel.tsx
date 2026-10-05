@@ -30,6 +30,7 @@ import {
 import type { OverlaidCheck } from "@/lib/api/pos-offline";
 import { useMoney } from "@/lib/surface";
 
+import { HouseTender } from "./house-tender";
 import { MoneyInput } from "./money-input";
 import { usePos } from "./pos-context";
 import { RefundDialog } from "./refund-dialog";
@@ -67,6 +68,7 @@ export function PaymentPanel({
 }) {
   const t = useTranslations("pos.pay");
   const tc = useTranslations("common");
+  const th = useTranslations("posHouse");
   const { loc, currency, online, queue, fail } = usePos();
   const format = useMoney();
   const syncing = overlaid?.syncing ?? false;
@@ -80,7 +82,7 @@ export function PaymentPanel({
   const [seat, setSeat] = useState<number | null>(null);
   const [tip, setTip] = useState<TipChoice>("none");
   const [customTip, setCustomTip] = useState<number | null>(null);
-  const [tender, setTender] = useState<"card" | "cash">(online ? "card" : "cash");
+  const [tender, setTender] = useState<"card" | "cash" | "house">(online ? "card" : "cash");
   const [tendered, setTendered] = useState<number | null>(null);
   const [reader, setReader] = useDeviceSetting(loc, "reader");
   const [readerDraft, setReaderDraft] = useState("");
@@ -324,6 +326,7 @@ export function PaymentPanel({
               options={[
                 { value: "card", label: t("card") },
                 { value: "cash", label: t("cash") },
+                { value: "house", label: th("tender") },
               ]}
             />
             {tender === "card" ? (
@@ -389,6 +392,16 @@ export function PaymentPanel({
                   {syncing ? <p className="text-caption text-muted">{t("waitForSync")}</p> : null}
                 </div>
               )
+            ) : tender === "house" ? (
+              <HouseTender
+                checkId={check.id}
+                amount={payAmount}
+                tip={tipAmount}
+                seat={seat}
+                due={due}
+                disabled={syncing}
+                onCharged={resetForNext}
+              />
             ) : (
               <div className="flex flex-col gap-3">
                 <div className="flex flex-wrap gap-2">
@@ -477,6 +490,7 @@ export function PaymentsList({
   payments: Payment[];
 }) {
   const t = useTranslations("pos.pay");
+  const th = useTranslations("posHouse");
   const { currency, online } = usePos();
   const [refunding, setRefunding] = useState<Payment | null>(null);
   const pending = overlaid?.pendingPayments ?? [];
@@ -493,7 +507,9 @@ export function PaymentsList({
               <span>
                 {p.tender === "card"
                   ? t("cardLine", { brand: p.card_brand || t("card"), last4: p.card_last4 || "····" })
-                  : t("cashLine")}
+                  : p.tender === "house"
+                    ? th("line")
+                    : t("cashLine")}
               </span>
               {p.refunded_amount.amount || p.refunded_tip.amount ? (
                 <span className="text-caption text-muted">
