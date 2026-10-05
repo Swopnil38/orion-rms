@@ -59,7 +59,7 @@ test("GST-03: tiers and rewards are managed on the Loyalty page", async ({ page 
   await sheet.getByLabel("Points cost").fill("120");
   await sheet.getByLabel(/Value off the check/).fill("4.50");
   await sheet.getByRole("button", { name: "Create reward" }).click();
-  await expect(page.getByText("Free coffee saved.")).toBeVisible();
+  await expect(page.getByText("Free coffee saved.").first()).toBeVisible();
   await expect(page.getByRole("cell", { name: "Free coffee", exact: true })).toBeVisible();
 
   const tiers = page.getByRole("table", { name: "Tiers" });
