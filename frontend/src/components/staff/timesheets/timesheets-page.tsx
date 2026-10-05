@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MoneyText } from "@/components/ui/money";
+import { MetricCard } from "@/components/ui/metric-card";
 import { PageHeader } from "@/components/ui/page-header";
 import { TBody, THead, Table, Td, Th, Tr } from "@/components/ui/table";
 import { PAYROLL_PRESETS, type PayrollPreset } from "@/lib/api/reports";
@@ -74,7 +75,7 @@ function DayEntries({ day, today, onDayChange }: { day: string; today: string; o
   const [target, setTarget] = useState<EntryTarget | null>(null);
   const [now] = useState(() => new Date().toISOString());
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <DayPicker day={day} onChange={onDayChange} today={today} label={t("dayPicker")} />
         <Button
@@ -95,58 +96,69 @@ function DayEntries({ day, today, onDayChange }: { day: string; today: string; o
               body={t("noEntriesBody")}
             />
           ) : (
-            <Table>
-              <caption className="sr-only">{t("entriesCaption", { day: fmt.dayLong(day) })}</caption>
-              <THead>
-                <Tr>
-                  <Th>{t("person")}</Th>
-                  <Th>{t("role")}</Th>
-                  <Th>{t("clockIn")}</Th>
-                  <Th>{t("clockOut")}</Th>
-                  <Th numeric>{t("breaks")}</Th>
-                  <Th numeric>{t("hours")}</Th>
-                  <Th>{t("source")}</Th>
-                  <Th>
-                    <span className="sr-only">{t("actions")}</span>
-                  </Th>
-                </Tr>
-              </THead>
-              <TBody>
-                {rows.map((e) => {
-                  const br = breakMinutes(e, now);
-                  return (
-                    <Tr key={e.id}>
-                      <Td className="font-medium">
-                        <span className="flex flex-wrap items-center gap-2">
-                          {e.user_name}
-                          {e.edited ? <Badge tone="info">{t("edited")}</Badge> : null}
-                        </span>
-                      </Td>
-                      <Td>{roleLabel(e.role)}</Td>
-                      <Td className="tabular">{fmt.time(e.clock_in)}</Td>
-                      <Td className="tabular">
-                        {e.clock_out ? fmt.time(e.clock_out) : <Badge tone="success">{t("onClock")}</Badge>}
-                      </Td>
-                      <Td numeric>{e.breaks.length ? t("breakSummary", { unpaid: br.unpaid, paid: br.paid }) : "—"}</Td>
-                      <Td numeric>{fmt.hours(workedMinutes(e, now))}</Td>
-                      <Td>{t(`source_${e.source === "pos" ? "pos" : e.source === "manager" ? "manager" : "app"}`)}</Td>
-                      <Td>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          aria-label={t("editEntryFor", { name: e.user_name })}
-                          icon={<PencilSimpleIcon aria-hidden className="size-4" />}
-                          disabled={!employees.data}
-                          onClick={() => setTarget({ mode: "edit", entry: e })}
-                        >
-                          {t("edit")}
-                        </Button>
-                      </Td>
-                    </Tr>
-                  );
-                })}
-              </TBody>
-            </Table>
+            <>
+              <section aria-label={t("daySummary")} className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                <MetricCard label={t("summaryPeople")} value={new Set(rows.map((e) => e.user_id)).size} />
+                <MetricCard label={t("summaryHours")} value={fmt.hours(sumBy(rows, (e) => workedMinutes(e, now)))} />
+                <MetricCard label={t("summaryOnClock")} value={rows.filter((e) => !e.clock_out).length} />
+              </section>
+              <Table>
+                <caption className="sr-only">{t("entriesCaption", { day: fmt.dayLong(day) })}</caption>
+                <THead>
+                  <Tr>
+                    <Th>{t("person")}</Th>
+                    <Th>{t("role")}</Th>
+                    <Th>{t("clockIn")}</Th>
+                    <Th>{t("clockOut")}</Th>
+                    <Th numeric>{t("breaks")}</Th>
+                    <Th numeric>{t("hours")}</Th>
+                    <Th>{t("source")}</Th>
+                    <Th>
+                      <span className="sr-only">{t("actions")}</span>
+                    </Th>
+                  </Tr>
+                </THead>
+                <TBody>
+                  {rows.map((e) => {
+                    const br = breakMinutes(e, now);
+                    return (
+                      <Tr key={e.id}>
+                        <Td className="font-medium">
+                          <span className="flex flex-wrap items-center gap-2">
+                            {e.user_name}
+                            {e.edited ? <Badge tone="info">{t("edited")}</Badge> : null}
+                          </span>
+                        </Td>
+                        <Td>{roleLabel(e.role)}</Td>
+                        <Td className="tabular">{fmt.time(e.clock_in)}</Td>
+                        <Td className="tabular">
+                          {e.clock_out ? fmt.time(e.clock_out) : <Badge tone="success">{t("onClock")}</Badge>}
+                        </Td>
+                        <Td numeric>
+                          {e.breaks.length ? t("breakSummary", { unpaid: br.unpaid, paid: br.paid }) : "—"}
+                        </Td>
+                        <Td numeric>{fmt.hours(workedMinutes(e, now))}</Td>
+                        <Td>
+                          {t(`source_${e.source === "pos" ? "pos" : e.source === "manager" ? "manager" : "app"}`)}
+                        </Td>
+                        <Td>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            aria-label={t("editEntryFor", { name: e.user_name })}
+                            icon={<PencilSimpleIcon aria-hidden className="size-4" />}
+                            disabled={!employees.data}
+                            onClick={() => setTarget({ mode: "edit", entry: e })}
+                          >
+                            {t("edit")}
+                          </Button>
+                        </Td>
+                      </Tr>
+                    );
+                  })}
+                </TBody>
+              </Table>
+            </>
           )
         }
       </QueryState>
@@ -173,7 +185,7 @@ function WeeklyTimesheet({
   const days = weekDays(week);
   const currency = location.currency;
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <WeekPicker week={week} onChange={onWeekChange} thisWeek={thisWeek} />
       <QueryState query={query} rows={6}>
         {(rows) =>
@@ -184,70 +196,83 @@ function WeeklyTimesheet({
               body={t("noWeekBody")}
             />
           ) : (
-            <Table>
-              <caption className="sr-only">{t("weekCaption", { week: fmt.date(week) })}</caption>
-              <THead>
-                <Tr>
-                  <Th>{t("person")}</Th>
-                  {days.map((d) => (
-                    <Th key={d} numeric>
-                      {fmt.dayShort(d)}
-                    </Th>
-                  ))}
-                  <Th numeric>{t("regular")}</Th>
-                  <Th numeric>{t("overtime")}</Th>
-                  <Th numeric>{t("regularPay")}</Th>
-                  <Th numeric>{t("overtimePay")}</Th>
-                  <Th numeric>{t("totalPay")}</Th>
-                </Tr>
-              </THead>
-              <TBody>
-                {rows.map((r) => (
-                  <Tr key={r.user_id}>
-                    <Td className="font-medium">{r.name}</Td>
+            <>
+              <section aria-label={t("weekSummary")} className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                <MetricCard
+                  label={t("summaryHours")}
+                  value={fmt.hours(sumBy(rows, (r) => r.regular_minutes + r.overtime_minutes))}
+                />
+                <MetricCard label={t("overtime")} value={fmt.hours(sumBy(rows, (r) => r.overtime_minutes))} />
+                <MetricCard
+                  label={t("totalPay")}
+                  value={<MoneyText value={{ amount: sumBy(rows, (r) => r.total_pay.amount), currency }} />}
+                />
+              </section>
+              <Table>
+                <caption className="sr-only">{t("weekCaption", { week: fmt.date(week) })}</caption>
+                <THead>
+                  <Tr>
+                    <Th>{t("person")}</Th>
                     {days.map((d) => (
-                      <Td key={d} numeric className="text-muted">
-                        {r.days[d] ? fmt.hours(r.days[d]) : "—"}
+                      <Th key={d} numeric>
+                        {fmt.dayShort(d)}
+                      </Th>
+                    ))}
+                    <Th numeric>{t("regular")}</Th>
+                    <Th numeric>{t("overtime")}</Th>
+                    <Th numeric>{t("regularPay")}</Th>
+                    <Th numeric>{t("overtimePay")}</Th>
+                    <Th numeric>{t("totalPay")}</Th>
+                  </Tr>
+                </THead>
+                <TBody>
+                  {rows.map((r) => (
+                    <Tr key={r.user_id}>
+                      <Td className="font-medium">{r.name}</Td>
+                      {days.map((d) => (
+                        <Td key={d} numeric className="text-muted">
+                          {r.days[d] ? fmt.hours(r.days[d]) : "—"}
+                        </Td>
+                      ))}
+                      <Td numeric>{fmt.hours(r.regular_minutes)}</Td>
+                      <Td numeric className={r.overtime_minutes ? "font-semibold text-warning" : undefined}>
+                        {fmt.hours(r.overtime_minutes)}
+                      </Td>
+                      <Td numeric>
+                        <MoneyText value={r.regular_pay} />
+                      </Td>
+                      <Td numeric>
+                        <MoneyText value={r.overtime_pay} />
+                      </Td>
+                      <Td numeric className="font-semibold">
+                        <MoneyText value={r.total_pay} />
+                      </Td>
+                    </Tr>
+                  ))}
+                  <Tr className="bg-surface-sunken font-semibold">
+                    <Th scope="row" className="text-text">
+                      {t("total")}
+                    </Th>
+                    {days.map((d) => (
+                      <Td key={d} numeric>
+                        {fmt.hours(sumBy(rows, (r) => r.days[d] ?? 0))}
                       </Td>
                     ))}
-                    <Td numeric>{fmt.hours(r.regular_minutes)}</Td>
-                    <Td numeric className={r.overtime_minutes ? "font-semibold text-warning" : undefined}>
-                      {fmt.hours(r.overtime_minutes)}
+                    <Td numeric>{fmt.hours(sumBy(rows, (r) => r.regular_minutes))}</Td>
+                    <Td numeric>{fmt.hours(sumBy(rows, (r) => r.overtime_minutes))}</Td>
+                    <Td numeric>
+                      <MoneyText value={{ amount: sumBy(rows, (r) => r.regular_pay.amount), currency }} />
                     </Td>
                     <Td numeric>
-                      <MoneyText value={r.regular_pay} />
+                      <MoneyText value={{ amount: sumBy(rows, (r) => r.overtime_pay.amount), currency }} />
                     </Td>
                     <Td numeric>
-                      <MoneyText value={r.overtime_pay} />
-                    </Td>
-                    <Td numeric className="font-semibold">
-                      <MoneyText value={r.total_pay} />
+                      <MoneyText value={{ amount: sumBy(rows, (r) => r.total_pay.amount), currency }} />
                     </Td>
                   </Tr>
-                ))}
-                <Tr className="bg-surface-sunken font-semibold">
-                  <Th scope="row" className="text-text">
-                    {t("total")}
-                  </Th>
-                  {days.map((d) => (
-                    <Td key={d} numeric>
-                      {fmt.hours(sumBy(rows, (r) => r.days[d] ?? 0))}
-                    </Td>
-                  ))}
-                  <Td numeric>{fmt.hours(sumBy(rows, (r) => r.regular_minutes))}</Td>
-                  <Td numeric>{fmt.hours(sumBy(rows, (r) => r.overtime_minutes))}</Td>
-                  <Td numeric>
-                    <MoneyText value={{ amount: sumBy(rows, (r) => r.regular_pay.amount), currency }} />
-                  </Td>
-                  <Td numeric>
-                    <MoneyText value={{ amount: sumBy(rows, (r) => r.overtime_pay.amount), currency }} />
-                  </Td>
-                  <Td numeric>
-                    <MoneyText value={{ amount: sumBy(rows, (r) => r.total_pay.amount), currency }} />
-                  </Td>
-                </Tr>
-              </TBody>
-            </Table>
+                </TBody>
+              </Table>
+            </>
           )
         }
       </QueryState>

@@ -31,10 +31,10 @@ export function PulsePage() {
   return (
     <>
       <PageHeader title={t("title")} description={t("description")} />
-      <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-10">
         {canAlerts ? (
           <section aria-labelledby="pulse-suggestions">
-            <h2 id="pulse-suggestions" className="mb-1 text-h2 font-semibold">
+            <h2 id="pulse-suggestions" className="mb-1 text-h2 font-semibold tracking-tight">
               {t("suggestionsTitle")}
             </h2>
             <p className="mb-4 max-w-prose rounded-md bg-info-bg p-3 text-label text-info">{t("fairness")}</p>
@@ -143,8 +143,8 @@ function SummaryCard({ summary }: { summary: FeedbackSummary }) {
       <div className="grid gap-6 md:grid-cols-2">
         <dl className="grid grid-cols-3 gap-4">
           <div>
-            <dt className="text-caption text-muted">{t("average")}</dt>
-            <dd className="tabular text-h2 font-bold">
+            <dt className="text-label font-medium text-muted">{t("average")}</dt>
+            <dd className="tabular text-display font-semibold tracking-tight">
               {format.number(averageRating(summary.average_rating_x100), {
                 minimumFractionDigits: 1,
                 maximumFractionDigits: 2,
@@ -152,12 +152,12 @@ function SummaryCard({ summary }: { summary: FeedbackSummary }) {
             </dd>
           </div>
           <div>
-            <dt className="text-caption text-muted">{t("responses")}</dt>
-            <dd className="tabular text-h2 font-bold">{format.number(summary.responses)}</dd>
+            <dt className="text-label font-medium text-muted">{t("responses")}</dt>
+            <dd className="tabular text-display font-semibold tracking-tight">{format.number(summary.responses)}</dd>
           </div>
           <div>
-            <dt className="text-caption text-muted">{t("responseRate")}</dt>
-            <dd className="tabular text-h2 font-bold">
+            <dt className="text-label font-medium text-muted">{t("responseRate")}</dt>
+            <dd className="tabular text-display font-semibold tracking-tight">
               {rate === null ? "—" : format.number(rate / 100, { style: "percent" })}
             </dd>
           </div>
@@ -166,8 +166,8 @@ function SummaryCard({ summary }: { summary: FeedbackSummary }) {
           {distributionBars(summary.distribution).map((bar) => (
             <li key={bar.rating} className="flex items-center gap-2 text-label">
               <span className="w-14 shrink-0">{t("stars", { count: bar.rating })}</span>
-              <div className="h-3 flex-1 overflow-hidden rounded-full bg-surface-sunken" aria-hidden>
-                <div className="h-full bg-primary" style={{ width: `${bar.percent}%` }} />
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-sunken" aria-hidden>
+                <div className="h-full rounded-full bg-chart-4" style={{ width: `${bar.percent}%` }} />
               </div>
               <span className="tabular w-8 text-right">{bar.count}</span>
             </li>
