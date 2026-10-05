@@ -170,11 +170,17 @@ describe("integration tabs", () => {
   it("shows each tab only to people whose API would answer", () => {
     expect(integrationTabs([]).map((t) => t.slug)).toEqual([]);
     expect(integrationTabs(["accounting.view"]).map((t) => t.slug)).toEqual(["accounting", "reconciliation"]);
-    expect(integrationTabs(["partners.view"]).map((t) => t.slug)).toEqual(["delivery", "failures", "reserve"]);
+    expect(integrationTabs(["partners.view"]).map((t) => t.slug)).toEqual([
+      "delivery",
+      "orders",
+      "failures",
+      "reserve",
+    ]);
     expect(integrationTabs(["api.manage", "partners.view"]).map((t) => t.slug)).toEqual([
       "api",
       "webhooks",
       "delivery",
+      "orders",
       "failures",
       "reserve",
     ]);
