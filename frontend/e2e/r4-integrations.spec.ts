@@ -46,7 +46,9 @@ test.describe("R4 integrations", () => {
     await expect(page).toHaveURL(/\/integrations\/api$/);
     await expect(page.getByRole("heading", { name: "Public API keys", level: 2 })).toBeVisible();
     await expect(
-      page.getByRole("table", { name: "Public API keys" }).getByRole("cell", { name: "Demo reporting key", exact: true }),
+      page
+        .getByRole("table", { name: "Public API keys" })
+        .getByRole("cell", { name: "Demo reporting key", exact: true }),
     ).toBeVisible();
     await expectAccessible(page);
 
@@ -83,14 +85,21 @@ test.describe("R4 integrations", () => {
     expect(await page.content()).not.toContain(plaintext);
 
     // The key works against the public API; revoking it stops that.
-    const open = await page.request.get("/api/v1/open/locations", { headers: { Authorization: `Bearer ${plaintext}` } });
+    const open = await page.request.get("/api/v1/open/locations", {
+      headers: { Authorization: `Bearer ${plaintext}` },
+    });
     expect(open.status()).toBe(200);
-    await page.getByRole("row", { name: new RegExp(keyName) }).getByRole("button", { name: /^Revoke/ }).click();
+    await page
+      .getByRole("row", { name: new RegExp(keyName) })
+      .getByRole("button", { name: /^Revoke/ })
+      .click();
     const confirm = page.getByRole("dialog", { name: `Revoke ${keyName}?` });
     await confirm.getByRole("button", { name: "Revoke" }).click();
     await expect(page.getByText(`${keyName} revoked`, { exact: true })).toBeVisible();
     await expect(page.getByRole("row", { name: new RegExp(keyName) })).toContainText("Revoked");
-    const after = await page.request.get("/api/v1/open/locations", { headers: { Authorization: `Bearer ${plaintext}` } });
+    const after = await page.request.get("/api/v1/open/locations", {
+      headers: { Authorization: `Bearer ${plaintext}` },
+    });
     expect(after.status()).toBe(401);
 
     // Webhooks: https only, the signing secret is shown once, a test event lands in the log.
@@ -121,7 +130,12 @@ test.describe("R4 integrations", () => {
     await expect(page.getByText(/^Test (queued|delivered|failed)/)).toBeVisible();
     const log = page.getByRole("table", { name: "Delivery log" });
     await expect(log.getByRole("row").filter({ hasText: hook })).not.toHaveCount(0);
-    await log.getByRole("row").filter({ hasText: hook }).first().getByRole("button", { name: /^Details/ }).click();
+    await log
+      .getByRole("row")
+      .filter({ hasText: hook })
+      .first()
+      .getByRole("button", { name: /^Details/ })
+      .click();
     const detail = page.getByRole("dialog", { name: "Delivery" });
     await expect(detail.getByRole("heading", { name: "Attempts" })).toBeVisible();
     await expect(detail.getByRole("button", { name: "Send again" })).toBeVisible();
@@ -149,9 +163,7 @@ test.describe("R4 integrations", () => {
     const first = mapping.getByRole("combobox").first();
     // Choose an account other than the one already saved, so there is something to save.
     const current = await first.inputValue();
-    const options = await first
-      .locator("option")
-      .evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
+    const options = await first.locator("option").evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
     const target = options.find((value) => value !== "" && value !== current) ?? "";
     expect(target).not.toBe("");
     await expect(mapping.getByRole("button", { name: "Save mapping" })).toBeDisabled();
@@ -199,7 +211,9 @@ test.describe("R4 integrations", () => {
     await select.selectOption({ label: item });
     await expect(page.getByText("Chef's special matched", { exact: true })).toBeVisible();
     await mapping.getByRole("checkbox", { name: "Only unmatched" }).uncheck();
-    await expect(mapping.getByRole("row").filter({ hasText: "Chef's special" }).getByRole("combobox")).toHaveValue(/.+/);
+    await expect(mapping.getByRole("row").filter({ hasText: "Chef's special" }).getByRole("combobox")).toHaveValue(
+      /.+/,
+    );
 
     // Adding a store: the form validates before it calls the server.
     await page.getByRole("button", { name: "Add store" }).first().click();
@@ -249,7 +263,10 @@ test.describe("R4 integrations", () => {
     await nav(page, "Integrations").click();
     await tab(page, "Accounting").click();
     await page.getByRole("button", { name: "Disconnect" }).click();
-    await page.getByRole("dialog", { name: "Disconnect accounting?" }).getByRole("button", { name: "Disconnect" }).click();
+    await page
+      .getByRole("dialog", { name: "Disconnect accounting?" })
+      .getByRole("button", { name: "Disconnect" })
+      .click();
     await expect(page.getByRole("heading", { name: "Not connected" })).toBeVisible();
     await expect(page.getByRole("region", { name: "Account mapping" })).toHaveCount(0);
     await expectAccessible(page);
