@@ -1,0 +1,303 @@
+{
+  "guest": {
+    "brand": "ORION",
+    "pageTitle": "Your table",
+    "linkInvalid": "This link no longer works",
+    "linkInvalidBody": "It may have expired, been replaced by a newer one, or been switched off. Ask the restaurant for a new link."
+  },
+  "guestPay": {
+    "title": "Pay {amount}",
+    "testMode": "Test mode: no card is charged. Press the button to confirm the payment.",
+    "cardDetails": "Card details",
+    "loadingForm": "Loading the card form…",
+    "unavailable": "Card payment could not be loaded. Check your connection and try again.",
+    "declined": "The card was declined. Try another card.",
+    "failed": "We could not complete the payment. Nothing was charged. Try again."
+  },
+  "booking": {
+    "title": "Book a table at {name}",
+    "closedTitle": "Online booking is not available",
+    "closedBody": "This restaurant is not taking online bookings right now. Please contact them directly.",
+    "closedBodyPhone": "This restaurant is not taking online bookings right now. Please call {phone}.",
+    "whenTitle": "When are you coming?",
+    "partySize": "Guests",
+    "fewerGuests": "One fewer guest",
+    "moreGuests": "One more guest",
+    "date": "Date",
+    "time": "Time",
+    "noSlots": "No tables are free on this day for this many guests. Try another date or a smaller party.",
+    "availabilityError": "We could not load available times.",
+    "slotFull": "{time}, fully booked",
+    "depositNotice": "A deposit of {amount} is held on your card to secure this booking.",
+    "detailsTitle": "Your details",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "contactHelper": "Give a phone number or an email so we can confirm your booking.",
+    "occasion": "Occasion",
+    "noOccasion": "No special occasion",
+    "occasions": {
+      "birthday": "Birthday",
+      "anniversary": "Anniversary",
+      "date": "Date night",
+      "business": "Business",
+      "celebration": "Celebration"
+    },
+    "notes": "Anything we should know?",
+    "notesHelper": "Allergies, a high chair, a quiet table.",
+    "policyTitle": "Cancellation policy",
+    "book": "Book table",
+    "continueToDeposit": "Continue to deposit",
+    "errors": {
+      "name": "Enter your name.",
+      "contact": "Give a phone number or an email.",
+      "email": "Enter a valid email address.",
+      "slot": "Choose a time.",
+      "date": "Choose a date within the next {days} days."
+    },
+    "depositTitle": "Secure your booking",
+    "deposit": {
+      "loading": "Preparing your deposit…",
+      "unavailable": "The deposit could not be started. Try again.",
+      "explain": "Your table is held while you add a card. {amount} is held on it as a deposit and counts against your bill.",
+      "pay": "Hold {amount} and confirm",
+      "failed": "We could not confirm your card yet."
+    },
+    "partyOf": "{count, plural, one {# guest} other {# guests}}",
+    "confirmedTitle": "You are booked",
+    "confirmedBody": "We have saved your table. If you gave an email, a confirmation is on its way. Keep the link below to change or cancel your booking.",
+    "manageLink": "Manage this booking"
+  },
+  "bookingManage": {
+    "title": "Your booking",
+    "close": "Close",
+    "status": {
+      "booked": "Booked",
+      "confirmed": "Confirmed",
+      "pending_deposit": "Deposit due",
+      "canceled": "Canceled",
+      "no_show": "Missed",
+      "arrived": "Arrived",
+      "seated": "Seated",
+      "completed": "Completed"
+    },
+    "canceledBody": "This booking was canceled. You can make a new one any time.",
+    "depositDue": "Add a card to hold the {amount} deposit and keep your table.",
+    "depositHeld": "A deposit of {amount} is held on your card.",
+    "freeUntil": "You can change or cancel for free until {when}.",
+    "change": "Change date, time or guests",
+    "changeClosed": "Online changes have closed. To change this booking, please call {phone}.",
+    "theRestaurant": "the restaurant",
+    "cancel": "Cancel booking",
+    "cancelTitle": "Cancel this booking?",
+    "cancelBody": "Your table will be released.",
+    "cancelLateBody": "The free cancellation window has passed, so your deposit may be kept. Your table will be released.",
+    "cancelConfirm": "Cancel booking",
+    "keep": "Keep booking",
+    "failed": "That did not work. Try again.",
+    "changeTitle": "Change your booking",
+    "changeHelp": "The restaurant checks that the new time is free.",
+    "time": "Time",
+    "saveChange": "Save change"
+  },
+  "guestTable": {
+    "title": "Table {table}",
+    "notSeated": "Your table is not open yet. Browse the menu now; a server will start your tab shortly.",
+    "updating": "Updating the menu",
+    "tabs": {
+      "label": "View",
+      "menu": "Menu",
+      "check": "Your bill"
+    },
+    "filters": {
+      "title": "Allergies and diets",
+      "titleActive": "Allergies and diets ({count} chosen)",
+      "avoid": "Hide dishes containing",
+      "only": "Show only",
+      "clear": "Clear filters"
+    },
+    "menu": {
+      "emptyTitle": "The menu is not available",
+      "emptyBody": "Nothing can be ordered here right now. Ask a member of staff.",
+      "noMatchTitle": "Nothing matches your filters",
+      "noMatchBody": "Remove a filter to see more dishes, or ask a member of staff.",
+      "tags": "Dietary and allergen information for {name}",
+      "contains": "Contains {allergen}",
+      "add": "Add",
+      "addNamed": "Add {name}",
+      "unavailable": "Unavailable",
+      "unavailableNamed": "{name} is unavailable"
+    },
+    "item": {
+      "required": "Choose one",
+      "optional": "Optional",
+      "pickAtLeast": "Choose at least {min}",
+      "pickUpTo": "Choose up to {max}",
+      "chooseMore": "Make a choice for {group}.",
+      "allergy": "Allergy or dietary note",
+      "allergyHelper": "The kitchen sees this. Tell us about any allergy.",
+      "notes": "Special requests",
+      "quantity": "Quantity",
+      "less": "One fewer",
+      "more": "One more",
+      "add": "Add to order ({total})"
+    },
+    "cart": {
+      "review": "View order, {count, plural, one {# item} other {# items}} ({total})",
+      "title": "Your order",
+      "emptyTitle": "Your order is empty",
+      "emptyBody": "Add dishes from the menu.",
+      "backToMenu": "Back to menu",
+      "allergyNote": "Allergy: {note}",
+      "quantityFor": "Quantity of {name}",
+      "remove": "Remove {name}",
+      "less": "One fewer {name}",
+      "more": "One more {name}",
+      "note": "Note for the table",
+      "estimate": "Estimated total",
+      "confirmHelp": "Your server confirms the order before it goes to the kitchen. Tax is added to the bill.",
+      "autoSendHelp": "Your order goes straight to the kitchen. Tax is added to the bill.",
+      "place": "Send order"
+    },
+    "order": {
+      "listLabel": "Your orders",
+      "summary": "{count, plural, one {# item} other {# items}}, {total}",
+      "title": {
+        "pending": "Waiting for your server",
+        "sent": "Sent to the kitchen",
+        "rejected": "Your order was not accepted"
+      },
+      "body": {
+        "pending": "A server will confirm it in a moment.",
+        "sent": "It is being prepared.",
+        "rejected": "Please ask a member of staff, or send a new order."
+      },
+      "refreshFailed": "We could not refresh this status. It will retry."
+    },
+    "check": {
+      "title": "Bill #{number}",
+      "noneTitle": "No bill yet",
+      "noneBody": "Your bill appears here once your table is open and you have ordered.",
+      "subtotal": "Subtotal",
+      "discounts": "Discounts",
+      "service": "Service charge",
+      "tax": "Tax",
+      "total": "Total",
+      "paid": "Paid so far",
+      "balance": "Still to pay",
+      "awaiting": "Some items are waiting for your server to confirm. They will appear on your bill once confirmed.",
+      "payWithServer": "Please ask your server to settle the bill.",
+      "settled": "Paid in full",
+      "paymentInProgress": "A payment is in progress for the rest of the bill."
+    },
+    "pay": {
+      "title": "Pay your bill",
+      "how": "What to pay",
+      "all": "Everything ({amount})",
+      "split": "Split evenly",
+      "ways": "Split between",
+      "fewerWays": "Split between one fewer person",
+      "moreWays": "Split between one more person",
+      "yourShare": "Your share: {amount}",
+      "tip": "Tip",
+      "noTip": "No tip",
+      "youPay": "You pay",
+      "continue": "Continue to pay {amount}",
+      "payNow": "Pay {amount}",
+      "changeAmount": "Change amount",
+      "declined": "The payment did not go through. Try again or ask your server.",
+      "notFinished": "The payment is not finished yet. Complete it above, then press the button again."
+    },
+    "receipt": {
+      "thanks": "Thank you",
+      "meta": "{place}, table {table}, bill #{number}",
+      "comp": "comp",
+      "total": "Bill total",
+      "paidNow": "Paid",
+      "tip": "Tip",
+      "stillDue": "Still to pay",
+      "moreDue": "Part of the bill is still unpaid.",
+      "backToBill": "Back to the bill",
+      "emailLabel": "Email me this receipt",
+      "emailSend": "Send receipt",
+      "emailSent": "Receipt sent."
+    }
+  },
+  "diet": {
+    "allergen": {
+      "celery": "Celery",
+      "gluten": "Gluten",
+      "crustaceans": "Crustaceans",
+      "eggs": "Eggs",
+      "fish": "Fish",
+      "lupin": "Lupin",
+      "milk": "Milk",
+      "molluscs": "Molluscs",
+      "mustard": "Mustard",
+      "tree_nuts": "Tree nuts",
+      "peanuts": "Peanuts",
+      "sesame": "Sesame",
+      "soy": "Soy",
+      "sulphites": "Sulphites"
+    },
+    "dietary": {
+      "vegan": "Vegan",
+      "vegetarian": "Vegetarian",
+      "gluten_free": "Gluten-free",
+      "dairy_free": "Dairy-free",
+      "halal": "Halal",
+      "kosher": "Kosher",
+      "nut_free": "Nut-free"
+    }
+  },
+  "guestFeedback": {
+    "title": "How was {place}?",
+    "subtitle": "Tap a star. It takes two seconds.",
+    "thanksTitle": "Thank you for your feedback",
+    "ratingLabel": "Your rating out of 5",
+    "rate": "{count} out of 5, {label}",
+    "labels": {
+      "1": "Poor",
+      "2": "Fair",
+      "3": "Good",
+      "4": "Very good",
+      "5": "Great"
+    },
+    "ratingSaved": "Your rating is saved. Tap another star to change it, or tell us more.",
+    "commentLabel": "Tell us more (optional)",
+    "commentHelper": "Up to {max} characters. Please do not include personal details.",
+    "sendComment": "Send comment",
+    "commentThanks": "Thank you. Your comment was sent to the team."
+  },
+  "guestUnsubscribe": {
+    "title": "Unsubscribe",
+    "body": "Stop {channel} from this restaurant? You will still get messages about your own bookings.",
+    "confirm": "Unsubscribe from {channel}",
+    "doneTitle": "You are unsubscribed",
+    "doneBody": "You will no longer get {channel} from this restaurant.",
+    "channels": {
+      "email": "marketing emails",
+      "sms": "marketing texts",
+      "other": "marketing messages"
+    }
+  },
+  "guestOrders": {
+    "button": "Guest orders",
+    "waitingCount": "{count, plural, one {# order waiting} other {# orders waiting}}",
+    "title": "Guest orders",
+    "description": "Orders guests placed from the QR code on their table. Confirm to send them to the kitchen.",
+    "emptyTitle": "No guest orders waiting",
+    "emptyBody": "Orders placed from a table QR code appear here for you to confirm.",
+    "newOrder": "New guest order at {table}",
+    "table": "Table {name}",
+    "waiting": "{minutes, plural, =0 {Just now} one {# min ago} other {# min ago}}",
+    "allergy": "Allergy: {note}",
+    "note": "Note: {note}",
+    "confirm": "Confirm and send",
+    "decline": "Decline",
+    "confirmFor": "Confirm order for {name}",
+    "declineFor": "Decline order for {name}",
+    "confirmed": "Sent to the kitchen for {table}",
+    "declined": "Order declined for {table}"
+  }
+}
