@@ -20,6 +20,7 @@ import { LoadError, TableSkeleton } from "@/components/ui/query-state";
 import { SectionToolbar } from "@/components/ui/section-toolbar";
 import { SelectField } from "@/components/ui/select-field";
 import { Sheet } from "@/components/ui/sheet";
+import { StatStrip, StatTile } from "@/components/ui/stat-strip";
 import { TBody, THead, Table, Td, Th, Tr } from "@/components/ui/table";
 import { TextareaField } from "@/components/ui/textarea-field";
 import { toast } from "@/components/ui/toast";
@@ -93,91 +94,124 @@ function CampaignList() {
           action={action}
         />
       ) : (
-        <Table>
-          <caption className="sr-only">{t("campaignsTitle")}</caption>
-          <THead>
-            <Tr>
-              <Th>{t("campaignName")}</Th>
-              <Th>{t("audience")}</Th>
-              <Th>{t("channel")}</Th>
-              <Th>{t("status")}</Th>
-              <Th numeric>{t("delivery")}</Th>
-              <Th>
-                <span className="sr-only">{t("actions")}</span>
-              </Th>
-            </Tr>
-          </THead>
-          <TBody>
-            {campaigns.data.map((c) => (
-              <Tr key={c.id}>
-                <Td className="font-medium">
-                  {c.name}
-                  {c.source !== "manual" ? (
-                    <Badge tone="ai" className="ml-2">
-                      {t("fromPulse")}
-                    </Badge>
-                  ) : null}
-                </Td>
-                <Td>{c.segment_name}</Td>
-                <Td>{t(`channelName.${c.channel}`)}</Td>
-                <Td>
-                  <Badge tone={campaignTone(c.status)}>{t(`statusName.${c.status}`)}</Badge>
-                  {c.status === "scheduled" && c.scheduled_at ? (
-                    <span className="block text-caption text-muted">{fmt.dateTime(c.scheduled_at)}</span>
-                  ) : null}
-                  {c.status === "sent" && c.sent_at ? (
-                    <span className="block text-caption text-muted">{fmt.dateTime(c.sent_at)}</span>
-                  ) : null}
-                </Td>
-                <Td numeric>
-                  {c.status === "sent" ? t("deliveryCounts", { sent: c.sent_count, skipped: c.skipped_count }) : "—"}
-                </Td>
-                <Td className="text-right whitespace-nowrap">
-                  {c.status === "draft" && canManage ? (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      aria-label={t("editNamed", { name: c.name })}
-                      onClick={() => setEditing(c)}
-                    >
-                      {t("edit")}
-                    </Button>
-                  ) : null}
-                  {c.status === "draft" && canSend ? (
-                    <Button
-                      size="sm"
-                      variant="primary"
-                      aria-label={t("sendNamed", { name: c.name })}
-                      onClick={() => setSending(c)}
-                    >
-                      {t("send")}
-                    </Button>
-                  ) : null}
-                  {c.status === "scheduled" && canManage ? (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      aria-label={t("cancelNamed", { name: c.name })}
-                      onClick={() => setCanceling(c)}
-                    >
-                      {t("cancelCampaign")}
-                    </Button>
-                  ) : null}
-                  {c.status === "sent" ? (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      aria-label={t("logNamed", { name: c.name })}
-                      onClick={() => setLog(c)}
-                    >
-                      {t("sendLog")}
-                    </Button>
-                  ) : null}
-                </Td>
+        <>
+          <StatStrip label={t("statsLabel")}>
+            <StatTile label={t("statCampaigns")} value={campaigns.data.length} />
+            <StatTile
+              label={t("statDrafts")}
+              value={campaigns.data.filter((c) => c.status === "draft").length}
+              hint={t("statDraftsHint")}
+            />
+            <StatTile
+              label={t("statScheduled")}
+              value={campaigns.data.filter((c) => c.status === "scheduled").length}
+            />
+            <StatTile
+              label={t("statDelivered")}
+              value={campaigns.data.reduce((sum, c) => sum + (c.status === "sent" ? c.sent_count : 0), 0)}
+              hint={t("statDeliveredHint")}
+            />
+          </StatStrip>
+          <Table>
+            <caption className="sr-only">{t("campaignsTitle")}</caption>
+            <THead>
+              <Tr>
+                <Th>{t("campaignName")}</Th>
+                <Th>{t("audience")}</Th>
+                <Th>{t("channel")}</Th>
+                <Th>{t("status")}</Th>
+                <Th numeric>{t("delivery")}</Th>
+                <Th>
+                  <span className="sr-only">{t("actions")}</span>
+                </Th>
               </Tr>
-            ))}
-          </TBody>
-        </Table>
+            </THead>
+            <TBody>
+              {campaigns.data.map((c) => (
+                <Tr key={c.id}>
+                  <Td className="font-medium">
+                    {c.name}
+                    {c.source !== "manual" ? (
+                      <Badge tone="ai" className="ml-2">
+                        {t("fromPulse")}
+                      </Badge>
+                    ) : null}
+                  </Td>
+                  <Td>{c.segment_name}</Td>
+                  <Td>{t(`channelName.${c.channel}`)}</Td>
+                  <Td>
+                    <Badge tone={campaignTone(c.status)}>{t(`statusName.${c.status}`)}</Badge>
+                    {c.status === "scheduled" && c.scheduled_at ? (
+                      <span className="block text-caption text-muted">{fmt.dateTime(c.scheduled_at)}</span>
+                    ) : null}
+                    {c.status === "sent" && c.sent_at ? (
+                      <span className="block text-caption text-muted">{fmt.dateTime(c.sent_at)}</span>
+                    ) : null}
+                  </Td>
+                  <Td numeric>
+                    {c.status === "sent" ? (
+                      <div className="flex flex-col items-end gap-1 py-1.5">
+                        <span>{t("deliveryCounts", { sent: c.sent_count, skipped: c.skipped_count })}</span>
+                        <span aria-hidden className="h-1 w-24 overflow-hidden rounded-full bg-surface-sunken">
+                          <span
+                            className="block h-full rounded-full bg-success"
+                            style={{
+                              width: `${c.sent_count + c.skipped_count > 0 ? Math.round((c.sent_count / (c.sent_count + c.skipped_count)) * 100) : 0}%`,
+                            }}
+                          />
+                        </span>
+                      </div>
+                    ) : (
+                      "—"
+                    )}
+                  </Td>
+                  <Td className="text-right whitespace-nowrap">
+                    {c.status === "draft" && canManage ? (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        aria-label={t("editNamed", { name: c.name })}
+                        onClick={() => setEditing(c)}
+                      >
+                        {t("edit")}
+                      </Button>
+                    ) : null}
+                    {c.status === "draft" && canSend ? (
+                      <Button
+                        size="sm"
+                        variant="primary"
+                        aria-label={t("sendNamed", { name: c.name })}
+                        onClick={() => setSending(c)}
+                      >
+                        {t("send")}
+                      </Button>
+                    ) : null}
+                    {c.status === "scheduled" && canManage ? (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        aria-label={t("cancelNamed", { name: c.name })}
+                        onClick={() => setCanceling(c)}
+                      >
+                        {t("cancelCampaign")}
+                      </Button>
+                    ) : null}
+                    {c.status === "sent" ? (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        aria-label={t("logNamed", { name: c.name })}
+                        onClick={() => setLog(c)}
+                      >
+                        {t("sendLog")}
+                      </Button>
+                    ) : null}
+                  </Td>
+                </Tr>
+              ))}
+            </TBody>
+          </Table>
+        </>
       )}
 
       <Sheet

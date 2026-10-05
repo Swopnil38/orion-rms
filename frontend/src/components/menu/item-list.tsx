@@ -13,6 +13,7 @@ import { MoneyText } from "@/components/ui/money";
 import { LoadError, TableSkeleton } from "@/components/ui/query-state";
 import { SectionToolbar } from "@/components/ui/section-toolbar";
 import { SelectField } from "@/components/ui/select-field";
+import { StatStrip, StatTile } from "@/components/ui/stat-strip";
 import { TBody, THead, Table, Td, Th, Tr } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 import { usePlateCosts } from "@/lib/api/inventory";
@@ -83,6 +84,29 @@ export function ItemList({ locationId }: { locationId: string }) {
   return (
     <section aria-labelledby="menu-items-heading">
       <SectionToolbar title={<span id="menu-items-heading">{t("itemsTitle")}</span>} actions={newItem} />
+      {items.data && items.data.length > 0 ? (
+        <StatStrip label={t("statsLabel")}>
+          <StatTile label={t("statItems")} value={items.data.length} />
+          <StatTile
+            label={t("statActive")}
+            value={items.data.filter((i) => i.is_active).length}
+            hint={t("statActiveHint", { count: items.data.filter((i) => !i.is_active).length })}
+          />
+          <StatTile
+            label={t("stat86")}
+            value={items.data.filter((i) => i.is_86d).length}
+            tone={items.data.some((i) => i.is_86d) ? "danger" : undefined}
+            hint={t("stat86Hint")}
+          />
+          {canCost && plateCosts.data ? (
+            <StatTile
+              label={t("statNoRecipe")}
+              value={items.data.filter((i) => !costByItem.has(i.id)).length}
+              hint={t("statNoRecipeHint")}
+            />
+          ) : null}
+        </StatStrip>
+      ) : null}
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <SelectField
           label={t("filterMenu")}

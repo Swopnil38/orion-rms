@@ -19,6 +19,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
 import { Sheet } from "@/components/ui/sheet";
+import { StatStrip, StatTile } from "@/components/ui/stat-strip";
 import { Spinner } from "@/components/ui/spinner";
 import { NoShowRiskBadge } from "@/components/intelligence/host-hooks";
 import { TBody, THead, Table, Td, Th, Tr } from "@/components/ui/table";
@@ -137,6 +138,19 @@ export function ReservationsDesk() {
         </Button>
       </div>
 
+      {rows.length > 0 ? (
+        <StatStrip label={t("statsLabel")} className="lg:grid-cols-3">
+          <StatTile label={t("statBookings")} value={active.length} />
+          <StatTile label={t("statCovers")} value={covers} hint={t("statCoversHint")} />
+          <StatTile
+            label={t("statLost")}
+            value={rows.length - active.length}
+            tone={rows.length > active.length ? "warning" : undefined}
+            hint={t("statLostHint")}
+          />
+        </StatStrip>
+      ) : null}
+
       {reservations.isPending ? (
         <div className="flex justify-center p-10">
           <Spinner label={tc("loading")} />
@@ -179,7 +193,7 @@ export function ReservationsDesk() {
           <TBody>
             {rows.map((r) => (
               <Tr key={r.id}>
-                <Td className="tabular font-semibold">{time(r.starts_at)}</Td>
+                <Td className="tabular font-semibold whitespace-nowrap">{time(r.starts_at)}</Td>
                 <Td>
                   <div className="flex flex-col py-2">
                     <span className="font-medium">{r.guest_name}</span>
