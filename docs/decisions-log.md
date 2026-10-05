@@ -192,7 +192,7 @@ Architectural decisions live in `docs/adr/`.
 **Staff and reports**
 - The staff app lives at `/me/[locationId]`, phone first. Clock-in sends geolocation or null after 10 seconds; early or unscheduled clock-ins need a manager PIN. Labour settings are described as configurable defaults, not legal advice. The Today dashboard refreshes every 30 seconds against the same time last week. The audit viewer pages by cursor and diffs before/after on the client.
 
-**Follow-ups:** outbox `flush()` does not restart after a retry or discard during a failing run; persisted entries are not flushed on page load outside the KDS; a stale `IdempotencyRecord` after a client disconnect makes replays return 409 until it expires. No screens yet for forecast, draft schedule, finance, transfers, assistant chat or alerts.
+**Follow-ups:** a stale `IdempotencyRecord` after a client disconnect makes replays return 409 until it expires. No screens yet for forecast, draft schedule, finance, transfers, assistant chat or alerts.
 
 ## R2 screens, R3 and R4 backends
 
@@ -221,3 +221,10 @@ Architectural decisions live in `docs/adr/`.
 - API keys look like `ok_<8 hex>_<token>`, are stored as keyed hashes, shown once, and revoked rather than deleted. Webhooks sign `t=<unix>,v1=<HMAC of "t.body">`, retry at 30 s, 2 m, 10 m, 1 h, 6 h and 24 h, then go dead for a manual redeliver; five dead deliveries in a row disable the endpoint. Accounting builds one journal per finished business day from the end-of-day report, pushes it once under a stable reference, never re-posts a synced day, and shows later changes as variance. Delivery orders with any unmapped item wait for a manager and are never dropped; checks are priced by ORION's menu, not the provider's numbers. Live QuickBooks, Xero, Uber Eats, DoorDash and Google adapters are written but not exercised (they need live credentials, which need the owner's approval).
 
 **Follow-ups:** no screens yet for booking widget, QR table page, loyalty, campaigns, feedback pages, menu engineering, accounting, delivery, partner and API-key management; no ESC/POS print bridge; delivery checks have no external tender yet; a failed deposit capture has no retry job.
+
+## J-02 counter journey and outbox hardening
+
+- **Cash with no open drawer is blocked at the counter, not after the fact.** The POS applies a cash payment optimistically, so a cashier who could open a drawer saw "Paid in full" and the 422 "Open a cash drawer first" only later as a stuck outbox entry. When the tender is cash, the tablet is online, the person has `payments.cash_drawer` and no drawer session is open, the Pay screen shows an alert and disables "Take cash". Offline, or for a role without drawer rights, the server still decides (unchanged).
+- **`flush()` asks for another pass instead of dropping the call.** A call made while a run is in flight (a retry or discard of a failed head, or a new entry) now sets a flag and the run goes round again when it ends. A run that stopped on a retryable failure keeps its backoff and is not re-run by the flag, so a down server is not hammered.
+- **Persisted entries are flushed when a POS, Host or KDS surface mounts** (`useFlushOnLoad`), not at module load, so the login screens never send a queued write without a session.
+- J-10 is shown as the Alerts feed plus Forecast and prep, because the Today dashboard has no intelligence cards. A dashboard briefing is a product change and is left to the owner.

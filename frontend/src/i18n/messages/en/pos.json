@@ -306,6 +306,7 @@
       "tender": "Tender",
       "card": "Card",
       "cash": "Cash",
+      "noOpenDrawer": "No cash drawer is open. Open one from the Cash drawer screen before taking cash.",
       "cardOffline": "Card payments need a connection. Take cash, or wait until you're back online.",
       "readerId": "Card reader",
       "readerHelp": "The reader ID for this tablet. It's remembered on this device.",
