@@ -12,6 +12,7 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { CheckboxField } from "@/components/ui/checkbox-field";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MoneyText } from "@/components/ui/money";
+import { StatStrip, StatTile } from "@/components/ui/stat-strip";
 import { toast } from "@/components/ui/toast";
 import {
   useDraftDescription,
@@ -25,6 +26,7 @@ import {
 import { useCan, useSurface } from "@/lib/surface";
 
 import { groupByQuadrant, suggestedAction, totalMargin } from "./engineering-logic";
+import { MatrixScatter } from "./matrix-scatter";
 
 const TONE: Record<Quadrant, "success" | "warning" | "info" | "danger"> = {
   star: "success",
@@ -88,7 +90,7 @@ function MatrixView({ matrix, canEdit }: { matrix: MenuMatrix; canEdit: boolean 
   return (
     <section aria-labelledby="matrix-title" className="flex flex-col gap-4">
       <div>
-        <h2 id="matrix-title" className="text-h2 font-semibold">
+        <h2 id="matrix-title" className="text-h2 font-semibold tracking-tight">
           {t("matrixTitle")}
         </h2>
         <p className="text-body text-muted">{t("matrixHelp", { period, units: format.number(matrix.total_units) })}</p>
@@ -102,12 +104,21 @@ function MatrixView({ matrix, canEdit }: { matrix: MenuMatrix; canEdit: boolean 
           <MoneyText value={matrix.margin_threshold} />
         </p>
       </div>
+      <StatStrip label={t("statsLabel")}>
+        <StatTile label={t("quadrant.star")} value={groups.star.length} tone="success" hint={t("statStarHint")} />
+        <StatTile label={t("quadrant.plowhorse")} value={groups.plowhorse.length} hint={t("statPlowhorseHint")} />
+        <StatTile label={t("quadrant.puzzle")} value={groups.puzzle.length} hint={t("statPuzzleHint")} />
+        <StatTile label={t("quadrant.dog")} value={groups.dog.length} hint={t("statDogHint")} />
+      </StatStrip>
+      <Card>
+        <MatrixScatter matrix={matrix} />
+        <p className="mt-3 text-caption text-muted">{t("axes")}</p>
+      </Card>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {GRID_ORDER.map((q) => (
           <QuadrantCard key={q} quadrant={q} rows={groups[q]} canEdit={canEdit} />
         ))}
       </div>
-      <p className="text-caption text-muted">{t("axes")}</p>
       {matrix.unclassified.length > 0 ? (
         <Card>
           <CardHeader title={t("unclassifiedTitle")} description={t("unclassifiedHelp")} />
@@ -115,7 +126,7 @@ function MatrixView({ matrix, canEdit }: { matrix: MenuMatrix; canEdit: boolean 
             {matrix.unclassified.map((u) => (
               <li key={u.item_id}>
                 <span className="font-medium">{u.name}</span>
-                <span className="text-muted"> · {u.reason}</span>
+                <span className="text-muted"> · {u.reason === "no_recipe" ? t("reasonNoRecipe") : u.reason}</span>
               </li>
             ))}
           </ul>

@@ -253,7 +253,14 @@
       "last_visit_location_id": "Last seen at one location"
     },
     "quietTitle": "Quiet hours",
-    "quietHelp": "Campaign messages are held outside these hours so nobody gets a text at midnight."
+    "quietHelp": "Campaign messages are held outside these hours so nobody gets a text at midnight.",
+    "statsLabel": "Campaign summary",
+    "statCampaigns": "Campaigns",
+    "statDrafts": "Drafts",
+    "statDraftsHint": "waiting for a person to send",
+    "statScheduled": "Scheduled",
+    "statDelivered": "Messages sent",
+    "statDeliveredHint": "across sent campaigns"
   },
   "menuEngineering": {
     "notEnoughTitle": "Not enough sales yet",
@@ -301,7 +308,17 @@
     "upsellEnabled": "Show suggestions at the POS",
     "upsellEnabledHelp": "Servers can add a suggestion with one tap. Taps are counted so you can see whether it helps.",
     "upsellOn": "Upsell suggestions are on.",
-    "upsellOff": "Upsell suggestions are off."
+    "upsellOff": "Upsell suggestions are off.",
+    "statsLabel": "Items by quadrant",
+    "statStarHint": "popular and profitable",
+    "statPlowhorseHint": "popular, thin margin",
+    "statPuzzleHint": "profitable, under-ordered",
+    "statDogHint": "neither popular nor profitable",
+    "scatterSummary": "Scatter plot of {count} menu items by popularity and margin per plate",
+    "scatterCaption": "Menu items with quadrant, popularity and margin per plate",
+    "scatterQuadrant": "Quadrant",
+    "scatterPopularity": "Share of plates sold",
+    "reasonNoRecipe": "No recipe costed yet"
   },
   "intelligenceSage": {
     "currentPrice": "Current price",

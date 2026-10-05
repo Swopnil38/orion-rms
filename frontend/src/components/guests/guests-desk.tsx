@@ -5,12 +5,14 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { FormError } from "@/components/auth/form-error";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
 import { Sheet } from "@/components/ui/sheet";
+import { StatStrip, StatTile } from "@/components/ui/stat-strip";
 import { Spinner } from "@/components/ui/spinner";
 import { TBody, THead, Table, Td, Th, Tr } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
@@ -21,6 +23,12 @@ import { useCan, useSurface } from "@/lib/surface";
 import { GuestForm } from "./guest-form";
 import { useDebounced } from "./guest-picker";
 import { GuestProfile } from "./guest-profile";
+
+/** Two-letter initials for the avatar circle. */
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? "") : "")).toUpperCase();
+}
 
 /** GST-01 guest records on the desk: search, profile, visits; GST-06 privacy requests. */
 export function GuestsDesk() {
@@ -52,6 +60,27 @@ export function GuestsDesk() {
           ) : undefined
         }
       />
+      {results.data && results.data.length > 0 ? (
+        <StatStrip label={t("statsLabel")} className="lg:grid-cols-4">
+          <StatTile label={query ? t("statMatches") : t("statGuests")} value={results.data.length} />
+          <StatTile
+            label={t("statRepeat")}
+            value={results.data.filter((g) => g.visit_count >= 3).length}
+            hint={t("statRepeatHint")}
+          />
+          <StatTile
+            label={t("statAllergies")}
+            value={results.data.filter((g) => g.allergies.length > 0).length}
+            tone={results.data.some((g) => g.allergies.length > 0) ? "warning" : undefined}
+            hint={t("statAllergiesHint")}
+          />
+          <StatTile
+            label={t("statMarketing")}
+            value={results.data.filter((g) => g.marketing_consent).length}
+            hint={t("statMarketingHint")}
+          />
+        </StatStrip>
+      ) : null}
       <div className="grid gap-6 xl:grid-cols-12">
         <div className="flex flex-col gap-4 xl:col-span-5">
           <Input
@@ -96,25 +125,40 @@ export function GuestsDesk() {
                         type="button"
                         aria-current={selectedId === guest.id || undefined}
                         onClick={() => setSelectedId(guest.id)}
-                        className="flex w-full flex-col py-2 text-left focus-visible:outline-2 focus-visible:outline-focus"
+                        className="flex w-full items-center gap-3 py-2 text-left focus-visible:outline-2 focus-visible:outline-focus"
                       >
-                        <span className="flex items-center gap-1 font-medium text-text underline-offset-2 hover:underline">
-                          {guest.display_name}
-                          {guest.allergies.length ? (
-                            <WarningOctagonIcon
-                              aria-label={t("hasAllergies")}
-                              weight="bold"
-                              className="size-4 text-danger"
-                            />
-                          ) : null}
+                        <span
+                          aria-hidden
+                          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-label font-semibold text-brand-fg"
+                        >
+                          {initials(guest.display_name)}
                         </span>
-                        <span className="text-label text-muted">
-                          {[guest.phone, guest.email].filter(Boolean).join(" · ")}
+                        <span className="flex min-w-0 flex-col">
+                          <span className="flex items-center gap-1 font-medium text-text underline-offset-2 hover:underline">
+                            {guest.display_name}
+                            {guest.allergies.length ? (
+                              <WarningOctagonIcon
+                                aria-label={t("hasAllergies")}
+                                weight="bold"
+                                className="size-4 text-danger"
+                              />
+                            ) : null}
+                          </span>
+                          <span className="text-label text-muted">
+                            {[guest.phone, guest.email].filter(Boolean).join(" · ")}
+                          </span>
+                          {guest.tags.length ? (
+                            <span className="mt-1 flex flex-wrap gap-1">
+                              {guest.tags.slice(0, 3).map((tag) => (
+                                <Badge key={tag}>{tag}</Badge>
+                              ))}
+                            </span>
+                          ) : null}
                         </span>
                       </button>
                     </Td>
                     <Td numeric>{guest.visit_count}</Td>
-                    <Td className="text-muted">
+                    <Td className="text-muted whitespace-nowrap">
                       {guest.last_visit_at
                         ? format.dateTime(new Date(guest.last_visit_at), {
                             dateStyle: "medium",
