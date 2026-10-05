@@ -88,12 +88,12 @@ Update this file in the same PR as the work.
 | INT-06 | R2 | Anthropic Claude API | Done (Anthropic adapter + fake) | #12 |
 | MNU-06 | R3 | Menu engineering (SAGE) | Done (backend: menu matrix, price suggestions, margin erosion, description drafts; screens done) | this PR |
 | POS-10 | R3 | Upsell suggestions | Done (backend: selector, endpoints, switch, acceptance event; POS UI done) | this PR |
-| FOH-05 | R3 | Online booking widget | Done (backend: public availability, booking, signed manage links, deposit holds; widget next) | this PR |
-| FOH-06 | R3 | QR table ordering & pay | Done (backend: signed table QR, public menu, guest orders, pay, split, receipt; page next) | this PR |
+| FOH-05 | R3 | Online booking widget | Done (backend: public availability, booking, signed manage links, deposit holds; widget done) | this PR |
+| FOH-06 | R3 | QR table ordering & pay | Done (backend: signed table QR, public menu, guest orders, pay, split, receipt; page done) | this PR |
 | GST-02 | R3 | Guest DNA | Done (backend: Guest DNA on read; UI done) | this PR |
 | GST-03 | R3 | Loyalty | Done (backend: loyalty ledger, tiers, rewards, redemption; UI done) | this PR |
 | GST-04 | R3 | Campaigns | Done (backend: segments, campaigns, consent, quiet hours, STOP; UI done; no birthday trigger) | this PR |
-| GST-05 | R3 | Feedback | Done (backend: survey, ratings, low-score alert; public pages next) | this PR |
+| GST-05 | R3 | Feedback | Done (backend: survey, ratings, low-score alert; public pages done) | this PR |
 | AI-SAGE | R3 | Menu & pricing | Done (backend; screens next) | this PR |
 | AI-PULSE | R3 | Guests | Done (backend: churn, win-back drafts, sentiment; UI done) | this PR |
 | FIN-06 | R4 | Accounting sync | Done (backend: daily journal, mapping, retry, reconciliation; fakes only; desk screens: connect, account mapping, journal preview and send, sync log, reconciliation) | this PR |
