@@ -193,3 +193,31 @@ Architectural decisions live in `docs/adr/`.
 - The staff app lives at `/me/[locationId]`, phone first. Clock-in sends geolocation or null after 10 seconds; early or unscheduled clock-ins need a manager PIN. Labour settings are described as configurable defaults, not legal advice. The Today dashboard refreshes every 30 seconds against the same time last week. The audit viewer pages by cursor and diffs before/after on the client.
 
 **Follow-ups:** outbox `flush()` does not restart after a retry or discard during a failing run; persisted entries are not flushed on page load outside the KDS; a stale `IdempotencyRecord` after a client disconnect makes replays return 409 until it expires. No screens yet for forecast, draft schedule, finance, transfers, assistant chat or alerts.
+
+## R2 screens, R3 and R4 backends
+
+**Alerts and intelligence screens**
+- Alerts, Vault and Forecast are separate desk pages. The server filters each alert by its `view_permission`; the UI only hides pages the person cannot open. Alerts with no executor offer snooze (1, 4 or 24 hours) and "Mark as handled". Approving a suggested purchase order lets the buyer edit quantities first; a line set to 0 is dropped. Host advice (table suggestion, waitlist ETA, no-show badge) is advisory and never blocks seating.
+- The assistant chat finds draft cards through the alerts feed (`source=assistant`), renders answers as plain text with a small markdown subset and no links, and falls back to JSON when the stream cannot open. The security page is read-only because there is no recovery-code regeneration endpoint.
+
+**Finance screens**
+- The org overview lives at `/org`, outside the location shell. Void is shown as "Delete expense" (the row is kept for audit). House-account charges at the POS are online only and use the manager-PIN approval when the person lacks the house-charge permission. Transfers can start from any location; commissaries are only flagged in the destination list.
+
+**Public surfaces and markers**
+- Three kinds of route skip a session. `PUBLIC` guest routes under `public/` are slug- or token-scoped, throttled, cookie-free and exempt from CSRF; each is listed with a reason in `PUBLIC_ENDPOINTS`. The API-key REST API lives under `open/` (Bearer key, scopes, per-key limit). `SIGNED_PARTNER` routes (delivery webhooks, Google Reserve) verify an HMAC signature and answer an unknown store exactly like a bad signature.
+- The streaming assistant endpoint no longer 500s when a request carries an Idempotency-Key: streams are not stored and free the key.
+- House-account statement entries order by time then id, so two entries in the same instant keep a stable order.
+
+**Online booking and QR ordering (FOH-05, FOH-06)**
+- Slug is globally unique and set by an owner or GM. Booking tokens last until a day after the booking; table QR tokens last a year and are revoked by rotating a version. Deposits are authorization holds per cover (released on timely cancel or arrival, captured on late cancel or no-show) and need `booking_max_days_ahead` of 7 or less. Guest QR orders land as unsent lines with source "guest" and wait for a server to confirm unless auto-send is on. Guests cannot pay while an order is unconfirmed.
+
+**Guests (GST-02..05, AI-PULSE)**
+- Guest DNA is derived on read; preferences and churn only for guests with marketing consent. Points are net spend (tax and tips excluded) times a per-1.00 rate times the tier multiplier, rounded down; tiers follow lifetime points. A redemption is a capped check discount, with manager approval when the reward requires it. Campaigns need consent, honour quiet hours (21:00 to 09:00 by default) and STOP/unsubscribe, and opt-outs are stored as hashes. Survey comments are untrusted text, never copied into alerts. PULSE win-back creates a draft campaign only.
+
+**Menu intelligence (MNU-06, AI-SAGE, POS-10)**
+- The menu matrix uses 28 days of closed checks and needs 50 units. Price suggestions apply to plowhorses only, at most +8% per step rounded up to 25c, as a per-location override, and are approved by an owner or GM. Margin erosion alerts at +8% on a 14-day against 76-day cost. Upsell pairs come from 90 days of closed checks (at least 5 checks and 15% of the base item's checks), top 3 per cart, per-location switch.
+
+**R4 integrations**
+- API keys look like `ok_<8 hex>_<token>`, are stored as keyed hashes, shown once, and revoked rather than deleted. Webhooks sign `t=<unix>,v1=<HMAC of "t.body">`, retry at 30 s, 2 m, 10 m, 1 h, 6 h and 24 h, then go dead for a manual redeliver; five dead deliveries in a row disable the endpoint. Accounting builds one journal per finished business day from the end-of-day report, pushes it once under a stable reference, never re-posts a synced day, and shows later changes as variance. Delivery orders with any unmapped item wait for a manager and are never dropped; checks are priced by ORION's menu, not the provider's numbers. Live QuickBooks, Xero, Uber Eats, DoorDash and Google adapters are written but not exercised (they need live credentials, which need the owner's approval).
+
+**Follow-ups:** no screens yet for booking widget, QR table page, loyalty, campaigns, feedback pages, menu engineering, accounting, delivery, partner and API-key management; no ESC/POS print bridge; delivery checks have no external tender yet; a failed deposit capture has no retry job.
