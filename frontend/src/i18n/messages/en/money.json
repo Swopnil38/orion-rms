@@ -143,6 +143,9 @@
     "selectAll": "Select all locations"
   },
   "houseAccounts": {
+    "totalOwed": "Total owed",
+    "openAccounts": "Open accounts",
+    "nearLimitCount": "Near their limit",
     "navLabel": "House accounts",
     "new": "New account",
     "title": "House accounts",

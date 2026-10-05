@@ -1,6 +1,15 @@
 "use client";
 
-import { DeviceTabletIcon, PlusIcon, ProhibitIcon } from "@phosphor-icons/react";
+import {
+  ChefHatIcon,
+  CashRegisterIcon,
+  DeviceTabletIcon,
+  MonitorIcon,
+  PlusIcon,
+  ProhibitIcon,
+  ArmchairIcon,
+} from "@phosphor-icons/react";
+import type { ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -11,11 +20,17 @@ import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Spinner } from "@/components/ui/spinner";
-import { TBody, THead, Table, Td, Th, Tr } from "@/components/ui/table";
+import { Card } from "@/components/ui/card";
 import { toast } from "@/components/ui/toast";
 import { useDevices, useIssueDeviceCode, useRevokeDevice, type Device, type DeviceKind } from "@/lib/api/hooks";
 
 const KIND_KEYS = { pos: "kindPos", kds: "kindKds", host: "kindHost", display: "kindDisplay" } as const;
+const KIND_ICONS: Record<DeviceKind, ReactNode> = {
+  pos: <CashRegisterIcon aria-hidden className="size-6" />,
+  kds: <ChefHatIcon aria-hidden className="size-6" />,
+  host: <ArmchairIcon aria-hidden className="size-6" />,
+  display: <MonitorIcon aria-hidden className="size-6" />,
+};
 const SURFACE_PATHS = { pos: "/pos", kds: "/kds", host: "/host", display: "/display" } as const;
 
 /** PLT-04: a GM registers tablets as POS, KDS or Host devices via one-time codes. */
@@ -69,49 +84,53 @@ export function DeviceManager({ locationId }: { locationId: string }) {
           }
         />
       ) : (
-        <Table>
-          <THead>
-            <Tr>
-              <Th>{t("name")}</Th>
-              <Th>{t("type")}</Th>
-              <Th>{t("lastSeen")}</Th>
-              <Th>{t("status")}</Th>
-              <Th>
-                <span className="sr-only">{t("revoke")}</span>
-              </Th>
-            </Tr>
-          </THead>
-          <TBody>
-            {devices.data.map((device) => (
-              <Tr key={device.id}>
-                <Td className="font-medium">{device.name}</Td>
-                <Td>{t(KIND_KEYS[device.kind])}</Td>
-                <Td className="text-muted">
-                  {device.last_seen_at ? format.relativeTime(new Date(device.last_seen_at)) : t("never")}
-                </Td>
-                <Td>
+        <ul aria-label={t("title")} className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {devices.data.map((device) => (
+            <li key={device.id}>
+              <Card className="flex h-full flex-col gap-4">
+                <div className="flex items-start gap-4">
+                  <span
+                    aria-hidden
+                    className={
+                      device.revoked_at
+                        ? "flex size-12 shrink-0 items-center justify-center rounded-lg bg-surface-sunken text-muted"
+                        : "flex size-12 shrink-0 items-center justify-center rounded-lg bg-info-bg text-info"
+                    }
+                  >
+                    {KIND_ICONS[device.kind]}
+                  </span>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <h2 className="truncate text-h3 font-semibold tracking-tight">{device.name}</h2>
+                    <p className="text-label text-muted">{t(KIND_KEYS[device.kind])}</p>
+                  </div>
                   {device.revoked_at ? (
                     <Badge tone="neutral">{t("revoked")}</Badge>
                   ) : (
                     <Badge tone="success">{t("active")}</Badge>
                   )}
-                </Td>
-                <Td className="text-right">
-                  {!device.revoked_at ? (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      icon={<ProhibitIcon aria-hidden className="size-4" />}
-                      onClick={() => setToRevoke(device)}
-                    >
-                      {t("revoke")}
-                    </Button>
-                  ) : null}
-                </Td>
-              </Tr>
-            ))}
-          </TBody>
-        </Table>
+                </div>
+                <dl className="flex items-center justify-between gap-2 border-t border-border pt-4 text-label">
+                  <dt className="text-muted">{t("lastSeen")}</dt>
+                  <dd className="font-medium">
+                    {device.last_seen_at ? format.relativeTime(new Date(device.last_seen_at)) : t("never")}
+                  </dd>
+                </dl>
+                {!device.revoked_at ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="self-start"
+                    icon={<ProhibitIcon aria-hidden className="size-4" />}
+                    onClick={() => setToRevoke(device)}
+                  >
+                    {t("revoke")}
+                    <span className="sr-only"> {device.name}</span>
+                  </Button>
+                ) : null}
+              </Card>
+            </li>
+          ))}
+        </ul>
       )}
 
       <Dialog

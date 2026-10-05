@@ -85,8 +85,18 @@ export function ApiKeysPanel({ locationId }: { locationId: string }) {
               return (
                 <Tr key={k.id}>
                   <Td className="font-medium">{k.name}</Td>
-                  <Td className="font-mono text-label">{maskedKey(k.prefix)}</Td>
-                  <Td className="text-muted">{k.scopes.map((s) => t(`scope_${msgKey(s)}`)).join(", ")}</Td>
+                  <Td>
+                    <code className="rounded-sm bg-surface-sunken px-2 py-1 font-mono text-label">
+                      {maskedKey(k.prefix)}
+                    </code>
+                  </Td>
+                  <Td>
+                    <span className="flex flex-wrap gap-1 py-2">
+                      {k.scopes.map((s) => (
+                        <Badge key={s}>{t(`scope_${msgKey(s)}`)}</Badge>
+                      ))}
+                    </span>
+                  </Td>
                   <Td numeric>{t("perMinute", { count: k.rate_limit_per_minute })}</Td>
                   <Td className="text-muted">{k.last_used_at ? fmt.dateTime(k.last_used_at) : t("never")}</Td>
                   <Td>

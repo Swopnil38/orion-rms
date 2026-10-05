@@ -8,6 +8,7 @@ import { FormError } from "@/components/auth/form-error";
 import { useBusinessDay, useLocationFormat } from "@/components/staff/use-location-format";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
@@ -112,26 +113,36 @@ function ConnectionCard({ locationId, connection }: { locationId: string; connec
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-border bg-surface p-4">
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body">
-        <dt className="text-muted">{t("provider")}</dt>
-        <dd className="flex items-center gap-2 font-medium">
-          {t(`provider_${connection.provider}`)}
-          <Badge tone="success">{t("connected")}</Badge>
-        </dd>
-        {connection.tenant_id ? (
-          <>
-            <dt className="text-muted">{t("tenantId")}</dt>
-            <dd className="font-mono text-label">{connection.tenant_id}</dd>
-          </>
-        ) : null}
-        {connection.connected_at ? (
-          <>
-            <dt className="text-muted">{t("connectedAt")}</dt>
-            <dd>{fmt.dateTime(connection.connected_at)}</dd>
-          </>
-        ) : null}
-      </dl>
+    <Card className="flex flex-wrap items-center justify-between gap-6">
+      <div className="flex items-center gap-4">
+        <span
+          aria-hidden
+          className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-success-bg text-success"
+        >
+          <PlugsConnectedIcon className="size-6" />
+        </span>
+        <dl className="flex flex-wrap gap-x-6 gap-y-1 text-label text-muted">
+          <div className="flex w-full flex-col">
+            <dt className="sr-only">{t("provider")}</dt>
+            <dd className="flex items-center gap-2 text-h3 font-semibold tracking-tight text-text">
+              {t(`provider_${connection.provider}`)}
+              <Badge tone="success">{t("connected")}</Badge>
+            </dd>
+          </div>
+          {connection.tenant_id ? (
+            <div className="flex gap-1">
+              <dt>{t("tenantId")}</dt>
+              <dd className="font-mono text-text">{connection.tenant_id}</dd>
+            </div>
+          ) : null}
+          {connection.connected_at ? (
+            <div className="flex gap-1">
+              <dt>{t("connectedAt")}</dt>
+              <dd className="text-text">{fmt.dateTime(connection.connected_at)}</dd>
+            </div>
+          ) : null}
+        </dl>
+      </div>
       {canManage ? <Button onClick={() => setConfirming(true)}>{t("disconnect")}</Button> : null}
       <ConfirmDialog
         open={confirming}
@@ -154,7 +165,7 @@ function ConnectionCard({ locationId, connection }: { locationId: string; connec
           )
         }
       />
-    </div>
+    </Card>
   );
 }
 
