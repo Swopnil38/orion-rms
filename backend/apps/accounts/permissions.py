@@ -92,6 +92,8 @@ STAFF_SCHEDULE = "staff.schedule"
 STAFF_APPROVE_TIME = "staff.approve_time"
 
 ASSISTANT_USE = "assistant.use"  # AI-ASSIST-01: chat with the ORION Assistant
+# Public guest surfaces (FOH-05 online booking, FOH-06 QR ordering): settings, QR codes
+PUBLIC_MANAGE = "public.manage"
 
 ALL_ROLES = frozenset(Role.values)
 
@@ -166,6 +168,7 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     STAFF_SCHEDULE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
     STAFF_APPROVE_TIME: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
     ASSISTANT_USE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
+    PUBLIC_MANAGE: frozenset({Role.OWNER, Role.GM}),
 }
 
 ALL_PERMISSIONS = frozenset(PERMISSION_ROLES)

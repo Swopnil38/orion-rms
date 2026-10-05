@@ -1176,6 +1176,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/guest-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["guest_orders_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/guest-orders/{order_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["guest_orders_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/guest-orders/{order_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["guest_orders_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/guests": {
         parameters: {
             query?: never;
@@ -2449,6 +2500,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/public/qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["public_qr_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/public/qr/rotate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["public_qr_rotate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/public/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["public_settings_get"];
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["public_settings_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/reason-codes": {
         parameters: {
             query?: never;
@@ -3438,6 +3541,315 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/bookings/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base for every unauthenticated guest endpoint. */
+        get: operations["public_booking_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/bookings/{token}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base for every unauthenticated guest endpoint. */
+        post: operations["public_booking_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/bookings/{token}/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base for every unauthenticated guest endpoint. */
+        post: operations["public_booking_change"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/bookings/{token}/deposit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base for every unauthenticated guest endpoint. */
+        post: operations["public_deposit_session"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/bookings/{token}/deposit/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base for every unauthenticated guest endpoint. */
+        post: operations["public_deposit_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/locations/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base for every unauthenticated guest endpoint. */
+        get: operations["public_location"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/locations/{slug}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base for every unauthenticated guest endpoint. */
+        get: operations["public_availability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/locations/{slug}/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base for every unauthenticated guest endpoint. */
+        post: operations["public_book"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/locations/{slug}/menu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The same menu for a location's public page (read-only, no table needed). */
+        get: operations["public_location_menu"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base for every unauthenticated guest endpoint. */
+        get: operations["public_table"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{token}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base for every unauthenticated guest endpoint. */
+        get: operations["public_table_check"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{token}/menu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description The guest menu. ``allergens`` hides items containing any of them; ``dietary`` keeps only
+         *     items carrying all of those tags.
+         */
+        get: operations["public_table_menu"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{token}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base for every unauthenticated guest endpoint. */
+        post: operations["public_table_order"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{token}/orders/{client_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base for every unauthenticated guest endpoint. */
+        get: operations["public_table_order_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{token}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base for every unauthenticated guest endpoint. */
+        post: operations["public_table_payment_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{token}/payments/{payment_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base for every unauthenticated guest endpoint. */
+        post: operations["public_table_payment_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{token}/payments/{payment_id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base for every unauthenticated guest endpoint. */
+        get: operations["public_table_receipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{token}/payments/{payment_id}/receipt/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base for every unauthenticated guest endpoint. */
+        post: operations["public_table_receipt_email"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3588,12 +4000,92 @@ export interface components {
             server_time: string;
             tickets: components["schemas"]["Ticket"][];
         };
+        BookInRequest: {
+            /** Format: date-time */
+            starts_at: string;
+            party_size: number;
+            name: string;
+            /** @default  */
+            phone: string;
+            email?: string;
+            /** @default  */
+            notes: string;
+            /** @default  */
+            occasion: string;
+            /** @default  */
+            captcha_token: string;
+        };
+        Booking: {
+            /** Format: uuid */
+            id: string;
+            /** @description A reservation status, or pending_deposit while the card hold is due. */
+            status: string;
+            /** Format: date-time */
+            starts_at: string;
+            party_size: number;
+            duration_minutes: number;
+            occasion: string;
+            notes: string;
+            location: components["schemas"]["BookingPlace"];
+            cancellation_policy: string;
+            /** Format: date-time */
+            free_change_until: string;
+            can_change: boolean;
+            can_cancel: boolean;
+            deposit: components["schemas"]["Deposit"] | null;
+        };
+        BookingPlace: {
+            name: string;
+            address: string;
+            phone: string;
+            timezone: string;
+        };
+        BookingResult: {
+            booking: components["schemas"]["Booking"];
+            /** @description Signed link token for this one booking; keep it private. */
+            manage_token: string;
+        };
+        BookingRules: {
+            enabled: boolean;
+            party_size_max: number;
+            max_days_ahead: number;
+            min_notice_minutes: number;
+            slot_minutes: number;
+            cancel_cutoff_hours: number;
+            cancellation_policy: string;
+            deposit: components["schemas"]["DepositTerms"];
+            captcha_required: boolean;
+            captcha_site_key: string;
+        };
         Break: {
             /** Format: date-time */
             started_at: string;
             /** Format: date-time */
             ended_at: string | null;
             paid: boolean;
+        };
+        CartLineRequest: {
+            /** Format: uuid */
+            item_id: string;
+            /** @default 1 */
+            quantity: number;
+            modifiers?: {
+                [key: string]: unknown;
+            }[];
+            /** @default  */
+            notes: string;
+            /** @default  */
+            allergy: string;
+        };
+        CartRequest: {
+            /**
+             * Format: uuid
+             * @description Chosen by the guest's device; makes retries safe.
+             */
+            client_id: string;
+            items: components["schemas"]["CartLineRequest"][];
+            /** @default  */
+            note: string;
         };
         Catalog: {
             currency: string;
@@ -4088,6 +4580,35 @@ export interface components {
         DecisionRequest: {
             approve: boolean;
         };
+        Deposit: {
+            status: components["schemas"]["DepositStatusEnum"];
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            /** @description Payment Element secret; empty unless due. */
+            client_secret: string;
+            publishable_key: string;
+            /** Format: date-time */
+            expires_at: string;
+        };
+        /**
+         * @description * `pending` - Awaiting card
+         *     * `held` - Held
+         *     * `captured` - Captured
+         *     * `released` - Released
+         *     * `expired` - Expired
+         * @enum {string}
+         */
+        DepositStatusEnum: "pending" | "held" | "captured" | "released" | "expired";
+        DepositTerms: {
+            per_cover: {
+                amount: number;
+                currency: string;
+            };
+            min_party_size: number;
+            dates: string[];
+        };
         Detail: {
             detail: string;
         };
@@ -4522,6 +5043,60 @@ export interface components {
             last_visit_at: string | null;
             marketing_consent: boolean;
         };
+        GuestCheck: {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            items: components["schemas"]["GuestCheckItem"][];
+            subtotal: {
+                amount: number;
+                currency: string;
+            };
+            discount_total: {
+                amount: number;
+                currency: string;
+            };
+            service_charge_total: {
+                amount: number;
+                currency: string;
+            };
+            tax_total: {
+                amount: number;
+                currency: string;
+            };
+            total: {
+                amount: number;
+                currency: string;
+            };
+            paid_total: {
+                amount: number;
+                currency: string;
+            };
+            balance_due: {
+                amount: number;
+                currency: string;
+            };
+            payable_now: {
+                amount: number;
+                currency: string;
+            };
+            tip_options: components["schemas"]["GuestTipOption"][];
+            awaiting_confirmation: boolean;
+        };
+        GuestCheckItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            quantity: number;
+            modifiers: string[];
+            status: string;
+            /** @description staff or guest: who added the line. */
+            origin: string;
+            line_total: {
+                amount: number;
+                currency: string;
+            };
+        };
         GuestDetail: {
             /** Format: uuid */
             id: string;
@@ -4547,6 +5122,110 @@ export interface components {
             visits: {
                 [key: string]: unknown;
             }[];
+        };
+        GuestOrder: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            client_id: string;
+            status: components["schemas"]["GuestOrderStatusEnum"];
+        };
+        /**
+         * @description * `pending` - Waiting for the server
+         *     * `sent` - Sent to the kitchen
+         *     * `rejected` - Declined
+         * @enum {string}
+         */
+        GuestOrderStatusEnum: "pending" | "sent" | "rejected";
+        GuestPayment: {
+            /** Format: uuid */
+            payment_id: string;
+            status: string;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            tip: {
+                amount: number;
+                currency: string;
+            };
+            currency: string;
+            client_secret: string;
+            publishable_key: string;
+        };
+        GuestPaymentInRequest: {
+            /** Format: uuid */
+            client_id: string;
+            /** @description Omit to pay everything still due. */
+            amount?: {
+                amount: number;
+                currency: string;
+            };
+            /** @description Pay one even share of this many. */
+            ways?: number;
+            /**
+             * @default {
+             *       "amount": 0,
+             *       "currency": "USD"
+             *     }
+             */
+            tip: {
+                amount: number;
+                currency: string;
+            };
+        };
+        GuestPaymentResult: {
+            /** Format: uuid */
+            payment_id: string;
+            status: string;
+            failure_message: string;
+            check_closed: boolean;
+        };
+        GuestReceipt: {
+            location_name: string;
+            number: number;
+            table: string;
+            currency: string;
+            lines: components["schemas"]["ReceiptLine"][];
+            discounts: components["schemas"]["ReceiptDiscount"][];
+            subtotal: {
+                amount: number;
+                currency: string;
+            };
+            service_charge_total: {
+                amount: number;
+                currency: string;
+            };
+            tax_total: {
+                amount: number;
+                currency: string;
+            };
+            prices_include_tax: boolean;
+            total: {
+                amount: number;
+                currency: string;
+            };
+            paid: {
+                amount: number;
+                currency: string;
+            };
+            tip: {
+                amount: number;
+                currency: string;
+            };
+            balance_due: {
+                amount: number;
+                currency: string;
+            };
+            /** Format: date-time */
+            paid_at: string | null;
+        };
+        GuestTipOption: {
+            percent_bp: number;
+            amount: {
+                amount: number;
+                currency: string;
+            };
         };
         GuestVisit: {
             /** Format: uuid */
@@ -5003,6 +5682,53 @@ export interface components {
             offered: boolean;
             windows?: components["schemas"]["MenuWindowRequest"][];
         };
+        MenuCategory: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            menu_id: string;
+            name: string;
+        };
+        MenuGroup: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            min_select: number;
+            max_select: number;
+            options: components["schemas"]["MenuOption"][];
+        };
+        MenuInfo: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        MenuItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            category_id: string;
+            name: string;
+            description: string;
+            price: {
+                amount: number;
+                currency: string;
+            };
+            available: boolean;
+            allergens: string[];
+            dietary_tags: string[];
+            image_url: string;
+            modifier_group_ids: string[];
+        };
+        MenuOption: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            price_delta: {
+                amount: number;
+                currency: string;
+            };
+            child_group_ids: string[];
+        };
         MenuWindow: {
             weekday: number;
             /** Format: time */
@@ -5120,6 +5846,11 @@ export interface components {
             children?: {
                 [key: string]: unknown;
             }[];
+        };
+        ModifyBookingInRequest: {
+            /** Format: date-time */
+            starts_at?: string;
+            party_size?: number;
         };
         Movement: {
             /** Format: uuid */
@@ -5681,6 +6412,85 @@ export interface components {
             hire_date?: string | null;
             notes?: string;
         };
+        PublicAvailability: {
+            /** Format: date */
+            date: string;
+            party_size: number;
+            /** @description Deposit a party of this size owes on this date (0 = none). */
+            deposit: {
+                amount: number;
+                currency: string;
+            };
+            slots: components["schemas"]["Slot"][];
+        };
+        PublicLocation: {
+            slug: string;
+            name: string;
+            address: string;
+            phone: string;
+            timezone: string;
+            currency: string;
+            booking: components["schemas"]["BookingRules"];
+        };
+        PublicMenu: {
+            location_name: string;
+            currency: string;
+            menus: components["schemas"]["MenuInfo"][];
+            categories: components["schemas"]["MenuCategory"][];
+            items: components["schemas"]["MenuItem"][];
+            modifier_groups: components["schemas"]["MenuGroup"][];
+        };
+        PublicSettings: {
+            public_slug: (string) | null;
+            booking_enabled: boolean;
+            booking_max_days_ahead: number;
+            booking_min_notice_minutes: number;
+            booking_party_size_max: number;
+            booking_slot_minutes: number;
+            /** Format: time */
+            booking_first_slot: string;
+            /** Format: time */
+            booking_last_slot: string;
+            booking_closed_weekdays: number[];
+            require_captcha: boolean;
+            cancellation_policy: string;
+            cancel_cutoff_hours: number;
+            deposit_per_cover: {
+                amount: number;
+                currency: string;
+            };
+            deposit_min_party_size: number;
+            deposit_dates: string[];
+            qr_ordering_enabled: boolean;
+            qr_payment_enabled: boolean;
+            qr_auto_send: boolean;
+            readonly qr_token_version: number;
+        };
+        PublicSettingsWriteRequest: {
+            public_slug?: (string) | null;
+            booking_enabled?: boolean;
+            booking_max_days_ahead?: number;
+            booking_min_notice_minutes?: number;
+            booking_party_size_max?: number;
+            booking_slot_minutes?: number;
+            /** Format: time */
+            booking_first_slot?: string;
+            /** Format: time */
+            booking_last_slot?: string;
+            booking_closed_weekdays?: number[];
+            require_captcha?: boolean;
+            cancellation_policy?: string;
+            cancel_cutoff_hours?: number;
+            deposit_per_cover?: {
+                amount: number;
+                currency: string;
+            };
+            deposit_min_party_size?: number;
+            deposit_dates?: string[];
+            qr_ordering_enabled?: boolean;
+            qr_payment_enabled?: boolean;
+            qr_auto_send?: boolean;
+        };
         /**
          * @description * `draft` - Draft
          *     * `sent` - Sent
@@ -5746,6 +6556,30 @@ export interface components {
             order_id: string | null;
             /** Format: date-time */
             created_at: string;
+        };
+        ReceiptDiscount: {
+            name: string;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+        };
+        ReceiptEmail: {
+            queued: boolean;
+        };
+        ReceiptEmailInRequest: {
+            /** Format: email */
+            email: string;
+        };
+        ReceiptLine: {
+            name: string;
+            quantity: number;
+            modifiers: string[];
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            comp: boolean;
         };
         ReceiptLineWriteRequest: {
             /** Format: uuid */
@@ -6161,6 +6995,11 @@ export interface components {
             /** @default  */
             notes: string;
         };
+        Slot: {
+            /** Format: date-time */
+            starts_at: string;
+            available: boolean;
+        };
         Snapshot: {
             net_sales: {
                 amount: number;
@@ -6192,6 +7031,32 @@ export interface components {
                 currency: string;
             };
             seat: number | null;
+        };
+        StaffGuestOrder: {
+            /** Format: uuid */
+            id: string;
+            status: components["schemas"]["GuestOrderStatusEnum"];
+            /** Format: uuid */
+            table_id: string;
+            table_name: string;
+            /** Format: uuid */
+            check_id: string;
+            note: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            decided_at: string | null;
+            items: components["schemas"]["StaffGuestOrderItem"][];
+        };
+        StaffGuestOrderItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            quantity: number;
+            modifiers: string[];
+            notes: string;
+            allergy: string;
+            status: string;
         };
         Station: {
             /** Format: uuid */
@@ -6326,6 +7191,28 @@ export interface components {
             rotation?: number;
             combinable?: boolean;
             reservable?: boolean;
+        };
+        TableCheck: {
+            currency: string;
+            check: components["schemas"]["GuestCheck"] | null;
+        };
+        TableInfo: {
+            location_name: string;
+            table_name: string;
+            currency: string;
+            ordering_enabled: boolean;
+            payment_enabled: boolean;
+            auto_send: boolean;
+            seated: boolean;
+            has_check: boolean;
+        };
+        TableQr: {
+            /** Format: uuid */
+            table_id: string;
+            table_name: string;
+            token: string;
+            /** @description Frontend path to encode in the QR code. */
+            path: string;
         };
         TableRequest: {
             /** Format: uuid */
@@ -8924,6 +9811,73 @@ export interface operations {
             };
         };
     };
+    guest_orders_list: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffGuestOrder"][];
+                };
+            };
+        };
+    };
+    guest_orders_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffGuestOrder"];
+                };
+            };
+        };
+    };
+    guest_orders_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffGuestOrder"];
+                };
+            };
+        };
+    };
     guests_search: {
         parameters: {
             query?: {
@@ -11471,6 +12425,96 @@ export interface operations {
             };
         };
     };
+    public_qr_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableQr"][];
+                };
+            };
+        };
+    };
+    public_qr_rotate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicSettings"];
+                };
+            };
+        };
+    };
+    public_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicSettings"];
+                };
+            };
+        };
+    };
+    public_settings_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PublicSettingsWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PublicSettingsWriteRequest"];
+                "multipart/form-data": components["schemas"]["PublicSettingsWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicSettings"];
+                };
+            };
+        };
+    };
     reason_codes_list: {
         parameters: {
             query?: {
@@ -13263,6 +14307,432 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrgPnL"];
+                };
+            };
+        };
+    };
+    public_booking_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
+    public_booking_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
+    public_booking_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ModifyBookingInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ModifyBookingInRequest"];
+                "multipart/form-data": components["schemas"]["ModifyBookingInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingResult"];
+                };
+            };
+        };
+    };
+    public_deposit_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Deposit"];
+                };
+            };
+        };
+    };
+    public_deposit_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
+    public_location: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicLocation"];
+                };
+            };
+        };
+    };
+    public_availability: {
+        parameters: {
+            query: {
+                /** @description Local date, YYYY-MM-DD */
+                date: string;
+                party_size: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicAvailability"];
+                };
+            };
+        };
+    };
+    public_book: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BookInRequest"];
+                "multipart/form-data": components["schemas"]["BookInRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingResult"];
+                };
+            };
+        };
+    };
+    public_location_menu: {
+        parameters: {
+            query?: {
+                /** @description Comma-separated allergens to avoid */
+                allergens?: string;
+                /** @description Comma-separated dietary tags to require */
+                dietary?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicMenu"];
+                };
+            };
+        };
+    };
+    public_table: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableInfo"];
+                };
+            };
+        };
+    };
+    public_table_check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableCheck"];
+                };
+            };
+        };
+    };
+    public_table_menu: {
+        parameters: {
+            query?: {
+                /** @description Comma-separated allergens to avoid */
+                allergens?: string;
+                /** @description Comma-separated dietary tags to require */
+                dietary?: string;
+            };
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicMenu"];
+                };
+            };
+        };
+    };
+    public_table_order: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CartRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CartRequest"];
+                "multipart/form-data": components["schemas"]["CartRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestOrder"];
+                };
+            };
+        };
+    };
+    public_table_order_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                client_id: string;
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestOrder"];
+                };
+            };
+        };
+    };
+    public_table_payment_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuestPaymentInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GuestPaymentInRequest"];
+                "multipart/form-data": components["schemas"]["GuestPaymentInRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestPayment"];
+                };
+            };
+        };
+    };
+    public_table_payment_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestPaymentResult"];
+                };
+            };
+        };
+    };
+    public_table_receipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestReceipt"];
+                };
+            };
+        };
+    };
+    public_table_receipt_email: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptEmailInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReceiptEmailInRequest"];
+                "multipart/form-data": components["schemas"]["ReceiptEmailInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptEmail"];
                 };
             };
         };

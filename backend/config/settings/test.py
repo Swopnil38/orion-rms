@@ -22,6 +22,9 @@ REST_FRAMEWORK = {
         "device_register": "1000/min",
         "webhook": "1000/min",
         "public": "1000/min",
+        "public_booking": "1000/min",
+        "public_order": "1000/min",
+        "public_pay": "1000/min",
         "assistant": "1000/min",
     },
 }
