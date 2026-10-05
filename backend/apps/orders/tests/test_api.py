@@ -56,6 +56,7 @@ def test_open_add_send_and_read_check(tenant_a, menu, client_for) -> None:
     assert body["tax_total"]["amount"] == 197  # 144.375→144 + 52.5→53 per line
     assert {i["status"] for i in body["items"]} == {"sent"}
     assert body["items"][0]["modifiers"][0]["name"] == "Rare"
+    assert body["items"][0]["made_at"] is None  # set when the kitchen bumps it (POS "Ready")
     listing = client.get(url(tenant_a, "checks?mine=true")).json()
     assert [c["id"] for c in listing] == [check["id"]]
 

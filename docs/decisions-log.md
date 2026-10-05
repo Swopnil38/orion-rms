@@ -172,3 +172,24 @@ Architectural decisions live in `docs/adr/`.
 **Transfers and MFA**
 - Transfers cost lines at the sender's average cost. Sending posts the outgoing movements; receiving posts incoming ones, and any shortfall is a recorded variance on the transfer, not a silent loss. A receipt must cover every line. Cancelling a sent transfer reverses the sender's movements. A destination in another organization is treated as not existing. The commissary flag is a label only.
 - MFA (TOTP) is enforced through a session flag set only by password login, so PIN device logins and test sessions are unaffected. Owners and GMs (setting `MFA_REQUIRED_ROLES`) who have not enrolled can only reach the enrollment screens. The TOTP secret is encrypted, recovery codes are hashed and single-use, a used code cannot be replayed, and wrong codes are limited to 5 per 15 minutes. Enrollment shows the secret and an otpauth link as text (no QR image yet).
+
+## R1/R2 screens
+
+**KDS**
+- Rejected (non-retryable 4xx) KDS writes are dropped with a toast and a refetch. All-day counts are computed on the device. Modifiers that change the dish (no, without, hold, sub, swap, allergy) show as an uppercase warning. The chosen station is remembered per device and location. While the socket is down the board polls every 5 seconds.
+- Device-only waste and prep logging is limited to menu items and today's prep ingredients; prep tasks are created on the desk.
+
+**POS**
+- Offline, the order screen shows server state plus the pending outbox, and totals are re-estimated with a TypeScript port of the pricing rules (shared fixture test), labelled "Estimated". Order-taking, send, course changes, cash payment and close queue offline. Void, comp, discount, reopen and refund need a connection and manager approval; card payments need a connection.
+- Card reader and drawer ids are stored per device (servers lack the cash-drawer permission).
+
+**Floor and guests**
+- Host actions go through the outbox with optimistic updates; "Clear table" stays disabled while a seating is queued. The outbox retries 409 `request_in_progress`. Floor editor snaps to a grid and supports arrow keys.
+
+**Back office**
+- Money and quantities use BigInt decimal helpers, never floats. Availability windows are HH:MM; empty means all day. PO PDFs come from an authenticated endpoint as a blob. Counts record only the ingredients entered; approving a count posts ledger adjustments. Plate cost is round-half-up of qty / yield × unit cost.
+
+**Staff and reports**
+- The staff app lives at `/me/[locationId]`, phone first. Clock-in sends geolocation or null after 10 seconds; early or unscheduled clock-ins need a manager PIN. Labour settings are described as configurable defaults, not legal advice. The Today dashboard refreshes every 30 seconds against the same time last week. The audit viewer pages by cursor and diffs before/after on the client.
+
+**Follow-ups:** outbox `flush()` does not restart after a retry or discard during a failing run; persisted entries are not flushed on page load outside the KDS; a stale `IdempotencyRecord` after a client disconnect makes replays return 409 until it expires. No screens yet for forecast, draft schedule, finance, transfers, assistant chat or alerts.

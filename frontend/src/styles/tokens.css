@@ -127,6 +127,8 @@
   --table-check-border: var(--amber-600);
   --table-dirty: var(--orange-100);
   --table-dirty-border: var(--orange-600);
+  /* Fills stay light in both themes, so text on a table is always dark. */
+  --table-fg: var(--slate-900);
 
   /* Typography (size / line-height) */
   --text-display: 36px;

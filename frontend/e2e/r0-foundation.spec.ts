@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { expectAccessible, signIn } from "./helpers";
+import { expectAccessible, signInWithUi } from "./helpers";
 
 /**
  * R0 foundation journey: a GM signs in, registers a tablet as a POS with a one-time code
@@ -10,8 +10,8 @@ test("GM registers a POS tablet and a server signs in with a PIN", async ({ page
   await page.goto("/login");
   await expectAccessible(page);
 
-  await signIn(page, "gm");
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await signInWithUi(page, "gm"); // the real MFA sign-in, exercised here on purpose
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: /Demo Bistro Downtown/ })).toBeVisible();
   await expectAccessible(page);
 
@@ -42,7 +42,7 @@ test("GM registers a POS tablet and a server signs in with a PIN", async ({ page
   await expect(pos.getByRole("alert").filter({ hasText: "Wrong PIN" })).toBeVisible();
 
   for (const digit of "5000") await pos.getByRole("button", { name: `Digit ${digit}` }).click();
-  await expect(pos.getByText("Signed in as Sofia Server")).toBeVisible();
+  await expect(pos.getByRole("heading", { name: "Tables" })).toBeVisible();
 
   // The GM sees the new tablet in the device list.
   await page.reload();

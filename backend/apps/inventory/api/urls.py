@@ -18,6 +18,7 @@ urlpatterns = [
     path(P + "plate-costs", v.PlateCostListView.as_view()),
     path(P + "purchase-orders", v.PurchaseOrderListView.as_view()),
     path(P + "purchase-orders/<uuid:order_id>", v.PurchaseOrderDetailView.as_view()),
+    path(P + "purchase-orders/<uuid:order_id>/pdf", v.PurchaseOrderPdfView.as_view()),
     path(P + "purchase-orders/<uuid:order_id>/send", v.PurchaseOrderSendView.as_view()),
     path(P + "purchase-orders/<uuid:order_id>/cancel", v.PurchaseOrderCancelView.as_view()),
     path(P + "receipts", v.ReceiptView.as_view()),

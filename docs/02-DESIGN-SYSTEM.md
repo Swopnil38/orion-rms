@@ -91,6 +91,9 @@ Operational states have fixed tokens so every surface reads the same way.
 | Mains out | `--table-served` | green-100, border green-600 | fork-knife |
 | Check dropped | `--table-check` | amber-100, border amber-600 | money |
 | Needs cleaning | `--table-dirty` | orange-100, border orange-600 | broom |
+| Paid | `--table-served` | green-100, border green-600 | check-circle |
+
+Table fills stay light in both themes; text and icons on a table use `--table-fg` (slate-900).
 
 **Allergy** uses `--danger` fill with `--text-inverse` and the warning-octagon icon; it is the only element allowed to use a solid red band on KDS and POS.
 

@@ -40,3 +40,4 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 /e2e/.mfa-secrets.json
+/e2e/.auth/
