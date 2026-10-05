@@ -46,6 +46,8 @@ INSTALLED_APPS = [
     "apps.intelligence",
     "apps.finance",
     "apps.assistant",
+    "apps.publicapi",
+    "apps.accounting",
 ]
 
 MIDDLEWARE = [
@@ -138,6 +140,14 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.intelligence.tasks.expire_recommendations",
         "schedule": 900,
     },
+    "webhook-retry-due": {
+        "task": "apps.publicapi.tasks.retry_due_deliveries",
+        "schedule": 60,
+    },
+    "accounting-sync-closed-days": {
+        "task": "apps.accounting.tasks.sync_closed_days",
+        "schedule": 1800,
+    },
     "intelligence-live-rules": {
         "task": "apps.intelligence.tasks.run_live_rules",
         "schedule": 60,
@@ -224,6 +234,12 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="ORION <no-reply@orion.lo
 INTEGRATIONS_MODE = env("INTEGRATIONS_MODE", default="fake")
 # Shared secret the fake adapters expect on inbound webhooks (local/test only).
 ORION_FAKE_WEBHOOK_SECRET = env("ORION_FAKE_WEBHOOK_SECRET", default="fake-webhook-secret")
+QBO_CLIENT_ID = env("QBO_CLIENT_ID", default="")
+QBO_CLIENT_SECRET = env("QBO_CLIENT_SECRET", default="")
+QBO_REDIRECT_URI = env("QBO_REDIRECT_URI", default="")
+XERO_CLIENT_ID = env("XERO_CLIENT_ID", default="")
+XERO_CLIENT_SECRET = env("XERO_CLIENT_SECRET", default="")
+XERO_REDIRECT_URI = env("XERO_REDIRECT_URI", default="")
 TWILIO_ACCOUNT_SID = env("TWILIO_ACCOUNT_SID", default="")
 TWILIO_AUTH_TOKEN = env("TWILIO_AUTH_TOKEN", default="")
 TWILIO_FROM_NUMBER = env("TWILIO_FROM_NUMBER", default="")
@@ -268,7 +284,18 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
+    "APPEND_COMPONENTS": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "description": "Public API key: `Authorization: Bearer ok_...`",
+            }
+        }
+    },
     "ENUM_NAME_OVERRIDES": {
+        "WebhookDeliveryStatusEnum": "apps.publicapi.models.DeliveryStatus",
+        "JournalSyncStatusEnum": "apps.accounting.models.SyncStatus",
         "DeviceKindEnum": "apps.tenancy.models.DeviceKind",
         "PurchaseOrderStatusEnum": "apps.inventory.models.POStatus",
         "StockCountStatusEnum": "apps.inventory.models.CountStatus",
