@@ -8,6 +8,7 @@ export type EndOfDay = Schemas["EndOfDay"];
 export type SalesRow = Schemas["SalesRow"];
 export type Dashboard = Schemas["Dashboard"];
 export type Snapshot = Schemas["Snapshot"];
+export type Trend = Schemas["Trend"];
 export type ShiftReport = Schemas["ShiftReport"];
 export type TipPool = Schemas["TipPool"];
 
@@ -22,6 +23,7 @@ export const DASHBOARD_REFRESH_MS = 30_000;
 export const reportKeys = {
   eod: (loc: string, day: string) => ["locations", loc, "reports", "eod", day] as const,
   dashboard: (loc: string) => ["locations", loc, "reports", "dashboard"] as const,
+  trend: (loc: string, days: number) => ["locations", loc, "reports", "trend", days] as const,
   shift: (loc: string, day: string, userId: number | null) =>
     ["locations", loc, "reports", "shift", day, userId] as const,
   tips: (loc: string, week: string) => ["locations", loc, "reports", "tips", week] as const,
@@ -59,6 +61,22 @@ export function useDashboard(loc: string, enabled = true) {
       unwrap(
         await api.GET("/api/v1/locations/{location_id}/reports/dashboard", {
           params: { path: { location_id: loc } },
+        }),
+      ),
+    refetchInterval: DASHBOARD_REFRESH_MS,
+    refetchIntervalInBackground: false,
+    enabled,
+  });
+}
+
+/** Daily sales for the last ``days`` business days plus today by hour and channel. */
+export function useTrend(loc: string, days = 14, enabled = true) {
+  return useQuery({
+    queryKey: reportKeys.trend(loc, days),
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/api/v1/locations/{location_id}/reports/trend", {
+          params: { path: { location_id: loc }, query: { days } },
         }),
       ),
     refetchInterval: DASHBOARD_REFRESH_MS,
