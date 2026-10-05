@@ -77,3 +77,22 @@ class BoardSerializer(serializers.Serializer):
 class AllDaySerializer(serializers.Serializer):
     name = serializers.CharField()
     quantity = serializers.IntegerField()
+
+
+class CounterLineSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    quantity = serializers.IntegerField()
+
+
+class CounterOrderSerializer(serializers.Serializer):
+    check_id = serializers.UUIDField()
+    number = serializers.IntegerField()
+    fired_at = serializers.DateTimeField()
+    ready_at = serializers.DateTimeField(allow_null=True)
+    items = CounterLineSerializer(many=True)
+
+
+class CounterOrdersSerializer(serializers.Serializer):
+    server_time = serializers.DateTimeField()
+    preparing = CounterOrderSerializer(many=True)
+    ready = CounterOrderSerializer(many=True)

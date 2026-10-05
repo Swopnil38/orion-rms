@@ -126,7 +126,7 @@ class Command(BaseCommand):
 
         codes = {
             kind: tenancy_services.issue_device_code(location=location, kind=kind, actor=None)
-            for kind in ("pos", "kds", "host")
+            for kind in ("pos", "kds", "host", "display")
         }
 
         self.stdout.write(self.style.SUCCESS(f"Demo Bistro ready (location id {location.id})."))

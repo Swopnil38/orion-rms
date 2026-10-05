@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import Any
+from uuid import UUID
 
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -132,3 +133,28 @@ class TicketItemActionView(KitchenBase):
         else:
             services.bump_item(item=item, actor=self.actor)
         return Response(self.ticket_body(item.ticket))
+
+
+class CounterOrdersView(KitchenBase):
+    required_permissions = {"get": VIEW}
+
+    @extend_schema(responses=s.CounterOrdersSerializer, operation_id="kitchen_counter_orders")
+    def get(self, request: Request, location_id: str) -> Response:
+        preparing, ready = selectors.counter_orders(self.location)
+        body = {"server_time": timezone.now(), "preparing": preparing, "ready": ready}
+        return Response(s.CounterOrdersSerializer(body).data)
+
+
+class CounterOrderCollectView(KitchenBase):
+    required_permissions = {"post": BUMP}
+
+    @extend_schema(
+        request=None, responses=s.CounterOrdersSerializer, operation_id="kitchen_counter_collect"
+    )
+    def post(self, request: Request, location_id: str, check_id: str) -> Response:
+        services.collect_order(
+            location=self.location, check_id=UUID(str(check_id)), actor=self.actor
+        )
+        preparing, ready = selectors.counter_orders(self.location)
+        body = {"server_time": timezone.now(), "preparing": preparing, "ready": ready}
+        return Response(s.CounterOrdersSerializer(body).data)

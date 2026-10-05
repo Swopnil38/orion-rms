@@ -11,7 +11,9 @@ import { MoneyText } from "@/components/ui/money";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
+import { usePresentOnDisplay } from "@/lib/api/display";
 import { useCatalog, usePosCheck, type Catalog } from "@/lib/api/orders";
+import { useCan } from "@/lib/surface";
 
 import { CheckPanel } from "./check-panel";
 import { COURSES } from "./courses";
@@ -36,10 +38,13 @@ export function OrderScreen({
 }) {
   const t = useTranslations("pos.order");
   const tc = useTranslations("common");
-  const { loc, queue } = usePos();
+  const { loc, queue, online } = usePos();
   const title = useCheckTitle();
   const catalog = useCatalog(loc);
-  const { check, overlaid, isError, refetch } = usePosCheck(loc, checkId);
+  const { check, data: serverCheck, overlaid, isError, refetch } = usePosCheck(loc, checkId);
+  const canPresent = useCan("display.present");
+  // Counter orders mirror to the customer display (POS-11) once the server has the check.
+  usePresentOnDisplay(loc, serverCheck, canPresent && online);
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [seat, setSeat] = useState<number | null>(null);
