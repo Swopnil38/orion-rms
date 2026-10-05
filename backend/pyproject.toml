@@ -99,10 +99,12 @@ include_external_packages = false
 name = "Domain layering (Architecture §4.1): lower apps never import higher apps"
 type = "layers"
 layers = [
+    "(apps.public) | (apps.accounting) | (apps.publicapi)",
     "(apps.assistant)",
     "(apps.finance)",
     "(apps.reporting) | (apps.intelligence)",
-    "(apps.payments) | (apps.kitchen)",
+    "(apps.engagement)",
+    "(apps.payments) | (apps.kitchen) | (apps.partners)",
     "(apps.orders)",
     "(apps.inventory) | (apps.floor) | (apps.staff)",
     "(apps.guests)",

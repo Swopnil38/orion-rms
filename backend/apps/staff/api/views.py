@@ -56,6 +56,7 @@ class StaffBase(LocationAPIView):
             rates = selectors.wage_rates(self.location, uid)
         return {
             "user_id": uid,
+            "public_id": member.user.public_id,
             "name": member.user.full_name,
             "email": member.user.email,
             "roles": sorted(member.roles),

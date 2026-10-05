@@ -18,6 +18,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
 import {
   useDeleteCertification,
+  useResetMfa,
   useDeleteDocument,
   useDocuments,
   useDownloadDocument,
@@ -37,6 +38,7 @@ export function EmployeeSheet({ employee, onClose }: { employee: Employee | null
   const tc = useTranslations("common");
   const roleLabel = useRoleLabel();
   const canDocs = useCan("staff.documents");
+  const canResetMfa = useCan("accounts.reset_mfa");
   return (
     <Sheet
       open={employee !== null}
@@ -51,6 +53,7 @@ export function EmployeeSheet({ employee, onClose }: { employee: Employee | null
           {employee.wage_rates !== null ? <WagesSection employee={employee} /> : null}
           <CertificationsSection employee={employee} />
           {canDocs ? <DocumentsSection employee={employee} /> : null}
+          {canResetMfa ? <SecuritySection employee={employee} /> : null}
         </div>
       ) : null}
     </Sheet>
@@ -207,6 +210,46 @@ function WagesSection({ employee }: { employee: Employee }) {
           </Button>
         </form>
       ) : null}
+    </section>
+  );
+}
+
+/** Owner-only: reset a person's two-step sign-in when they lose their phone (PLT-02). Audited. */
+function SecuritySection({ employee }: { employee: Employee }) {
+  const t = useTranslations("teamSecurity");
+  const { location, user } = useSurface();
+  const reset = useResetMfa(location.id);
+  const [confirming, setConfirming] = useState(false);
+  const isSelf = user?.id === employee.public_id;
+  return (
+    <section aria-labelledby={`security-${employee.user_id}`}>
+      <SectionTitle hint={isSelf ? t("mfaSelfHint") : t("mfaHint")}>
+        <span id={`security-${employee.user_id}`}>{t("security")}</span>
+      </SectionTitle>
+      <Button variant="secondary" disabled={isSelf} onClick={() => setConfirming(true)}>
+        {t("mfaReset")}
+      </Button>
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={(open) => {
+          setConfirming(open);
+          if (!open) reset.reset();
+        }}
+        title={t("mfaResetTitle", { name: employee.name })}
+        body={t("mfaResetBody", { name: employee.name })}
+        confirmLabel={t("mfaResetConfirm")}
+        destructive
+        pending={reset.isPending}
+        error={reset.error}
+        onConfirm={() =>
+          reset.mutate(employee.public_id, {
+            onSuccess: () => {
+              setConfirming(false);
+              toast({ tone: "success", title: t("mfaResetDone", { name: employee.name }) });
+            },
+          })
+        }
+      />
     </section>
   );
 }

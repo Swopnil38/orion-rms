@@ -18,5 +18,7 @@ export default defineConfig({
       ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE }
       : {},
   },
-  projects: [{ name: "desk", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } }],
+  // 1000px tall so the whole sidebar is on screen: the nav scrolls when it is taller than the
+  // window, and axe cannot read the contrast of items clipped by that scroll area.
+  projects: [{ name: "desk", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 1000 } } }],
 });

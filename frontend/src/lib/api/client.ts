@@ -43,7 +43,7 @@ export function readCookie(name: string, cookieString: string = globalThis.docum
 
 let csrfRequest: Promise<void> | null = null;
 
-async function ensureCsrfCookie(baseUrl: string): Promise<void> {
+export async function ensureCsrfCookie(baseUrl: string): Promise<void> {
   if (readCookie(CSRF_COOKIE)) return;
   csrfRequest ??= fetch(`${baseUrl}/api/v1/auth/csrf`, { credentials: "include" }).then(() => {
     csrfRequest = null;

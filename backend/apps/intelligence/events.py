@@ -12,3 +12,14 @@ class RecommendationCreated(DomainEvent):
     domain: str
     kind: str
     severity: str
+
+
+@dataclass(frozen=True, kw_only=True)
+class UpsellAccepted(DomainEvent):
+    """POS-10: a suggestion was added to a check (acceptance tracking)."""
+
+    organization_id: UUID
+    location_id: UUID
+    check_id: UUID
+    item_id: UUID
+    suggested_item_id: UUID

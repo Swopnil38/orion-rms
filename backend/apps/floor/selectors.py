@@ -111,6 +111,24 @@ def covers_in_slot(
     return int(qs.aggregate(n=Sum("party_size"))["n"] or 0)
 
 
+def slot_has_capacity(
+    location: Any,
+    settings: ReservationSettings,
+    starts_at: datetime,
+    party_size: int,
+    *,
+    exclude_id: UUID | None = None,
+) -> bool:
+    """The location's max-covers-per-15-minutes rule (FOH-03); 0 means no limit."""
+    if not settings.max_covers_per_slot:
+        return True
+    slot = starts_at.replace(
+        minute=starts_at.minute - starts_at.minute % 15, second=0, microsecond=0
+    )
+    booked = covers_in_slot(location, slot, slot + timedelta(minutes=15), exclude_id=exclude_id)
+    return booked + party_size <= settings.max_covers_per_slot
+
+
 def reservations_due_reminder(now: datetime) -> QuerySet[Reservation]:
     """Bookings starting within each location's reminder window that have not been reminded and
     were not made at the last minute (booked at least 2 hours before they start)."""
@@ -195,6 +213,18 @@ def finished_seatings(location: Any, *, since: datetime) -> list[tuple[int, date
         ).values_list("covers", "seated_at", "ended_at")
         if ended_at is not None
     ]
+
+
+def guest_section_counts(org: Any, guest_id: UUID | str) -> list[tuple[str, int]]:
+    """(section name, parties) for a guest's finished seatings, most frequent first (GST-02)."""
+    rows = (
+        Seating.objects.filter(organization=org, guest_id=guest_id, status=SeatingStatus.CLOSED)
+        .filter(tables__section__isnull=False)
+        .values_list("tables__section__name")
+        .annotate(parties=Count("id", distinct=True))
+        .order_by("-parties", "tables__section__name")
+    )
+    return [(name, int(n)) for name, n in rows]
 
 
 def upcoming_holds(location: Any, start: datetime, end: datetime) -> list[ReservationTable]:
