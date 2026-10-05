@@ -7,6 +7,7 @@ each topic requires a permission at that location, registered by the owning app.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import Any
 from uuid import UUID
@@ -55,7 +56,11 @@ def broadcast(
             return
         try:
             async_to_sync(layer.group_send)(group_name(location_id, topic), payload)
-        except Exception:  # realtime is best-effort; clients refetch on reconnect
+        except (Exception, asyncio.CancelledError):
+            # Realtime is best-effort; clients refetch on reconnect. CancelledError is a
+            # BaseException that async_to_sync raises here when the client disconnects mid-request
+            # (e.g. a page reload). It must not abort the request after its transaction has
+            # committed, or the idempotency record is never completed and the key stays stuck.
             logger.exception("realtime broadcast failed", extra={"topic": topic})
 
     transaction.on_commit(send)
