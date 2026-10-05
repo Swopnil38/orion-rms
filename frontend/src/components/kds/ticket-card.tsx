@@ -83,12 +83,12 @@ export const TicketCard = memo(function TicketCard({
       aria-label={label}
       data-testid="kds-ticket"
       data-aging={aging}
-      className="relative flex w-80 shrink-0 flex-col self-start overflow-hidden rounded-md border border-border-strong bg-surface"
+      className="relative flex w-80 shrink-0 flex-col self-start overflow-hidden rounded-lg border border-border-strong bg-surface shadow-2"
     >
       {aging === "overdue" ? (
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-0 z-10 rounded-md border-4 border-ticket-overdue motion-safe:animate-pulse motion-reduce:border-8"
+          className="pointer-events-none absolute inset-0 z-10 rounded-lg border-4 border-ticket-overdue motion-safe:animate-pulse motion-reduce:border-8"
         />
       ) : null}
       <button
@@ -97,14 +97,14 @@ export const TicketCard = memo(function TicketCard({
         aria-label={t("bumpTicketLabel", { label })}
         aria-describedby={metaId}
         className={cn(
-          "flex min-h-16 w-full flex-col gap-1 px-4 py-2 text-left text-inverse",
+          "flex min-h-20 w-full flex-col gap-1 px-4 py-3 text-left text-inverse",
           "focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-focus",
           header,
         )}
       >
         <span className="flex items-center justify-between gap-2 text-kds-header font-bold">
-          <span className="truncate">{label}</span>
-          <span className="tabular">{formatElapsed(ageSeconds)}</span>
+          <span className="truncate text-kds-header">{label}</span>
+          <span className="tabular text-display leading-none">{formatElapsed(ageSeconds)}</span>
         </span>
         <span id={metaId} className="flex items-center justify-between gap-2 text-kds-item font-bold">
           <span className="truncate">{ticket.server_name}</span>
