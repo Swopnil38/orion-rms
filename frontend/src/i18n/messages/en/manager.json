@@ -218,7 +218,11 @@
     "reasonManual": "Marked by staff",
     "eightySixEmptyTitle": "Nothing is 86'd",
     "eightySixEmptyBody": "Everything on the menu is available.",
-    "units": { "g": "g", "ml": "ml", "each": "each" },
+    "units": {
+      "g": "g",
+      "ml": "ml",
+      "each": "each"
+    },
     "stations": {
       "grill": "Grill",
       "fry": "Fry",
@@ -228,7 +232,12 @@
       "bar": "Bar",
       "none": "No kitchen ticket"
     },
-    "courses": { "starter": "Starter", "main": "Main", "dessert": "Dessert", "drink": "Drink" },
+    "courses": {
+      "starter": "Starter",
+      "main": "Main",
+      "dessert": "Dessert",
+      "drink": "Drink"
+    },
     "allergenNames": {
       "celery": "Celery",
       "gluten": "Cereals containing gluten",
@@ -263,7 +272,23 @@
       "5": "Saturday",
       "6": "Sunday"
     },
-    "weekdaysShort": { "0": "Mon", "1": "Tue", "2": "Wed", "3": "Thu", "4": "Fri", "5": "Sat", "6": "Sun" }
+    "weekdaysShort": {
+      "0": "Mon",
+      "1": "Tue",
+      "2": "Wed",
+      "3": "Thu",
+      "4": "Fri",
+      "5": "Sat",
+      "6": "Sun"
+    },
+    "statsLabel": "Menu summary",
+    "statItems": "Items",
+    "statActive": "Active",
+    "statActiveHint": "{count} inactive",
+    "stat86": "86d right now",
+    "stat86Hint": "hidden from ordering",
+    "statNoRecipe": "Without a recipe",
+    "statNoRecipeHint": "food cost unknown"
   },
   "inventoryAdmin": {
     "title": "Inventory",
@@ -543,8 +568,16 @@
       "prep": "Prep item",
       "other": "Other"
     },
-    "units": { "g": "g", "ml": "ml", "each": "each" },
-    "unitNames": { "g": "Grams (g)", "ml": "Millilitres (ml)", "each": "Each" },
+    "units": {
+      "g": "g",
+      "ml": "ml",
+      "each": "each"
+    },
+    "unitNames": {
+      "g": "Grams (g)",
+      "ml": "Millilitres (ml)",
+      "each": "Each"
+    },
     "movementKinds": {
       "receive": "Received",
       "sale": "Sale",
@@ -555,7 +588,19 @@
       "count": "Count adjustment",
       "prep_produced": "Prep produced",
       "prep_used": "Used in prep"
-    }
+    },
+    "statsLabel": "Stock summary",
+    "statIngredients": "Ingredients",
+    "statIngredientsHint": "tracked at this location",
+    "statBelow": "Below reorder point",
+    "statBelowHint": "need ordering soon",
+    "statBelowNone": "all stocked above reorder",
+    "statValue": "Stock value",
+    "statValueHint": "on hand at average cost",
+    "statZones": "Storage zones",
+    "statZonesHint": "places stock is kept",
+    "filters": "Filter stock",
+    "parLevel": "{pct}% of par"
   },
   "settingsAdmin": {
     "title": "Settings",
@@ -622,7 +667,10 @@
     "discountsEmptyBody": "Add discounts like Staff meal 50% or Happy hour $2 off.",
     "value": "Value",
     "appliesTo": "Applies to",
-    "appliesToOptions": { "check": "Whole check", "item": "One item" },
+    "appliesToOptions": {
+      "check": "Whole check",
+      "item": "One item"
+    },
     "needsManager": "Needs manager",
     "discountKind": "Type",
     "kindPercent": "Percentage off",

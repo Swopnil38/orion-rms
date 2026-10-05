@@ -41,9 +41,9 @@ export function LoyaltyPage({ locationId }: { locationId: string }) {
     <>
       <PageHeader title={t("title")} description={t("description")} />
       <div className="flex flex-col gap-8">
-        <SettingsCard title={t("earningTitle")} description={t("earningHelp")} numbers={["points_per_unit"]} />
         <TiersSection locationId={locationId} />
         <RewardsSection locationId={locationId} />
+        <SettingsCard title={t("earningTitle")} description={t("earningHelp")} numbers={["points_per_unit"]} />
       </div>
     </>
   );
@@ -80,42 +80,45 @@ function TiersSection({ locationId }: { locationId: string }) {
           action={action}
         />
       ) : (
-        <Table>
-          <caption className="sr-only">{t("tiersTitle")}</caption>
-          <THead>
-            <Tr>
-              <Th>{t("tierName")}</Th>
-              <Th numeric>{t("minPoints")}</Th>
-              <Th numeric>{t("multiplier")}</Th>
-              <Th>
-                <span className="sr-only">{t("actions")}</span>
-              </Th>
-            </Tr>
-          </THead>
-          <TBody>
-            {[...tiers.data]
-              .sort((a, b) => a.min_points - b.min_points)
-              .map((tier) => (
-                <Tr key={tier.id}>
-                  <Td className="font-medium">{tier.name}</Td>
-                  <Td numeric>{format.number(tier.min_points)}</Td>
-                  <Td numeric>{t("multiplierValue", { value: multiplierText(tier.earn_multiplier_bp) })}</Td>
-                  <Td className="text-right">
-                    {canManage ? (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        aria-label={t("editNamed", { name: tier.name })}
-                        onClick={() => setEditing(tier)}
-                      >
-                        {t("edit")}
-                      </Button>
-                    ) : null}
-                  </Td>
-                </Tr>
-              ))}
-          </TBody>
-        </Table>
+        <>
+          <TierLadder tiers={[...tiers.data].sort((a, b) => a.min_points - b.min_points)} />
+          <Table>
+            <caption className="sr-only">{t("tiersTitle")}</caption>
+            <THead>
+              <Tr>
+                <Th>{t("tierName")}</Th>
+                <Th numeric>{t("minPoints")}</Th>
+                <Th numeric>{t("multiplier")}</Th>
+                <Th>
+                  <span className="sr-only">{t("actions")}</span>
+                </Th>
+              </Tr>
+            </THead>
+            <TBody>
+              {[...tiers.data]
+                .sort((a, b) => a.min_points - b.min_points)
+                .map((tier) => (
+                  <Tr key={tier.id}>
+                    <Td className="font-medium">{tier.name}</Td>
+                    <Td numeric>{format.number(tier.min_points)}</Td>
+                    <Td numeric>{t("multiplierValue", { value: multiplierText(tier.earn_multiplier_bp) })}</Td>
+                    <Td className="text-right">
+                      {canManage ? (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          aria-label={t("editNamed", { name: tier.name })}
+                          onClick={() => setEditing(tier)}
+                        >
+                          {t("edit")}
+                        </Button>
+                      ) : null}
+                    </Td>
+                  </Tr>
+                ))}
+            </TBody>
+          </Table>
+        </>
       )}
       <Sheet
         open={editing !== null}
@@ -133,6 +136,35 @@ function TiersSection({ locationId }: { locationId: string }) {
         ) : null}
       </Sheet>
     </section>
+  );
+}
+
+/** The tiers as a ladder of cards, lowest to highest; the table below carries the same figures for assistive tech. */
+function TierLadder({ tiers }: { tiers: readonly LoyaltyTier[] }) {
+  const t = useTranslations("loyaltyAdmin");
+  const format = useFormatter();
+  const top = Math.max(1, ...tiers.map((x) => x.min_points));
+  return (
+    <ol aria-hidden className="mb-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {tiers.map((tier) => (
+        <li key={tier.id} className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-5 shadow-1">
+          <span className="flex items-center justify-between">
+            <span className="text-h3 font-semibold tracking-tight">{tier.name}</span>
+            <Badge tone="neutral">{t("multiplierValue", { value: multiplierText(tier.earn_multiplier_bp) })}</Badge>
+          </span>
+          <span className="flex flex-col">
+            <span className="tabular text-h2 font-bold">{format.number(tier.min_points)}</span>
+            <span className="text-caption text-muted">{t("minPoints")}</span>
+          </span>
+          <span className="h-1.5 overflow-hidden rounded-full bg-surface-sunken">
+            <span
+              className={`block h-full rounded-full bg-chart-1`}
+              style={{ width: `${Math.max(6, (tier.min_points / top) * 100)}%` }}
+            />
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
