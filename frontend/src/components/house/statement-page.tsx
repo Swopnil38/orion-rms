@@ -96,13 +96,15 @@ function Statement({ statement }: { statement: HouseStatement }) {
   ];
   return (
     <div className="flex flex-col gap-6">
-      <section aria-label={t("summary")} className="grid grid-cols-2 gap-4 md:grid-cols-5">
+      <section aria-label={t("summary")} className="grid grid-cols-2 gap-6 md:grid-cols-5">
         {stats.map((s) => (
-          <Card key={s.key} className="flex flex-col gap-1 p-4">
-            <span className="text-label text-muted">{s.label}</span>
+          <Card key={s.key} className="flex flex-col gap-1 p-5">
+            <span className="text-label font-medium text-muted">{s.label}</span>
             <MoneyText
               value={s.value}
-              className={s.key === "closing" ? "text-h2 font-bold" : "text-h3 font-semibold"}
+              className={
+                s.key === "closing" ? "text-h1 font-semibold tracking-tight" : "text-h2 font-semibold tracking-tight"
+              }
             />
           </Card>
         ))}

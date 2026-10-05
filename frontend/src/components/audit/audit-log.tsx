@@ -8,6 +8,7 @@ import { ErrorPanel, Skeleton } from "@/components/staff/query-state";
 import { SelectField } from "@/components/staff/select-field";
 import { addDays, fromZoned } from "@/components/staff/time";
 import { useLocationFormat } from "@/components/staff/use-location-format";
+import { AvatarInitials } from "@/components/ui/avatar-initials";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
@@ -58,7 +59,7 @@ export function AuditLogPage() {
       <form
         onSubmit={apply}
         aria-label={t("filters")}
-        className="mb-6 grid grid-cols-1 gap-3 rounded-md border border-border bg-surface p-4 sm:grid-cols-2 xl:grid-cols-6"
+        className="mb-8 grid grid-cols-1 gap-x-4 gap-y-4 rounded-lg border border-border bg-surface p-6 shadow-1 sm:grid-cols-2 xl:grid-cols-4"
       >
         <Input
           label={t("action")}
@@ -77,6 +78,8 @@ export function AuditLogPage() {
             ]}
           />
         ) : null}
+        <Input label={t("since")} type="date" value={form.since} onChange={(e) => set("since")(e.target.value)} />
+        <Input label={t("until")} type="date" value={form.until} onChange={(e) => set("until")(e.target.value)} />
         <Input
           label={t("objectType")}
           value={form.objectType}
@@ -84,9 +87,7 @@ export function AuditLogPage() {
           helper={t("objectTypeHelp")}
         />
         <Input label={t("objectId")} value={form.objectId} onChange={(e) => set("objectId")(e.target.value)} />
-        <Input label={t("since")} type="date" value={form.since} onChange={(e) => set("since")(e.target.value)} />
-        <Input label={t("until")} type="date" value={form.until} onChange={(e) => set("until")(e.target.value)} />
-        <div className="flex gap-2 sm:col-span-2 xl:col-span-6">
+        <div className="flex gap-2 sm:col-span-2 xl:col-span-4">
           <Button
             type="submit"
             variant="primary"
@@ -172,8 +173,15 @@ function AuditRow({ entry }: { entry: AuditEntry }) {
         <Td className="tabular whitespace-nowrap" title={entry.created_at}>
           {fmt.dateTime(entry.created_at)}
         </Td>
-        <Td>{entry.actor_name || (entry.device_id ? t("device") : t("system"))}</Td>
-        <Td className="font-mono text-label">{entry.action}</Td>
+        <Td>
+          <span className="flex items-center gap-2">
+            {entry.actor_name ? <AvatarInitials name={entry.actor_name} className="size-7 text-caption" /> : null}
+            {entry.actor_name || (entry.device_id ? t("device") : t("system"))}
+          </span>
+        </Td>
+        <Td>
+          <code className="rounded-sm bg-surface-sunken px-2 py-1 font-mono text-label">{entry.action}</code>
+        </Td>
         <Td className="hidden font-mono text-caption text-muted md:table-cell">
           {entry.object_type} · {entry.object_id.slice(0, 8)}
         </Td>

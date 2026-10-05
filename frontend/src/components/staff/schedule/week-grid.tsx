@@ -58,19 +58,19 @@ export function WeekGrid({
   };
 
   return (
-    <div className="w-full overflow-x-auto rounded-md border border-border bg-surface">
+    <div className="w-full overflow-x-auto rounded-lg border border-border bg-surface shadow-1">
       <table className="w-full min-w-240 table-fixed border-collapse text-body">
         <caption className="sr-only">{t("gridCaption", { week: fmt.date(weekStart) })}</caption>
-        <thead className="bg-surface-sunken">
+        <thead className="bg-surface-sunken/70">
           <tr>
             <th
               scope="col"
-              className="sticky left-0 z-10 w-48 bg-surface-sunken px-3 py-2 text-left text-label font-medium text-muted"
+              className="sticky left-0 z-10 w-48 bg-surface-sunken px-4 py-3 text-left text-caption font-semibold tracking-wider text-muted uppercase"
             >
               {t("person")}
             </th>
             {days.map((d, i) => (
-              <th key={d} scope="col" className="px-2 py-2 text-left text-label font-medium text-muted">
+              <th key={d} scope="col" className="px-2 py-3 text-left text-label font-medium text-muted">
                 <span className="block text-text">{fmt.dayShort(d)}</span>
                 <span className="tabular block text-caption">
                   {t("hoursShort", { hours: fmt.hours(grid.dayMinutes[i]) })}
@@ -84,7 +84,7 @@ export function WeekGrid({
             const open = row.userId === null;
             return (
               <tr key={row.key} className={cn("border-t border-border align-top", open && "bg-info-bg/40")}>
-                <th scope="row" className="sticky left-0 z-10 bg-surface px-3 py-2 text-left font-normal">
+                <th scope="row" className="sticky left-0 z-10 bg-surface px-4 py-3 text-left font-normal">
                   <span className="flex items-center gap-2 font-semibold">
                     {open ? <UserCircleDashedIcon aria-hidden className="size-5 shrink-0 text-muted" /> : null}
                     <span className="truncate">{open ? t("openShifts") : row.name}</span>
@@ -136,8 +136,9 @@ export function WeekGrid({
                               day: fmt.dayLong(date),
                             })}
                             className={cn(
-                              "flex h-7 items-center justify-center rounded-sm border border-dashed border-border-strong text-muted",
-                              "opacity-60 group-hover:opacity-100 hover:bg-surface-sunken focus-visible:opacity-100",
+                              "flex h-7 items-center justify-center rounded-md border border-dashed border-border-strong text-muted",
+                              cell.length > 0 ? "opacity-0" : "opacity-50",
+                              "group-hover:opacity-100 hover:bg-surface-sunken focus-visible:opacity-100",
                               "focus-visible:outline-2 focus-visible:outline-focus",
                             )}
                           >
@@ -193,10 +194,10 @@ function ShiftBlock({
       aria-label={describe ? `${label}. ${describe}` : label}
       data-shift-id={shift.id}
       className={cn(
-        "flex w-full flex-col items-start gap-0.5 rounded-sm border bg-info-bg px-2 py-1 text-left text-caption text-text",
+        "flex w-full flex-col items-start gap-0.5 rounded-md border border-l-4 bg-info-bg px-2 py-1.5 text-left text-caption text-text",
         "hover:shadow-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:cursor-default",
-        draft ? "border-dashed border-border-strong bg-surface" : "border-info/40",
-        conflicts.length > 0 && "border-l-4 border-l-warning",
+        draft ? "border-dashed border-border-strong bg-surface" : "border-info/30 border-l-info",
+        conflicts.length > 0 && "border-l-warning",
         editable && "cursor-grab active:cursor-grabbing",
       )}
     >
