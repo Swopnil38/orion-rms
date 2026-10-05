@@ -6,7 +6,7 @@ BE := cd backend &&
 FE := cd frontend &&
 COMPOSE := docker compose
 
-.PHONY: help up down logs seed migrate makemigrations schema schema-check \
+.PHONY: screens help up down logs seed migrate makemigrations schema schema-check \
         check check-be check-fe test-be test-fe lint-be lint-fe e2e install
 
 help: ## List commands
@@ -66,6 +66,9 @@ check-be: lint-be test-be
 check-fe: lint-fe test-fe
 
 check: check-be check-fe schema-check ## Everything CI runs before a merge
+
+screens: ## Regenerate the README screenshots in docs/screenshots (stack running and seeded)
+	$(FE) pnpm -s screens
 
 e2e: ## Playwright journeys against a running stack (make up && make seed first)
 	$(FE) pnpm -s e2e

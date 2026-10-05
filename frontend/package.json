@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
+    "screens": "playwright test -c playwright.screens.config.ts",
     "schema": "openapi-typescript ../backend/openapi.yaml -o src/lib/api/schema.d.ts"
   },
   "dependencies": {
