@@ -185,8 +185,12 @@ function ReserveOptionsForm({
   return (
     <section aria-label={t("reserveSettingsTitle")}>
       <SectionToolbar title={t("reserveSettingsTitle")} description={t("reserveSettingsHelp")} />
-      <form onSubmit={(event) => void submit(event)} noValidate className="flex max-w-xl flex-col gap-4">
-        <fieldset disabled={!canManage} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <form
+        onSubmit={(event) => void submit(event)}
+        noValidate
+        className="flex max-w-2xl flex-col gap-4 rounded-lg border border-border bg-surface p-6 shadow-1"
+      >
+        <fieldset disabled={!canManage} className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
           {FIELDS.map(({ key, type, helper }) => (
             <Input
               key={key}

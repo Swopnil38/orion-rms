@@ -171,9 +171,9 @@
   --target-kds: 64px;
 
   /* Radius */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
   --radius-full: 9999px;
 
   /* Z-index */
@@ -219,9 +219,21 @@
   --info-bg: var(--blue-50);
   --ai: var(--violet-700);
   --ai-bg: var(--violet-50);
-  --shadow-1: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08);
-  --shadow-2: 0 4px 12px rgb(15 23 42 / 0.1);
-  --shadow-3: 0 12px 32px rgb(15 23 42 / 0.16);
+  --sidebar-bg: var(--navy-900);
+  --sidebar-fg: #ffffff;
+  --sidebar-muted: var(--navy-300);
+  --sidebar-active: rgb(255 255 255 / 0.1);
+  --chart-1: var(--navy-600);
+  --chart-2: var(--coral-500);
+  --chart-3: var(--green-600);
+  --chart-4: var(--amber-500);
+  --chart-5: var(--violet-600);
+  --chart-6: var(--blue-500);
+  --chart-7: var(--slate-500);
+  --chart-grid: var(--slate-200);
+  --shadow-1: 0 1px 2px rgb(15 23 42 / 0.04), 0 2px 8px rgb(15 23 42 / 0.05);
+  --shadow-2: 0 6px 16px rgb(15 23 42 / 0.1);
+  --shadow-3: 0 16px 40px rgb(15 23 42 / 0.18);
   color-scheme: light;
 }
 
@@ -252,6 +264,18 @@
   --info-bg: var(--blue-950);
   --ai: var(--violet-300);
   --ai-bg: var(--violet-950);
+  --sidebar-bg: var(--navy-950);
+  --sidebar-fg: var(--slate-50);
+  --sidebar-muted: var(--slate-400);
+  --sidebar-active: rgb(255 255 255 / 0.08);
+  --chart-1: var(--navy-300);
+  --chart-2: var(--coral-400);
+  --chart-3: var(--green-400);
+  --chart-4: var(--amber-400);
+  --chart-5: var(--violet-300);
+  --chart-6: var(--blue-400);
+  --chart-7: var(--slate-400);
+  --chart-grid: var(--navy-800);
   --shadow-1: none;
   --shadow-2: 0 4px 12px rgb(0 0 0 / 0.4);
   --shadow-3: 0 12px 32px rgb(0 0 0 / 0.5);
@@ -286,6 +310,18 @@
     --info-bg: var(--blue-950);
     --ai: var(--violet-300);
     --ai-bg: var(--violet-950);
+    --sidebar-bg: var(--navy-950);
+    --sidebar-fg: var(--slate-50);
+    --sidebar-muted: var(--slate-400);
+    --sidebar-active: rgb(255 255 255 / 0.08);
+    --chart-1: var(--navy-300);
+    --chart-2: var(--coral-400);
+    --chart-3: var(--green-400);
+    --chart-4: var(--amber-400);
+    --chart-5: var(--violet-300);
+    --chart-6: var(--blue-400);
+    --chart-7: var(--slate-400);
+    --chart-grid: var(--navy-800);
     --shadow-1: none;
     --shadow-2: 0 4px 12px rgb(0 0 0 / 0.4);
     --shadow-3: 0 12px 32px rgb(0 0 0 / 0.5);

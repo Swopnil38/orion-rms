@@ -47,8 +47,8 @@ function TableShell({ token, info }: { token: string; info: TableInfo }) {
   return (
     <>
       <div className="flex flex-col gap-1">
-        <h1 className="text-h1 font-bold">{t("title", { table: info.table_name })}</h1>
-        <p className="text-label text-muted">{info.location_name}</p>
+        <h1 className="text-display font-bold tracking-tight">{t("title", { table: info.table_name })}</h1>
+        <p className="text-body text-muted">{info.location_name}</p>
       </div>
       {info.ordering_enabled && !info.seated ? (
         <p role="status" className="rounded-md bg-info-bg p-3 text-label text-info">

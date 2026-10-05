@@ -239,7 +239,13 @@
     "noTablesFree": "No reservable table is free for that time and party size.",
     "tableOption": "Table {name} ({seats})",
     "saveChanges": "Save changes",
-    "book": "Book"
+    "book": "Book",
+    "statsLabel": "Day summary",
+    "statBookings": "Bookings",
+    "statCovers": "Covers",
+    "statCoversHint": "guests expected",
+    "statLost": "Canceled or no-show",
+    "statLostHint": "not counted in covers"
   },
   "fohSettings": {
     "readOnly": "Only an owner or general manager can change booking rules.",
@@ -389,6 +395,15 @@
     "deleteReason": "Reason or request reference (optional)",
     "deleteCheck": "The guest asked for their data to be deleted",
     "deleteConfirm": "Delete personal data",
-    "deletedToast": "Personal data deleted"
+    "deletedToast": "Personal data deleted",
+    "statsLabel": "Guest summary",
+    "statGuests": "Recent guests",
+    "statMatches": "Matches",
+    "statRepeat": "Regulars",
+    "statRepeatHint": "3 or more visits",
+    "statAllergies": "With allergies",
+    "statAllergiesHint": "flag these at the door",
+    "statMarketing": "Agreed to marketing",
+    "statMarketingHint": "can receive campaigns"
   }
 }

@@ -13,8 +13,8 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-md border border-dashed border-border-strong bg-surface p-10 text-center">
-      <div className="text-muted" aria-hidden>
+    <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border-strong bg-surface p-10 text-center">
+      <div className="flex size-16 items-center justify-center rounded-full bg-surface-sunken text-muted" aria-hidden>
         {icon}
       </div>
       <h2 className="text-h3 font-semibold">{title}</h2>

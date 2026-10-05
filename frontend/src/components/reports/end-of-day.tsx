@@ -77,11 +77,34 @@ function Section({
   );
 }
 
+function Headline({ label, children, tone }: { label: string; children: ReactNode; tone?: "brand" }) {
+  return (
+    <div
+      className={cn(
+        "flex flex-col gap-2 rounded-lg border p-5 shadow-1",
+        tone === "brand" ? "border-transparent bg-brand text-brand-fg" : "border-border bg-surface",
+      )}
+    >
+      <p className={cn("text-label font-medium", tone === "brand" ? "text-brand-fg/80" : "text-muted")}>{label}</p>
+      <p className="tabular text-display font-bold tracking-tight">{children}</p>
+    </div>
+  );
+}
+
+function MetricGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <h3 className="text-caption font-semibold tracking-wider text-muted uppercase">{title}</h3>
+      <dl className="flex flex-col">{children}</dl>
+    </div>
+  );
+}
+
 function Metric({ label, children, tone }: { label: string; children: ReactNode; tone?: "danger" | "success" }) {
   return (
-    <div className="flex flex-col gap-1 rounded-sm bg-surface-sunken p-3">
-      <dt className="text-caption text-muted">{label}</dt>
-      <dd className={cn("tabular text-h3 font-semibold", tone === "danger" && "text-danger")}>{children}</dd>
+    <div className="flex items-baseline justify-between gap-4 border-b border-border py-2.5 last:border-b-0">
+      <dt className="text-body text-muted">{label}</dt>
+      <dd className={cn("tabular text-body font-semibold", tone === "danger" && "text-danger")}>{children}</dd>
     </div>
   );
 }
@@ -104,46 +127,55 @@ function EndOfDayBody({ report }: { report: EndOfDay }) {
         </p>
       ) : null}
 
+      <section aria-label={t("headlines")} className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <Headline label={t("net")} tone="brand">
+          <MoneyText value={totals.net} />
+        </Headline>
+        <Headline label={t("covers")}>{fmt.number(totals.covers)}</Headline>
+        <Headline label={t("averageCheck")}>
+          <MoneyText value={totals.average_check} />
+        </Headline>
+        <Headline label={t("laborPercent")}>{fmt.percentBp(report.labor_percent_bp)}</Headline>
+      </section>
+
       <Section title={t("summary")} description={t("summaryHint")} section="summary" day={day}>
-        <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Metric label={t("gross")}>
-            <MoneyText value={totals.gross} />
-          </Metric>
-          <Metric label={t("discounts")}>
-            <MoneyText value={totals.discounts} />
-          </Metric>
-          <Metric label={t("comps")}>
-            <MoneyText value={totals.comps} />
-          </Metric>
-          <Metric label={t("net")}>
-            <MoneyText value={totals.net} />
-          </Metric>
-          <Metric label={t("serviceCharges")}>
-            <MoneyText value={totals.service_charges} />
-          </Metric>
-          <Metric label={t("tax")}>
-            <MoneyText value={totals.tax} />
-          </Metric>
-          <Metric label={t("tips")}>
-            <MoneyText value={totals.tips} />
-          </Metric>
-          <Metric label={t("checks")}>{fmt.number(totals.checks)}</Metric>
-          <Metric label={t("covers")}>{fmt.number(totals.covers)}</Metric>
-          <Metric label={t("averageCheck")}>
-            <MoneyText value={totals.average_check} />
-          </Metric>
-          <Metric label={t("averageCover")}>
-            <MoneyText value={totals.average_cover} />
-          </Metric>
-          <Metric label={t("laborHours")}>{fmt.hours(report.labor_minutes)}</Metric>
-          <Metric label={t("laborCost")}>
-            <MoneyText value={report.labor_cost} />
-          </Metric>
-          <Metric label={t("laborPercent")}>{fmt.percentBp(report.labor_percent_bp)}</Metric>
-          <Metric label={t("overShort")} tone={negative(report.over_short_total)}>
-            <MoneyText value={report.over_short_total} />
-          </Metric>
-        </dl>
+        <div className="grid gap-6 lg:grid-cols-3">
+          <MetricGroup title={t("groupSales")}>
+            <Metric label={t("gross")}>
+              <MoneyText value={totals.gross} />
+            </Metric>
+            <Metric label={t("discounts")}>
+              <MoneyText value={totals.discounts} />
+            </Metric>
+            <Metric label={t("comps")}>
+              <MoneyText value={totals.comps} />
+            </Metric>
+            <Metric label={t("serviceCharges")}>
+              <MoneyText value={totals.service_charges} />
+            </Metric>
+            <Metric label={t("tax")}>
+              <MoneyText value={totals.tax} />
+            </Metric>
+            <Metric label={t("tips")}>
+              <MoneyText value={totals.tips} />
+            </Metric>
+          </MetricGroup>
+          <MetricGroup title={t("groupGuests")}>
+            <Metric label={t("checks")}>{fmt.number(totals.checks)}</Metric>
+            <Metric label={t("averageCover")}>
+              <MoneyText value={totals.average_cover} />
+            </Metric>
+          </MetricGroup>
+          <MetricGroup title={t("groupLabor")}>
+            <Metric label={t("laborHours")}>{fmt.hours(report.labor_minutes)}</Metric>
+            <Metric label={t("laborCost")}>
+              <MoneyText value={report.labor_cost} />
+            </Metric>
+            <Metric label={t("overShort")} tone={negative(report.over_short_total)}>
+              <MoneyText value={report.over_short_total} />
+            </Metric>
+          </MetricGroup>
+        </div>
       </Section>
 
       <Section title={t("byCategory")} section="category" day={day}>

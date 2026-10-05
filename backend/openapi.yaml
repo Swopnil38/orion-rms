@@ -8751,6 +8751,34 @@ paths:
               schema:
                 type: string
           description: ''
+  /api/v1/locations/{location_id}/reports/trend:
+    get:
+      operationId: reports_trend
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: days
+        schema:
+          type: integer
+        description: Business days to include, ending today (2-90, default 14)
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trend'
+          description: ''
   /api/v1/locations/{location_id}/reservations:
     get:
       operationId: reservations_list
@@ -24366,6 +24394,98 @@ components:
       required:
       - lines
       - to_location_id
+    Trend:
+      type: object
+      properties:
+        business_day:
+          type: string
+          format: date
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrendDay'
+        hourly:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrendHour'
+        sales_by_channel:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrendChannel'
+      required:
+      - business_day
+      - days
+      - hourly
+      - sales_by_channel
+    TrendChannel:
+      type: object
+      properties:
+        channel:
+          type: string
+        net_sales:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        checks:
+          type: integer
+      required:
+      - channel
+      - checks
+      - net_sales
+    TrendDay:
+      type: object
+      properties:
+        business_day:
+          type: string
+          format: date
+        net_sales:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        covers:
+          type: integer
+        checks:
+          type: integer
+      required:
+      - business_day
+      - checks
+      - covers
+      - net_sales
+    TrendHour:
+      type: object
+      properties:
+        hour:
+          type: integer
+          maximum: 23
+          minimum: 0
+        net_sales:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        checks:
+          type: integer
+      required:
+      - checks
+      - hour
+      - net_sales
     Turn:
       type: object
       properties:

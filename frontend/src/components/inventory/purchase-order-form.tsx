@@ -46,7 +46,7 @@ export function PurchaseOrderForm({ locationId }: { locationId: string }) {
             {t("backToPurchaseOrders")}
           </Link>
         </Button>
-        <h2 className="text-h2 font-semibold">{t("newPurchaseOrder")}</h2>
+        <h2 className="text-h1 font-bold tracking-tight">{t("newPurchaseOrder")}</h2>
       </div>
       {suppliers.isPending || ingredients.isPending ? (
         <TableSkeleton rows={6} />

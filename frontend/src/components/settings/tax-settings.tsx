@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 
 import { FormError } from "@/components/auth/form-error";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { CellInput } from "@/components/ui/cell-input";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LoadError, TableSkeleton } from "@/components/ui/query-state";
@@ -85,10 +86,10 @@ export function TaxSettings({ locationId }: { locationId: string }) {
         </Table>
       )}
       {canEdit ? (
-        <div className="rounded-md border border-border bg-surface p-4">
-          <h3 className="mb-3 text-h3 font-semibold">{t("addTaxCategory")}</h3>
+        <Card>
+          <h3 className="mb-4 text-h3 font-semibold tracking-tight">{t("addTaxCategory")}</h3>
           <TaxForm locationId={locationId} category={null} onDone={() => undefined} />
-        </div>
+        </Card>
       ) : null}
     </section>
   );

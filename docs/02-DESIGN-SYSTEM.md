@@ -123,12 +123,12 @@ Minimum text size: 12 px anywhere, 15 px for body on Desk, 17 px on Touch.
 
 **Touch targets:** `--target-desk` 36 px min (with 44 px hit area via padding) · `--target-touch` 56 px · `--target-kds` 64 px.
 
-**Radius:** `--radius-sm` 6 px (inputs, chips) · `--radius-md` 10 px (buttons, cards) · `--radius-lg` 16 px (sheets, dialogs) · `--radius-full` (pills, avatars).
+**Radius:** `--radius-sm` 8 px (inputs, chips, nav items) · `--radius-md` 12 px (buttons) · `--radius-lg` 20 px (cards, tables, sheets, dialogs) · `--radius-full` (pills, avatars).
 
 **Elevation** (light; dark uses border + lighter surface instead of heavy shadows):
-- `--shadow-1`: 0 1px 2px rgb(15 23 42 / .06), 0 1px 3px rgb(15 23 42 / .08) — cards
-- `--shadow-2`: 0 4px 12px rgb(15 23 42 / .10) — popovers, dropdowns
-- `--shadow-3`: 0 12px 32px rgb(15 23 42 / .16) — dialogs, sheets
+- `--shadow-1`: 0 1px 2px rgb(15 23 42 / .04), 0 2px 8px rgb(15 23 42 / .05) — cards, tables, primary and secondary buttons
+- `--shadow-2`: 0 6px 16px rgb(15 23 42 / .10) — popovers, dropdowns, chart tooltips
+- `--shadow-3`: 0 16px 40px rgb(15 23 42 / .18) — dialogs, sheets
 
 **Z-index:** base 0 · sticky 10 · dropdown 20 · sheet 30 · dialog 40 · toast 50 · offline-banner 60.
 
@@ -162,8 +162,8 @@ Mobile-first. Every surface works from 360 px wide unless the surface is tablet-
 ### 3.2 Surface layouts
 
 **Desk shell (Manager, Kitchen Admin, HQ)**
-- Left sidebar 248 px (collapsible to 64 px icon rail) in `--brand`; top bar 56 px with location switcher, global search (⌘K), alerts bell, assistant button, user menu.
-- Content max width 1440 px, 24 px padding (16 px below `md`). 12-column grid, 24 px gutters.
+- Left sidebar 248 px (collapsible to 64 px icon rail) on `--sidebar-bg`, items grouped under small section labels (Insights, Service, People, Guests, Money, Admin; Today stands alone at the top), the active item filled with `--sidebar-active` and a coral edge, filled icon; top bar 56 px with location switcher, global search (⌘K), alerts bell, assistant button, user menu.
+- Content max width 1440 px, 32 px padding (16 px below `md`). 12-column grid, 24 px gutters.
 - Page anatomy: page header (title, description, primary action at right) → filters bar → content. One primary action per page.
 - Below `lg`: sidebar becomes a drawer; tables become stacked cards.
 
@@ -229,19 +229,19 @@ Sizes: `sm` 32 px · `md` 40 px (Desk default) · `lg` 56 px (Touch default) · 
 
 ### 4.3 Cards and panels
 
-`--surface`, `--radius-md`, `--shadow-1` (light) or 1 px `--border` (dark), padding `--space-4`/`--space-6`. Card header: title (`--text-h3`), optional description, actions at right.
+`--surface`, `--radius-lg`, 1 px `--border` and `--shadow-1` (light; dark relies on the border), padding `--space-5`/`--space-6`. Card header: title (`--text-h3`), optional description, actions at right.
 
-**Stat card (dashboards):** label, value (`--text-display`, tabular), delta vs comparison with arrow icon + colour + text ("+12% vs last Sat"), optional sparkline.
+**Stat card (dashboards):** label, value (`--text-display`, tabular, tight tracking), delta vs comparison as a pill with arrow icon + tone background + text ("+12% vs last Sat"), optional `Sparkline` of the last 14 days. **Headline card (reports):** same weight; the lead metric (net sales) is filled `--brand` with `--brand-fg` text.
 
 **Recommendation card (AI):** left 3 px `--ai` border, sparkle icon + domain name ("ATLAS"), headline, one-line "Why" with expandable detail (inputs, confidence), actions: Approve (`ai` button) / Edit / Dismiss. Dismiss asks for an optional one-tap reason.
 
 ### 4.4 Data tables (Desk)
 
-TanStack Table. Sticky header on `--surface-sunken`, 44 px rows (36 px compact option), zebra off, row hover `--surface-sunken`. Sortable columns show an arrow; numeric columns right-aligned. Pagination or virtual scroll for > 100 rows. Bulk select with a contextual action bar. Below `lg`, rows render as cards with the 3–4 most important fields.
+TanStack Table. Rounded `--radius-lg` container with `--shadow-1`; sticky header on `--surface-sunken` with caption-size uppercase labels, 48 px rows (36 px compact option), zebra off, row hover `--surface-sunken`. Sortable columns show an arrow; numeric columns right-aligned. Pagination or virtual scroll for > 100 rows. Bulk select with a contextual action bar. Below `lg`, rows render as cards with the 3–4 most important fields.
 
 ### 4.5 Navigation
 
-Sidebar items 40 px, icon + label, active item uses `--primary` 3 px left indicator and `--surface` 10% overlay. Tabs: underline style, 2 px `--primary` indicator. Breadcrumbs on pages deeper than two levels.
+Sidebar items 40 px, icon + label, active item uses `--primary` 3 px left indicator and `--surface` 10% overlay. Tabs: underline style, 44 px tall, 2 px `--primary` indicator, active tab semibold. Breadcrumbs on pages deeper than two levels.
 
 ### 4.6 Overlays
 
@@ -270,7 +270,7 @@ Sidebar items 40 px, icon + label, active item uses `--primary` 3 px left indica
 
 ### 4.9 Charts
 
-Recharts. Series colours in order: navy-600, coral-500, green-600, amber-500, violet-600, blue-500, slate-500. Gridlines `--border` at 50% opacity, axis labels `--text-caption` muted, tooltips use `--surface-raised` and `--shadow-2`. Always include a text alternative (summary or data table toggle).
+Parts live in `frontend/src/components/charts`. `TrendChart` (area, optional dashed comparison) and `ColumnChart` (peak bar in `--chart-2`) use Recharts; `Sparkline`, `BarList` (ranked bars) and `MixBar` (share of a whole) are plain SVG/HTML. Series colours come from the chart tokens `--chart-1` to `--chart-7` (navy, coral, green, amber, violet, blue, slate; lighter in dark mode), gridlines `--chart-grid`, axis labels `--text-caption` muted, tooltips `--surface-raised` with `--shadow-2`. Every chart sits in a `ChartFrame`: one image with a summary sentence plus the same figures as a visually hidden table. Only chart data a page already loads; never decorate with invented numbers.
 
 ---
 
