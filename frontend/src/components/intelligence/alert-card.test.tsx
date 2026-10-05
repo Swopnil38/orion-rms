@@ -135,6 +135,100 @@ describe("suggested purchase order card (AI-ATLAS)", () => {
   });
 });
 
+describe("AI-SAGE price suggestion card (MNU-06)", () => {
+  const price = rec({
+    id: "pr1",
+    domain: "sage",
+    kind: "sage.price_change",
+    severity: "info",
+    title: "Raise Burger from $16.00 to $17.00",
+    actionable: true,
+    evidence: { item_id: "i1", price: 1600 },
+    payload: { item_id: "i1", current_price: 1600, new_price: 1700 },
+  });
+  const approve = () => {
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Approve" }));
+  };
+
+  it("approves with the suggested price in minor units, which the server requires", () => {
+    renderWithSurface(<AlertCard rec={price} />, ["alerts.view"]);
+    expect(screen.getByLabelText("New price")).toHaveValue("17.00");
+    approve();
+    expect(mutate).toHaveBeenCalledWith(
+      { action: "approve", id: "pr1", payload: { new_price: 1700 } },
+      expect.anything(),
+    );
+  });
+
+  it("sends an edited price and blocks one outside the 8% bound", () => {
+    renderWithSurface(<AlertCard rec={price} />, ["alerts.view"]);
+    const field = screen.getByLabelText("New price");
+    fireEvent.change(field, { target: { value: "20.00" } });
+    expect(screen.getByRole("button", { name: "Approve" })).toBeDisabled();
+    expect(screen.getByText("Pick a price between 16.01 and 17.28.")).toBeInTheDocument();
+    fireEvent.change(field, { target: { value: "17.25" } });
+    approve();
+    expect(mutate).toHaveBeenCalledWith(
+      { action: "approve", id: "pr1", payload: { new_price: 1725 } },
+      expect.anything(),
+    );
+  });
+});
+
+describe("AI-SAGE description and AI-PULSE win-back cards", () => {
+  it("applies the edited description and refuses an empty one", () => {
+    const draft = rec({
+      id: "d1",
+      domain: "sage",
+      kind: "sage.description",
+      actionable: true,
+      payload: { item_id: "i1", description: "Smoky and juicy." },
+    });
+    renderWithSurface(<AlertCard rec={draft} />, ["alerts.view"]);
+    const field = screen.getByLabelText("Description");
+    fireEvent.change(field, { target: { value: "" } });
+    expect(screen.getByRole("button", { name: "Approve" })).toBeDisabled();
+    fireEvent.change(field, { target: { value: "Smoky, juicy, grilled to order." } });
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Approve" }));
+    expect(mutate).toHaveBeenCalledWith(
+      { action: "approve", id: "d1", payload: { description: "Smoky, juicy, grilled to order." } },
+      expect.anything(),
+    );
+  });
+
+  it("creates a draft campaign from the edited copy, and says nothing is sent", () => {
+    const winback = rec({
+      id: "w1",
+      domain: "pulse",
+      kind: "pulse.winback_campaign",
+      actionable: true,
+      payload: {
+        name: "Win-back Oct 05",
+        segment_name: "At-risk regulars, Downtown",
+        rules: { churn_risk: true },
+        channel: "email",
+        subject: "We've missed you",
+        body: "Hi {first_name}, come back soon.",
+      },
+    });
+    renderWithSurface(<AlertCard rec={winback} />, ["alerts.view"]);
+    expect(screen.getByText(/Nothing is sent until you send it from Campaigns/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Subject"), { target: { value: "Table for two?" } });
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Approve" }));
+    expect(mutate).toHaveBeenCalledWith(
+      {
+        action: "approve",
+        id: "w1",
+        payload: { name: "Win-back Oct 05", subject: "Table for two?", body: "Hi {first_name}, come back soon." },
+      },
+      expect.anything(),
+    );
+  });
+});
+
 describe("AI-HOST badges", () => {
   const risk = (level: NoShowRisk["level"]): NoShowRisk => ({
     reservation_id: "res1",

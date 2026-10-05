@@ -7,6 +7,9 @@ import {
   BookOpenTextIcon,
   CalendarCheckIcon,
   CalendarIcon,
+  CoinsIcon,
+  HeartbeatIcon,
+  MegaphoneIcon,
   ChartBarIcon,
   ChartLineUpIcon,
   ClockIcon,
@@ -97,6 +100,9 @@ export function DeskShell({
       permission: "payments.house_accounts",
     },
     { href: `${base}/guests`, label: t("guests"), icon: AddressBookIcon, permission: "guests.view" },
+    { href: `${base}/loyalty`, label: t("loyalty"), icon: CoinsIcon, permission: "loyalty.view" },
+    { href: `${base}/campaigns`, label: t("campaigns"), icon: MegaphoneIcon, permission: "campaigns.view" },
+    { href: `${base}/pulse`, label: t("pulse"), icon: HeartbeatIcon, permission: "alerts.view" },
     { href: `${base}/settings`, label: t("settings"), icon: GearIcon, permission: "orders.manage_settings" },
     { href: `${base}/assistant`, label: t("assistant"), icon: SparkleIcon, permission: "assistant.use" },
     { href: `${base}/audit`, label: t("audit"), icon: ListChecksIcon, permission: "audit.view" },
@@ -105,7 +111,7 @@ export function DeskShell({
   ].filter((item) => !item.permission || access.permissions.includes(item.permission));
 
   const nav = (showLabels: boolean) => (
-    <nav aria-label={t("mainNavigation")} className="flex flex-col gap-1 px-2">
+    <nav aria-label={t("mainNavigation")} className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2">
       {items.map(({ href, label, icon: Icon, badge }) => {
         const active = href === base ? pathname === href : pathname.startsWith(href);
         return (
