@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "apps.payments",
     "apps.kitchen",
     "apps.engagement",
+    "apps.display",
     "apps.partners",
     "apps.printing",
     "apps.staff",

@@ -4,11 +4,25 @@ import { apiAs, downtownId, expectAccessible, signIn } from "./helpers";
 
 /**
  * POS journeys (server side): J-04 open a drawer, J-01 dine-in with modifiers, courses and a card
- * payment with tip, J-03 void a sent item with a manager PIN, and POS-09 offline order + cash, and J-02 a cashier counter order paid, sent and bumped.
+ * payment with tip, J-03 void a sent item with a manager PIN, and POS-09 offline order + cash, and J-02 a cashier counter order paid, sent and bumped,
+ * shown live on the customer display (POS-11) and called from the expo screen until collected.
  * Runs against `make seed` data; the tests share one registered tablet and run in order.
  */
 
 const PINS = { server: "5000", shift: "3000", cashier: "6000" } as const;
+
+const usd = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+
+/** Registers a tablet browser with a one-time code and lands on its surface. */
+async function registerDevice(browser: Browser, path: string, code: string, name: string) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await context.newPage();
+  await page.goto(path);
+  await page.getByLabel("Registration code").fill(code);
+  await page.getByLabel("Device name").fill(name);
+  await page.getByRole("button", { name: "Register tablet" }).click();
+  return { context, page };
+}
 
 async function registerPosTablet(browser: Browser): Promise<{ context: BrowserContext; pos: Page }> {
   const desk = await browser.newContext();
@@ -275,7 +289,7 @@ test.describe.serial("POS", () => {
   test("J-02: a cashier rings a counter order, pays cash, and the kitchen gets a ticket with the order number", async ({
     browser,
   }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(240_000);
     await signOut(pos);
     await signInWithPin(pos, PINS.cashier);
 
@@ -292,6 +306,22 @@ test.describe.serial("POS", () => {
     await kds.getByRole("button", { name: /^Fry/ }).click();
     await expect(kds.getByRole("heading", { level: 1, name: "Fry" })).toBeVisible();
 
+    // The expo screen (a second KDS) and the customer display, each paired with its own code.
+    const expoCode = ((await gm.write("POST", `${L}/devices/codes`, { kind: "kds" })) as { code: string }).code;
+    const { context: expoContext, page: expo } = await registerDevice(browser, "/kds", expoCode, "Expo (counter)");
+    await expo.getByRole("button", { name: /^Expo/ }).click();
+    await expect(expo.getByRole("heading", { level: 1, name: "Expo" })).toBeVisible();
+
+    const displayCode = ((await gm.write("POST", `${L}/devices/codes`, { kind: "display" })) as { code: string }).code;
+    const { context: displayContext, page: display } = await registerDevice(
+      browser,
+      "/display",
+      displayCode,
+      "Counter display",
+    );
+    await expect(display.getByRole("heading", { level: 1, name: "Welcome to Demo Bistro Downtown" })).toBeVisible();
+    await expectAccessible(display);
+
     // Counter mode: no table, no seats; quantity chips instead (POS-01).
     await pos.getByRole("button", { name: "Counter order" }).first().click();
     await expect(panel(pos)).toBeVisible();
@@ -300,8 +330,22 @@ test.describe.serial("POS", () => {
     await pos.getByRole("radio", { name: "×2", exact: true }).click();
     await pick(pos, "Mains", "Fish & chips");
     await expect(panel(pos).getByText("Fish & chips")).toBeVisible();
+
+    // POS-11: the customer display follows the order as it is rung up, with nothing to press.
+    await expect(display.getByRole("heading", { level: 1, name: "Your order" })).toBeVisible({ timeout: 15_000 });
+    const lines = display.getByRole("list", { name: "Items in your order" });
+    await expect(lines.getByText("Fish & chips")).toBeVisible();
+    await expect(lines.getByText("2 ×")).toBeVisible();
+
     await pos.getByRole("radio", { name: "×1", exact: true }).click();
     await pick(pos, "Drinks", "Lemonade");
+    await expect(lines.getByText("Lemonade")).toBeVisible({ timeout: 15_000 });
+    const feed = await gm.get<{ total: { amount: number }; lines: unknown[] }>(`${L}/display`);
+    expect(feed.lines).toHaveLength(2);
+    await expect(display.getByText(usd(feed.total.amount), { exact: true }).first()).toBeVisible();
+    await expect(display.getByRole("button")).toHaveCount(0);
+    await expect(display.getByRole("link")).toHaveCount(0);
+    await expectAccessible(display);
 
     // Paid before sent: nothing on any counter check has reached the kitchen yet.
     await expect(pos.getByText(/changes? syncing/)).toHaveCount(0);
@@ -325,6 +369,13 @@ test.describe.serial("POS", () => {
     const orderNumber = Number((await banner.textContent())?.match(/#(\d+)/)?.[1]);
     expect(orderNumber).toBeGreaterThan(0);
 
+    // POS-11: paid, the display thanks the customer, calls their number and invites them to loyalty.
+    await expect(display.getByRole("heading", { level: 1, name: "Thank you!" })).toBeVisible({ timeout: 15_000 });
+    await expect(display.getByText(`We will call order number ${orderNumber} when it is ready.`)).toBeVisible();
+    await expect(display.getByRole("heading", { name: "Join our loyalty program" })).toBeVisible();
+    await expect(display.getByRole("button")).toHaveCount(0);
+    await expectAccessible(display);
+
     // KDS-02: the fry ticket carries the order number, not a table; only the fried item is on it.
     const ticket = kds.getByRole("article", { name: `Order #${orderNumber}` });
     await expect(ticket).toBeVisible({ timeout: 15_000 });
@@ -335,6 +386,52 @@ test.describe.serial("POS", () => {
     // KDS-05: bump it.
     await ticket.getByRole("button", { name: `Bump ticket Order #${orderNumber}` }).click();
     await expect(ticket).toHaveCount(0);
+
+    // J-02: the expo screen lists the order as preparing while the other stations still work on it.
+    await expo.getByRole("button", { name: "Counter orders" }).click();
+    const preparing = expo.getByRole("region", { name: /Preparing/ });
+    await expect(preparing.getByText(`#${orderNumber}`, { exact: true })).toBeVisible({ timeout: 15_000 });
+    const readyCard = expo.getByRole("article", { name: `Order ${orderNumber}` });
+    await expect(readyCard).toHaveCount(0);
+
+    // The bar and expo tickets get bumped; once every station is done the number is ready to call.
+    const stations = await gm.get<{ id: string }[]>(`${L}/kitchen/stations`);
+    for (const station of stations) {
+      const board = await gm.get<{ tickets: { id: string; check_number: number; status: string }[] }>(
+        `${L}/kitchen/stations/${station.id}/board`,
+      );
+      for (const t of board.tickets.filter((x) => x.check_number === orderNumber && x.status !== "done")) {
+        await gm.write("POST", `${L}/kitchen/tickets/${t.id}/bump`, {});
+      }
+    }
+    await expect(readyCard).toBeVisible({ timeout: 15_000 });
+    await expect(readyCard.getByTestId("counter-ready-number")).toHaveText(`#${orderNumber}`);
+    await expect(readyCard.getByText("2× Fish & chips, Lemonade")).toBeVisible();
+    await expect(preparing.getByText(`#${orderNumber}`, { exact: true })).toHaveCount(0);
+    await expectAccessible(expo);
+
+    // Handing it over: mark collected and the number leaves the screen (and the server list).
+    await readyCard.getByRole("button", { name: `Mark order ${orderNumber} collected` }).click();
+    await expect(readyCard).toHaveCount(0);
+    await expect
+      .poll(async () => {
+        const list = await gm.get<{ ready: { number: number }[]; preparing: { number: number }[] }>(
+          `${L}/kitchen/counter-orders`,
+        );
+        return [...list.ready, ...list.preparing].some((o) => o.number === orderNumber);
+      })
+      .toBe(false);
+
+    // The dedicated call screen shows the same board for a counter screen with no station.
+    await expo.goto("/kds/call");
+    await expect(expo.getByRole("heading", { level: 1, name: "Counter orders" })).toBeVisible();
+    await expect(expo.getByRole("article", { name: `Order ${orderNumber}` })).toHaveCount(0);
+    await expectAccessible(expo);
+
+    // POS-11: after the thank-you the display goes back to its welcome.
+    await expect(display.getByRole("heading", { level: 1, name: "Welcome to Demo Bistro Downtown" })).toBeVisible({
+      timeout: 35_000,
+    });
 
     // Server truth: one closed counter check, fully paid by one cash payment, three portions sent.
     await expect(pos.getByText(/changes? syncing/)).toHaveCount(0, { timeout: 30_000 });
@@ -349,6 +446,6 @@ test.describe.serial("POS", () => {
     const payments = await gm.get<{ payments: { tender: string }[] }>(`${L}/checks/${mine[0]!.id}/payments`);
     expect(payments.payments.map((p) => p.tender)).toEqual(["cash"]);
 
-    await Promise.all([kdsContext.close(), gm.context.close()]);
+    await Promise.all([kdsContext.close(), expoContext.close(), displayContext.close(), gm.context.close()]);
   });
 });
