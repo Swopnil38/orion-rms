@@ -14,7 +14,7 @@ export interface PinPadLabels {
 }
 
 /**
- * 3 × 4 PIN pad with 72 px keys, masked dots, auto-submit on the final digit, and a shake
+ * 3 × 4 PIN pad with 80 px keys, masked dots, auto-submit on the final digit, and a shake
  * plus message on failure (Design System §4.2).
  */
 export function PinPad({
@@ -61,16 +61,16 @@ export function PinPad({
   });
 
   const keyClass = cn(
-    "flex size-18 items-center justify-center rounded-md border border-border-strong bg-surface",
-    "text-h2 font-semibold text-text tabular active:bg-surface-sunken disabled:opacity-50",
+    "flex h-20 w-24 items-center justify-center rounded-md border border-border bg-surface shadow-1",
+    "text-display font-semibold text-text tabular transition-colors active:bg-primary active:text-primary-fg disabled:opacity-50",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
   );
 
   return (
-    <div className="flex flex-col items-center gap-6" role="group" aria-label={labels.pad}>
+    <div className="flex flex-col items-center gap-4" role="group" aria-label={labels.pad}>
       <div
         key={shakeKey}
-        className={cn("flex gap-3", shakeKey > 0 && "animate-shake motion-reduce:animate-none")}
+        className={cn("flex gap-4", shakeKey > 0 && "animate-shake motion-reduce:animate-none")}
         aria-live="polite"
         aria-label={labels.entered(pin.length, length)}
         role="status"
@@ -79,7 +79,10 @@ export function PinPad({
           <span
             key={i}
             data-filled={i < pin.length}
-            className={cn("size-4 rounded-full border-2 border-text", i < pin.length ? "bg-text" : "bg-transparent")}
+            className={cn(
+              "size-5 rounded-full border-2 transition-colors",
+              i < pin.length ? "border-primary bg-primary" : "border-border-strong bg-transparent",
+            )}
           />
         ))}
       </div>
@@ -99,7 +102,12 @@ export function PinPad({
             {d}
           </button>
         ))}
-        <button type="button" className={cn(keyClass, "text-body")} disabled={disabled} onClick={() => setPin("")}>
+        <button
+          type="button"
+          className={cn(keyClass, "text-body font-medium text-muted")}
+          disabled={disabled}
+          onClick={() => setPin("")}
+        >
           {labels.clear}
         </button>
         <button

@@ -71,7 +71,8 @@ export function ChoiceChips<T extends string | number>({
           key={String(o.value)}
           role="radio"
           aria-checked={o.value === value}
-          size={size}
+          size={size === "lg" ? "lg" : "md"}
+          className="min-h-14 px-5"
           variant={o.value === value ? "primary" : "secondary"}
           onClick={() => onChange(o.value)}
         >

@@ -7,6 +7,7 @@ import {
   FireIcon,
   HandIcon,
   PaperPlaneTiltIcon,
+  ReceiptIcon,
   WarningOctagonIcon,
   WalletIcon,
 } from "@phosphor-icons/react";
@@ -81,7 +82,7 @@ export function CheckPanel({
     <aside aria-label={t("label", { title })} className="flex w-95 shrink-0 flex-col border-l border-border bg-surface">
       <header className="flex items-start gap-2 border-b border-border p-4">
         <div className="flex min-w-0 flex-1 flex-col">
-          <h2 className="truncate text-h2 font-semibold">{title}</h2>
+          <h2 className="truncate text-h2 font-bold tracking-tight">{title}</h2>
           <p className="text-caption text-muted">
             {check.number
               ? t("meta", { number: check.number, covers: check.covers, server: check.server_name })
@@ -105,7 +106,10 @@ export function CheckPanel({
       <div className="flex-1 overflow-y-auto">
         {check.notes ? <p className="m-3 rounded-sm bg-info-bg p-3 text-label text-info">{check.notes}</p> : null}
         {groups.length === 0 ? (
-          <p className="p-6 text-center text-muted">{t("empty")}</p>
+          <div className="flex flex-col items-center gap-3 p-10 text-center text-muted">
+            <ReceiptIcon aria-hidden className="size-12 text-subtle" />
+            <p className="text-body-touch">{t("empty")}</p>
+          </div>
         ) : (
           groups.map((g) => {
             const pending = g.items.filter((i) => i.status === "unsent" || i.status === "held");
@@ -163,7 +167,7 @@ export function CheckPanel({
 
       <Totals check={check} estimated={overlaid?.estimated ?? false} />
 
-      <div className="flex flex-col gap-2 border-t border-border p-4">
+      <div className="flex flex-col gap-3 border-t border-border bg-surface p-4 shadow-2">
         {!paying ? (
           <>
             <Button
@@ -257,7 +261,7 @@ function CheckLine({ item, onClick }: { item: OrderItem; onClick: () => void }) 
       type="button"
       onClick={onClick}
       className={cn(
-        "flex w-full flex-col gap-1 border-l-4 px-3 py-2 text-left hover:bg-surface-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
+        "flex min-h-14 w-full flex-col gap-1 border-l-4 px-3 py-3 text-left hover:bg-surface-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
         item.status === "unsent" ? "border-dashed border-border-strong" : "border-solid border-primary",
         item.status === "held" && "border-warning",
         voided && "border-border text-muted line-through",
@@ -268,8 +272,11 @@ function CheckLine({ item, onClick }: { item: OrderItem; onClick: () => void }) 
           {item.seat ? t("seatShort", { n: item.seat }) : t("sharedShort")}
         </span>
         <span className="tabular font-semibold">{t("qty", { n: item.quantity })}</span>
-        <span className="flex-1 font-medium">{item.name}</span>
-        <MoneyText value={item.line_subtotal} className={cn("text-label", item.is_comp && "line-through")} />
+        <span className="flex-1 text-body-touch leading-tight font-medium">{item.name}</span>
+        <MoneyText
+          value={item.line_subtotal}
+          className={cn("text-body-touch font-semibold", item.is_comp && "line-through")}
+        />
       </span>
       {item.modifiers.length ? (
         <span className="pl-12 text-label text-muted">{item.modifiers.map((m) => m.name).join(", ")}</span>
@@ -299,7 +306,12 @@ function CheckLine({ item, onClick }: { item: OrderItem; onClick: () => void }) 
 function Totals({ check, estimated }: { check: Check; estimated: boolean }) {
   const t = useTranslations("pos.check");
   const row = (label: string, value: Check["total"], strong = false, negative = false) => (
-    <div className={cn("flex justify-between gap-2", strong ? "text-h3 font-semibold" : "text-label text-muted")}>
+    <div
+      className={cn(
+        "flex justify-between gap-2",
+        strong ? "items-baseline pt-1 text-h2 font-bold tracking-tight" : "text-body text-muted",
+      )}
+    >
       <dt>{label}</dt>
       <dd>
         <MoneyText value={negative ? { ...value, amount: -value.amount } : value} />
@@ -307,8 +319,8 @@ function Totals({ check, estimated }: { check: Check; estimated: boolean }) {
     </div>
   );
   return (
-    <div className="border-t border-border px-4 py-3" aria-live="polite">
-      <dl className="flex flex-col gap-1">
+    <div className="border-t border-border bg-surface-sunken px-4 py-3" aria-live="polite">
+      <dl className="tabular flex flex-col gap-1">
         {row(t("subtotal"), check.subtotal)}
         {check.discount_total.amount ? row(t("discounts"), check.discount_total, false, true) : null}
         {check.service_charge_total.amount ? row(t("serviceCharge"), check.service_charge_total) : null}

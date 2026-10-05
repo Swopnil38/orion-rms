@@ -1,6 +1,6 @@
 "use client";
 
-import { LinkBreakIcon } from "@phosphor-icons/react";
+import { CheckCircleIcon, LinkBreakIcon, StarFourIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useMemo, type ReactNode } from "react";
 
@@ -16,10 +16,13 @@ export function PublicPage({ children }: { children: ReactNode }) {
   return (
     <DensityProvider value="touch">
       <div className="min-h-dvh bg-bg">
-        <main className="mx-auto flex w-full max-w-140 flex-col gap-4 px-4 pt-6 pb-28">
-          <p className="text-label font-bold tracking-wide text-brand">{t("brand")}</p>
-          {children}
-        </main>
+        <header className="bg-sidebar text-sidebar-fg">
+          <div className="mx-auto flex h-14 w-full max-w-140 items-center gap-2 px-4">
+            <StarFourIcon aria-hidden weight="fill" className="size-5 text-primary" />
+            <p className="text-body font-bold tracking-wide">{t("brand")}</p>
+          </div>
+        </header>
+        <main className="mx-auto flex w-full max-w-140 flex-col gap-5 px-4 pt-6 pb-28">{children}</main>
       </div>
     </DensityProvider>
   );
@@ -75,4 +78,35 @@ export function PublicQuery<T>({
   if (query.isError || query.data === undefined)
     return <PublicLoadFailure error={query.error} onRetry={() => void query.refetch()} />;
   return <>{children(query.data)}</>;
+}
+
+/** A numbered section heading for a multi-step guest form ("1  When are you coming?"). */
+export function StepHeading({ step, children }: { step: number; children: ReactNode }) {
+  return (
+    <h2 className="flex items-center gap-3 text-h3 font-semibold tracking-tight">
+      <span
+        aria-hidden
+        className="tabular flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-label font-bold text-brand-fg"
+      >
+        {step}
+      </span>
+      {children}
+    </h2>
+  );
+}
+
+/** The friendly end of a guest flow: a big check, a title and a sentence, then whatever follows. */
+export function SuccessHero({ title, body, children }: { title: string; body?: string; children?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-lg bg-success-bg p-8 text-center">
+      <CheckCircleIcon aria-hidden weight="fill" className="size-16 text-success" />
+      <h1 className="text-h1 font-bold tracking-tight">{title}</h1>
+      {body ? (
+        <p role="status" className="max-w-sm text-body text-muted">
+          {body}
+        </p>
+      ) : null}
+      {children}
+    </div>
+  );
 }

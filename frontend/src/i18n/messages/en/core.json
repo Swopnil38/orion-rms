@@ -52,7 +52,12 @@
     "mfaConfirming": "Confirming…",
     "mfaRecoveryTitle": "Save your recovery codes",
     "mfaRecoveryDescription": "Each code works once if you lose your phone. They are shown only now.",
-    "mfaContinue": "I have saved them, continue"
+    "mfaContinue": "I have saved them, continue",
+    "brandHeadline": "Everything your restaurant runs on, in one calm place.",
+    "brandPointService": "Orders, payments and receipts that never lose a beat",
+    "brandPointKitchen": "A kitchen display that keeps every ticket on time",
+    "brandPointInsight": "Daily numbers and suggestions you can act on",
+    "brandFooter": "Restaurant operating system"
   },
   "locations": {
     "title": "Choose a location",

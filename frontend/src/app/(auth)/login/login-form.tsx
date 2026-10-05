@@ -55,13 +55,14 @@ function MfaVerifyStep({ onDone }: { onDone: (session: NonNullable<Session>) => 
           referenceLabel={(id) => tc("reference", { id })}
         />
         <Input
+          className="h-12"
           label={recovery ? t("mfaRecoveryCode") : t("mfaCode")}
           inputMode={recovery ? "text" : "numeric"}
           autoComplete="one-time-code"
           error={form.formState.errors.value?.message}
           {...form.register("value")}
         />
-        <Button type="submit" variant="primary" fullWidth loading={verify.isPending}>
+        <Button type="submit" variant="primary" size="lg" fullWidth loading={verify.isPending}>
           {verify.isPending ? t("mfaVerifying") : t("mfaVerify")}
         </Button>
         <Button
@@ -120,13 +121,14 @@ function MfaEnrollStep({ onDone }: { onDone: (session: NonNullable<Session>) => 
               {t("mfaUri")}
             </a>
             <Input
+              className="h-12"
               label={t("mfaCode")}
               inputMode="numeric"
               autoComplete="one-time-code"
               error={form.formState.errors.code?.message}
               {...form.register("code")}
             />
-            <Button type="submit" variant="primary" fullWidth loading={confirm.isPending}>
+            <Button type="submit" variant="primary" size="lg" fullWidth loading={confirm.isPending}>
               {confirm.isPending ? t("mfaConfirming") : t("mfaConfirm")}
             </Button>
           </form>
@@ -170,6 +172,7 @@ export function LoginForm() {
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         <FormError error={login.error} fallback={tc("errorGeneric")} referenceLabel={(id) => tc("reference", { id })} />
         <Input
+          className="h-12"
           label={t("email")}
           type="email"
           autoComplete="username"
@@ -177,13 +180,14 @@ export function LoginForm() {
           {...form.register("email")}
         />
         <Input
+          className="h-12"
           label={t("password")}
           type="password"
           autoComplete="current-password"
           error={form.formState.errors.password?.message}
           {...form.register("password")}
         />
-        <Button type="submit" variant="primary" fullWidth loading={login.isPending}>
+        <Button type="submit" variant="primary" size="lg" fullWidth loading={login.isPending}>
           {login.isPending ? t("signingIn") : t("signIn")}
         </Button>
         <Link href="/forgot-password" className="self-center text-label text-muted underline-offset-4 hover:underline">
