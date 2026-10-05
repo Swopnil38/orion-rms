@@ -10,6 +10,7 @@ class IntelligenceConfig(AppConfig):
         from apps.core import realtime
 
         from . import actions, handlers  # noqa: F401  (register executors and event handlers)
+        from .sage import actions as sage_actions  # noqa: F401  (sage.* executors)
         from .vanguard import schedule  # noqa: F401  (vanguard.draft_schedule executor)
 
         realtime.register_topic("alerts", "alerts.view")

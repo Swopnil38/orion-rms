@@ -12,7 +12,7 @@ from django.utils import timezone
 from apps.core.lookups import get_or_404
 from apps.menu import selectors as menu
 
-from .models import OPEN_STATUSES, Forecast, Recommendation, RecommendationStatus
+from .models import OPEN_STATUSES, Forecast, Recommendation, RecommendationStatus, SageSettings
 
 
 def recommendations(location: Any) -> QuerySet[Recommendation]:
@@ -120,3 +120,9 @@ def forecast_day(location: Any, day: date, *, model_version: str, top: int = 10)
         top_items=[(r, names.get(r.subject_id, "")) for r in items],  # type: ignore[arg-type]
         generated_at=max((r.created_at for r in rows), default=None),
     )
+
+
+def upsell_enabled(location: Any) -> bool:
+    """POS-10 switch; on until a manager turns it off."""
+    row = SageSettings.objects.filter(location=location).values_list("upsell_enabled", flat=True)
+    return next(iter(row), True)
