@@ -81,6 +81,10 @@ class Check(LocationModel):
     )
     covers = models.PositiveSmallIntegerField(default=1)
     notes = models.TextField(blank=True)
+    # Where the check came from: pos | delivery (INT-07). ``external_ref`` is the provider's
+    # order id for delivery checks (empty for POS checks).
+    source = models.CharField(max_length=16, default="pos")
+    external_ref = models.CharField(max_length=80, blank=True)
     prices_include_tax = models.BooleanField(default=False)
     opened_at = models.DateTimeField()
     printed_at = models.DateTimeField(null=True, blank=True)

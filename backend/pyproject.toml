@@ -102,7 +102,7 @@ layers = [
     "(apps.assistant)",
     "(apps.finance)",
     "(apps.reporting) | (apps.intelligence)",
-    "(apps.payments) | (apps.kitchen)",
+    "(apps.payments) | (apps.kitchen) | (apps.partners)",
     "(apps.orders)",
     "(apps.inventory) | (apps.floor) | (apps.staff)",
     "(apps.guests)",

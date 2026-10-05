@@ -24,6 +24,11 @@ from . import errors
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 # Inbound provider webhooks: no session or CSRF; the view must verify the provider signature.
 WEBHOOK = "__webhook__"
+# Inbound partner calls (delivery aggregators, Reserve with Google) on a tenant-less URL: no
+# session or CSRF; the view must verify the per-connection signature and answer an unknown store
+# exactly like a bad signature (401). tests/test_permissions_coverage.py calls every route
+# carrying this marker unsigned and requires 401.
+SIGNED_PARTNER = "__signed_partner__"
 PUBLIC = "__public__"
 AUTHENTICATED = "__authenticated__"
 
@@ -98,7 +103,7 @@ class OrionPermission(BasePermission):
         required = required_permission_for(view, request)
         if required is None:
             return False
-        if required == WEBHOOK:
+        if required in (WEBHOOK, SIGNED_PARTNER):
             return True
         if required == PUBLIC:
             if (request.method or "").upper() not in SAFE_METHODS:
