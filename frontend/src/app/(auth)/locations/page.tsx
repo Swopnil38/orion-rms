@@ -1,19 +1,26 @@
 "use client";
 
-import { CaretRightIcon, StorefrontIcon } from "@phosphor-icons/react";
+import { BuildingsIcon, CaretRightIcon, StorefrontIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { AuthCard } from "@/components/auth/auth-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Spinner } from "@/components/ui/spinner";
+import { organizationsOf } from "@/components/org/org-page";
 import { useRequireSession } from "@/lib/hooks/use-require-session";
 
 export default function LocationsPage() {
   const t = useTranslations("locations");
   const tr = useTranslations("roles");
   const tc = useTranslations("common");
+  const tf = useTranslations("financeOrg");
   const { data: session, isPending } = useRequireSession();
+  // Owners and GMs with numbers access get the all-locations page next to the picker (R2).
+  const showOrg = session
+    ? organizationsOf(session.locations).length > 0 &&
+      (session.locations.length > 1 || session.locations.some((l) => l.permissions.includes("finance.view")))
+    : false;
 
   return (
     <AuthCard title={t("title")} description={t("description")}>
@@ -44,6 +51,19 @@ export default function LocationsPage() {
           ))}
         </ul>
       )}
+      {showOrg ? (
+        <Link
+          href="/org"
+          className="mt-4 flex items-center gap-3 rounded-md border border-border-strong bg-surface p-4 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-focus"
+        >
+          <BuildingsIcon aria-hidden className="size-6 text-muted" />
+          <span className="flex flex-1 flex-col">
+            <span className="font-semibold">{tf("linkTitle")}</span>
+            <span className="text-caption text-muted">{tf("linkBody")}</span>
+          </span>
+          <CaretRightIcon aria-hidden className="size-5 text-muted" />
+        </Link>
+      ) : null}
     </AuthCard>
   );
 }

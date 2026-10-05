@@ -29,6 +29,8 @@ def test_stf01_wages_visible_to_gm_hidden_from_shift_manager(tenant_a, client_fo
     assert gm.status_code == 200
     server = next(r for r in gm.json() if r["user_id"] == tenant_a.user("server").pk)
     assert server["wage_rates"][0]["hourly_rate"] == {"amount": 1500, "currency": "USD"}
+    # The public id lets owners act on a person (MFA reset) without exposing the integer key.
+    assert server["public_id"] == str(tenant_a.user("server").public_id)
     sm = client_for(tenant_a.user("shift_manager")).get(f"{base(tenant_a)}/employees")
     assert all(r["wage_rates"] is None for r in sm.json())
     denied = client_for(tenant_a.user("shift_manager")).post(
