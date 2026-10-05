@@ -13,6 +13,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
+import { AlertsFeed } from "@/components/intelligence/alerts-feed";
 import { ConfirmDialog } from "@/components/staff/confirm-dialog";
 import { WeekPicker } from "@/components/staff/date-pickers";
 import { ErrorPanel, QueryState } from "@/components/staff/query-state";
@@ -40,7 +41,8 @@ import {
   type Shift,
   type Week,
 } from "@/lib/api/staff";
-import { useSurface } from "@/lib/surface";
+import { useAlerts } from "@/lib/api/intelligence";
+import { useCan, useSurface } from "@/lib/surface";
 
 import { moveByDays } from "../week-grid-layout";
 import { ConflictList } from "./conflicts";
@@ -50,18 +52,24 @@ import { ShiftSheet, type ShiftDraft } from "./shift-sheet";
 import { TemplatesSheet } from "./templates-sheet";
 import { WeekGrid } from "./week-grid";
 
-type Tab = "week" | "requests";
+type Tab = "week" | "requests" | "suggestions";
 
 /** Schedule builder (STF-03, J-08) with time-off and pickup approvals (STF-02, STF-04). */
 export function SchedulePage() {
   const t = useTranslations("staffSchedule");
+  const ti = useTranslations("intelligenceSchedule");
+  const { location } = useSurface();
+  const canAlerts = useCan("alerts.view");
+  const suggestions = useAlerts(location.id, { status: "open", domain: "vanguard" }, canAlerts);
+  const suggestionCount = suggestions.data?.pages[0]?.results.length ?? 0;
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
   const { thisWeek } = useBusinessDay();
   const requested = params.get("week");
   const week = requested ? mondayOf(requested) : thisWeek;
-  const tab: Tab = params.get("tab") === "requests" ? "requests" : "week";
+  const rawTab = params.get("tab");
+  const tab: Tab = rawTab === "requests" ? "requests" : rawTab === "suggestions" && canAlerts ? "suggestions" : "week";
   const openRequests = useOpenRequestCount();
   const setParam = (key: string, value: string) => {
     const q = new URLSearchParams(params.toString());
@@ -78,10 +86,20 @@ export function SchedulePage() {
         tabs={[
           { key: "week", label: t("tabWeek") },
           { key: "requests", label: openRequests ? t("tabRequestsCount", { count: openRequests }) : t("tabRequests") },
+          ...(canAlerts
+            ? [
+                {
+                  key: "suggestions" as const,
+                  label: suggestionCount ? ti("tabSuggestionsCount", { count: suggestionCount }) : ti("tabSuggestions"),
+                },
+              ]
+            : []),
         ]}
       >
         {tab === "week" ? (
           <WeekView week={week} thisWeek={thisWeek} onWeekChange={(w) => setParam("week", w)} />
+        ) : tab === "suggestions" ? (
+          <AlertsFeed fixedDomain="vanguard" emptyTitle={ti("emptyTitle")} emptyBody={ti("emptyBody")} />
         ) : (
           <RequestsPanel />
         )}

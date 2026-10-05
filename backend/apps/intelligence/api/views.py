@@ -34,7 +34,10 @@ class AlertFeedView(AlertBase):
     pagination_class = CursorPagination
 
     @extend_schema(
-        parameters=[s.FeedFilterSerializer],
+        parameters=[
+            s.FeedFilterSerializer,
+            OpenApiParameter("cursor", OpenApiTypes.STR, required=False, description="Page cursor"),
+        ],
         responses=s.RecommendationPageSerializer,
         operation_id="alerts_list",
     )
@@ -69,7 +72,6 @@ class AlertActionView(AlertBase):
     required_permissions = {"post": VIEW}
     idempotency_required = True
 
-    @extend_schema(request=s.ApproveSerializer, responses=s.RecommendationSerializer)
     def post(self, request: Request, location_id: str, rec_id: str, action: str) -> Response:
         rec = self.rec(rec_id)
         if action == "approve":
@@ -84,6 +86,24 @@ class AlertActionView(AlertBase):
             data = self.validated(s.SnoozeSerializer)
             rec = services.snooze(recommendation=rec, actor=self.actor, until=data["until"])
         return Response(s.RecommendationSerializer(rec).data)
+
+
+class AlertApproveView(AlertActionView):
+    @extend_schema(request=s.ApproveSerializer, responses=s.RecommendationSerializer)
+    def post(self, request: Request, location_id: str, rec_id: str, action: str) -> Response:
+        return super().post(request, location_id, rec_id, action)
+
+
+class AlertDismissView(AlertActionView):
+    @extend_schema(request=s.DismissSerializer, responses=s.RecommendationSerializer)
+    def post(self, request: Request, location_id: str, rec_id: str, action: str) -> Response:
+        return super().post(request, location_id, rec_id, action)
+
+
+class AlertSnoozeView(AlertActionView):
+    @extend_schema(request=s.SnoozeSerializer, responses=s.RecommendationSerializer)
+    def post(self, request: Request, location_id: str, rec_id: str, action: str) -> Response:
+        return super().post(request, location_id, rec_id, action)
 
 
 def _estimate(row: Any, **extra: Any) -> dict[str, Any]:

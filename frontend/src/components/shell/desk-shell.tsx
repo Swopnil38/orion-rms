@@ -2,14 +2,17 @@
 
 import {
   AddressBookIcon,
+  BellSimpleIcon,
   BookOpenTextIcon,
   CalendarCheckIcon,
   CalendarIcon,
   ChartBarIcon,
+  ChartLineUpIcon,
   ClockIcon,
   GearIcon,
   ListChecksIcon,
   PackageIcon,
+  ShieldCheckIcon,
   SquaresFourIcon,
   UsersThreeIcon,
   CaretDoubleLeftIcon,
@@ -30,6 +33,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { Toaster } from "@/components/ui/toast";
 import { useLogout, type LocationAccess, type Session } from "@/lib/api/hooks";
+import { useAlertSummary } from "@/lib/api/intelligence";
 import { cn } from "@/lib/cn";
 import { DensityProvider } from "@/lib/density";
 
@@ -40,6 +44,8 @@ interface NavItem {
   label: string;
   icon: typeof ListIcon;
   permission?: string;
+  /** Count shown beside the label (open alerts). */
+  badge?: number;
 }
 
 /** Desk shell: 248 px brand sidebar (64 px rail when collapsed), 56 px top bar (§3.2). */
@@ -60,10 +66,15 @@ export function DeskShell({
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const base = `/m/${access.location.id}`;
+  const canAlerts = access.permissions.includes("alerts.view");
+  const alertCount = useAlertSummary(access.location.id, canAlerts).data?.open ?? 0;
 
   const items: NavItem[] = [
     { href: base, label: t("today"), icon: SunHorizonIcon },
     { href: `${base}/reports`, label: t("reports"), icon: ChartBarIcon, permission: "reports.view" },
+    { href: `${base}/alerts`, label: t("alerts"), icon: BellSimpleIcon, permission: "alerts.view", badge: alertCount },
+    { href: `${base}/forecast`, label: t("forecast"), icon: ChartLineUpIcon, permission: "forecast.view" },
+    { href: `${base}/vault`, label: t("vault"), icon: ShieldCheckIcon, permission: "reports.view" },
     { href: `${base}/menu`, label: t("menu"), icon: BookOpenTextIcon, permission: "menu.view" },
     { href: `${base}/floor`, label: t("floor"), icon: SquaresFourIcon, permission: "floor.edit_plan" },
     {
@@ -84,7 +95,7 @@ export function DeskShell({
 
   const nav = (showLabels: boolean) => (
     <nav aria-label={t("mainNavigation")} className="flex flex-col gap-1 px-2">
-      {items.map(({ href, label, icon: Icon }) => {
+      {items.map(({ href, label, icon: Icon, badge }) => {
         const active = href === base ? pathname === href : pathname.startsWith(href);
         return (
           <Link
@@ -102,6 +113,14 @@ export function DeskShell({
           >
             <Icon aria-hidden className="size-5 shrink-0" />
             {showLabels ? <span>{label}</span> : <span className="sr-only">{label}</span>}
+            {badge && showLabels ? (
+              <span
+                className="tabular ml-auto rounded-full bg-primary px-2 text-caption font-semibold text-primary-fg"
+                aria-label={t("openAlerts", { count: badge })}
+              >
+                {badge}
+              </span>
+            ) : null}
           </Link>
         );
       })}
