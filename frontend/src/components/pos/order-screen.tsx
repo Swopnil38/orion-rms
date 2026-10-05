@@ -22,6 +22,7 @@ import { ModifierSheet } from "./modifier-sheet";
 import { UpsellStrip } from "./upsell-strip";
 import { PaymentPanel } from "./payment-panel";
 import { useCheckTitle, usePos } from "./pos-context";
+import { categoryStripe } from "./category-colors";
 import { ChoiceChips } from "./stepper";
 
 type CatalogItem = Catalog["items"][number];
@@ -138,22 +139,31 @@ export function OrderScreen({
         <Button variant="ghost" icon={<ArrowLeftIcon aria-hidden weight="bold" className="size-5" />} onClick={leave}>
           {t("tables")}
         </Button>
-        {categories.map((c) => (
-          <Button
-            key={c.id}
-            size="lg"
-            variant={!search && c.id === activeCategory ? "primary" : "secondary"}
-            aria-pressed={!search && c.id === activeCategory}
-            className="justify-start whitespace-normal text-left"
-            onClick={() => {
-              setSearch("");
-              setCategoryId(c.id);
-              setPaying(false);
-            }}
-          >
-            {c.name}
-          </Button>
-        ))}
+        {categories.map((c, index) => {
+          const active = !search && c.id === activeCategory;
+          return (
+            <button
+              key={c.id}
+              type="button"
+              aria-pressed={active}
+              className={cn(
+                "relative flex min-h-14 w-full items-center overflow-hidden rounded-md border py-2 pr-3 pl-5 text-left text-body-touch font-semibold",
+                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+                active
+                  ? "border-brand bg-brand text-brand-fg shadow-1"
+                  : "border-border bg-surface text-text hover:bg-surface-sunken",
+              )}
+              onClick={() => {
+                setSearch("");
+                setCategoryId(c.id);
+                setPaying(false);
+              }}
+            >
+              <span aria-hidden className={cn("absolute inset-y-0 left-0 w-2", categoryStripe(index))} />
+              <span className="line-clamp-2">{c.name}</span>
+            </button>
+          );
+        })}
       </nav>
 
       {/* Item grid or payment */}
@@ -174,7 +184,7 @@ export function OrderScreen({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={t("searchPlaceholder")}
-                  className="h-14 w-full rounded-sm border border-border-strong bg-surface pr-3 pl-10 text-body-touch focus-visible:outline-2 focus-visible:outline-focus"
+                  className="h-14 w-full rounded-md border border-border bg-surface pr-3 pl-10 text-body-touch shadow-1 focus-visible:outline-2 focus-visible:outline-focus"
                 />
               </label>
             </div>
@@ -228,10 +238,14 @@ export function OrderScreen({
             ) : items.length === 0 ? (
               <p className="p-6 text-center text-muted">{search ? t("noMatches") : t("emptyCategory")}</p>
             ) : (
-              <ul className="grid grid-cols-4 gap-3 xl:grid-cols-5 2xl:grid-cols-6">
+              <ul className="grid grid-cols-3 gap-3 xl:grid-cols-4 2xl:grid-cols-5">
                 {items.map((item) => (
                   <li key={item.id}>
-                    <ItemTile item={item} onTap={() => tapItem(item)} />
+                    <ItemTile
+                      item={item}
+                      stripe={categoryStripe(categories.findIndex((c) => c.id === item.category_id))}
+                      onTap={() => tapItem(item)}
+                    />
                   </li>
                 ))}
               </ul>
@@ -275,7 +289,7 @@ function ChipRow({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /** MenuItemTile (Design System §4.8). 86'd items are dimmed, badged and not tappable. */
-function ItemTile({ item, onTap }: { item: CatalogItem; onTap: () => void }) {
+function ItemTile({ item, stripe, onTap }: { item: CatalogItem; stripe: string; onTap: () => void }) {
   const t = useTranslations("pos.order");
   return (
     <button
@@ -284,15 +298,16 @@ function ItemTile({ item, onTap }: { item: CatalogItem; onTap: () => void }) {
       disabled={item.is_86d}
       aria-label={item.is_86d ? t("itemUnavailable", { name: item.name }) : undefined}
       className={cn(
-        "flex h-24 w-full flex-col justify-between rounded-md border border-border bg-surface p-3 text-left shadow-1",
-        "hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-        item.is_86d && "cursor-not-allowed opacity-40",
+        "group relative flex h-28 w-full flex-col justify-between overflow-hidden rounded-md border border-border bg-surface p-3 pl-5 text-left shadow-1",
+        "transition-colors hover:bg-surface-sunken active:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+        item.is_86d && "cursor-not-allowed opacity-50",
       )}
     >
-      <span className="line-clamp-2 text-body font-semibold">{item.name}</span>
+      <span aria-hidden className={cn("absolute inset-y-0 left-0 w-2", item.is_86d ? "bg-border-strong" : stripe)} />
+      <span className="line-clamp-2 text-body-touch leading-tight font-semibold">{item.name}</span>
       <span className="flex items-center justify-between gap-2">
         {item.is_86d ? <Badge tone="danger">{t("86")}</Badge> : <span />}
-        <MoneyText value={item.price} className="text-label" />
+        <MoneyText value={item.price} className="text-h3 font-bold" />
       </span>
     </button>
   );

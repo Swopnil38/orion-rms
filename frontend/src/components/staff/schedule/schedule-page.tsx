@@ -228,7 +228,7 @@ function WeekBody({
   const confirmMutation = confirm === "publish" ? publish : confirm === "copy" ? copy : apply;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <WeekPicker week={weekStart} onChange={onWeekChange} thisWeek={thisWeek} />
         <div className="flex flex-wrap gap-2">
@@ -256,11 +256,15 @@ function WeekBody({
         </div>
       </div>
 
-      <section aria-label={t("summaryLabel")} className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <Card className="flex flex-col gap-1 p-4">
-          <span className="text-caption text-muted">{t("status")}</span>
+      <section aria-label={t("summaryLabel")} className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+        <Card className="flex flex-col gap-1 p-5">
+          <span className="text-label font-medium text-muted">{t("status")}</span>
           {published ? (
-            <Badge tone="success" icon={<CalendarCheckIcon aria-hidden className="size-3.5" />}>
+            <Badge
+              tone="success"
+              className="h-auto self-start py-1 whitespace-normal"
+              icon={<CalendarCheckIcon aria-hidden className="size-3.5" />}
+            >
               {t("publishedAt", { when: fmt.dateTime(week.published_at!) })}
             </Badge>
           ) : (
@@ -270,19 +274,19 @@ function WeekBody({
             <span className="text-caption text-warning">{t("unpublishedChanges", { count: drafts })}</span>
           ) : null}
         </Card>
-        <Card className="flex flex-col gap-1 p-4">
-          <span className="text-caption text-muted">{t("scheduledHours")}</span>
-          <span className="tabular text-h3 font-semibold">{fmt.hours(week.scheduled_minutes)}</span>
+        <Card className="flex flex-col gap-1 p-5">
+          <span className="text-label font-medium text-muted">{t("scheduledHours")}</span>
+          <span className="tabular text-h2 font-semibold tracking-tight">{fmt.hours(week.scheduled_minutes)}</span>
         </Card>
-        <Card className="flex flex-col gap-1 p-4">
-          <span className="text-caption text-muted">{t("laborCost")}</span>
-          <MoneyText className="text-h3 font-semibold" value={week.labor_cost} />
+        <Card className="flex flex-col gap-1 p-5">
+          <span className="text-label font-medium text-muted">{t("laborCost")}</span>
+          <MoneyText className="text-h2 font-semibold tracking-tight" value={week.labor_cost} />
         </Card>
-        <Card className="flex flex-col gap-1 p-4">
-          <span className="text-caption text-muted">{t("forecast")}</span>
+        <Card className="flex flex-col gap-1 p-5">
+          <span className="text-label font-medium text-muted">{t("forecast")}</span>
           <span className="flex items-center gap-2">
             {week.forecast_sales && week.forecast_sales.amount > 0 ? (
-              <MoneyText className="text-h3 font-semibold" value={week.forecast_sales} />
+              <MoneyText className="text-h2 font-semibold tracking-tight" value={week.forecast_sales} />
             ) : (
               <span className="text-body text-muted">{t("noForecast")}</span>
             )}
@@ -297,20 +301,20 @@ function WeekBody({
             {t("setForecast")}
           </Button>
         </Card>
-        <Card className="flex flex-col gap-1 p-4">
-          <span className="text-caption text-muted">{t("laborPercent")}</span>
-          <span className="tabular text-h3 font-semibold">{fmt.percentBp(week.labor_percent_bp)}</span>
+        <Card className="flex flex-col gap-1 p-5">
+          <span className="text-label font-medium text-muted">{t("laborPercent")}</span>
+          <span className="tabular text-h2 font-semibold tracking-tight">{fmt.percentBp(week.labor_percent_bp)}</span>
           {week.labor_percent_bp === null ? (
-            <span className="text-caption text-muted">{t("laborPercentNeedsForecast")}</span>
+            <span className="text-label font-medium text-muted">{t("laborPercentNeedsForecast")}</span>
           ) : null}
         </Card>
-        <Card className="flex flex-col gap-1 p-4">
-          <span className="text-caption text-muted">{t("conflicts")}</span>
+        <Card className="flex flex-col gap-1 p-5">
+          <span className="text-label font-medium text-muted">{t("conflicts")}</span>
           <span
             className={
               grid.conflictCount
-                ? "flex items-center gap-1 text-h3 font-semibold text-warning"
-                : "text-h3 font-semibold"
+                ? "flex items-center gap-1 text-h2 font-semibold tracking-tight text-warning"
+                : "text-h2 font-semibold tracking-tight"
             }
           >
             {grid.conflictCount ? <WarningIcon aria-hidden weight="bold" className="size-5" /> : null}

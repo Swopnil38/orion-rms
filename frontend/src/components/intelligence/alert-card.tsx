@@ -152,7 +152,7 @@ function DraftScheduleCard({ rec, shifts }: { rec: Recommendation; shifts: Draft
   const open = shifts.filter((s) => s.user_id === null).length;
   return (
     <RecommendationCard rec={rec} evidenceOverride={without(rec.evidence, "needs")}>
-      <details className="rounded-sm border border-border p-3">
+      <details className="rounded-md bg-surface-sunken/60 p-3">
         <summary className="cursor-pointer text-label font-semibold">
           {t("draftShifts", { count: shifts.length, open })}
         </summary>

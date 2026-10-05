@@ -20,8 +20,9 @@ import { usePrepTasks } from "@/lib/api/inventory";
 import { useForecast, type Forecast } from "@/lib/api/intelligence";
 import { useCan, useSurface } from "@/lib/surface";
 
+import { ForecastBandChart } from "./forecast-band-chart";
 import { AlertsFeed } from "./alerts-feed";
-import { bandLayout, factorText, parseDrivers } from "./logic";
+import { factorText, parseDrivers } from "./logic";
 
 type Tab = "forecast" | "orders" | "prep";
 
@@ -102,7 +103,7 @@ function ForecastDay({ day, today, onDayChange }: { day: string; today: string; 
   const { location } = useSurface();
   const query = useForecast(location.id, day);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <DayNav day={day} today={today} onChange={onDayChange} />
       <QueryState query={query}>{(forecast) => <ForecastBody forecast={forecast} day={day} />}</QueryState>
     </div>
@@ -122,31 +123,30 @@ function ForecastBody({ forecast, day }: { forecast: Forecast; day: string }) {
     );
   }
   const drivers = parseDrivers(forecast.inputs);
-  const maxHour = Math.max(1, ...forecast.covers_by_hour.map((h) => Number(h.upper)));
   const holiday = drivers ? factorText(drivers.holidayFactor) : null;
   const weather = drivers ? factorText(drivers.weatherFactor) : null;
   return (
-    <>
-      <section aria-label={t("summary")} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Card className="flex flex-col gap-1 p-4">
-          <span className="text-caption text-muted">{t("expectedCovers")}</span>
-          <span className="tabular text-h2 font-semibold">{whole(forecast.covers.value)}</span>
+    <div className="flex flex-col gap-6">
+      <section aria-label={t("summary")} className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+        <Card className="flex flex-col gap-1">
+          <span className="text-label font-medium text-muted">{t("expectedCovers")}</span>
+          <span className="tabular text-display font-semibold tracking-tight">{whole(forecast.covers.value)}</span>
           <span className="tabular text-label text-muted">
             {t("range", { lower: whole(forecast.covers.lower), upper: whole(forecast.covers.upper) })}
           </span>
         </Card>
         {forecast.sales ? (
-          <Card className="flex flex-col gap-1 p-4">
-            <span className="text-caption text-muted">{t("expectedSales")}</span>
-            <MoneyText className="text-h2 font-semibold" value={forecast.sales.value} />
+          <Card className="flex flex-col gap-1">
+            <span className="text-label font-medium text-muted">{t("expectedSales")}</span>
+            <MoneyText className="text-display font-semibold tracking-tight" value={forecast.sales.value} />
             <span className="text-label text-muted">
               <MoneyText value={forecast.sales.lower} /> – <MoneyText value={forecast.sales.upper} />
             </span>
           </Card>
         ) : null}
-        <Card className="flex flex-col gap-1 p-4">
-          <span className="text-caption text-muted">{t("modelLabel")}</span>
-          <span className="text-body font-medium">{forecast.model_version}</span>
+        <Card className="flex flex-col gap-1">
+          <span className="text-label font-medium text-muted">{t("modelLabel")}</span>
+          <span className="text-h3 font-semibold tracking-tight">{forecast.model_version}</span>
           <span className="text-label text-muted">
             {forecast.generated_at ? t("generatedAt", { when: fmt.dateTime(forecast.generated_at) }) : null}
           </span>
@@ -154,112 +154,117 @@ function ForecastBody({ forecast, day }: { forecast: Forecast; day: string }) {
       </section>
 
       <Card>
-        <CardHeader title={t("driversTitle")} description={t("driversHelp")} />
-        {drivers ? (
-          <ul className="flex flex-col gap-2 text-body">
-            <li>{t("driverBasis", { count: drivers.days.length, days: drivers.days.map(fmt.date).join(", ") })}</li>
-            {drivers.holiday ? (
-              <li className="flex flex-wrap items-center gap-2">
-                <Badge tone="info">{drivers.holiday}</Badge>
-                {holiday ? t("driverFactor", { change: holiday }) : t("driverNoChange")}
-              </li>
-            ) : null}
-            {drivers.weather ? (
-              <li className="flex flex-wrap items-center gap-2">
-                <Badge tone="info">{t("weather")}</Badge>
-                {[
-                  drivers.weather.tempMaxC !== null ? t("tempMax", { temp: drivers.weather.tempMaxC }) : null,
-                  drivers.weather.rainPercent !== null
-                    ? t("rainChance", { percent: drivers.weather.rainPercent })
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-                {weather ? ` · ${t("driverFactor", { change: weather })}` : ` · ${t("driverNoChange")}`}
-                {drivers.weatherReasons.length ? ` (${drivers.weatherReasons.join("; ")})` : ""}
-              </li>
-            ) : (
-              <li className="text-muted">{t("noWeather")}</li>
-            )}
-          </ul>
-        ) : (
-          <p className="text-muted">{t("noDrivers")}</p>
-        )}
-      </Card>
-
-      <Card>
         <CardHeader title={t("byHourTitle")} description={t("byHourHelp")} />
         {forecast.covers_by_hour.length === 0 ? (
           <p className="text-muted">{t("noHours")}</p>
         ) : (
-          <Table>
-            <caption className="sr-only">{t("byHourCaption", { day })}</caption>
-            <THead>
-              <Tr>
-                <Th>{t("hour")}</Th>
-                <Th>
-                  <span className="sr-only">{t("band")}</span>
-                </Th>
-                <Th numeric>{t("covers")}</Th>
-                <Th numeric>{t("rangeHeader")}</Th>
-              </Tr>
-            </THead>
-            <TBody>
-              {forecast.covers_by_hour.map((h) => {
-                const layout = bandLayout(Number(h.value), Number(h.lower), Number(h.upper), maxHour);
-                return (
-                  <Tr key={h.hour}>
-                    <Td className="tabular">{fmt.clock(h.hour * 60)}</Td>
-                    <Td className="w-1/2">
-                      <div aria-hidden className="relative h-4 rounded-sm bg-surface-sunken">
-                        <div
-                          className="absolute inset-y-0 rounded-sm bg-ai-bg"
-                          style={{ left: `${layout.bandLeft}%`, width: `${layout.bandWidth}%` }}
-                        />
-                        <div className="absolute inset-y-0 w-0.5 bg-ai" style={{ left: `${layout.marker}%` }} />
-                      </div>
-                    </Td>
-                    <Td numeric>{whole(h.value)}</Td>
-                    <Td numeric className="text-muted">
-                      {whole(h.lower)}–{whole(h.upper)}
-                    </Td>
-                  </Tr>
-                );
-              })}
-            </TBody>
-          </Table>
+          <>
+            <ForecastBandChart
+              data={forecast.covers_by_hour.map((h) => ({
+                label: fmt.clock(h.hour * 60),
+                value: whole(h.value),
+                lower: whole(h.lower),
+                upper: whole(h.upper),
+              }))}
+              valueLabel={t("covers")}
+              rangeLabel={t("rangeHeader")}
+              summary={t("byHourCaption", { day })}
+              caption={t("byHourCaption", { day })}
+            />
+            <details className="mt-4 rounded-md bg-surface-sunken/60 p-3">
+              <summary className="cursor-pointer text-label font-medium text-muted">{t("showHourly")}</summary>
+              <div className="mt-3">
+                <Table>
+                  <caption className="sr-only">{t("byHourCaption", { day })}</caption>
+                  <THead>
+                    <Tr>
+                      <Th>{t("hour")}</Th>
+                      <Th numeric>{t("covers")}</Th>
+                      <Th numeric>{t("rangeHeader")}</Th>
+                    </Tr>
+                  </THead>
+                  <TBody>
+                    {forecast.covers_by_hour.map((h) => (
+                      <Tr key={h.hour}>
+                        <Td className="tabular">{fmt.clock(h.hour * 60)}</Td>
+                        <Td numeric>{whole(h.value)}</Td>
+                        <Td numeric className="text-muted">
+                          {whole(h.lower)}–{whole(h.upper)}
+                        </Td>
+                      </Tr>
+                    ))}
+                  </TBody>
+                </Table>
+              </div>
+            </details>
+          </>
         )}
       </Card>
 
-      <Card>
-        <CardHeader title={t("itemsTitle")} description={t("itemsHelp")} />
-        {forecast.top_items.length === 0 ? (
-          <p className="text-muted">{t("noItems")}</p>
-        ) : (
-          <Table>
-            <caption className="sr-only">{t("itemsCaption", { day })}</caption>
-            <THead>
-              <Tr>
-                <Th>{t("item")}</Th>
-                <Th numeric>{t("portions")}</Th>
-                <Th numeric>{t("rangeHeader")}</Th>
-              </Tr>
-            </THead>
-            <TBody>
-              {forecast.top_items.map((item) => (
-                <Tr key={item.item_id}>
-                  <Td className="font-medium">{item.name}</Td>
-                  <Td numeric>{whole(item.value)}</Td>
-                  <Td numeric className="text-muted">
-                    {whole(item.lower)}–{whole(item.upper)}
-                  </Td>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader title={t("itemsTitle")} description={t("itemsHelp")} />
+          {forecast.top_items.length === 0 ? (
+            <p className="text-muted">{t("noItems")}</p>
+          ) : (
+            <Table>
+              <caption className="sr-only">{t("itemsCaption", { day })}</caption>
+              <THead>
+                <Tr>
+                  <Th>{t("item")}</Th>
+                  <Th numeric>{t("portions")}</Th>
+                  <Th numeric>{t("rangeHeader")}</Th>
                 </Tr>
-              ))}
-            </TBody>
-          </Table>
-        )}
-      </Card>
-    </>
+              </THead>
+              <TBody>
+                {forecast.top_items.map((item) => (
+                  <Tr key={item.item_id}>
+                    <Td className="font-medium">{item.name}</Td>
+                    <Td numeric>{whole(item.value)}</Td>
+                    <Td numeric className="text-muted">
+                      {whole(item.lower)}–{whole(item.upper)}
+                    </Td>
+                  </Tr>
+                ))}
+              </TBody>
+            </Table>
+          )}
+        </Card>
+        <Card>
+          <CardHeader title={t("driversTitle")} description={t("driversHelp")} />
+          {drivers ? (
+            <ul className="flex flex-col gap-2 text-body">
+              <li>{t("driverBasis", { count: drivers.days.length, days: drivers.days.map(fmt.date).join(", ") })}</li>
+              {drivers.holiday ? (
+                <li className="flex flex-wrap items-center gap-2">
+                  <Badge tone="info">{drivers.holiday}</Badge>
+                  {holiday ? t("driverFactor", { change: holiday }) : t("driverNoChange")}
+                </li>
+              ) : null}
+              {drivers.weather ? (
+                <li className="flex flex-wrap items-center gap-2">
+                  <Badge tone="info">{t("weather")}</Badge>
+                  {[
+                    drivers.weather.tempMaxC !== null ? t("tempMax", { temp: drivers.weather.tempMaxC }) : null,
+                    drivers.weather.rainPercent !== null
+                      ? t("rainChance", { percent: drivers.weather.rainPercent })
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  {weather ? ` · ${t("driverFactor", { change: weather })}` : ` · ${t("driverNoChange")}`}
+                  {drivers.weatherReasons.length ? ` (${drivers.weatherReasons.join("; ")})` : ""}
+                </li>
+              ) : (
+                <li className="text-muted">{t("noWeather")}</li>
+              )}
+            </ul>
+          ) : (
+            <p className="text-muted">{t("noDrivers")}</p>
+          )}
+        </Card>
+      </div>
+    </div>
   );
 }
 

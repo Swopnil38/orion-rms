@@ -28,8 +28,8 @@
     "laborCost": "Labor so far: {amount}",
     "delta": "{percent} vs last {day}",
     "deltaSame": "Same as last {day}",
-    "deltaNoBase": "Last {day}: {previous}",
-    "previous": "Last {day} at this time: {value}",
+    "deltaNoBase": "{direction, select, up {Up} down {Down} other {Same}} vs last {day}",
+    "previous": "Last {day}: {value}",
     "topItems": "Top items",
     "topItemsHint": "Most sold today by quantity.",
     "item": "Item",
@@ -40,7 +40,25 @@
     "eightySix": "86 list",
     "eightySixHint": "Items marked unavailable right now.",
     "eightySixBadge": "86",
-    "nothing86": "Nothing is 86'd."
+    "nothing86": "Nothing is 86'd.",
+    "sparkNet": "Net sales trend over the last {days} days",
+    "sparkCovers": "Covers trend over the last {days} days",
+    "trendTitle": "Net sales, last {days} days",
+    "trendHint": "Closed checks by business day.",
+    "trendSummary": "Net sales over the last {days} days, {total} in total.",
+    "day": "Day",
+    "hour": "Hour",
+    "channelTitle": "Sales by channel",
+    "channelHint": "Where today's sales came from.",
+    "channelEmpty": "No closed checks yet today.",
+    "channel": {
+      "table": "Table service",
+      "counter": "Counter"
+    },
+    "hourlyTitle": "Sales by hour",
+    "hourlyHint": "Today's net sales as service unfolds. The busiest hour is highlighted.",
+    "hourlySummary": "Net sales by hour today, {total} in total.",
+    "soldCount": "{count, plural, one {# sold} other {# sold}}"
   },
   "reportsEod": {
     "dayPicker": "Business day",
@@ -96,7 +114,11 @@
     "expected": "Expected",
     "counted": "Counted",
     "notCounted": "Not counted",
-    "nothing": "Nothing for this day."
+    "nothing": "Nothing for this day.",
+    "headlines": "Day at a glance",
+    "groupSales": "Sales",
+    "groupGuests": "Guests",
+    "groupLabor": "Labor and cash"
   },
   "reportsTips": {
     "title": "Tips {start} – {end}",

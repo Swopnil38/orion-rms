@@ -33,7 +33,7 @@ export function MyRequests() {
   const t = useTranslations("staffApp");
   return (
     <>
-      <h1 className="text-h2 font-bold">{t("requestsTitle")}</h1>
+      <h1 className="text-h1 font-bold tracking-tight">{t("requestsTitle")}</h1>
       <TimeOffForm />
       <TimeOffList />
       <MySwaps />
@@ -152,7 +152,7 @@ function TimeOffItem({ request }: { request: TimeOff }) {
         {request.reason ? <span className="text-label text-muted">{request.reason}</span> : null}
         {request.status === "pending" ? (
           <Button
-            size="md"
+            size="lg"
             variant="ghost"
             className="self-start"
             loading={cancel.isPending}
@@ -226,7 +226,7 @@ function SwapItem({ swap, mine }: { swap: Swap; mine: boolean }) {
           {label}
         </Badge>
         <Button
-          size="md"
+          size="lg"
           variant="ghost"
           className="self-start"
           loading={cancel.isPending}

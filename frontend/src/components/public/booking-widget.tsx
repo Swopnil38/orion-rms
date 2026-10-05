@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarCheckIcon, CalendarXIcon, CheckCircleIcon } from "@phosphor-icons/react";
+import { CalendarCheckIcon, CalendarXIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useRef, useState, type FormEvent } from "react";
@@ -34,7 +34,7 @@ import { bookingWindow, formatDay, formatTime } from "@/lib/public/time";
 
 import { CaptchaField } from "./captcha-field";
 import { DepositStep } from "./deposit-step";
-import { PageSkeleton, PublicLoadFailure, PublicPage, useFormatMinor } from "./public-page";
+import { PageSkeleton, PublicLoadFailure, PublicPage, StepHeading, SuccessHero, useFormatMinor } from "./public-page";
 
 /** Online booking widget (FOH-05): real-time availability, a deposit where configured, a manage link. */
 export function BookingWidget({ slug }: { slug: string }) {
@@ -180,7 +180,7 @@ function BookingForm({
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
       <Card className="flex flex-col gap-4">
-        <h2 className="text-h3 font-semibold">{t("whenTitle")}</h2>
+        <StepHeading step={1}>{t("whenTitle")}</StepHeading>
         <Stepper
           label={t("partySize")}
           value={draft.partySize}
@@ -218,7 +218,7 @@ function BookingForm({
       </Card>
 
       <Card className="flex flex-col gap-4">
-        <h2 className="text-h3 font-semibold">{t("detailsTitle")}</h2>
+        <StepHeading step={2}>{t("detailsTitle")}</StepHeading>
         <Input
           label={t("name")}
           autoComplete="name"
@@ -368,9 +368,9 @@ export function BookingSummary({ booking }: { booking: Booking }) {
   const t = useTranslations("booking");
   const tz = booking.location.timezone;
   return (
-    <Card className="flex flex-col gap-1">
-      <p className="text-h3 font-semibold">{booking.location.name}</p>
-      <p className="text-body">
+    <Card className="flex flex-col gap-1 border-l-4 border-l-primary">
+      <p className="text-h3 font-semibold tracking-tight">{booking.location.name}</p>
+      <p className="tabular text-body font-medium">
         {formatDay(booking.starts_at, tz)}, {formatTime(booking.starts_at, tz)}
       </p>
       <p className="text-body text-muted">{t("partyOf", { count: booking.party_size })}</p>
@@ -383,14 +383,8 @@ function Confirmation({ booking, token }: { booking: Booking; token: string }) {
   const t = useTranslations("booking");
   return (
     <>
-      <div className="flex items-center gap-3">
-        <CheckCircleIcon aria-hidden weight="fill" className="size-10 shrink-0 text-success" />
-        <h1 className="text-h1 font-bold">{t("confirmedTitle")}</h1>
-      </div>
+      <SuccessHero title={t("confirmedTitle")} body={t("confirmedBody")} />
       <BookingSummary booking={booking} />
-      <p role="status" className="text-body text-muted">
-        {t("confirmedBody")}
-      </p>
       <Button asChild variant="primary" size="lg" fullWidth>
         <Link href={`/book/manage/${token}`}>
           <CalendarCheckIcon aria-hidden weight="bold" className="size-5" />

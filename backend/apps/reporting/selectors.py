@@ -537,6 +537,70 @@ def today_snapshot(location: Any, *, now: datetime | None = None) -> Snapshot:
     return _snapshot(location, business_day(location, now), now)
 
 
+# --- Trend (Today dashboard charts) --------------------------------------------------------------
+
+TREND_MIN_DAYS = 2
+TREND_MAX_DAYS = 90
+_ZERO = {"net": 0, "covers": 0, "checks": 0}
+
+
+@dataclass
+class TrendDay:
+    business_day: date
+    net_sales: int
+    covers: int
+    checks: int
+
+
+@dataclass
+class TrendHour:
+    hour: int
+    net_sales: int
+    checks: int
+
+
+@dataclass
+class TrendChannel:
+    channel: str
+    net_sales: int
+    checks: int
+
+
+@dataclass
+class Trend:
+    business_day: date
+    days: list[TrendDay]
+    hourly: list[TrendHour]
+    sales_by_channel: list[TrendChannel]
+
+
+def trend(location: Any, *, days: int, now: datetime | None = None) -> Trend:
+    """Daily sales for the last ``days`` business days plus today by hour and channel.
+
+    Same rules as the dashboard and end-of-day report: closed checks only, net = total -
+    service charge - tax, attributed to the check's business day. Three aggregate queries.
+    """
+    today = business_day(location, now or timezone.now())
+    first = today - timedelta(days=days - 1)
+    by_day = orders.closed_sales_by_day(location, first, today + timedelta(days=1))
+    daily = []
+    for n in range(days):
+        d = first + timedelta(days=n)
+        row = by_day.get(d, _ZERO)
+        daily.append(TrendDay(d, row["net"], row["covers"], row["checks"]))
+    by_hour = orders.closed_sales_by_hour(location, today)
+    hourly = [
+        TrendHour(h, by_hour.get(h, _ZERO)["net"], by_hour.get(h, _ZERO)["checks"])
+        for h in range(24)
+    ]
+    channels = [
+        TrendChannel(mode, row["net"], row["checks"])
+        for mode, row in orders.closed_sales_by_mode(location, today).items()
+    ]
+    channels.sort(key=lambda c: (-c.net_sales, c.channel))
+    return Trend(business_day=today, days=daily, hourly=hourly, sales_by_channel=channels)
+
+
 # --- Food cost (FIN-04) --------------------------------------------------------------------------
 
 # Theoretical usage: what recipes say sold items used (sale depletions net of void reversals).

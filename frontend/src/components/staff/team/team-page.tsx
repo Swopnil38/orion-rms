@@ -9,6 +9,7 @@ import { QueryState } from "@/components/staff/query-state";
 import { useRoleLabel } from "@/components/staff/roles";
 import { SectionTabs } from "@/components/staff/section-tabs";
 import { useBusinessDay } from "@/components/staff/use-location-format";
+import { AvatarInitials } from "@/components/ui/avatar-initials";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
@@ -76,16 +77,25 @@ function People() {
                   .map((person) => (
                     <Tr key={person.user_id}>
                       <Td>
-                        <button
-                          type="button"
-                          onClick={() => setSelected(person.user_id)}
-                          className="text-left font-semibold text-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-focus"
-                        >
-                          {person.name}
-                        </button>
+                        <span className="flex items-center gap-3 py-2">
+                          <AvatarInitials name={person.name} />
+                          <button
+                            type="button"
+                            onClick={() => setSelected(person.user_id)}
+                            className="text-left font-semibold text-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-focus"
+                          >
+                            {person.name}
+                          </button>
+                        </span>
                       </Td>
                       <Td className="hidden text-muted md:table-cell">{person.email}</Td>
-                      <Td>{person.roles.map(roleLabel).join(", ")}</Td>
+                      <Td>
+                        <span className="flex flex-wrap gap-1">
+                          {person.roles.map((r) => (
+                            <Badge key={r}>{roleLabel(r)}</Badge>
+                          ))}
+                        </span>
+                      </Td>
                       <Td>
                         <CertSummary person={person} today={today} />
                       </Td>

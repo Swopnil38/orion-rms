@@ -1,6 +1,6 @@
 "use client";
 
-import { SignOutIcon } from "@phosphor-icons/react";
+import { DeviceTabletIcon, LockSimpleIcon, SignOutIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent, type ReactNode } from "react";
@@ -166,25 +166,30 @@ function PinSignIn() {
   const pinLogin = usePinLogin();
   const [error, setError] = useState<string | null>(null);
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6">
-      <h1 className="text-h2 font-semibold">{t("enterPin")}</h1>
-      <PinPad
-        disabled={pinLogin.isPending}
-        error={error}
-        onSubmit={(pin) => {
-          setError(null);
-          pinLogin.mutate(pin, {
-            onError: (e) => setError(e instanceof ApiError ? e.message : t("pinFailed")),
-          });
-        }}
-        labels={{
-          pad: tp("label"),
-          digit: (digit) => tp("digit", { digit }),
-          clear: tp("clear"),
-          backspace: tp("backspace"),
-          entered: (count, length) => tp("entered", { count, length }),
-        }}
-      />
+    <div className="flex flex-1 items-center justify-center p-6">
+      <Card className="flex flex-col items-center gap-2 px-12 py-8">
+        <span aria-hidden className="flex size-14 items-center justify-center rounded-full bg-brand text-brand-fg">
+          <LockSimpleIcon weight="bold" className="size-7" />
+        </span>
+        <h1 className="mb-2 text-h2 font-semibold tracking-tight">{t("enterPin")}</h1>
+        <PinPad
+          disabled={pinLogin.isPending}
+          error={error}
+          onSubmit={(pin) => {
+            setError(null);
+            pinLogin.mutate(pin, {
+              onError: (e) => setError(e instanceof ApiError ? e.message : t("pinFailed")),
+            });
+          }}
+          labels={{
+            pad: tp("label"),
+            digit: (digit) => tp("digit", { digit }),
+            clear: tp("clear"),
+            backspace: tp("backspace"),
+            entered: (count, length) => tp("entered", { count, length }),
+          }}
+        />
+      </Card>
     </div>
   );
 }
@@ -204,8 +209,11 @@ function RegisterDevice() {
 
   return (
     <div className="flex flex-1 items-center justify-center p-6">
-      <Card className="w-full max-w-md">
-        <h1 className="text-h2 font-semibold">{t("registerTitle")}</h1>
+      <Card className="w-full max-w-lg p-8">
+        <span aria-hidden className="mb-4 flex size-14 items-center justify-center rounded-md bg-brand text-brand-fg">
+          <DeviceTabletIcon weight="bold" className="size-7" />
+        </span>
+        <h1 className="text-h1 font-bold tracking-tight">{t("registerTitle")}</h1>
         <p className="mt-1 mb-6 text-muted">{t("registerDescription")}</p>
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           {!fields.code ? (
@@ -223,7 +231,7 @@ function RegisterDevice() {
             autoComplete="off"
             required
             maxLength={16}
-            className="font-mono tracking-widest"
+            className="font-mono text-h3 tracking-widest"
             error={fields.code ? register.error?.message : undefined}
           />
           <Input

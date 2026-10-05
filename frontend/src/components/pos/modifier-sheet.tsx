@@ -128,10 +128,10 @@ function ModifierForm({
                     aria-checked={on}
                     onClick={() => setSelection((s) => toggleOption(s, key, group, o.id))}
                     className={cn(
-                      "flex min-h-14 items-center justify-between gap-2 rounded-md border px-3 text-left",
+                      "flex min-h-16 items-center justify-between gap-2 rounded-md border-2 px-4 text-left text-body-touch",
                       "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
                       on
-                        ? "border-primary bg-primary text-primary-fg"
+                        ? "border-primary bg-primary text-primary-fg shadow-1"
                         : "border-border-strong bg-surface hover:bg-surface-sunken",
                     )}
                   >

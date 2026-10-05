@@ -141,7 +141,6 @@ export function TablesScreen({
           ) : null}
           <div className="ml-auto flex gap-2" role="radiogroup" aria-label={t("view")}>
             <Button
-              size="sm"
               role="radio"
               aria-checked={mode === "list"}
               variant={mode === "list" ? "primary" : "secondary"}
@@ -151,7 +150,6 @@ export function TablesScreen({
               {t("list")}
             </Button>
             <Button
-              size="sm"
               role="radio"
               aria-checked={mode === "map"}
               variant={mode === "map" ? "primary" : "secondary"}
