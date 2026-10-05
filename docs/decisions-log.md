@@ -269,3 +269,7 @@ Architectural decisions live in `docs/adr/`.
 ## Email through Brevo (INT-02)
 
 - **Brevo is used through its SMTP relay, not a new adapter.** The email adapter already sends through Django's mail backend, so production needs only `EMAIL_HOST=smtp-relay.brevo.com`, `EMAIL_PORT=587`, `EMAIL_USE_TLS=true` and the SMTP login and key in `EMAIL_HOST_USER` and `EMAIL_HOST_PASSWORD`. The three login settings were added; defaults leave local Mailpit unchanged. Real credentials live in the environment, never in git. Sending to real guests stays behind the outbound allow-list until the owner approves.
+
+## UI redesign: premium desk look, grouped navigation, charts (2026-10-05)
+
+The owner judged the UI not up to a high standard and chose a full redesign. Decisions: keep the navy and coral brand and Inter; larger radii and softer elevation; sidebar grouped into six sections; Recharts for trend and column charts (as Design System 4.9 already named) with hand-built sparkline, bar list and mix bar; Today and Reports lead with headline numbers; a read-only `reports/trend` endpoint feeds the Today charts; an opt-in `seed_demo --history` fills the demo restaurant with 28 days of sales so screens and README screenshots show real data. Tokens and the Design System document changed in the same PR.
