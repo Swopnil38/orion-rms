@@ -96,7 +96,11 @@
     "expected": "Expected",
     "counted": "Counted",
     "notCounted": "Not counted",
-    "nothing": "Nothing for this day."
+    "nothing": "Nothing for this day.",
+    "headlines": "Day at a glance",
+    "groupSales": "Sales",
+    "groupGuests": "Guests",
+    "groupLabor": "Labor and cash"
   },
   "reportsTips": {
     "title": "Tips {start} – {end}",

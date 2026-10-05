@@ -28,8 +28,8 @@ export function ThemeToggle({ inverted = false }: { inverted?: boolean }) {
           onClick={() => storeTheme(value)}
           className={cn(
             "flex size-9 items-center justify-center rounded-sm focus-visible:outline-2 focus-visible:outline-focus",
-            inverted ? "text-brand-fg hover:bg-brand-fg/10" : "text-muted hover:bg-surface-sunken",
-            theme === value && (inverted ? "bg-brand-fg/15" : "bg-surface-sunken text-text"),
+            inverted ? "text-sidebar-fg hover:bg-sidebar-active" : "text-muted hover:bg-surface-sunken",
+            theme === value && (inverted ? "bg-sidebar-active" : "bg-surface-sunken text-text"),
           )}
         >
           <Icon aria-hidden className="size-5" />

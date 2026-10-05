@@ -103,7 +103,13 @@
     "guests": "Guests",
     "settings": "Settings",
     "audit": "Audit log",
-    "security": "Security"
+    "security": "Security",
+    "groupInsights": "Insights",
+    "groupService": "Service",
+    "groupPeople": "People",
+    "groupGuests": "Guests",
+    "groupMoney": "Money",
+    "groupAdmin": "Admin"
   },
   "today": {
     "title": "Today",
