@@ -13,7 +13,9 @@ from django.utils import timezone
 from apps.accounts import selectors as accounts
 from apps.core.time import business_day
 from apps.intelligence import atlas
+from apps.intelligence.sage import engineering as sage
 from apps.intelligence.vanguard import schedule as vanguard
+from apps.menu import services as menu
 from apps.menu.models import Item
 from apps.orders.models import Check, OrderItem
 
@@ -68,5 +70,15 @@ def seed_intelligence(org: Any, location: Any) -> None:
         _history(org, location, today)
     atlas.generate(location, today)
     vanguard.staffing_warnings(location, today)
+    _sage(org, location, today)
     next_week = today - timedelta(days=today.weekday()) + timedelta(days=7)
     vanguard.generate_draft_schedule(location, next_week)
+
+
+def _sage(org: Any, location: Any, today: date) -> None:
+    """MNU-06 demo: a happy-hour price on the calamari leaves it popular but thin, so AI-SAGE
+    suggests a bounded price rise. POS-10 upsell pairs come from the same history."""
+    calamari = Item.objects.filter(organization=org, name="Crispy calamari").first()
+    if calamari is not None and not calamari.location_settings.filter(location=location).exists():
+        menu.set_location_price(item=calamari, location=location, price=1000)
+    sage.generate(location, today)

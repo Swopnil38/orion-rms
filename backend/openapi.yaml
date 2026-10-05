@@ -5166,6 +5166,29 @@ paths:
                 items:
                   $ref: '#/components/schemas/EightySixEntry'
           description: ''
+  /api/v1/locations/{location_id}/menu/engineering:
+    get:
+      operationId: menu_engineering
+      description: Stars, plowhorses, puzzles and dogs from the last 28 days of sales
+        and plate cost.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Matrix'
+          description: ''
   /api/v1/locations/{location_id}/menu/items:
     get:
       operationId: menu_items_list
@@ -5321,6 +5344,35 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/locations/{location_id}/menu/items/{item_id}/description-draft:
+    post:
+      operationId: menu_item_description_draft
+      description: 'MNU-06: ask ORION to draft a new description. Creates a recommendation,
+        changes nothing.'
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recommendation'
+          description: ''
   /api/v1/locations/{location_id}/menu/items/{item_id}/eighty-six:
     put:
       operationId: menu_items_set_86
@@ -5790,6 +5842,126 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TaxCategory'
+          description: ''
+  /api/v1/locations/{location_id}/menu/upsell:
+    get:
+      operationId: menu_upsell
+      description: 'POS-10: items that sell with what is on the check. Fast: cached
+        pair table.'
+      parameters:
+      - in: query
+        name: item_ids
+        schema:
+          type: string
+        description: Comma-separated menu item ids
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpsellResponse'
+          description: ''
+  /api/v1/locations/{location_id}/menu/upsell-settings:
+    get:
+      operationId: menu_upsell_settings_get
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpsellSettings'
+          description: ''
+    put:
+      operationId: menu_upsell_settings_put
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpsellSettingsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UpsellSettingsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UpsellSettingsRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpsellSettings'
+          description: ''
+  /api/v1/locations/{location_id}/menu/upsell/accepted:
+    post:
+      operationId: menu_upsell_accepted
+      description: 'POS-10: the cashier tapped a suggestion; counts toward the acceptance
+        rate.'
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcceptRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AcceptRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AcceptRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
           description: ''
   /api/v1/locations/{location_id}/orders/settings:
     get:
@@ -8289,6 +8461,29 @@ paths:
           description: ''
 components:
   schemas:
+    AcceptRequest:
+      type: object
+      properties:
+        check_id:
+          type: string
+          format: uuid
+        item_id:
+          type: string
+          format: uuid
+        suggested_item_id:
+          type: string
+          format: uuid
+      required:
+      - check_id
+      - item_id
+      - suggested_item_id
+    Accepted:
+      type: object
+      properties:
+        recorded:
+          type: boolean
+      required:
+      - recorded
     Adjustment:
       type: object
       properties:
@@ -8609,6 +8804,9 @@ components:
         * `party_daypart` - party_daypart
         * `party` - party
         * `default` - default
+    BlankEnum:
+      enum:
+      - ''
     Board:
       type: object
       properties:
@@ -12209,6 +12407,123 @@ components:
           type: integer
       required:
       - updated
+    Matrix:
+      type: object
+      properties:
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+        total_units:
+          type: integer
+        popularity_threshold_bp:
+          type: integer
+        margin_threshold:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/MatrixRow'
+        unclassified:
+          type: array
+          items:
+            $ref: '#/components/schemas/Unclassified'
+        message:
+          type: string
+      required:
+      - margin_threshold
+      - message
+      - period_end
+      - period_start
+      - popularity_threshold_bp
+      - rows
+      - total_units
+      - unclassified
+    MatrixRow:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        category:
+          type: string
+        units:
+          type: integer
+        price:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        plate_cost:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        margin:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        margin_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        food_cost_bp:
+          type: integer
+        mix_bp:
+          type: integer
+        quadrant:
+          oneOf:
+          - $ref: '#/components/schemas/QuadrantEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        hint:
+          type: string
+      required:
+      - category
+      - food_cost_bp
+      - hint
+      - item_id
+      - margin
+      - margin_total
+      - mix_bp
+      - name
+      - plate_cost
+      - price
+      - quadrant
+      - units
     Me:
       type: object
       properties:
@@ -14056,6 +14371,15 @@ components:
       required:
       - base_quantity
       - name
+    QuadrantEnum:
+      enum:
+      - star
+      - plowhorse
+      - puzzle
+      - dog
+      type: string
+      description: "* `star` - star\n* `plowhorse` - plowhorse\n* `puzzle` - puzzle\n*
+        `dog` - dog\n* `` - "
     ReasonCode:
       type: object
       properties:
@@ -15401,6 +15725,44 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+    Suggestion:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        price:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        because_item_id:
+          type: string
+          format: uuid
+        because_name:
+          type: string
+        checks_together:
+          type: integer
+        confidence_bp:
+          type: integer
+        reason:
+          type: string
+      required:
+      - because_item_id
+      - because_name
+      - checks_together
+      - confidence_bp
+      - item_id
+      - name
+      - price
+      - reason
     Suggestions:
       type: object
       properties:
@@ -16617,6 +16979,20 @@ components:
       - minutes
       - party
       - samples
+    Unclassified:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        reason:
+          type: string
+      required:
+      - item_id
+      - name
+      - reason
     Upcoming:
       type: object
       properties:
@@ -16635,6 +17011,32 @@ components:
       - id
       - party_size
       - starts_at
+    UpsellResponse:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        suggestions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Suggestion'
+      required:
+      - enabled
+      - suggestions
+    UpsellSettings:
+      type: object
+      properties:
+        upsell_enabled:
+          type: boolean
+      required:
+      - upsell_enabled
+    UpsellSettingsRequest:
+      type: object
+      properties:
+        upsell_enabled:
+          type: boolean
+      required:
+      - upsell_enabled
     Usage:
       type: object
       properties:

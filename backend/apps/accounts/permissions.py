@@ -33,6 +33,7 @@ SELF_PROFILE = "self.profile"
 MENU_VIEW = "menu.view"
 MENU_EDIT = "menu.edit"
 MENU_EIGHTY_SIX = "menu.eighty_six"
+MENU_PRICE_APPROVE = "menu.price_approve"  # MNU-06: approve SAGE price-change suggestions
 # Inventory (MNU-04, INV-01..06, KDS-06)
 INVENTORY_VIEW = "inventory.view"
 INVENTORY_EDIT = "inventory.edit"
@@ -103,6 +104,7 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     SELF_PROFILE: ALL_ROLES,
     MENU_VIEW: ALL_ROLES,
     MENU_EDIT: frozenset({Role.OWNER, Role.GM, Role.CHEF}),
+    MENU_PRICE_APPROVE: frozenset({Role.OWNER, Role.GM}),
     MENU_EIGHTY_SIX: frozenset(
         {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF, Role.COOK, Role.SERVER, Role.CASHIER}
     ),

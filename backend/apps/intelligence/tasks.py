@@ -16,6 +16,7 @@ from . import atlas, selectors, services
 from .atlas import forecast
 from .host import rules as host
 from .nexus import rules as nexus
+from .sage import engineering as sage
 from .vanguard import schedule as vanguard
 from .vault import rules as vault
 
@@ -51,6 +52,7 @@ def run_atlas() -> int:
         try:
             made += atlas.generate(location, today)
             made += vanguard.staffing_warnings(location, today)
+            made += sage.generate(location, today)
         except Exception:
             cache.delete(key)
             logger.exception("atlas run failed", extra={"location_id": str(location.id)})
