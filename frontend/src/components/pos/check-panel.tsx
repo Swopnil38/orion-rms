@@ -307,16 +307,18 @@ function Totals({ check, estimated }: { check: Check; estimated: boolean }) {
     </div>
   );
   return (
-    <dl className="flex flex-col gap-1 border-t border-border px-4 py-3" aria-live="polite">
-      {row(t("subtotal"), check.subtotal)}
-      {check.discount_total.amount ? row(t("discounts"), check.discount_total, false, true) : null}
-      {check.service_charge_total.amount ? row(t("serviceCharge"), check.service_charge_total) : null}
-      {row(check.prices_include_tax ? t("taxIncluded") : t("tax"), check.tax_total)}
-      {row(t("total"), check.total, true)}
-      {check.paid_total.amount ? row(t("paid"), check.paid_total) : null}
-      {check.paid_total.amount ? row(t("balance"), check.balance_due, true) : null}
-      {estimated ? <p className="text-caption text-muted">{t("estimated")}</p> : null}
-    </dl>
+    <div className="border-t border-border px-4 py-3" aria-live="polite">
+      <dl className="flex flex-col gap-1">
+        {row(t("subtotal"), check.subtotal)}
+        {check.discount_total.amount ? row(t("discounts"), check.discount_total, false, true) : null}
+        {check.service_charge_total.amount ? row(t("serviceCharge"), check.service_charge_total) : null}
+        {row(check.prices_include_tax ? t("taxIncluded") : t("tax"), check.tax_total)}
+        {row(t("total"), check.total, true)}
+        {check.paid_total.amount ? row(t("paid"), check.paid_total) : null}
+        {check.paid_total.amount ? row(t("balance"), check.balance_due, true) : null}
+      </dl>
+      {estimated ? <p className="mt-1 text-caption text-muted">{t("estimated")}</p> : null}
+    </div>
   );
 }
 
