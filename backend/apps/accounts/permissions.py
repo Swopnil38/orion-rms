@@ -46,6 +46,15 @@ INVENTORY_TRANSFER = "inventory.transfer"  # INV-07, checked at each side of a t
 GUESTS_VIEW = "guests.view"
 GUESTS_EDIT = "guests.edit"
 GUESTS_PRIVACY = "guests.privacy"
+# Guest engagement (GST-03..05)
+LOYALTY_VIEW = "loyalty.view"  # a guest's points, tier and rewards
+LOYALTY_REDEEM = "loyalty.redeem"  # apply a reward to a check
+LOYALTY_REDEEM_APPROVE = "loyalty.redeem_approve"  # redeem rewards flagged as needing approval
+LOYALTY_MANAGE = "loyalty.manage"  # tiers, rewards, program settings, manual adjustments
+CAMPAIGNS_VIEW = "campaigns.view"  # segments, campaigns and send logs
+CAMPAIGNS_MANAGE = "campaigns.manage"  # draft segments and campaigns
+CAMPAIGNS_SEND = "campaigns.send"  # send or schedule a campaign
+FEEDBACK_VIEW = "feedback.view"  # survey answers and sentiment
 # Floor (FOH-01..04)
 FLOOR_VIEW = "floor.view"
 FLOOR_EDIT_PLAN = "floor.edit_plan"
@@ -121,6 +130,16 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
         {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.HOST, Role.SERVER, Role.CASHIER}
     ),
     GUESTS_PRIVACY: frozenset({Role.OWNER, Role.GM}),
+    LOYALTY_VIEW: frozenset(
+        {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.HOST, Role.SERVER, Role.CASHIER}
+    ),
+    LOYALTY_REDEEM: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.SERVER, Role.CASHIER}),
+    LOYALTY_REDEEM_APPROVE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
+    LOYALTY_MANAGE: frozenset({Role.OWNER, Role.GM}),
+    CAMPAIGNS_VIEW: frozenset({Role.OWNER, Role.GM}),
+    CAMPAIGNS_MANAGE: frozenset({Role.OWNER, Role.GM}),
+    CAMPAIGNS_SEND: frozenset({Role.OWNER, Role.GM}),
+    FEEDBACK_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
     FLOOR_VIEW: frozenset(
         {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.HOST, Role.SERVER, Role.CASHIER, Role.STAFF}
     ),

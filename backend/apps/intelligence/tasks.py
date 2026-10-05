@@ -16,6 +16,7 @@ from . import atlas, selectors, services
 from .atlas import forecast
 from .host import rules as host
 from .nexus import rules as nexus
+from .pulse import rules as pulse
 from .vanguard import schedule as vanguard
 from .vault import rules as vault
 
@@ -54,6 +55,25 @@ def run_atlas() -> int:
         except Exception:
             cache.delete(key)
             logger.exception("atlas run failed", extra={"location_id": str(location.id)})
+    return made
+
+
+@shared_task(acks_late=True)
+def run_pulse() -> int:
+    """Win-back drafts and the feedback sentiment summary, once per location and ISO week (the
+    recommendations are weekly; a failed location is retried on the next run)."""
+    made = 0
+    now = timezone.now()
+    for location in tenancy.all_locations():
+        today = business_day(location, now)
+        key = f"pulse-week:{location.id}:{today.isocalendar()[0]}-{today.isocalendar()[1]}"
+        if not cache.add(key, 1, timeout=8 * 86400):
+            continue
+        try:
+            made += pulse.generate(location, today)
+        except Exception:
+            cache.delete(key)
+            logger.exception("pulse run failed", extra={"location_id": str(location.id)})
     return made
 
 
