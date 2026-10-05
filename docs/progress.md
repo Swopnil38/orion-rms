@@ -96,11 +96,11 @@ Update this file in the same PR as the work.
 | GST-05 | R3 | Feedback | Done (backend: survey, ratings, low-score alert; public pages next) | this PR |
 | AI-SAGE | R3 | Menu & pricing | Done (backend; screens next) | this PR |
 | AI-PULSE | R3 | Guests | Done (backend: churn, win-back drafts, sentiment; UI next) | this PR |
-| FIN-06 | R4 | Accounting sync | Done (backend: daily journal, mapping, retry, reconciliation; fakes only; screens next) | this PR |
-| INT-07 | R4 | Uber Eats / DoorDash | Done (backend: signed webhook, mapping, delivery checks, status updates; live adapters untested; screens next) | this PR |
+| FIN-06 | R4 | Accounting sync | Done (backend: daily journal, mapping, retry, reconciliation; fakes only; desk screens: connect, account mapping, journal preview and send, sync log, reconciliation) | this PR |
+| INT-07 | R4 | Uber Eats / DoorDash | Done (backend: signed webhook, mapping, delivery checks, status updates; live adapters untested; desk screens: delivery stores, menu mapping, failure queue; the order accept and reject list is not built) | this PR |
 | INT-08 | R4 | QuickBooks Online / Xero | Done (backend: QuickBooks and Xero adapters with fakes; live untested) | this PR |
-| INT-09 | R4 | Google Reserve | Done (backend: availability, booking, feed, signed requests; live feed upload not built) | this PR |
-| INT-10 | R4 | Public REST API + webhooks | Done (backend: API keys, scoped read API, signed webhooks; key management screens next) | this PR |
+| INT-09 | R4 | Google Reserve | Done (backend: availability, booking, feed, signed requests; live feed upload not built; desk screen: bookable-time settings, connection, Google bookings) | this PR |
+| INT-10 | R4 | Public REST API + webhooks | Done (backend: API keys, scoped read API, signed webhooks; desk screens: API keys, webhook endpoints, delivery log) | this PR |
 
 ## Journeys (Playwright)
 
@@ -120,3 +120,4 @@ Update this file in the same PR as the work.
 | J-11 Asking the ORION Assistant | Not started |
 | J-12 Guest books online and orders at the table | Not started |
 | J-13 Menu engineering review | Not started |
+| R4 integrations desk: API keys and webhooks, accounting and reconciliation, delivery mapping and failure queue, Google Reserve (`e2e/r4-integrations.spec.ts`) | Done (Playwright) |

@@ -14,6 +14,7 @@ import {
   ListChecksIcon,
   SparkleIcon,
   PackageIcon,
+  PlugsConnectedIcon,
   ShieldCheckIcon,
   SquaresFourIcon,
   UsersThreeIcon,
@@ -30,6 +31,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 
+import { firstIntegrationTab } from "@/components/integrations/tabs";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
@@ -46,6 +48,8 @@ interface NavItem {
   label: string;
   icon: typeof ListIcon;
   permission?: string;
+  /** For entries gated on several permissions at once: false hides the entry. */
+  visible?: boolean;
   /** Count shown beside the label (open alerts). */
   badge?: number;
 }
@@ -63,6 +67,7 @@ export function DeskShell({
   const t = useTranslations("nav");
   const tc = useTranslations("common");
   const th = useTranslations("houseAccounts");
+  const ti = useTranslations("integrations");
   const pathname = usePathname();
   const router = useRouter();
   const logout = useLogout();
@@ -97,12 +102,20 @@ export function DeskShell({
       permission: "payments.house_accounts",
     },
     { href: `${base}/guests`, label: t("guests"), icon: AddressBookIcon, permission: "guests.view" },
+    {
+      href: `${base}/integrations`,
+      label: ti("navLabel"),
+      icon: PlugsConnectedIcon,
+      visible: firstIntegrationTab(access.permissions) !== null,
+    },
     { href: `${base}/settings`, label: t("settings"), icon: GearIcon, permission: "orders.manage_settings" },
     { href: `${base}/assistant`, label: t("assistant"), icon: SparkleIcon, permission: "assistant.use" },
     { href: `${base}/audit`, label: t("audit"), icon: ListChecksIcon, permission: "audit.view" },
     { href: `${base}/devices`, label: t("devices"), icon: DeviceTabletIcon, permission: "devices.manage" },
     { href: `${base}/security`, label: t("security"), icon: ShieldCheckIcon },
-  ].filter((item) => !item.permission || access.permissions.includes(item.permission));
+  ]
+    .filter((item) => item.visible !== false)
+    .filter((item) => !item.permission || access.permissions.includes(item.permission));
 
   const nav = (showLabels: boolean) => (
     <nav aria-label={t("mainNavigation")} className="flex flex-col gap-1 px-2">
