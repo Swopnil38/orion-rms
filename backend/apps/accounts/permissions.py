@@ -93,6 +93,13 @@ REPORTS_FOOD_COST = "reports.food_cost"  # FIN-04 theoretical vs actual food cos
 FINANCE_VIEW = "finance.view"  # P&L by location and org roll-up
 FINANCE_EXPENSES = "finance.expenses"  # enter and edit operating expenses
 
+# Public API keys and outbound webhooks (INT-10): owner only
+API_MANAGE = "api.manage"
+# Accounting sync (FIN-06 / INT-08)
+ACCOUNTING_VIEW = "accounting.view"  # journal preview, sync log, reconciliation, mapping
+ACCOUNTING_SYNC = "accounting.sync"  # push a day or retry a failed sync
+ACCOUNTING_MANAGE = "accounting.manage"  # connect or disconnect the provider, edit the mapping
+
 STAFF_SELF = "staff.self"  # own schedule, availability, time off, swaps, clock
 STAFF_VIEW = "staff.view"
 STAFF_MANAGE = "staff.manage"
@@ -181,6 +188,10 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     REPORTS_FOOD_COST: frozenset({Role.OWNER, Role.GM, Role.CHEF}),
     FINANCE_VIEW: frozenset({Role.OWNER, Role.GM}),
     FINANCE_EXPENSES: frozenset({Role.OWNER, Role.GM}),
+    API_MANAGE: frozenset({Role.OWNER}),
+    ACCOUNTING_VIEW: frozenset({Role.OWNER, Role.GM}),
+    ACCOUNTING_SYNC: frozenset({Role.OWNER, Role.GM}),
+    ACCOUNTING_MANAGE: frozenset({Role.OWNER}),
     STAFF_SELF: ALL_ROLES,
     STAFF_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
     STAFF_MANAGE: frozenset({Role.OWNER, Role.GM}),

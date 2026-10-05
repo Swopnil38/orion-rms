@@ -49,6 +49,13 @@ def _view_requires_key(view_func: Callable[..., Any]) -> bool:
     return bool(getattr(cls, "idempotency_required", False))
 
 
+def _view_exempt(view_func: Callable[..., Any]) -> bool:
+    """Views that return a secret exactly once (API keys, webhook secrets) must not have that
+    response stored for replay."""
+    cls = getattr(view_func, "cls", None) or getattr(view_func, "view_class", None)
+    return bool(getattr(cls, "idempotency_exempt", False))
+
+
 class IdempotencyMiddleware:
     def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
         self.get_response = get_response
@@ -76,7 +83,7 @@ class IdempotencyMiddleware:
         view_args: Any,
         view_kwargs: Any,
     ) -> HttpResponse | None:
-        if request.method not in UNSAFE_METHODS:
+        if request.method not in UNSAFE_METHODS or _view_exempt(view_func):
             return None
         key = request.headers.get(HEADER, "").strip()
         if not key:
