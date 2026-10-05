@@ -117,6 +117,32 @@ class DashboardSerializer(serializers.Serializer):
     eighty_sixed = serializers.ListField(child=serializers.CharField())
 
 
+class TrendDaySerializer(serializers.Serializer):
+    business_day = serializers.DateField()
+    net_sales = MoneyField()
+    covers = serializers.IntegerField()
+    checks = serializers.IntegerField()
+
+
+class TrendHourSerializer(serializers.Serializer):
+    hour = serializers.IntegerField(min_value=0, max_value=23)
+    net_sales = MoneyField()
+    checks = serializers.IntegerField()
+
+
+class TrendChannelSerializer(serializers.Serializer):
+    channel = serializers.CharField()
+    net_sales = MoneyField()
+    checks = serializers.IntegerField()
+
+
+class TrendSerializer(serializers.Serializer):
+    business_day = serializers.DateField()
+    days = TrendDaySerializer(many=True)
+    hourly = TrendHourSerializer(many=True)
+    sales_by_channel = TrendChannelSerializer(many=True)
+
+
 class TipShareSerializer(serializers.Serializer):
     user_id = serializers.IntegerField()
     name = serializers.CharField()
