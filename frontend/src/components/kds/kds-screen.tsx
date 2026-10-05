@@ -30,7 +30,7 @@ import {
 } from "@/lib/api/kitchen";
 import { allDayCounts, type Ticket } from "@/lib/kds/board-model";
 import { readStation, storeStation } from "@/lib/kds/station-storage";
-import { discard, flush, useOutbox } from "@/lib/offline/outbox";
+import { discard, useFlushOnLoad, useOutbox } from "@/lib/offline/outbox";
 import { useCan, useSurface } from "@/lib/surface";
 
 import { AllDayPanel } from "./all-day-panel";
@@ -111,9 +111,7 @@ function useOutboxSync(locationId: string) {
   const prep = useOutbox(kdsPrepGroup(locationId)).failed;
   const handled = useRef(new Set<string>());
 
-  useEffect(() => {
-    void flush();
-  }, []);
+  useFlushOnLoad();
 
   useEffect(() => {
     const fresh = [...kitchen, ...prep].filter((entry) => !handled.current.has(entry.id));

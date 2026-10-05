@@ -5,6 +5,7 @@ import { useCallback, useState } from "react";
 
 import { toast } from "@/components/ui/toast";
 import { usePosLiveUpdates } from "@/lib/api/orders";
+import { useFlushOnLoad } from "@/lib/offline/outbox";
 import { useSurface } from "@/lib/surface";
 
 import { DrawerScreen } from "./drawer-screen";
@@ -27,6 +28,7 @@ export function PosApp() {
 function PosScreens() {
   const t = useTranslations("pos");
   const { location } = useSurface();
+  useFlushOnLoad();
   const [view, setView] = useState<PosView>({ kind: "tables" });
 
   const onReady = useCallback(() => {

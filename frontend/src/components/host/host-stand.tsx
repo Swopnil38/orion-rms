@@ -29,7 +29,7 @@ import { cn } from "@/lib/cn";
 import { useNoShowRisk, useWaitlistEta } from "@/lib/api/intelligence";
 import { useClock } from "@/lib/hooks/use-clock";
 import { useOnline } from "@/lib/hooks/use-online";
-import { useOutbox } from "@/lib/offline/outbox";
+import { useFlushOnLoad, useOutbox } from "@/lib/offline/outbox";
 import { useCan, useSurface } from "@/lib/surface";
 
 import { GuestLookup } from "./guest-lookup";
@@ -76,6 +76,7 @@ export function HostStand() {
   const settings = useReservationSettings(location.id);
   const actions = useHostActions(location.id);
   const outbox = useOutbox(HOST_GROUP);
+  useFlushOnLoad();
   const now = useClock();
   const online = useOnline();
   // AI-HOST read models: advisory, so a failed or offline fetch just shows nothing extra.
