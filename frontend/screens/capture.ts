@@ -95,7 +95,9 @@ test("sign-in, location picker and the back office", async ({ browser, page }) =
   await shot(page, "auth-locations");
   await page.goto("/org");
   await shot(page, "desk-org");
-  for (const [name, path] of DESK) {
+  // SCREENS=desk-today,desk-reports captures only those (default: all).
+  const only = process.env.SCREENS?.split(",");
+  for (const [name, path] of DESK.filter(([n]) => !only || only.includes(n))) {
     await page.goto(`${base}${path}`);
     await shot(page, name);
   }

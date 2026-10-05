@@ -13,6 +13,7 @@ export interface ColumnPoint {
 export function ColumnChart({
   data,
   format,
+  formatAxis,
   valueLabel,
   summary,
   caption,
@@ -20,6 +21,8 @@ export function ColumnChart({
 }: {
   data: readonly ColumnPoint[];
   format: (v: number) => string;
+  /** Shorter figure for the value axis; defaults to `format`. */
+  formatAxis?: (v: number) => string;
   valueLabel: string;
   summary: string;
   caption: string;
@@ -54,7 +57,7 @@ export function ColumnChart({
             axisLine={false}
             width={56}
             tick={{ fill: "var(--text-muted)", fontSize: 12 }}
-            tickFormatter={(v: number) => format(v)}
+            tickFormatter={(v: number) => (formatAxis ?? format)(v)}
           />
           <Tooltip
             cursor={{ fill: "var(--surface-sunken)", opacity: 0.6 }}

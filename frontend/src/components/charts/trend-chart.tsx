@@ -20,6 +20,7 @@ export interface TrendPoint {
 export function TrendChart({
   data,
   format,
+  formatAxis,
   valueLabel,
   compareLabel,
   summary,
@@ -28,6 +29,8 @@ export function TrendChart({
 }: {
   data: readonly TrendPoint[];
   format: (v: number) => string;
+  /** Shorter figure for the value axis; defaults to `format`. */
+  formatAxis?: (v: number) => string;
   valueLabel: string;
   compareLabel?: string;
   summary: string;
@@ -73,7 +76,7 @@ export function TrendChart({
             axisLine={false}
             width={56}
             tick={{ fill: "var(--text-muted)", fontSize: 12 }}
-            tickFormatter={(v: number) => format(v)}
+            tickFormatter={(v: number) => (formatAxis ?? format)(v)}
           />
           <Tooltip
             cursor={{ stroke: "var(--border-strong)" }}
