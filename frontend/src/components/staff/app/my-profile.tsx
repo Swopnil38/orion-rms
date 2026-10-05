@@ -31,7 +31,23 @@ export function MyProfile() {
   const canDesk = canReports || canSchedule;
   return (
     <>
-      <h1 className="text-h2 font-bold">{user?.name}</h1>
+      <div className="flex items-center gap-4">
+        <span
+          aria-hidden
+          className="flex size-16 shrink-0 items-center justify-center rounded-full bg-brand text-h2 font-bold text-brand-fg"
+        >
+          {(user?.name ?? "")
+            .split(" ")
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((part) => part.charAt(0).toUpperCase())
+            .join("")}
+        </span>
+        <div className="flex min-w-0 flex-col">
+          <h1 className="truncate text-h1 font-bold tracking-tight">{user?.name}</h1>
+          <p className="truncate text-label text-muted">{location.name}</p>
+        </div>
+      </div>
       <MyShiftReport />
       <AvailabilityEditor />
       <Card className="flex flex-col gap-4 p-4">
@@ -77,7 +93,7 @@ function MyShiftReport() {
         </h2>
         <div className="flex gap-1" role="group" aria-label={t("shiftReportDay")}>
           <Button
-            size="sm"
+            size="lg"
             variant={day === today ? "primary" : "secondary"}
             aria-pressed={day === today}
             onClick={() => setDay(today)}
@@ -85,7 +101,7 @@ function MyShiftReport() {
             {t("today")}
           </Button>
           <Button
-            size="sm"
+            size="lg"
             variant={day !== today ? "primary" : "secondary"}
             aria-pressed={day !== today}
             onClick={() => setDay(addDays(today, -1))}

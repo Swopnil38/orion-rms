@@ -182,7 +182,7 @@ function StationView({ station, onChangeStation }: { station: Station; onChangeS
         <div className="ml-4 flex items-center gap-1" role="group" aria-label={t("viewLabel")}>
           <Button
             size="lg"
-            className="h-16"
+            className="h-16 px-4"
             variant={tab === "tickets" ? "primary" : "ghost"}
             aria-pressed={tab === "tickets"}
             icon={<CookingPotIcon aria-hidden weight="bold" className="size-5" />}
@@ -193,7 +193,7 @@ function StationView({ station, onChangeStation }: { station: Station; onChangeS
           {station.is_expo ? (
             <Button
               size="lg"
-              className="h-16"
+              className="h-16 px-4"
               variant={tab === "counter" ? "primary" : "ghost"}
               aria-pressed={tab === "counter"}
               icon={<BellRingingIcon aria-hidden weight="bold" className="size-5" />}
@@ -205,7 +205,7 @@ function StationView({ station, onChangeStation }: { station: Station; onChangeS
           {canPrep ? (
             <Button
               size="lg"
-              className="h-16"
+              className="h-16 px-4"
               variant={tab === "prep" ? "primary" : "ghost"}
               aria-pressed={tab === "prep"}
               icon={<ClipboardTextIcon aria-hidden weight="bold" className="size-5" />}
@@ -220,7 +220,7 @@ function StationView({ station, onChangeStation }: { station: Station; onChangeS
             <>
               <Button
                 size="lg"
-                className="h-16"
+                className="h-16 px-4"
                 variant={showAllDay ? "primary" : "secondary"}
                 aria-pressed={showAllDay}
                 icon={<ListNumbersIcon aria-hidden weight="bold" className="size-5" />}
@@ -231,7 +231,7 @@ function StationView({ station, onChangeStation }: { station: Station; onChangeS
               {canBump ? (
                 <Button
                   size="lg"
-                  className="h-16"
+                  className="h-16 px-4"
                   variant="secondary"
                   loading={board.recalling}
                   icon={<ArrowCounterClockwiseIcon aria-hidden weight="bold" className="size-5" />}
@@ -245,7 +245,7 @@ function StationView({ station, onChangeStation }: { station: Station; onChangeS
           {canEightySix ? (
             <Button
               size="lg"
-              className="h-16"
+              className="h-16 px-4"
               variant="secondary"
               icon={<ProhibitIcon aria-hidden weight="bold" className="size-5" />}
               onClick={() => setEightySixOpen(true)}
@@ -255,7 +255,7 @@ function StationView({ station, onChangeStation }: { station: Station; onChangeS
           ) : null}
           <Button
             size="lg"
-            className="h-16"
+            className="h-16 px-4"
             variant="ghost"
             icon={<ArrowsLeftRightIcon aria-hidden weight="bold" className="size-5" />}
             onClick={onChangeStation}

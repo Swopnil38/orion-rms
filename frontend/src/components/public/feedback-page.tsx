@@ -4,6 +4,8 @@ import { CheckCircleIcon, StarIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 
+import { cn } from "@/lib/cn";
+
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { TextareaField } from "@/components/ui/textarea-field";
@@ -44,7 +46,9 @@ function Survey({ token, info }: { token: string; info: SurveyInfo }) {
   return (
     <>
       <div className="flex flex-col gap-1">
-        <h1 className="text-h1 font-bold">{info.answered ? t("thanksTitle") : t("title", { place: info.place })}</h1>
+        <h1 className="text-h1 font-bold tracking-tight">
+          {info.answered ? t("thanksTitle") : t("title", { place: info.place })}
+        </h1>
         {!info.answered ? <p className="text-body text-muted">{t("subtitle")}</p> : null}
       </div>
 
@@ -53,19 +57,23 @@ function Survey({ token, info }: { token: string; info: SurveyInfo }) {
           {RATINGS.map((value) => {
             const on = rating !== null && value <= rating;
             return (
-              <Button
+              <button
                 key={value}
+                type="button"
                 role="radio"
                 aria-checked={rating === value}
                 aria-label={t("rate", { count: value, label: t(`labels.${value}`) })}
-                variant={rating === value ? "primary" : "secondary"}
-                className="h-16"
                 disabled={submit.isPending}
                 onClick={() => rate(value)}
+                className={cn(
+                  "flex h-16 items-center justify-center rounded-md border transition-colors disabled:opacity-50",
+                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+                  on ? "border-warning bg-warning-bg text-warning" : "border-border-strong bg-surface text-subtle",
+                )}
               >
-                <StarIcon aria-hidden weight={on ? "fill" : "regular"} className="size-7" />
+                <StarIcon aria-hidden weight={on ? "fill" : "regular"} className="size-8 shrink-0" />
                 <span className="sr-only">{value}</span>
-              </Button>
+              </button>
             );
           })}
         </div>

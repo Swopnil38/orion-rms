@@ -1,6 +1,13 @@
 "use client";
 
-import { CalendarBlankIcon, ClockIcon, MapPinIcon, PaperPlaneTiltIcon, UserCircleIcon } from "@phosphor-icons/react";
+import {
+  CalendarBlankIcon,
+  ClockIcon,
+  MapPinIcon,
+  PaperPlaneTiltIcon,
+  StarFourIcon,
+  UserCircleIcon,
+} from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -38,7 +45,10 @@ export function StaffShell({
     <DensityProvider value="touch">
       <div className="flex min-h-dvh flex-col bg-bg">
         <header className="sticky top-0 z-20 flex h-12 items-center gap-3 border-b border-border bg-surface px-4">
-          <span className="text-body font-bold tracking-wide">{tc("appName")}</span>
+          <span className="flex items-center gap-1 text-body font-bold tracking-wide">
+            <StarFourIcon aria-hidden weight="fill" className="size-4 text-primary" />
+            {tc("appName")}
+          </span>
           <span className="flex min-w-0 items-center gap-1 text-label text-muted">
             <MapPinIcon aria-hidden className="size-4 shrink-0" />
             <span className="truncate">{locationName}</span>
@@ -47,12 +57,12 @@ export function StaffShell({
             <ConnectivityIndicator />
           </div>
         </header>
-        <main className="mx-auto flex w-full max-w-140 flex-1 flex-col gap-4 p-4 pb-24">{children}</main>
+        <main className="mx-auto flex w-full max-w-140 flex-1 flex-col gap-4 p-4 pb-28">{children}</main>
         <nav
           aria-label={t("tabsLabel")}
-          className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]"
+          className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface shadow-2 pb-[env(safe-area-inset-bottom)]"
         >
-          <ul className="mx-auto grid h-16 max-w-140 grid-cols-4">
+          <ul className="mx-auto grid h-18 max-w-140 grid-cols-4">
             {tabs.map(({ href, label, icon: Icon }) => {
               const active = href === base ? pathname === base : pathname.startsWith(href);
               return (
@@ -66,11 +76,18 @@ export function StaffShell({
                       active ? "font-semibold text-text" : "text-muted hover:text-text",
                     )}
                   >
-                    <Icon
-                      aria-hidden
-                      weight={active ? "fill" : "regular"}
-                      className={cn("size-6", active && "text-primary")}
-                    />
+                    <span
+                      className={cn(
+                        "flex h-8 w-14 items-center justify-center rounded-full transition-colors",
+                        active && "bg-surface-sunken",
+                      )}
+                    >
+                      <Icon
+                        aria-hidden
+                        weight={active ? "fill" : "regular"}
+                        className={cn("size-6", active && "text-primary")}
+                      />
+                    </span>
                     {label}
                   </Link>
                 </li>
