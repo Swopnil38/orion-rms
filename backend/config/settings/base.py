@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "apps.kitchen",
     "apps.engagement",
     "apps.partners",
+    "apps.printing",
     "apps.staff",
     "apps.reporting",
     "apps.intelligence",
@@ -313,6 +314,7 @@ REST_FRAMEWORK = {
         "pin": "30/min",
         "device_register": "10/min",
         "webhook": "600/min",
+        "print_bridge": "300/min",
         "public": "60/min",
         "public_booking": "10/min",
         "public_order": "20/min",
@@ -352,6 +354,9 @@ SPECTACULAR_SETTINGS = {
         "PartnerProviderEnum": "apps.partners.models.Provider",
         "DepositStatusEnum": "apps.public.models.DepositStatus",
         "GuestOrderStatusEnum": "apps.public.models.GuestOrderStatus",
+        "PrintJobStatusEnum": "apps.printing.models.JobStatus",
+        "PrintJobKindEnum": "apps.printing.models.JobKind",
+        "PrinterKindEnum": "apps.printing.models.PrinterKind",
     },
 }
 

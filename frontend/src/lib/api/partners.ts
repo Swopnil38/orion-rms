@@ -12,6 +12,9 @@ export type PartnerMapping = Schemas["Mapping"];
 export type PartnerJob = Schemas["Job"];
 export type PartnerJobStatus = Schemas["JobStatusEnum"];
 export type PartnerJobKind = Schemas["JobKindEnum"];
+export type DeliveryOrder = Schemas["DeliveryOrder"];
+export type DeliveryOrderStatus = Schemas["DeliveryOrderStatusEnum"];
+export type DeliveryAction = Schemas["DeliveryActionActionEnum"];
 export type GoogleBooking = Schemas["GoogleBooking"];
 
 export const DELIVERY_PROVIDERS: readonly PartnerProvider[] = ["ubereats", "doordash"];
@@ -20,6 +23,7 @@ export const partnerKeys = {
   all: (loc: string) => ["locations", loc, "partners"] as const,
   connections: (loc: string) => ["locations", loc, "partners", "connections"] as const,
   mappings: (loc: string, unmapped: boolean) => ["locations", loc, "partners", "mappings", { unmapped }] as const,
+  orders: (loc: string) => ["locations", loc, "partners", "delivery-orders"] as const,
   jobs: (loc: string, status: string) => ["locations", loc, "partners", "jobs", { status }] as const,
   bookings: (loc: string) => ["locations", loc, "partners", "google-bookings"] as const,
 };
@@ -94,6 +98,31 @@ export function useSetPartnerMapping(loc: string) {
         }),
       ),
     onSuccess: () => qc.invalidateQueries({ queryKey: partnerKeys.all(loc) }),
+  });
+}
+
+/** New delivery orders arrive by webhook, so the list refreshes itself while it is open. */
+export function useDeliveryOrders(loc: string) {
+  return useQuery({
+    queryKey: partnerKeys.orders(loc),
+    refetchInterval: 15_000,
+    queryFn: async () =>
+      unwrap(await api.GET("/api/v1/locations/{location_id}/partners/delivery-orders", { params: path(loc) })),
+  });
+}
+
+/** Accept, reject (with a reason), or tell the provider the food is ready or picked up. */
+export function useDeliveryOrderAction(loc: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, action, reason = "" }: { id: string; action: DeliveryAction; reason?: string }) =>
+      unwrap(
+        await api.POST("/api/v1/locations/{location_id}/partners/delivery-orders/{order_id}/actions", {
+          params: { path: { location_id: loc, order_id: id } },
+          body: { action, reason },
+        }),
+      ),
+    onSettled: () => qc.invalidateQueries({ queryKey: partnerKeys.orders(loc) }),
   });
 }
 

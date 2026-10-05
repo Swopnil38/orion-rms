@@ -408,7 +408,7 @@ Celery beat ──► intelligence.<domain>.tasks.run(location)   (nightly / hou
 
 All external systems sit behind `apps/integrations/<provider>/` with a `Protocol` interface, a real adapter and a fake adapter. Settings choose the adapter (`INTEGRATIONS_MODE=fake` in local/test). Outbound calls: 10 s timeout, retries with exponential backoff in Celery, never inside a POS request path except Stripe intent creation.
 
-**Printing ("print bridge"):** browsers cannot open raw sockets to ESC/POS printers. R1 uses the printers' built-in HTTP print APIs (Epson ePOS-Print / Star WebPRNT) called directly from the POS/KDS browser on the local network, behind a `lib/print` interface with drivers per vendor and a "PDF/browser print" fallback. A small local bridge service (Node or Python, running on a mini-PC) is the documented fallback for printers without HTTP support (R2 if needed).
+**Printing ("print bridge"):** browsers cannot open raw sockets to ESC/POS printers. R1 uses the printers' built-in HTTP print APIs (Epson ePOS-Print / Star WebPRNT) called directly from the POS/KDS browser on the local network, behind a `lib/print` interface with drivers per vendor and a "PDF/browser print" fallback. The local bridge (Python, standard library only, on a mini-PC) serves printers without HTTP support and is built: the `printing` app renders ESC/POS bytes and queues jobs per printer, and the bridge pulls them over outbound HTTPS and writes them to the printer's raw port (`apps/integrations/printing/`, protocol in `docs/print-bridge.md`).
 
 **Cash drawer:** opened via the receipt printer's drawer kick command.
 
