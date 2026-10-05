@@ -7,7 +7,9 @@ import { waitProgress } from "@/components/floor/reservation-logic";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { WaitEtaLine } from "@/components/intelligence/host-hooks";
 import type { WaitlistAction, WaitlistEntry } from "@/lib/api/floor";
+import type { WaitEta } from "@/lib/api/intelligence";
 import { useSurface } from "@/lib/surface";
 
 /** FOH-04 / J-06: walk-ins waiting, quoted vs actual wait, "table ready" SMS, seat or remove. */
@@ -20,6 +22,7 @@ export function WaitlistPanel({
   onAdd,
   onSeat,
   onAction,
+  etas,
 }: {
   rows: readonly WaitlistEntry[];
   now: Date | null;
@@ -30,6 +33,8 @@ export function WaitlistPanel({
   onAdd: () => void;
   onSeat: (entry: WaitlistEntry) => void;
   onAction: (entry: WaitlistEntry, action: WaitlistAction) => void;
+  /** AI-HOST ETAs by waitlist entry id; entries without one show no estimate. */
+  etas?: ReadonlyMap<string, WaitEta>;
 }) {
   const t = useTranslations("fohWaitlist");
   const format = useFormatter();
@@ -95,6 +100,7 @@ export function WaitlistPanel({
                     )
                   ) : null}
                 </p>
+                <WaitEtaLine eta={etas?.get(entry.id)} />
                 <div className="flex flex-wrap gap-2">
                   {canManage ? (
                     <Button

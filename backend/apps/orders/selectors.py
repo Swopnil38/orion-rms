@@ -4,7 +4,7 @@ from datetime import date
 from typing import Any
 from uuid import UUID
 
-from django.db.models import Prefetch, QuerySet
+from django.db.models import Prefetch, QuerySet, Sum
 
 from apps.core.lookups import get_or_404
 
@@ -152,3 +152,44 @@ def items_between(location: Any, start: date, end: date) -> QuerySet[OrderItem]:
         check_ref__business_day__gte=start,
         check_ref__business_day__lt=end,
     ).select_related("check_ref")
+
+
+# --- Guest reads (GST-02, GST-03) ----------------------------------------------------------------
+
+
+def guest_closed_checks(org: Any, guest_id: UUID | str) -> QuerySet[Check]:
+    """A guest's closed checks across the organization's locations."""
+    return Check.objects.filter(
+        organization=org, guest_id=guest_id, status=CheckStatus.CLOSED
+    ).select_related("location", "server")
+
+
+def guest_favorite_items(org: Any, guest_id: UUID | str, *, limit: int = 5) -> list[dict[str, Any]]:
+    """The items a guest orders most, by quantity, over closed checks (voided lines excluded)."""
+    rows = (
+        OrderItem.objects.filter(
+            organization=org,
+            check_ref__guest_id=guest_id,
+            check_ref__status=CheckStatus.CLOSED,
+            status__in=ACTIVE_ITEM_STATUSES,
+        )
+        .values("name")
+        .annotate(quantity_total=Sum("quantity"))
+        .order_by("-quantity_total", "name")[:limit]
+    )
+    return [{"name": r["name"], "quantity": int(r["quantity_total"])} for r in rows]
+
+
+def check_by_id(org: Any, check_id: UUID | str) -> Check | None:
+    """A check of this organization, for event handlers that only know the ID."""
+    return Check.objects.filter(organization=org, pk=check_id).select_related("location").first()
+
+
+def latest_discount(check: Check) -> AppliedDiscount | None:
+    return AppliedDiscount.objects.filter(check_ref=check).order_by("-created_at").first()
+
+
+def discount_is_active(org: Any, applied_id: UUID | str) -> bool:
+    return AppliedDiscount.objects.filter(
+        organization=org, pk=applied_id, removed_at__isnull=True
+    ).exists()

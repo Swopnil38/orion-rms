@@ -29,7 +29,7 @@ from apps.guests import services as guests
 from apps.menu import selectors as menu
 
 from . import pricing, selectors
-from .events import CheckClosed, CheckReopened, OrderItemsSent, OrderItemVoided
+from .events import CheckClosed, CheckReopened, CheckVoided, OrderItemsSent, OrderItemVoided
 from .models import (
     ACTIVE_ITEM_STATUSES,
     AppliedDiscount,
@@ -214,6 +214,8 @@ def open_check(
     guest_id: UUID | None = None,
     notes: str = "",
     client_id: UUID | None = None,
+    source: str = "pos",
+    external_ref: str = "",
 ) -> Check:
     """Open a check. Replaying the same ``client_id`` returns the same check (offline sync)."""
     if client_id is not None:
@@ -257,6 +259,8 @@ def open_check(
         guest_id=guest_id,
         covers=covers,
         notes=notes,
+        source=source,
+        external_ref=external_ref[:80],
         prices_include_tax=location.prices_include_tax,
         opened_at=now,
         created_by=actor,
@@ -323,8 +327,11 @@ def _clean_text(data: dict[str, Any]) -> dict[str, str]:
 
 
 @transaction.atomic
-def add_items(*, check: Check, items: list[dict[str, Any]], actor: Any) -> Check:
+def add_items(
+    *, check: Check, items: list[dict[str, Any]], actor: Any, source: str = "staff"
+) -> Check:
     """Add lines. Each line: item_id, quantity, seat, course, modifiers, notes, allergy, id.
+    ``source`` is ``staff`` or ``guest`` (QR ordering); guests have no ``actor``.
 
     A line whose client ``id`` already exists on this check is skipped (replayed request).
     """
@@ -367,6 +374,7 @@ def add_items(*, check: Check, items: list[dict[str, Any]], actor: Any) -> Check
             added_by=actor if getattr(actor, "pk", None) else None,
             created_by=actor if getattr(actor, "pk", None) else None,
             sort_order=order,
+            source=source,
             **_clean_text(line),
         )
     return _touch(check)
@@ -619,8 +627,13 @@ def apply_discount(
     comp: bool = False,
     reason: str = "",
     approval_token: str | None = None,
+    authorized_by: Any = None,
 ) -> Check:
     """Apply a configured discount, a custom one, or a comp to the check or one item.
+
+    ``authorized_by`` is for a higher domain that already enforced its own approval rule (e.g.
+    loyalty reward redemption, GST-03): that person is recorded as the approver and the
+    discount permission check is skipped. Never pass a value taken from a request.
 
     Comps always need ``orders.comp``. Discounts need ``orders.discount`` unless they are a
     percentage within the location's no-approval limit and not flagged as requiring approval.
@@ -656,9 +669,12 @@ def apply_discount(
             and not (configured and configured.requires_approval)
         )
         action = perms.ORDERS_CREATE if within else perms.ORDERS_DISCOUNT
-    approver = accounts.authorize(
-        location=location, actor=actor, action=action, approval_token=approval_token
-    )
+    if authorized_by is not None:
+        approver = authorized_by
+    else:
+        approver = accounts.authorize(
+            location=location, actor=actor, action=action, approval_token=approval_token
+        )
     before_total = int(check.total)
     applied = AppliedDiscount.objects.create(
         organization_id=check.organization_id,
@@ -995,7 +1011,15 @@ def void_check(
         and not Check.objects.filter(seating_id=check.seating_id, status=CheckStatus.OPEN).exists()
     ):
         floor.close_seating(seating_id=check.seating_id, location=check.location, spend=0)
-    return _touch(check)
+    _touch(check)
+    publish(
+        CheckVoided(
+            organization_id=check.organization_id,
+            location_id=check.location_id,
+            check_id=check.id,
+        )
+    )
+    return check
 
 
 # --- Configuration -----------------------------------------------------------------------------

@@ -5,6 +5,12 @@ from apps.integrations import services as integrations
 from . import services
 
 
+@shared_task(acks_late=True)
+def expire_online_payments() -> int:
+    """Free the balance held by guest QR payments that were never completed."""
+    return services.expire_stale_online_payments()
+
+
 @shared_task(acks_late=True, bind=True, max_retries=5)
 def process_stripe_event(self, event_row_id: str) -> None:
     """Apply a stored Stripe event. Idempotent: payments ignore results they already have."""

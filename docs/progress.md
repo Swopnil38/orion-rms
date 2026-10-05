@@ -67,40 +67,40 @@ Update this file in the same PR as the work.
 | FIN-01 | R1 | End-of-day report | Done (API and screens) | reports PR, frontend PR |
 | FIN-02 | R1 | Live dashboard | Done (API and screens) | reports PR, frontend PR |
 | FIN-03 | R1 | Report exports | Done (API and screens) | reports PR, frontend PR |
-| INT-01 | R1 | Stripe (Terminal + Payment Element + webhooks) | Not started |  |
-| INT-02 | R1 | Email provider (SendGrid or SMTP) | Not started |  |
-| INT-03 | R1 | Twilio | Not started |  |
-| INT-04 | R1 | ESC/POS printers via print bridge | Not started |  |
-| PLT-07 | R2 | Alerts feed | In progress (backend API done; screen next) | #11 |
-| KDS-07 | R2 | Kitchen pacing (NEXUS) | Done (backend: cook times, station load, pacing, late-ticket alerts; no screen yet) | #12 |
-| INV-07 | R2 | Transfers | Done (backend; no screen yet) | #12 |
-| INV-08 | R2 | Suggested purchase orders (ATLAS) | Done (backend; approve in alerts feed) | #12 |
-| STF-07 | R2 | Assisted scheduling (VANGUARD) | Done (backend: draft schedule, understaffed warning; no screen yet) | #12 |
-| FIN-04 | R2 | Food cost | Done (backend + CSV; no screen yet) | #12 |
-| FIN-05 | R2 | P&L lite | Done (backend: expenses, P&L, org roll-up; no screen yet) | #12 |
-| AI-ASSIST-01 | R2 | ORION Assistant | Done (backend: tools, drafts only, logging, budget, SSE; chat screen next) | #12 |
-| AI-ATLAS | R2 | Demand & inventory | Done (backend: forecast, prep list, suggested POs) | #12 |
-| AI-NEXUS | R2 | Kitchen orchestration | Done (backend) | #12 |
-| AI-HOST | R2 | FOH intelligence | Done (backend: table suggestion, turn times, waitlist ETA, no-show risk) | #12 |
-| AI-VANGUARD | R2 | Workforce | Done (backend) | #12 |
-| AI-VAULT | R2 | Money & loss | In progress (v1 rules + daily reconciliation done; screen next) | #11 |
+| INT-01 | R1 | Stripe (Terminal + Payment Element + webhooks) | Done (Stripe adapter + fake; Terminal and Payment Element flows; live keys not used) | #6, #13 |
+| INT-02 | R1 | Email provider (SendGrid or SMTP) | Done (email adapter + fake) | #3 |
+| INT-03 | R1 | Twilio | Done (Twilio adapter + fake, inbound STOP/START) | #3 |
+| INT-04 | R1 | ESC/POS printers via print bridge | Not started (receipt data and text done; ESC/POS print bridge not built) | |
+| PLT-07 | R2 | Alerts feed | Done (API and screens) | #11, this PR |
+| KDS-07 | R2 | Kitchen pacing (NEXUS) | Done (API; pacing alerts in the alerts feed, no KDS-board widget) | #12, this PR |
+| INV-07 | R2 | Transfers | Done (API and screens) | #12, this PR |
+| INV-08 | R2 | Suggested purchase orders (ATLAS) | Done (API and approve in alerts feed) | #12, this PR |
+| STF-07 | R2 | Assisted scheduling (VANGUARD) | Done (API and draft schedule review) | #12, this PR |
+| FIN-04 | R2 | Food cost | Done (API and screens) | #12, this PR |
+| FIN-05 | R2 | P&L lite | Done (API and screens, org P&L) | #12, this PR |
+| AI-ASSIST-01 | R2 | ORION Assistant | Done (API and chat screen, SSE with JSON fallback) | #12, this PR |
+| AI-ATLAS | R2 | Demand & inventory | Done (API and forecast/orders/prep screens) | #12, this PR |
+| AI-NEXUS | R2 | Kitchen orchestration | Done (API; alerts feed, no board widget) | #12, this PR |
+| AI-HOST | R2 | FOH intelligence | Done (API and host UI hooks) | #12, this PR |
+| AI-VANGUARD | R2 | Workforce | Done (API and screens) | #12, this PR |
+| AI-VAULT | R2 | Money & loss | Done (API and screen) | #11, this PR |
 | INT-05 | R2 | Weather API (Open-Meteo) | Done (Open-Meteo + fake adapter) | #12 |
 | INT-06 | R2 | Anthropic Claude API | Done (Anthropic adapter + fake) | #12 |
-| MNU-06 | R3 | Menu engineering (SAGE) | Not started |  |
-| POS-10 | R3 | Upsell suggestions | Not started |  |
-| FOH-05 | R3 | Online booking widget | Not started |  |
-| FOH-06 | R3 | QR table ordering & pay | Not started |  |
-| GST-02 | R3 | Guest DNA | Not started |  |
-| GST-03 | R3 | Loyalty | Not started |  |
-| GST-04 | R3 | Campaigns | Not started |  |
-| GST-05 | R3 | Feedback | Not started |  |
-| AI-SAGE | R3 | Menu & pricing | Not started |  |
-| AI-PULSE | R3 | Guests | Not started |  |
-| FIN-06 | R4 | Accounting sync | Not started |  |
-| INT-07 | R4 | Uber Eats / DoorDash | Not started |  |
-| INT-08 | R4 | QuickBooks Online / Xero | Not started |  |
-| INT-09 | R4 | Google Reserve | Not started |  |
-| INT-10 | R4 | Public REST API + webhooks | Not started |  |
+| MNU-06 | R3 | Menu engineering (SAGE) | Done (backend: menu matrix, price suggestions, margin erosion, description drafts; screens next) | this PR |
+| POS-10 | R3 | Upsell suggestions | Done (backend: selector, endpoints, switch, acceptance event; order-screen UI next) | this PR |
+| FOH-05 | R3 | Online booking widget | Done (backend: public availability, booking, signed manage links, deposit holds; widget next) | this PR |
+| FOH-06 | R3 | QR table ordering & pay | Done (backend: signed table QR, public menu, guest orders, pay, split, receipt; page next) | this PR |
+| GST-02 | R3 | Guest DNA | Done (backend: Guest DNA on read; UI next) | this PR |
+| GST-03 | R3 | Loyalty | Done (backend: loyalty ledger, tiers, rewards, redemption; UI next) | this PR |
+| GST-04 | R3 | Campaigns | Done (backend: segments, campaigns, consent, quiet hours, STOP; UI next; no birthday trigger) | this PR |
+| GST-05 | R3 | Feedback | Done (backend: survey, ratings, low-score alert; public pages next) | this PR |
+| AI-SAGE | R3 | Menu & pricing | Done (backend; screens next) | this PR |
+| AI-PULSE | R3 | Guests | Done (backend: churn, win-back drafts, sentiment; UI next) | this PR |
+| FIN-06 | R4 | Accounting sync | Done (backend: daily journal, mapping, retry, reconciliation; fakes only; screens next) | this PR |
+| INT-07 | R4 | Uber Eats / DoorDash | Done (backend: signed webhook, mapping, delivery checks, status updates; live adapters untested; screens next) | this PR |
+| INT-08 | R4 | QuickBooks Online / Xero | Done (backend: QuickBooks and Xero adapters with fakes; live untested) | this PR |
+| INT-09 | R4 | Google Reserve | Done (backend: availability, booking, feed, signed requests; live feed upload not built) | this PR |
+| INT-10 | R4 | Public REST API + webhooks | Done (backend: API keys, scoped read API, signed webhooks; key management screens next) | this PR |
 
 ## Journeys (Playwright)
 

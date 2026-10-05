@@ -10,6 +10,7 @@ import { useCan } from "@/lib/surface";
 
 export default function InventoryLayout({ children }: { children: ReactNode }) {
   const t = useTranslations("inventoryAdmin");
+  const tt = useTranslations("inventoryTransfers");
   const { locationId } = useParams<{ locationId: string }>();
   const canCount = useCan("inventory.count");
   const canPrep = useCan("inventory.prep");
@@ -20,6 +21,7 @@ export default function InventoryLayout({ children }: { children: ReactNode }) {
     { href: `${base}/suppliers`, label: t("tabSuppliers") },
     ...(canCount ? [{ href: `${base}/counts`, label: t("tabCounts") }] : []),
     ...(canPrep ? [{ href: `${base}/prep`, label: t("tabPrep") }] : []),
+    { href: `${base}/transfers`, label: tt("tab") },
     { href: `${base}/zones`, label: t("tabZones") },
   ];
   return (

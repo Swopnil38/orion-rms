@@ -42,6 +42,11 @@ def payments_for_check(location: Any, check_id: UUID) -> QuerySet[Payment]:
     return payments(location).filter(check_ref_id=check_id).order_by("created_at")
 
 
+def payment_by_client_id(location: Any, client_id: UUID) -> Payment | None:
+    """A payment of this location created under a client-chosen id (replayed requests)."""
+    return payments(location).filter(pk=client_id).first()
+
+
 def pending_amount(location: Any, check_id: UUID) -> int:
     total = (
         payments(location)
@@ -211,7 +216,7 @@ def get_house_account(org: Any, account_id: UUID | str, *, lock: bool = False) -
 def house_entries(account: HouseAccount) -> QuerySet[HouseAccountEntry]:
     return HouseAccountEntry.objects.filter(
         organization_id=account.organization_id, account=account
-    ).order_by("created_at")
+    ).order_by("created_at", "id")
 
 
 def house_balance_from_ledger(account: HouseAccount) -> int:

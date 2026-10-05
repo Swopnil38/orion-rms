@@ -18,7 +18,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
+import { NoShowRiskBadge } from "@/components/intelligence/host-hooks";
 import type { Floor, Reservation, ReservationAction } from "@/lib/api/floor";
+import type { NoShowRisk } from "@/lib/api/intelligence";
 import { useSurface } from "@/lib/surface";
 
 /** Today's bookings at the host stand: check in, seat, no-show, cancel (FOH-03, J-05). */
@@ -32,6 +34,7 @@ export function UpcomingList({
   onSeat,
   onAction,
   onBook,
+  risks,
 }: {
   rows: readonly Reservation[];
   floor: Floor | undefined;
@@ -42,6 +45,8 @@ export function UpcomingList({
   onSeat: (reservation: Reservation) => void;
   onAction: (reservation: Reservation, action: ReservationAction, reason?: string) => void;
   onBook?: () => void;
+  /** AI-HOST no-show risk by reservation id. */
+  risks?: ReadonlyMap<string, NoShowRisk>;
 }) {
   const t = useTranslations("fohHost");
   const tr = useTranslations("fohReservations");
@@ -100,6 +105,7 @@ export function UpcomingList({
                     ) : r.status === "confirmed" ? (
                       <Badge tone="info">{tr("status.confirmed")}</Badge>
                     ) : null}
+                    {r.status !== "arrived" ? <NoShowRiskBadge risk={risks?.get(r.id)} /> : null}
                   </div>
                 </div>
                 {r.guest_allergies.length ? (

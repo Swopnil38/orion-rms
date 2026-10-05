@@ -40,3 +40,10 @@ class CheckReopened(DomainEvent):
     organization_id: UUID
     location_id: UUID
     check_id: UUID
+
+
+@dataclass(frozen=True, kw_only=True)
+class CheckVoided(DomainEvent):
+    organization_id: UUID
+    location_id: UUID
+    check_id: UUID

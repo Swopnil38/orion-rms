@@ -16,12 +16,17 @@ api_v1 = [
     path("", include("apps.orders.api.urls")),
     path("", include("apps.payments.api.urls")),
     path("", include("apps.kitchen.api.urls")),
+    path("", include("apps.engagement.api.urls")),
+    path("", include("apps.partners.api.urls")),
     path("", include("apps.staff.api.urls")),
     path("", include("apps.audit.api.urls")),
     path("", include("apps.reporting.api.urls")),
     path("", include("apps.intelligence.api.urls")),
     path("", include("apps.finance.api.urls")),
     path("", include("apps.assistant.api.urls")),
+    path("", include("apps.public.api.urls")),
+    path("", include("apps.publicapi.api.urls")),
+    path("", include("apps.accounting.api.urls")),
 ]
 
 urlpatterns = [

@@ -242,6 +242,163 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/accounting/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The connected chart of accounts, for the mapping screen. */
+        get: operations["accounting_accounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/authorize-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["accounting_authorize_url"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["accounting_connection_get"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["accounting_connection_connect"];
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["accounting_connection_disconnect"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/journal-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["accounting_journal_preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/mapping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["accounting_mapping_get"];
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["accounting_mapping_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["accounting_reconciliation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/syncs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["accounting_syncs_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["accounting_syncs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/syncs/{sync_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["accounting_syncs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/syncs/{sync_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["accounting_syncs_retry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/alerts": {
         parameters: {
             query?: never;
@@ -339,6 +496,41 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description API keys belong to the organization; any of its locations reaches them. */
+        get: operations["api_keys_list"];
+        put?: never;
+        /** @description API keys belong to the organization; any of its locations reaches them. */
+        post: operations["api_keys_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/api-keys/{key_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["api_keys_revoke"];
         options?: never;
         head?: never;
         patch?: never;
@@ -444,6 +636,93 @@ export interface paths {
         get: operations["audit_log"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["campaigns_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["campaigns_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/campaigns/{campaign_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["campaigns_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["campaigns_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/campaigns/{campaign_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["campaigns_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/campaigns/{campaign_id}/recipients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The send log: who was messaged and who was skipped, and why. */
+        get: operations["campaigns_recipients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/campaigns/{campaign_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Approve a draft: it is delivered now, or from ``at``, never during quiet hours. */
+        post: operations["campaigns_send"];
         delete?: never;
         options?: never;
         head?: never;
@@ -912,6 +1191,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/engagement/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["engagement_settings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["engagement_settings_update"];
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/expenses": {
         parameters: {
             query?: never;
@@ -946,6 +1243,40 @@ export interface paths {
         head?: never;
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
         patch: operations["expenses_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["feedback_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/feedback/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["feedback_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/locations/{location_id}/floor": {
@@ -1176,6 +1507,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/guest-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["guest_orders_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/guest-orders/{order_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["guest_orders_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/guest-orders/{order_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["guest_orders_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/guests": {
         parameters: {
             query?: never;
@@ -1229,6 +1611,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/guests/{guest_id}/dna": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["guest_dna"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/guests/{guest_id}/export": {
         parameters: {
             query?: never;
@@ -1240,6 +1639,40 @@ export interface paths {
         put?: never;
         /** @description GST-06: everything ORION holds about a guest, as JSON (audited). */
         post: operations["guests_export"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/guests/{guest_id}/loyalty": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["guest_loyalty"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/guests/{guest_id}/loyalty/adjust": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["guest_loyalty_adjust"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2115,6 +2548,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/loyalty/redemptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["loyalty_redeem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/loyalty/redemptions/{redemption_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["loyalty_redemption_reverse"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/loyalty/rewards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["loyalty_rewards"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["loyalty_reward_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/loyalty/rewards/{reward_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["loyalty_reward_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/loyalty/tiers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["loyalty_tiers"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["loyalty_tier_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/loyalty/tiers/{tier_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["loyalty_tier_update"];
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/menu/catalog": {
         parameters: {
             query?: never;
@@ -2185,6 +2722,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/menu/engineering": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Stars, plowhorses, puzzles and dogs from the last 28 days of sales and plate cost. */
+        get: operations["menu_engineering"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/menu/items": {
         parameters: {
             query?: never;
@@ -2220,6 +2774,23 @@ export interface paths {
         head?: never;
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
         patch: operations["menu_items_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/menu/items/{item_id}/description-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description MNU-06: ask ORION to draft a new description. Creates a recommendation, changes nothing. */
+        post: operations["menu_item_description_draft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/locations/{location_id}/menu/items/{item_id}/eighty-six": {
@@ -2380,6 +2951,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/menu/upsell": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description POS-10: items that sell with what is on the check. Fast: cached pair table. */
+        get: operations["menu_upsell"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/menu/upsell-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["menu_upsell_settings_get"];
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["menu_upsell_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/menu/upsell/accepted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description POS-10: the cashier tapped a suggestion; counts toward the acceptance rate. */
+        post: operations["menu_upsell_accepted"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/orders/settings": {
         parameters: {
             query?: never;
@@ -2396,6 +3019,195 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/partners/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["partners_connections_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["partners_connections_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/partners/connections/{connection_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["partners_connections_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["partners_connections_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/partners/connections/{connection_id}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Queue a menu push (delivery) or a reservation feed upload (Google). */
+        post: operations["partners_connections_sync"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/partners/delivery-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["partners_delivery_orders_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/partners/delivery-orders/{order_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["partners_delivery_orders_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/partners/delivery-orders/{order_id}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["partners_delivery_orders_action"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/partners/google-bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["partners_google_bookings_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/partners/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The failure queue: calls to partners that are waiting to retry or gave up. */
+        get: operations["partners_jobs_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/partners/jobs/{job_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["partners_jobs_retry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/partners/mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["partners_mappings_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/partners/mappings/{mapping_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["partners_mappings_update"];
         trace?: never;
     };
     "/api/v1/locations/{location_id}/payments/{payment_id}/cancel": {
@@ -2443,6 +3255,58 @@ export interface paths {
         put?: never;
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
         post: operations["terminal_token"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/public/qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["public_qr_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/public/qr/rotate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["public_qr_rotate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/public/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["public_settings_get"];
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["public_settings_update"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2736,6 +3600,59 @@ export interface paths {
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
         put: operations["reservation_settings_update"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/segments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["segments_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["segments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/segments/{segment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["segments_archive"];
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["segments_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/segments/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description How many consenting guests a set of rules reaches, per channel. Counts only. */
+        post: operations["segments_preview"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3366,6 +4283,127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/webhook-deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The delivery log: one row per event and endpoint, newest first. */
+        get: operations["webhook_deliveries_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/webhook-deliveries/{delivery_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["webhook_deliveries_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/webhook-deliveries/{delivery_id}/redeliver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["webhook_deliveries_redeliver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/webhook-endpoints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["webhook_endpoints_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["webhook_endpoints_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/webhook-endpoints/{endpoint_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["webhook_endpoints_delete"];
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["webhook_endpoints_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/webhook-endpoints/{endpoint_id}/rotate-secret": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["webhook_endpoints_rotate_secret"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/webhook-endpoints/{endpoint_id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["webhook_endpoints_test"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications": {
         parameters: {
             query?: never;
@@ -3393,6 +4431,106 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["notifications_mark_read"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/open/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base for public endpoints: ``Authorization: Bearer <key>``, a scope per method and a
+         *     per-key rate limit. No session or cookie is ever consulted.
+         */
+        get: operations["public_checks_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/open/inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base for public endpoints: ``Authorization: Bearer <key>``, a scope per method and a
+         *     per-key rate limit. No session or cookie is ever consulted.
+         */
+        get: operations["public_inventory_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/open/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base for public endpoints: ``Authorization: Bearer <key>``, a scope per method and a
+         *     per-key rate limit. No session or cookie is ever consulted.
+         */
+        get: operations["public_locations_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/open/menu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base for public endpoints: ``Authorization: Bearer <key>``, a scope per method and a
+         *     per-key rate limit. No session or cookie is ever consulted.
+         */
+        get: operations["public_menu_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/open/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base for public endpoints: ``Authorization: Bearer <key>``, a scope per method and a
+         *     per-key rate limit. No session or cookie is ever consulted.
+         */
+        get: operations["public_sales_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3438,10 +4576,376 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/bookings/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base for every unauthenticated guest endpoint. */
+        get: operations["public_booking_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/bookings/{token}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base for every unauthenticated guest endpoint. */
+        post: operations["public_booking_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/bookings/{token}/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base for every unauthenticated guest endpoint. */
+        post: operations["public_booking_change"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/bookings/{token}/deposit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base for every unauthenticated guest endpoint. */
+        post: operations["public_deposit_session"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/bookings/{token}/deposit/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base for every unauthenticated guest endpoint. */
+        post: operations["public_deposit_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/feedback/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The guest's survey page. The long random token in the link is the credential. */
+        get: operations["public_survey"];
+        put?: never;
+        /** @description The guest's survey page. The long random token in the link is the credential. */
+        post: operations["public_survey_answer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/locations/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base for every unauthenticated guest endpoint. */
+        get: operations["public_location"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/locations/{slug}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base for every unauthenticated guest endpoint. */
+        get: operations["public_availability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/locations/{slug}/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base for every unauthenticated guest endpoint. */
+        post: operations["public_book"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/locations/{slug}/menu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The same menu for a location's public page (read-only, no table needed). */
+        get: operations["public_location_menu"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base for every unauthenticated guest endpoint. */
+        get: operations["public_table"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{token}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base for every unauthenticated guest endpoint. */
+        get: operations["public_table_check"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{token}/menu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description The guest menu. ``allergens`` hides items containing any of them; ``dietary`` keeps only
+         *     items carrying all of those tags.
+         */
+        get: operations["public_table_menu"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{token}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base for every unauthenticated guest endpoint. */
+        post: operations["public_table_order"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{token}/orders/{client_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base for every unauthenticated guest endpoint. */
+        get: operations["public_table_order_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{token}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base for every unauthenticated guest endpoint. */
+        post: operations["public_table_payment_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{token}/payments/{payment_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base for every unauthenticated guest endpoint. */
+        post: operations["public_table_payment_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{token}/payments/{payment_id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base for every unauthenticated guest endpoint. */
+        get: operations["public_table_receipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{token}/payments/{payment_id}/receipt/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base for every unauthenticated guest endpoint. */
+        post: operations["public_table_receipt_email"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/unsubscribe/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description GET only tells the page what it is about to switch off (mail scanners prefetch links);
+         *     POST does it.
+         */
+        get: operations["public_unsubscribe_info"];
+        put?: never;
+        /**
+         * @description GET only tells the page what it is about to switch off (mail scanners prefetch links);
+         *     POST does it.
+         */
+        post: operations["public_unsubscribe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AcceptRequest: {
+            /** Format: uuid */
+            check_id: string;
+            /** Format: uuid */
+            item_id: string;
+            /** Format: uuid */
+            suggested_item_id: string;
+        };
+        Accepted: {
+            recorded: boolean;
+        };
+        AdjustRequest: {
+            points: number;
+            reason: string;
+        };
         Adjustment: {
             /** Format: uuid */
             ingredient_id: string;
@@ -3485,6 +4989,48 @@ export interface components {
         AnonymizeRequest: {
             reason?: string;
         };
+        ApiKey: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            prefix: string;
+            scopes: string[];
+            rate_limit_per_minute: number;
+            /** Format: date-time */
+            expires_at: string | null;
+            /** Format: date-time */
+            last_used_at: string | null;
+            /** Format: date-time */
+            revoked_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        ApiKeyCreated: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            prefix: string;
+            scopes: string[];
+            rate_limit_per_minute: number;
+            /** Format: date-time */
+            expires_at: string | null;
+            /** Format: date-time */
+            last_used_at: string | null;
+            /** Format: date-time */
+            revoked_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** @description The plaintext key. Shown once; store it now. */
+            key: string;
+        };
+        ApiKeyWriteRequest: {
+            name: string;
+            scopes: components["schemas"]["ScopesEnum"][];
+            /** @default 60 */
+            rate_limit_per_minute: number;
+            /** Format: date-time */
+            expires_at?: string | null;
+        };
         AppliedDiscount: {
             /** Format: uuid */
             id: string;
@@ -3523,6 +5069,14 @@ export interface components {
         AskRequest: {
             text: string;
         };
+        Attempt: {
+            number: number;
+            status_code: number | null;
+            error: string;
+            duration_ms: number;
+            /** Format: date-time */
+            created_at: string;
+        };
         AuditEntry: {
             /** Format: uuid */
             id: string;
@@ -3548,6 +5102,10 @@ export interface components {
             previous: string | null;
             results: components["schemas"]["AuditEntry"][];
         };
+        AuthorizeUrl: {
+            url: string;
+            state: string;
+        };
         Availability: {
             tables: components["schemas"]["Table"][];
         };
@@ -3568,6 +5126,9 @@ export interface components {
         AvailabilityWriteRequest: {
             rows: components["schemas"]["AvailabilityRowRequest"][];
         };
+        Balance: {
+            balance: number;
+        };
         /**
          * @description * `g` - Gram
          *     * `ml` - Millilitre
@@ -3582,11 +5143,70 @@ export interface components {
          * @enum {string}
          */
         BasisEnum: "party_daypart" | "party" | "default";
+        /** @enum {unknown} */
+        BlankEnum: "";
         Board: {
             station: components["schemas"]["Station"];
             /** Format: date-time */
             server_time: string;
             tickets: components["schemas"]["Ticket"][];
+        };
+        BookInRequest: {
+            /** Format: date-time */
+            starts_at: string;
+            party_size: number;
+            name: string;
+            /** @default  */
+            phone: string;
+            email?: string;
+            /** @default  */
+            notes: string;
+            /** @default  */
+            occasion: string;
+            /** @default  */
+            captcha_token: string;
+        };
+        Booking: {
+            /** Format: uuid */
+            id: string;
+            /** @description A reservation status, or pending_deposit while the card hold is due. */
+            status: string;
+            /** Format: date-time */
+            starts_at: string;
+            party_size: number;
+            duration_minutes: number;
+            occasion: string;
+            notes: string;
+            location: components["schemas"]["BookingPlace"];
+            cancellation_policy: string;
+            /** Format: date-time */
+            free_change_until: string;
+            can_change: boolean;
+            can_cancel: boolean;
+            deposit: components["schemas"]["Deposit"] | null;
+        };
+        BookingPlace: {
+            name: string;
+            address: string;
+            phone: string;
+            timezone: string;
+        };
+        BookingResult: {
+            booking: components["schemas"]["Booking"];
+            /** @description Signed link token for this one booking; keep it private. */
+            manage_token: string;
+        };
+        BookingRules: {
+            enabled: boolean;
+            party_size_max: number;
+            max_days_ahead: number;
+            min_notice_minutes: number;
+            slot_minutes: number;
+            cancel_cutoff_hours: number;
+            cancellation_policy: string;
+            deposit: components["schemas"]["DepositTerms"];
+            captcha_required: boolean;
+            captcha_site_key: string;
         };
         Break: {
             /** Format: date-time */
@@ -3594,6 +5214,58 @@ export interface components {
             /** Format: date-time */
             ended_at: string | null;
             paid: boolean;
+        };
+        Campaign: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            segment_id: string;
+            segment_name: string;
+            channel: string;
+            subject: string;
+            body: string;
+            status: string;
+            source: string;
+            /** Format: date-time */
+            scheduled_at: string | null;
+            /** Format: date-time */
+            sent_at: string | null;
+            sent_count: number;
+            skipped_count: number;
+            /** Format: date-time */
+            created_at: string;
+        };
+        CampaignWriteRequest: {
+            name: string;
+            /** Format: uuid */
+            segment_id: string;
+            channel: components["schemas"]["ChannelEnum"];
+            subject?: string;
+            body: string;
+        };
+        CartLineRequest: {
+            /** Format: uuid */
+            item_id: string;
+            /** @default 1 */
+            quantity: number;
+            modifiers?: {
+                [key: string]: unknown;
+            }[];
+            /** @default  */
+            notes: string;
+            /** @default  */
+            allergy: string;
+        };
+        CartRequest: {
+            /**
+             * Format: uuid
+             * @description Chosen by the guest's device; makes retries safe.
+             */
+            client_id: string;
+            items: components["schemas"]["CartLineRequest"][];
+            /** @default  */
+            note: string;
         };
         Catalog: {
             currency: string;
@@ -3664,6 +5336,12 @@ export interface components {
             /** Format: date */
             expires_on?: string | null;
         };
+        /**
+         * @description * `email` - email
+         *     * `sms` - sms
+         * @enum {string}
+         */
+        ChannelEnum: "email" | "sms";
         Check: {
             /** Format: uuid */
             id: string;
@@ -3916,6 +5594,41 @@ export interface components {
             paid: boolean;
             approval_token?: string;
         };
+        /**
+         * @description * `qbo` - qbo
+         *     * `xero` - xero
+         * @enum {string}
+         */
+        ConnectWriteProviderEnum: "qbo" | "xero";
+        ConnectWriteRequest: {
+            provider: components["schemas"]["ConnectWriteProviderEnum"];
+            code: string;
+            state: string;
+            /** @default  */
+            tenant_id: string;
+        };
+        Connection: {
+            connected: boolean;
+            provider: string;
+            tenant_id: string;
+            needs_reauth: boolean;
+            /** Format: date-time */
+            connected_at: string | null;
+        };
+        ConnectionCreateRequest: {
+            credentials?: {
+                [key: string]: string;
+            };
+            provider: components["schemas"]["PartnerProviderEnum"];
+            store_id: string;
+            /** @default false */
+            enabled: boolean;
+            /** @default false */
+            auto_accept: boolean;
+            options?: {
+                [key: string]: unknown;
+            };
+        };
         ConnectionToken: {
             secret: string;
         };
@@ -4088,6 +5801,143 @@ export interface components {
         DecisionRequest: {
             approve: boolean;
         };
+        Delivery: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            endpoint_id: string;
+            /** Format: uuid */
+            event_id: string;
+            event_type: string;
+            status: components["schemas"]["WebhookDeliveryStatusEnum"];
+            attempts: number;
+            /** Format: date-time */
+            next_attempt_at: string | null;
+            last_status_code: number | null;
+            last_error: string;
+            /** Format: date-time */
+            delivered_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        /**
+         * @description * `accept` - accept
+         *     * `reject` - reject
+         *     * `ready` - ready
+         *     * `picked_up` - picked_up
+         * @enum {string}
+         */
+        DeliveryActionActionEnum: "accept" | "reject" | "ready" | "picked_up";
+        DeliveryActionRequest: {
+            action: components["schemas"]["DeliveryActionActionEnum"];
+            /** @default  */
+            reason: string;
+        };
+        DeliveryDetail: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            endpoint_id: string;
+            /** Format: uuid */
+            event_id: string;
+            event_type: string;
+            status: components["schemas"]["WebhookDeliveryStatusEnum"];
+            attempts: number;
+            /** Format: date-time */
+            next_attempt_at: string | null;
+            last_status_code: number | null;
+            last_error: string;
+            /** Format: date-time */
+            delivered_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+            payload: {
+                [key: string]: unknown;
+            };
+            attempt_log: components["schemas"]["Attempt"][];
+        };
+        DeliveryLine: {
+            external_id: string;
+            name: string;
+            quantity: number;
+            notes: string;
+            modifiers: components["schemas"]["DeliveryModifier"][];
+        };
+        DeliveryModifier: {
+            external_id: string;
+            name: string;
+            quantity: number;
+        };
+        DeliveryOrder: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly connection_id: string;
+            readonly provider: string;
+            readonly external_id: string;
+            readonly display_id: string;
+            readonly status: components["schemas"]["DeliveryOrderStatusEnum"];
+            readonly customer_name: string;
+            readonly provider_total: {
+                amount: number;
+                currency: string;
+            };
+            /** Format: uuid */
+            readonly check_id: string | null;
+            readonly check_number: number;
+            readonly check_total: {
+                amount: number;
+                currency: string;
+            };
+            readonly problem: string;
+            readonly lines: components["schemas"]["DeliveryLine"][];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly accepted_at: string | null;
+        };
+        /**
+         * @description * `needs_mapping` - Needs menu mapping
+         *     * `pending_accept` - Waiting for a manager
+         *     * `accepted` - Accepted
+         *     * `ready` - Ready for pickup
+         *     * `picked_up` - Picked up
+         *     * `completed` - Completed
+         *     * `rejected` - Rejected
+         *     * `canceled` - Canceled by provider
+         *     * `failed` - Could not be injected
+         * @enum {string}
+         */
+        DeliveryOrderStatusEnum: "needs_mapping" | "pending_accept" | "accepted" | "ready" | "picked_up" | "completed" | "rejected" | "canceled" | "failed";
+        Deposit: {
+            status: components["schemas"]["DepositStatusEnum"];
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            /** @description Payment Element secret; empty unless due. */
+            client_secret: string;
+            publishable_key: string;
+            /** Format: date-time */
+            expires_at: string;
+        };
+        /**
+         * @description * `pending` - Awaiting card
+         *     * `held` - Held
+         *     * `captured` - Captured
+         *     * `released` - Released
+         *     * `expired` - Expired
+         * @enum {string}
+         */
+        DepositStatusEnum: "pending" | "held" | "captured" | "released" | "expired";
+        DepositTerms: {
+            per_cover: {
+                amount: number;
+                currency: string;
+            };
+            min_party_size: number;
+            dates: string[];
+        };
         Detail: {
             detail: string;
         };
@@ -4180,6 +6030,35 @@ export interface components {
             requires_approval: boolean;
             /** @default true */
             is_active: boolean;
+        };
+        DismissRequest: {
+            /** @default  */
+            feedback: string;
+        };
+        DnaChurn: {
+            at_risk: boolean;
+            risk_bp?: number;
+            days_since_last_visit?: number;
+            usual_days_between_visits?: number;
+            model_version?: string;
+        };
+        DnaConsent: {
+            marketing: boolean;
+        };
+        DnaItem: {
+            name: string;
+            quantity: number;
+        };
+        DnaLoyalty: {
+            tier: string;
+            balance: number;
+            lifetime_points: number;
+        };
+        DnaPreferences: {
+            favorite_items: components["schemas"]["DnaItem"][];
+            preferred_server: string | null;
+            preferred_section: string | null;
+            preferred_location: string | null;
         };
         Document: {
             /** Format: uuid */
@@ -4307,6 +6186,11 @@ export interface components {
         };
         Employee: {
             user_id: number;
+            /**
+             * Format: uuid
+             * @description Stable public id; used by owner-only actions.
+             */
+            public_id: string;
             name: string;
             /** Format: email */
             email: string;
@@ -4345,6 +6229,37 @@ export interface components {
                 currency: string;
             };
         };
+        Endpoint: {
+            /** Format: uuid */
+            id: string;
+            url: string;
+            description: string;
+            event_types: string[];
+            is_active: boolean;
+            disabled_reason: string;
+            consecutive_failures: number;
+            /** Format: date-time */
+            created_at: string;
+        };
+        EndpointCreated: {
+            /** Format: uuid */
+            id: string;
+            url: string;
+            description: string;
+            event_types: string[];
+            is_active: boolean;
+            disabled_reason: string;
+            consecutive_failures: number;
+            /** Format: date-time */
+            created_at: string;
+            /** @description The signing secret. Shown once; store it now. */
+            secret: string;
+        };
+        EndpointWriteRequest: {
+            url: string;
+            event_types: components["schemas"]["EventTypesEnum"][];
+            description?: string;
+        };
         Estimate: {
             /** Format: decimal */
             value: string;
@@ -4353,6 +6268,15 @@ export interface components {
             /** Format: decimal */
             upper: string;
         };
+        /**
+         * @description * `check.closed` - check.closed
+         *     * `payment.succeeded` - payment.succeeded
+         *     * `payment.refunded` - payment.refunded
+         *     * `menu.item_availability_changed` - menu.item_availability_changed
+         *     * `inventory.stock_low` - inventory.stock_low
+         * @enum {string}
+         */
+        EventTypesEnum: "check.closed" | "payment.succeeded" | "payment.refunded" | "menu.item_availability_changed" | "inventory.stock_low";
         Expense: {
             /** Format: uuid */
             id: string;
@@ -4401,6 +6325,29 @@ export interface components {
             /** Format: date */
             period_end?: string | null;
             note?: string;
+        };
+        ExternalAccount: {
+            id: string;
+            code: string;
+            name: string;
+            type: string;
+        };
+        Feedback: {
+            /** Format: uuid */
+            id: string;
+            rating: number;
+            comment: string;
+            readonly guest_name: string;
+            /** Format: date-time */
+            answered_at: string;
+        };
+        FeedbackSummary: {
+            responses: number;
+            average_rating_x100: number;
+            distribution: {
+                [key: string]: number;
+            };
+            sent: number;
         };
         Floor: {
             plans: components["schemas"]["FloorPlan"][];
@@ -4501,6 +6448,17 @@ export interface components {
                 currency: string;
             };
         };
+        GoogleBooking: {
+            readonly booking_id: string;
+            /** Format: uuid */
+            readonly reservation_id: string;
+            readonly status: string;
+            /** Format: date-time */
+            readonly starts_at: string;
+            readonly party_size: number;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         Guest: {
             /** Format: uuid */
             id: string;
@@ -4517,6 +6475,60 @@ export interface components {
             /** Format: date-time */
             last_visit_at: string | null;
             marketing_consent: boolean;
+        };
+        GuestCheck: {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            items: components["schemas"]["GuestCheckItem"][];
+            subtotal: {
+                amount: number;
+                currency: string;
+            };
+            discount_total: {
+                amount: number;
+                currency: string;
+            };
+            service_charge_total: {
+                amount: number;
+                currency: string;
+            };
+            tax_total: {
+                amount: number;
+                currency: string;
+            };
+            total: {
+                amount: number;
+                currency: string;
+            };
+            paid_total: {
+                amount: number;
+                currency: string;
+            };
+            balance_due: {
+                amount: number;
+                currency: string;
+            };
+            payable_now: {
+                amount: number;
+                currency: string;
+            };
+            tip_options: components["schemas"]["GuestTipOption"][];
+            awaiting_confirmation: boolean;
+        };
+        GuestCheckItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            quantity: number;
+            modifiers: string[];
+            status: string;
+            /** @description staff or guest: who added the line. */
+            origin: string;
+            line_total: {
+                amount: number;
+                currency: string;
+            };
         };
         GuestDetail: {
             /** Format: uuid */
@@ -4536,6 +6548,34 @@ export interface components {
             marketing_consent: boolean;
             visits: components["schemas"]["GuestVisit"][];
         };
+        GuestDna: {
+            /** Format: uuid */
+            guest_id: string;
+            visit_count: number;
+            no_show_count: number;
+            /** Format: date-time */
+            first_visit_at: string | null;
+            /** Format: date-time */
+            last_visit_at: string | null;
+            lifetime_spend: {
+                amount: number;
+                currency: string;
+            };
+            average_spend: {
+                amount: number;
+                currency: string;
+            };
+            /** Format: double */
+            average_days_between_visits: number | null;
+            /** Format: double */
+            visits_per_month: number;
+            allergies: string[];
+            tags: string[];
+            consent: components["schemas"]["DnaConsent"];
+            loyalty: components["schemas"]["DnaLoyalty"] | null;
+            preferences: components["schemas"]["DnaPreferences"] | null;
+            churn: components["schemas"]["DnaChurn"] | null;
+        };
         GuestExport: {
             guest: {
                 [key: string]: unknown;
@@ -4543,6 +6583,110 @@ export interface components {
             visits: {
                 [key: string]: unknown;
             }[];
+        };
+        GuestOrder: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            client_id: string;
+            status: components["schemas"]["GuestOrderStatusEnum"];
+        };
+        /**
+         * @description * `pending` - Waiting for the server
+         *     * `sent` - Sent to the kitchen
+         *     * `rejected` - Declined
+         * @enum {string}
+         */
+        GuestOrderStatusEnum: "pending" | "sent" | "rejected";
+        GuestPayment: {
+            /** Format: uuid */
+            payment_id: string;
+            status: string;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            tip: {
+                amount: number;
+                currency: string;
+            };
+            currency: string;
+            client_secret: string;
+            publishable_key: string;
+        };
+        GuestPaymentInRequest: {
+            /** Format: uuid */
+            client_id: string;
+            /** @description Omit to pay everything still due. */
+            amount?: {
+                amount: number;
+                currency: string;
+            };
+            /** @description Pay one even share of this many. */
+            ways?: number;
+            /**
+             * @default {
+             *       "amount": 0,
+             *       "currency": "USD"
+             *     }
+             */
+            tip: {
+                amount: number;
+                currency: string;
+            };
+        };
+        GuestPaymentResult: {
+            /** Format: uuid */
+            payment_id: string;
+            status: string;
+            failure_message: string;
+            check_closed: boolean;
+        };
+        GuestReceipt: {
+            location_name: string;
+            number: number;
+            table: string;
+            currency: string;
+            lines: components["schemas"]["ReceiptLine"][];
+            discounts: components["schemas"]["ReceiptDiscount"][];
+            subtotal: {
+                amount: number;
+                currency: string;
+            };
+            service_charge_total: {
+                amount: number;
+                currency: string;
+            };
+            tax_total: {
+                amount: number;
+                currency: string;
+            };
+            prices_include_tax: boolean;
+            total: {
+                amount: number;
+                currency: string;
+            };
+            paid: {
+                amount: number;
+                currency: string;
+            };
+            tip: {
+                amount: number;
+                currency: string;
+            };
+            balance_due: {
+                amount: number;
+                currency: string;
+            };
+            /** Format: date-time */
+            paid_at: string | null;
+        };
+        GuestTipOption: {
+            percent_bp: number;
+            amount: {
+                amount: number;
+                currency: string;
+            };
         };
         GuestVisit: {
             /** Format: uuid */
@@ -4831,6 +6975,65 @@ export interface components {
             /** @default false */
             send: boolean;
         };
+        Job: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly connection_id: string;
+            readonly provider: string;
+            readonly kind: components["schemas"]["JobKindEnum"];
+            readonly status: components["schemas"]["JobStatusEnum"];
+            readonly attempts: number;
+            /** Format: date-time */
+            readonly next_attempt_at: string;
+            readonly last_error: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `status` - Order status
+         *     * `menu` - Menu sync
+         *     * `availability` - Item availability (86)
+         *     * `feed` - Reservation feed
+         * @enum {string}
+         */
+        JobKindEnum: "status" | "menu" | "availability" | "feed";
+        /**
+         * @description * `pending` - Pending
+         *     * `done` - Done
+         *     * `dead` - Failed for good
+         * @enum {string}
+         */
+        JobStatusEnum: "pending" | "done" | "dead";
+        JournalLine: {
+            key: string;
+            description: string;
+            /** @description Minor units */
+            debit: number;
+            /** @description Minor units */
+            credit: number;
+            account_name?: string;
+        };
+        JournalPreview: {
+            /** Format: date */
+            business_day: string;
+            currency: string;
+            lines: components["schemas"]["JournalLine"][];
+            debit_total: number;
+            credit_total: number;
+            unmapped_keys: string[];
+            summary: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * @description * `pending` - Pending
+         *     * `synced` - Synced
+         *     * `failed` - Failed
+         *     * `blocked` - Blocked: accounts not mapped
+         * @enum {string}
+         */
+        JournalSyncStatusEnum: "pending" | "synced" | "failed" | "blocked";
         KitchenLoad: {
             /** Format: date-time */
             server_time: string;
@@ -4968,16 +7171,107 @@ export interface components {
             labor_percent_bp: number | null;
             open_alerts: number | null;
         };
+        LogEntry: {
+            event: string;
+            ok: boolean;
+            message: string;
+            attempt: number;
+            /** Format: date-time */
+            created_at: string;
+        };
         LoginRequest: {
             /** Format: email */
             email: string;
             password: string;
+        };
+        LoyaltyAccount: {
+            /** Format: uuid */
+            guest_id: string;
+            enrolled: boolean;
+            balance: number;
+            lifetime_points: number;
+            tier: string;
+            next_tier: string | null;
+            points_to_next_tier: number | null;
+            entries: components["schemas"]["PointsEntry"][];
+        };
+        Mapping: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly connection_id: string;
+            readonly provider: string;
+            readonly kind: string;
+            readonly external_id: string;
+            readonly external_name: string;
+            /** Format: uuid */
+            readonly item_id: string | null;
+            readonly item_name: string;
+            /** Format: uuid */
+            readonly option_id: string | null;
+            readonly option_name: string;
+            readonly is_mapped: boolean;
+        };
+        MappingEntryRequest: {
+            key: string;
+            account_id: string;
+        };
+        MappingRow: {
+            key: string;
+            title: string;
+            account_id: string;
+            account_name: string;
+        };
+        MappingWriteRequest: {
+            entries: components["schemas"]["MappingEntryRequest"][];
         };
         MarkReadRequest: {
             ids?: string[] | null;
         };
         MarkReadResult: {
             updated: number;
+        };
+        Matrix: {
+            /** Format: date */
+            period_start: string;
+            /** Format: date */
+            period_end: string;
+            total_units: number;
+            popularity_threshold_bp: number;
+            margin_threshold: {
+                amount: number;
+                currency: string;
+            };
+            rows: components["schemas"]["MatrixRow"][];
+            unclassified: components["schemas"]["Unclassified"][];
+            message: string;
+        };
+        MatrixRow: {
+            /** Format: uuid */
+            item_id: string;
+            name: string;
+            category: string;
+            units: number;
+            price: {
+                amount: number;
+                currency: string;
+            };
+            plate_cost: {
+                amount: number;
+                currency: string;
+            };
+            margin: {
+                amount: number;
+                currency: string;
+            };
+            margin_total: {
+                amount: number;
+                currency: string;
+            };
+            food_cost_bp: number;
+            mix_bp: number;
+            quadrant: components["schemas"]["QuadrantEnum"] | components["schemas"]["BlankEnum"];
+            hint: string;
         };
         Me: {
             user_id: number;
@@ -4998,6 +7292,53 @@ export interface components {
         MenuAvailabilityWriteRequest: {
             offered: boolean;
             windows?: components["schemas"]["MenuWindowRequest"][];
+        };
+        MenuCategory: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            menu_id: string;
+            name: string;
+        };
+        MenuGroup: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            min_select: number;
+            max_select: number;
+            options: components["schemas"]["MenuOption"][];
+        };
+        MenuInfo: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        MenuItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            category_id: string;
+            name: string;
+            description: string;
+            price: {
+                amount: number;
+                currency: string;
+            };
+            available: boolean;
+            allergens: string[];
+            dietary_tags: string[];
+            image_url: string;
+            modifier_group_ids: string[];
+        };
+        MenuOption: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            price_delta: {
+                amount: number;
+                currency: string;
+            };
+            child_group_ids: string[];
         };
         MenuWindow: {
             weekday: number;
@@ -5117,6 +7458,11 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        ModifyBookingInRequest: {
+            /** Format: date-time */
+            starts_at?: string;
+            party_size?: number;
+        };
         Movement: {
             /** Format: uuid */
             id: string;
@@ -5174,6 +7520,25 @@ export interface components {
         };
         /** @enum {unknown} */
         NullEnum: null;
+        OpenLocation: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            timezone: string;
+            currency: string;
+        };
+        OpenMenu: {
+            currency: string;
+            menus: {
+                [key: string]: unknown;
+            }[];
+            categories: {
+                [key: string]: unknown;
+            }[];
+            items: {
+                [key: string]: unknown;
+            }[];
+        };
         OrderItem: {
             /** Format: uuid */
             id: string;
@@ -5326,6 +7691,31 @@ export interface components {
             items: number;
             explanation: string;
         };
+        PartnerConnection: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly provider: components["schemas"]["PartnerProviderEnum"];
+            readonly store_id: string;
+            readonly enabled: boolean;
+            readonly auto_accept: boolean;
+            readonly options: {
+                [key: string]: unknown;
+            };
+            readonly has_credentials: boolean;
+            /** @description Where the provider is told to send requests (signed with the webhook secret). */
+            readonly webhook_path: string;
+            /** Format: date-time */
+            readonly last_menu_sync_at: string | null;
+            /** Format: date-time */
+            readonly last_feed_at: string | null;
+        };
+        /**
+         * @description * `ubereats` - Uber Eats
+         *     * `doordash` - DoorDash
+         *     * `google_reserve` - Reserve with Google
+         * @enum {string}
+         */
+        PartnerProviderEnum: "ubereats" | "doordash" | "google_reserve";
         PasswordResetConfirmRequest: {
             uid: string;
             token: string;
@@ -5334,6 +7724,14 @@ export interface components {
         PasswordResetRequest: {
             /** Format: email */
             email: string;
+        };
+        PatchedCampaignPatchRequest: {
+            name?: string;
+            /** Format: uuid */
+            segment_id?: string;
+            channel?: components["schemas"]["ChannelEnum"];
+            subject?: string;
+            body?: string;
         };
         PatchedCategoryWriteRequest: {
             /** Format: uuid */
@@ -5348,6 +7746,23 @@ export interface components {
             /** Format: uuid */
             guest_id?: string | null;
             notes?: string;
+        };
+        PatchedConnectionUpdateRequest: {
+            credentials?: {
+                [key: string]: string;
+            };
+            store_id?: string;
+            enabled?: boolean;
+            auto_accept?: boolean;
+            options?: {
+                [key: string]: unknown;
+            };
+        };
+        PatchedEndpointPatchRequest: {
+            url?: string;
+            event_types?: components["schemas"]["EventTypesEnum"][];
+            description?: string;
+            is_active?: boolean;
         };
         PatchedExpenseWriteRequest: {
             category?: components["schemas"]["ExpenseCategoryEnum"];
@@ -5424,6 +7839,12 @@ export interface components {
             is_active?: boolean;
             modifier_group_ids?: string[];
         };
+        PatchedMappingWriteRequest: {
+            /** Format: uuid */
+            item_id?: string | null;
+            /** Format: uuid */
+            option_id?: string | null;
+        };
         PatchedMenuWriteRequest: {
             name?: string;
             sort_order?: number;
@@ -5447,11 +7868,37 @@ export interface components {
             tags?: string[];
             table_ids?: string[];
         };
+        PatchedRewardWriteRequest: {
+            name?: string;
+            points_cost?: number;
+            discount_amount?: {
+                amount: number;
+                currency: string;
+            };
+            /** @default false */
+            requires_approval: boolean;
+            /** @default true */
+            is_active: boolean;
+        };
         PatchedSeatingUpdateRequest: {
             table_ids?: string[];
             server_id?: number | null;
             /** Format: uuid */
             merge_seating_id?: string;
+        };
+        PatchedSegmentWriteRequest: {
+            name?: string;
+            rules?: {
+                [key: string]: unknown;
+            };
+        };
+        PatchedSettingsWriteRequest: {
+            points_per_unit?: number;
+            quiet_hours_start?: number;
+            quiet_hours_end?: number;
+            feedback_enabled?: boolean;
+            feedback_delay_minutes?: number;
+            low_score_threshold?: number;
         };
         PatchedSupplierWriteRequest: {
             name?: string;
@@ -5465,6 +7912,11 @@ export interface components {
             };
             order_days?: number[];
             notes?: string;
+        };
+        PatchedTierWriteRequest: {
+            name?: string;
+            min_points?: number;
+            earn_multiplier_bp?: number;
         };
         PatchedTimeEntryEditRequest: {
             /** Format: date-time */
@@ -5616,6 +8068,18 @@ export interface components {
             operating_expenses_percent_bp: number | null;
             net_operating_income_percent_bp: number | null;
         };
+        PointsEntry: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            points: number;
+            balance_after: number;
+            /** Format: uuid */
+            check_id: string | null;
+            note: string;
+            /** Format: date-time */
+            created_at: string;
+        };
         PrepBatch: {
             /** Format: uuid */
             id: string;
@@ -5661,6 +8125,16 @@ export interface components {
             quantity: string;
             note?: string;
         };
+        Preview: {
+            matched: number;
+            email: number;
+            sms: number;
+        };
+        PreviewRequestRequest: {
+            rules: {
+                [key: string]: unknown;
+            };
+        };
         Profile: {
             phone?: string;
             emergency_contact_name?: string;
@@ -5676,6 +8150,152 @@ export interface components {
             /** Format: date */
             hire_date?: string | null;
             notes?: string;
+        };
+        PublicAvailability: {
+            /** Format: date */
+            date: string;
+            party_size: number;
+            /** @description Deposit a party of this size owes on this date (0 = none). */
+            deposit: {
+                amount: number;
+                currency: string;
+            };
+            slots: components["schemas"]["Slot"][];
+        };
+        PublicCheck: {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            /** Format: date */
+            business_day: string;
+            mode: string;
+            status: string;
+            covers: number;
+            /** Format: date-time */
+            opened_at: string;
+            /** Format: date-time */
+            closed_at: string | null;
+            /** @description Minor units */
+            subtotal: number;
+            discount_total: number;
+            service_charge_total: number;
+            tax_total: number;
+            total: number;
+            tip_total: number;
+            lines: components["schemas"]["PublicLine"][];
+        };
+        PublicChecksPage: {
+            currency: string;
+            count: number;
+            results: components["schemas"]["PublicCheck"][];
+        };
+        PublicLine: {
+            /** Format: uuid */
+            item_id: string;
+            name: string;
+            quantity: number;
+            unit_price: number;
+            line_total: number;
+            status: string;
+        };
+        PublicLocation: {
+            slug: string;
+            name: string;
+            address: string;
+            phone: string;
+            timezone: string;
+            currency: string;
+            booking: components["schemas"]["BookingRules"];
+        };
+        PublicMenu: {
+            location_name: string;
+            currency: string;
+            menus: components["schemas"]["MenuInfo"][];
+            categories: components["schemas"]["MenuCategory"][];
+            items: components["schemas"]["MenuItem"][];
+            modifier_groups: components["schemas"]["MenuGroup"][];
+        };
+        PublicSales: {
+            currency: string;
+            days: components["schemas"]["PublicSalesDay"][];
+        };
+        PublicSalesDay: {
+            /** Format: date */
+            business_day: string;
+            checks: number;
+            covers: number;
+            gross: number;
+            discounts: number;
+            net: number;
+            tax: number;
+            tips: number;
+            service_charges: number;
+            by_category: {
+                [key: string]: unknown;
+            }[];
+            by_tender: {
+                [key: string]: unknown;
+            }[];
+        };
+        PublicSettings: {
+            public_slug: (string) | null;
+            booking_enabled: boolean;
+            booking_max_days_ahead: number;
+            booking_min_notice_minutes: number;
+            booking_party_size_max: number;
+            booking_slot_minutes: number;
+            /** Format: time */
+            booking_first_slot: string;
+            /** Format: time */
+            booking_last_slot: string;
+            booking_closed_weekdays: number[];
+            require_captcha: boolean;
+            cancellation_policy: string;
+            cancel_cutoff_hours: number;
+            deposit_per_cover: {
+                amount: number;
+                currency: string;
+            };
+            deposit_min_party_size: number;
+            deposit_dates: string[];
+            qr_ordering_enabled: boolean;
+            qr_payment_enabled: boolean;
+            qr_auto_send: boolean;
+            readonly qr_token_version: number;
+        };
+        PublicSettingsWriteRequest: {
+            public_slug?: (string) | null;
+            booking_enabled?: boolean;
+            booking_max_days_ahead?: number;
+            booking_min_notice_minutes?: number;
+            booking_party_size_max?: number;
+            booking_slot_minutes?: number;
+            /** Format: time */
+            booking_first_slot?: string;
+            /** Format: time */
+            booking_last_slot?: string;
+            booking_closed_weekdays?: number[];
+            require_captcha?: boolean;
+            cancellation_policy?: string;
+            cancel_cutoff_hours?: number;
+            deposit_per_cover?: {
+                amount: number;
+                currency: string;
+            };
+            deposit_min_party_size?: number;
+            deposit_dates?: string[];
+            qr_ordering_enabled?: boolean;
+            qr_payment_enabled?: boolean;
+            qr_auto_send?: boolean;
+        };
+        PublicStock: {
+            /** Format: uuid */
+            ingredient_id: string;
+            name: string;
+            base_unit: string;
+            on_hand: string;
+            reorder_point: string;
+            below_reorder: boolean;
         };
         /**
          * @description * `draft` - Draft
@@ -5704,6 +8324,15 @@ export interface components {
             /** Format: uuid */
             supplier_id?: string | null;
         };
+        /**
+         * @description * `star` - star
+         *     * `plowhorse` - plowhorse
+         *     * `puzzle` - puzzle
+         *     * `dog` - dog
+         *     * `` -
+         * @enum {string}
+         */
+        QuadrantEnum: "star" | "plowhorse" | "puzzle" | "dog";
         ReasonCode: {
             /** Format: uuid */
             readonly id: string;
@@ -5742,6 +8371,30 @@ export interface components {
             order_id: string | null;
             /** Format: date-time */
             created_at: string;
+        };
+        ReceiptDiscount: {
+            name: string;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+        };
+        ReceiptEmail: {
+            queued: boolean;
+        };
+        ReceiptEmailInRequest: {
+            /** Format: email */
+            email: string;
+        };
+        ReceiptLine: {
+            name: string;
+            quantity: number;
+            modifiers: string[];
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            comp: boolean;
         };
         ReceiptLineWriteRequest: {
             /** Format: uuid */
@@ -5793,6 +8446,16 @@ export interface components {
             yield_quantity: string;
             lines: components["schemas"]["RecipeLineRequest"][];
         };
+        Recipient: {
+            /** Format: uuid */
+            id: string;
+            readonly guest_name: string;
+            status: string;
+            reason: string;
+            to: string;
+            /** Format: date-time */
+            created_at: string;
+        };
         Recommendation: {
             /** Format: uuid */
             id: string;
@@ -5827,6 +8490,42 @@ export interface components {
             /** Format: uri */
             previous: string | null;
             results: components["schemas"]["Recommendation"][];
+        };
+        ReconRow: {
+            /** Format: date */
+            business_day: string;
+            status: string;
+            matched: boolean;
+            external_id: string;
+            orion: {
+                [key: string]: unknown;
+            };
+            synced: {
+                [key: string]: unknown;
+            } | null;
+            variance: {
+                [key: string]: number;
+            };
+        };
+        RedeemRequest: {
+            /** Format: uuid */
+            check_id: string;
+            /** Format: uuid */
+            reward_id: string;
+            approval_token?: string;
+        };
+        Redemption: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            check_id: string;
+            reward_name: string;
+            points: number;
+            discount_amount: {
+                amount: number;
+                currency: string;
+            };
+            status: string;
         };
         Refund: {
             /** Format: uuid */
@@ -5954,6 +8653,32 @@ export interface components {
             tags?: string[];
             table_ids?: string[];
         };
+        Reward: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            points_cost: number;
+            discount_amount: {
+                amount: number;
+                currency: string;
+            };
+            /** @default false */
+            requires_approval: boolean;
+            /** @default true */
+            is_active: boolean;
+        };
+        RewardRequest: {
+            name: string;
+            points_cost: number;
+            discount_amount: {
+                amount: number;
+                currency: string;
+            };
+            /** @default false */
+            requires_approval: boolean;
+            /** @default true */
+            is_active: boolean;
+        };
         RiskFactor: {
             factor: string;
             points: number;
@@ -6020,6 +8745,14 @@ export interface components {
                 currency: string;
             };
         };
+        /**
+         * @description * `menu:read` - menu:read
+         *     * `checks:read` - checks:read
+         *     * `sales:read` - sales:read
+         *     * `inventory:read` - inventory:read
+         * @enum {string}
+         */
+        ScopesEnum: "menu:read" | "checks:read" | "sales:read" | "inventory:read";
         SeatWriteRequest: {
             table_ids: string[];
             covers: number;
@@ -6071,6 +8804,24 @@ export interface components {
             /** @default 0 */
             color_index: number;
         };
+        Segment: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            rules: {
+                [key: string]: unknown;
+            };
+        };
+        SegmentRequest: {
+            name: string;
+            rules: {
+                [key: string]: unknown;
+            };
+        };
+        SendCampaignRequest: {
+            /** Format: date-time */
+            at?: string;
+        };
         SendRequest: {
             item_ids?: string[];
         };
@@ -6090,6 +8841,14 @@ export interface components {
          * @enum {string}
          */
         SessionKindEnum: "password" | "pin";
+        Settings: {
+            points_per_unit: number;
+            quiet_hours_start: number;
+            quiet_hours_end: number;
+            feedback_enabled: boolean;
+            feedback_delay_minutes: number;
+            low_score_threshold: number;
+        };
         /**
          * @description * `round` - Round
          *     * `square` - Square
@@ -6157,6 +8916,11 @@ export interface components {
             /** @default  */
             notes: string;
         };
+        Slot: {
+            /** Format: date-time */
+            starts_at: string;
+            available: boolean;
+        };
         Snapshot: {
             net_sales: {
                 amount: number;
@@ -6177,6 +8941,10 @@ export interface components {
             };
             labor_percent_bp: number | null;
         };
+        SnoozeRequest: {
+            /** Format: date-time */
+            until: string;
+        };
         SplitPart: {
             label: string;
             amount: {
@@ -6184,6 +8952,32 @@ export interface components {
                 currency: string;
             };
             seat: number | null;
+        };
+        StaffGuestOrder: {
+            /** Format: uuid */
+            id: string;
+            status: components["schemas"]["GuestOrderStatusEnum"];
+            /** Format: uuid */
+            table_id: string;
+            table_name: string;
+            /** Format: uuid */
+            check_id: string;
+            note: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            decided_at: string | null;
+            items: components["schemas"]["StaffGuestOrderItem"][];
+        };
+        StaffGuestOrderItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            quantity: number;
+            modifiers: string[];
+            notes: string;
+            allergy: string;
+            status: string;
         };
         Station: {
             /** Format: uuid */
@@ -6252,6 +9046,21 @@ export interface components {
             /** Format: decimal */
             reorder_point?: string;
         };
+        Suggestion: {
+            /** Format: uuid */
+            item_id: string;
+            name: string;
+            price: {
+                amount: number;
+                currency: string;
+            };
+            /** Format: uuid */
+            because_item_id: string;
+            because_name: string;
+            checks_together: number;
+            confidence_bp: number;
+            reason: string;
+        };
         Suggestions: {
             party_size: number;
             predicted_turn: components["schemas"]["Turn"];
@@ -6290,6 +9099,15 @@ export interface components {
             order_days?: number[];
             notes?: string;
         };
+        SurveyAnswerRequest: {
+            rating: number;
+            comment?: string;
+        };
+        SurveyInfo: {
+            place: string;
+            answered: boolean;
+            rating: number | null;
+        };
         Swap: {
             /** Format: uuid */
             id: string;
@@ -6298,6 +9116,51 @@ export interface components {
             claimed_by_id: number | null;
             readonly claimed_by_name: string;
             status: string;
+        };
+        Sync: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            business_day: string;
+            provider: string;
+            status: components["schemas"]["JournalSyncStatusEnum"];
+            reference: string;
+            external_id: string;
+            debit_total: number;
+            credit_total: number;
+            attempts: number;
+            last_error: string;
+            /** Format: date-time */
+            next_attempt_at: string | null;
+            /** Format: date-time */
+            synced_at: string | null;
+        };
+        SyncDetail: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            business_day: string;
+            provider: string;
+            status: components["schemas"]["JournalSyncStatusEnum"];
+            reference: string;
+            external_id: string;
+            debit_total: number;
+            credit_total: number;
+            attempts: number;
+            last_error: string;
+            /** Format: date-time */
+            next_attempt_at: string | null;
+            /** Format: date-time */
+            synced_at: string | null;
+            lines: components["schemas"]["JournalLine"][];
+            summary: {
+                [key: string]: unknown;
+            };
+            log: components["schemas"]["LogEntry"][];
+        };
+        SyncWriteRequest: {
+            /** Format: date */
+            business_day: string;
         };
         Table: {
             /** Format: uuid */
@@ -6318,6 +9181,28 @@ export interface components {
             rotation?: number;
             combinable?: boolean;
             reservable?: boolean;
+        };
+        TableCheck: {
+            currency: string;
+            check: components["schemas"]["GuestCheck"] | null;
+        };
+        TableInfo: {
+            location_name: string;
+            table_name: string;
+            currency: string;
+            ordering_enabled: boolean;
+            payment_enabled: boolean;
+            auto_send: boolean;
+            seated: boolean;
+            has_check: boolean;
+        };
+        TableQr: {
+            /** Format: uuid */
+            table_id: string;
+            table_name: string;
+            token: string;
+            /** @description Frontend path to encode in the QR code. */
+            path: string;
         };
         TableRequest: {
             /** Format: uuid */
@@ -6454,6 +9339,18 @@ export interface components {
             status: string;
             /** @description For expo: a station has bumped this item. */
             readonly ready: boolean;
+        };
+        Tier: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            min_points: number;
+            earn_multiplier_bp: number;
+        };
+        TierRequest: {
+            name: string;
+            min_points: number;
+            earn_multiplier_bp: number;
         };
         TimeEntry: {
             /** Format: uuid */
@@ -6715,6 +9612,15 @@ export interface components {
             samples: number;
             basis: string;
         };
+        Unclassified: {
+            /** Format: uuid */
+            item_id: string;
+            name: string;
+            reason: string;
+        };
+        UnsubscribeInfo: {
+            channel: string;
+        };
         Upcoming: {
             /** Format: uuid */
             id: string;
@@ -6722,6 +9628,16 @@ export interface components {
             starts_at: string;
             party_size: number;
             guest_name: string;
+        };
+        UpsellResponse: {
+            enabled: boolean;
+            suggestions: components["schemas"]["Suggestion"][];
+        };
+        UpsellSettings: {
+            upsell_enabled: boolean;
+        };
+        UpsellSettingsRequest: {
+            upsell_enabled: boolean;
         };
         Usage: {
             tokens_in: number;
@@ -6876,6 +9792,14 @@ export interface components {
             reason: components["schemas"]["ReasonEnum"];
             note?: string;
         };
+        /**
+         * @description * `pending` - Pending
+         *     * `delivered` - Delivered
+         *     * `failed` - Failed, will retry
+         *     * `dead` - Gave up
+         * @enum {string}
+         */
+        WebhookDeliveryStatusEnum: "pending" | "delivered" | "failed" | "dead";
         Week: {
             /** Format: date */
             week_start: string;
@@ -7234,9 +10158,310 @@ export interface operations {
             };
         };
     };
+    accounting_accounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExternalAccount"][];
+                };
+            };
+        };
+    };
+    accounting_authorize_url: {
+        parameters: {
+            query: {
+                provider: "qbo" | "xero";
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthorizeUrl"];
+                };
+            };
+        };
+    };
+    accounting_connection_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Connection"];
+                };
+            };
+        };
+    };
+    accounting_connection_connect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConnectWriteRequest"];
+                "multipart/form-data": components["schemas"]["ConnectWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Connection"];
+                };
+            };
+        };
+    };
+    accounting_connection_disconnect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounting_journal_preview: {
+        parameters: {
+            query?: {
+                business_day?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JournalPreview"];
+                };
+            };
+        };
+    };
+    accounting_mapping_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MappingRow"][];
+                };
+            };
+        };
+    };
+    accounting_mapping_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MappingWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MappingWriteRequest"];
+                "multipart/form-data": components["schemas"]["MappingWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MappingRow"][];
+                };
+            };
+        };
+    };
+    accounting_reconciliation: {
+        parameters: {
+            query?: {
+                end?: string;
+                start?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReconRow"][];
+                };
+            };
+        };
+    };
+    accounting_syncs_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sync"][];
+                };
+            };
+        };
+    };
+    accounting_syncs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SyncWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SyncWriteRequest"];
+                "multipart/form-data": components["schemas"]["SyncWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sync"];
+                };
+            };
+        };
+    };
+    accounting_syncs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                sync_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncDetail"];
+                };
+            };
+        };
+    };
+    accounting_syncs_retry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                sync_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sync"];
+                };
+            };
+        };
+    };
     alerts_list: {
         parameters: {
             query?: {
+                /** @description Page cursor */
+                cursor?: string;
                 domain?: string;
                 /**
                  * @description * `info` - info
@@ -7334,9 +10559,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["ApproveRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["ApproveRequest"];
-                "multipart/form-data": components["schemas"]["ApproveRequest"];
+                "application/json": components["schemas"]["DismissRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DismissRequest"];
+                "multipart/form-data": components["schemas"]["DismissRequest"];
             };
         };
         responses: {
@@ -7360,11 +10585,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/json": components["schemas"]["ApproveRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["ApproveRequest"];
-                "multipart/form-data": components["schemas"]["ApproveRequest"];
+                "application/json": components["schemas"]["SnoozeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SnoozeRequest"];
+                "multipart/form-data": components["schemas"]["SnoozeRequest"];
             };
         };
         responses: {
@@ -7396,6 +10621,75 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Summary"];
                 };
+            };
+        };
+    };
+    api_keys_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiKey"][];
+                };
+            };
+        };
+    };
+    api_keys_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApiKeyWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApiKeyWriteRequest"];
+                "multipart/form-data": components["schemas"]["ApiKeyWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiKeyCreated"];
+                };
+            };
+        };
+    };
+    api_keys_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -7583,6 +10877,176 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuditPage"];
+                };
+            };
+        };
+    };
+    campaigns_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Campaign"][];
+                };
+            };
+        };
+    };
+    campaigns_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CampaignWriteRequest"];
+                "multipart/form-data": components["schemas"]["CampaignWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Campaign"];
+                };
+            };
+        };
+    };
+    campaigns_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Campaign"];
+                };
+            };
+        };
+    };
+    campaigns_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCampaignPatchRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCampaignPatchRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCampaignPatchRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Campaign"];
+                };
+            };
+        };
+    };
+    campaigns_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Campaign"];
+                };
+            };
+        };
+    };
+    campaigns_recipients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recipient"][];
+                };
+            };
+        };
+    };
+    campaigns_send: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SendCampaignRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SendCampaignRequest"];
+                "multipart/form-data": components["schemas"]["SendCampaignRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Campaign"];
                 };
             };
         };
@@ -8444,6 +11908,54 @@ export interface operations {
             };
         };
     };
+    engagement_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Settings"];
+                };
+            };
+        };
+    };
+    engagement_settings_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSettingsWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSettingsWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedSettingsWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Settings"];
+                };
+            };
+        };
+    };
     expenses_list: {
         parameters: {
             query?: {
@@ -8542,6 +12054,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Expense"];
+                };
+            };
+        };
+    };
+    feedback_list: {
+        parameters: {
+            query?: {
+                max_rating?: number;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Feedback"][];
+                };
+            };
+        };
+    };
+    feedback_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackSummary"];
                 };
             };
         };
@@ -8914,6 +12470,73 @@ export interface operations {
             };
         };
     };
+    guest_orders_list: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffGuestOrder"][];
+                };
+            };
+        };
+    };
+    guest_orders_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffGuestOrder"];
+                };
+            };
+        };
+    };
+    guest_orders_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffGuestOrder"];
+                };
+            };
+        };
+    };
     guests_search: {
         parameters: {
             query?: {
@@ -9041,6 +12664,28 @@ export interface operations {
             };
         };
     };
+    guest_dna: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                guest_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestDna"];
+                };
+            };
+        };
+    };
     guests_export: {
         parameters: {
             query?: never;
@@ -9059,6 +12704,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GuestExport"];
+                };
+            };
+        };
+    };
+    guest_loyalty: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                guest_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyAccount"];
+                };
+            };
+        };
+    };
+    guest_loyalty_adjust: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                guest_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AdjustRequest"];
+                "multipart/form-data": components["schemas"]["AdjustRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Balance"];
                 };
             };
         };
@@ -10728,6 +14423,206 @@ export interface operations {
             };
         };
     };
+    loyalty_redeem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RedeemRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RedeemRequest"];
+                "multipart/form-data": components["schemas"]["RedeemRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Redemption"];
+                };
+            };
+        };
+    };
+    loyalty_redemption_reverse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                redemption_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    loyalty_rewards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reward"][];
+                };
+            };
+        };
+    };
+    loyalty_reward_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RewardRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RewardRequest"];
+                "multipart/form-data": components["schemas"]["RewardRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reward"];
+                };
+            };
+        };
+    };
+    loyalty_reward_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                reward_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedRewardWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedRewardWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedRewardWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reward"];
+                };
+            };
+        };
+    };
+    loyalty_tiers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tier"][];
+                };
+            };
+        };
+    };
+    loyalty_tier_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TierRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TierRequest"];
+                "multipart/form-data": components["schemas"]["TierRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tier"];
+                };
+            };
+        };
+    };
+    loyalty_tier_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                tier_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTierWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTierWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedTierWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tier"];
+                };
+            };
+        };
+    };
     menu_catalog: {
         parameters: {
             query?: never;
@@ -10867,6 +14762,27 @@ export interface operations {
             };
         };
     };
+    menu_engineering: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Matrix"];
+                };
+            };
+        };
+    };
     menu_items_list: {
         parameters: {
             query?: {
@@ -10984,6 +14900,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Item"];
+                };
+            };
+        };
+    };
+    menu_item_description_draft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recommendation"];
                 };
             };
         };
@@ -11342,6 +15280,105 @@ export interface operations {
             };
         };
     };
+    menu_upsell: {
+        parameters: {
+            query?: {
+                /** @description Comma-separated menu item ids */
+                item_ids?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpsellResponse"];
+                };
+            };
+        };
+    };
+    menu_upsell_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpsellSettings"];
+                };
+            };
+        };
+    };
+    menu_upsell_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpsellSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["UpsellSettingsRequest"];
+                "multipart/form-data": components["schemas"]["UpsellSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpsellSettings"];
+                };
+            };
+        };
+    };
+    menu_upsell_accepted: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AcceptRequest"];
+                "multipart/form-data": components["schemas"]["AcceptRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accepted"];
+                };
+            };
+        };
+    };
     order_settings_retrieve: {
         parameters: {
             query?: never;
@@ -11386,6 +15423,316 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderSettings"];
+                };
+            };
+        };
+    };
+    partners_connections_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerConnection"][];
+                };
+            };
+        };
+    };
+    partners_connections_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConnectionCreateRequest"];
+                "multipart/form-data": components["schemas"]["ConnectionCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerConnection"];
+                };
+            };
+        };
+    };
+    partners_connections_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerConnection"];
+                };
+            };
+        };
+    };
+    partners_connections_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedConnectionUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedConnectionUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedConnectionUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerConnection"];
+                };
+            };
+        };
+    };
+    partners_connections_sync: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+        };
+    };
+    partners_delivery_orders_list: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryOrder"][];
+                };
+            };
+        };
+    };
+    partners_delivery_orders_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryOrder"];
+                };
+            };
+        };
+    };
+    partners_delivery_orders_action: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryActionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeliveryActionRequest"];
+                "multipart/form-data": components["schemas"]["DeliveryActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryOrder"];
+                };
+            };
+        };
+    };
+    partners_google_bookings_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleBooking"][];
+                };
+            };
+        };
+    };
+    partners_jobs_list: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"][];
+                };
+            };
+        };
+    };
+    partners_jobs_retry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+        };
+    };
+    partners_mappings_list: {
+        parameters: {
+            query?: {
+                unmapped?: boolean;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mapping"][];
+                };
+            };
+        };
+    };
+    partners_mappings_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                mapping_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedMappingWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedMappingWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedMappingWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mapping"];
                 };
             };
         };
@@ -11457,6 +15804,96 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConnectionToken"];
+                };
+            };
+        };
+    };
+    public_qr_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableQr"][];
+                };
+            };
+        };
+    };
+    public_qr_rotate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicSettings"];
+                };
+            };
+        };
+    };
+    public_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicSettings"];
+                };
+            };
+        };
+    };
+    public_settings_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PublicSettingsWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PublicSettingsWriteRequest"];
+                "multipart/form-data": components["schemas"]["PublicSettingsWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicSettings"];
                 };
             };
         };
@@ -11986,6 +16423,130 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReservationSettings"];
+                };
+            };
+        };
+    };
+    segments_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Segment"][];
+                };
+            };
+        };
+    };
+    segments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SegmentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SegmentRequest"];
+                "multipart/form-data": components["schemas"]["SegmentRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Segment"];
+                };
+            };
+        };
+    };
+    segments_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                segment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    segments_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                segment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSegmentWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSegmentWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedSegmentWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Segment"];
+                };
+            };
+        };
+    };
+    segments_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PreviewRequestRequest"];
+                "multipart/form-data": components["schemas"]["PreviewRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Preview"];
                 };
             };
         };
@@ -13163,6 +17724,215 @@ export interface operations {
             };
         };
     };
+    webhook_deliveries_list: {
+        parameters: {
+            query?: {
+                endpoint?: string;
+                status?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Delivery"][];
+                };
+            };
+        };
+    };
+    webhook_deliveries_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                delivery_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryDetail"];
+                };
+            };
+        };
+    };
+    webhook_deliveries_redeliver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                delivery_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Delivery"];
+                };
+            };
+        };
+    };
+    webhook_endpoints_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Endpoint"][];
+                };
+            };
+        };
+    };
+    webhook_endpoints_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EndpointWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EndpointWriteRequest"];
+                "multipart/form-data": components["schemas"]["EndpointWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EndpointCreated"];
+                };
+            };
+        };
+    };
+    webhook_endpoints_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                endpoint_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    webhook_endpoints_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                endpoint_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedEndpointPatchRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedEndpointPatchRequest"];
+                "multipart/form-data": components["schemas"]["PatchedEndpointPatchRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Endpoint"];
+                };
+            };
+        };
+    };
+    webhook_endpoints_rotate_secret: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                endpoint_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EndpointCreated"];
+                };
+            };
+        };
+    };
+    webhook_endpoints_test: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                endpoint_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Delivery"];
+                };
+            };
+        };
+    };
     notifications_list: {
         parameters: {
             query?: {
@@ -13205,6 +17975,118 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MarkReadResult"];
+                };
+            };
+        };
+    };
+    public_checks_list: {
+        parameters: {
+            query: {
+                business_day?: string;
+                limit?: number;
+                /** @description A location of the key's organization */
+                location: string;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicChecksPage"];
+                };
+            };
+        };
+    };
+    public_inventory_list: {
+        parameters: {
+            query: {
+                /** @description A location of the key's organization */
+                location: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicStock"][];
+                };
+            };
+        };
+    };
+    public_locations_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenLocation"][];
+                };
+            };
+        };
+    };
+    public_menu_get: {
+        parameters: {
+            query: {
+                /** @description A location of the key's organization */
+                location: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenMenu"];
+                };
+            };
+        };
+    };
+    public_sales_get: {
+        parameters: {
+            query: {
+                end?: string;
+                /** @description A location of the key's organization */
+                location: string;
+                start?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicSales"];
                 };
             };
         };
@@ -13253,6 +18135,522 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrgPnL"];
+                };
+            };
+        };
+    };
+    public_booking_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
+    public_booking_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
+    public_booking_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ModifyBookingInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ModifyBookingInRequest"];
+                "multipart/form-data": components["schemas"]["ModifyBookingInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingResult"];
+                };
+            };
+        };
+    };
+    public_deposit_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Deposit"];
+                };
+            };
+        };
+    };
+    public_deposit_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
+    public_survey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurveyInfo"];
+                };
+            };
+        };
+    };
+    public_survey_answer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SurveyAnswerRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SurveyAnswerRequest"];
+                "multipart/form-data": components["schemas"]["SurveyAnswerRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurveyInfo"];
+                };
+            };
+        };
+    };
+    public_location: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicLocation"];
+                };
+            };
+        };
+    };
+    public_availability: {
+        parameters: {
+            query: {
+                /** @description Local date, YYYY-MM-DD */
+                date: string;
+                party_size: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicAvailability"];
+                };
+            };
+        };
+    };
+    public_book: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BookInRequest"];
+                "multipart/form-data": components["schemas"]["BookInRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingResult"];
+                };
+            };
+        };
+    };
+    public_location_menu: {
+        parameters: {
+            query?: {
+                /** @description Comma-separated allergens to avoid */
+                allergens?: string;
+                /** @description Comma-separated dietary tags to require */
+                dietary?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicMenu"];
+                };
+            };
+        };
+    };
+    public_table: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableInfo"];
+                };
+            };
+        };
+    };
+    public_table_check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableCheck"];
+                };
+            };
+        };
+    };
+    public_table_menu: {
+        parameters: {
+            query?: {
+                /** @description Comma-separated allergens to avoid */
+                allergens?: string;
+                /** @description Comma-separated dietary tags to require */
+                dietary?: string;
+            };
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicMenu"];
+                };
+            };
+        };
+    };
+    public_table_order: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CartRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CartRequest"];
+                "multipart/form-data": components["schemas"]["CartRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestOrder"];
+                };
+            };
+        };
+    };
+    public_table_order_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                client_id: string;
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestOrder"];
+                };
+            };
+        };
+    };
+    public_table_payment_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuestPaymentInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GuestPaymentInRequest"];
+                "multipart/form-data": components["schemas"]["GuestPaymentInRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestPayment"];
+                };
+            };
+        };
+    };
+    public_table_payment_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestPaymentResult"];
+                };
+            };
+        };
+    };
+    public_table_receipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestReceipt"];
+                };
+            };
+        };
+    };
+    public_table_receipt_email: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptEmailInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReceiptEmailInRequest"];
+                "multipart/form-data": components["schemas"]["ReceiptEmailInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptEmail"];
+                };
+            };
+        };
+    };
+    public_unsubscribe_info: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnsubscribeInfo"];
+                };
+            };
+        };
+    };
+    public_unsubscribe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnsubscribeInfo"];
                 };
             };
         };

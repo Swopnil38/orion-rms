@@ -8,6 +8,7 @@ import { AllergyBand, GuestSummary } from "@/components/guests/guest-summary";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { TableSuggestions } from "@/components/intelligence/host-hooks";
 import type { TableState } from "@/lib/api/floor";
 
 import { draftGuestId, draftName, seatFit, type SeatDraft } from "./seat-draft";
@@ -24,6 +25,7 @@ export function SeatPanel({
   rows,
   onConfirm,
   onCancel,
+  onPickSuggestion,
 }: {
   draft: SeatDraft;
   covers: number;
@@ -32,6 +34,8 @@ export function SeatPanel({
   rows: readonly TableState[];
   onConfirm: () => void;
   onCancel: () => void;
+  /** Selects a suggested table on the map (AI-HOST); omit to hide suggestions. */
+  onPickSuggestion?: (tableId: string) => void;
 }) {
   const t = useTranslations("fohHost");
   const fit = seatFit(rows, selectedIds, covers);
@@ -60,6 +64,10 @@ export function SeatPanel({
           incrementLabel={t("moreCovers")}
         />
       </div>
+
+      {onPickSuggestion ? (
+        <TableSuggestions covers={covers} selectedIds={selectedIds} onPick={onPickSuggestion} />
+      ) : null}
 
       {fit.tooSmall || !fit.combinable || fit.reservedForOthers ? (
         <ul className="flex flex-col gap-1" aria-live="polite">

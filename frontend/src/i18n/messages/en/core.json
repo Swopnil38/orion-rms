@@ -76,6 +76,9 @@
     "devices": "Devices",
     "switchLocation": "Switch location",
     "alerts": "Alerts",
+    "forecast": "Forecast",
+    "vault": "Vault",
+    "openAlerts": "{count, plural, one {# open alert} other {# open alerts}}",
     "assistant": "Assistant",
     "search": "Search",
     "mainNavigation": "Main navigation",
@@ -96,7 +99,8 @@
     "timesheets": "Timesheets",
     "guests": "Guests",
     "settings": "Settings",
-    "audit": "Audit log"
+    "audit": "Audit log",
+    "security": "Security"
   },
   "today": {
     "title": "Today",

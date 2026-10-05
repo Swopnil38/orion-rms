@@ -41,11 +41,16 @@ INSTALLED_APPS = [
     "apps.orders",
     "apps.payments",
     "apps.kitchen",
+    "apps.engagement",
+    "apps.partners",
     "apps.staff",
     "apps.reporting",
     "apps.intelligence",
     "apps.finance",
     "apps.assistant",
+    "apps.public",
+    "apps.publicapi",
+    "apps.accounting",
 ]
 
 MIDDLEWARE = [
@@ -114,9 +119,29 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.floor.tasks.send_reservation_reminders",
         "schedule": 900,
     },
+    "expire-online-payments": {
+        "task": "apps.payments.tasks.expire_online_payments",
+        "schedule": 300,
+    },
+    "expire-unconfirmed-deposits": {
+        "task": "apps.public.tasks.expire_unconfirmed_deposits",
+        "schedule": 300,
+    },
     "fire-due-courses": {
         "task": "apps.orders.tasks.fire_due_courses",
         "schedule": 30,
+    },
+    "partners-process-outbound": {
+        "task": "apps.partners.tasks.process_outbound_jobs",
+        "schedule": 60,
+    },
+    "partners-purge-nonces": {
+        "task": "apps.partners.tasks.purge_signed_nonces",
+        "schedule": 3600,
+    },
+    "partners-refresh-google-feeds": {
+        "task": "apps.partners.tasks.refresh_google_feeds",
+        "schedule": 3600,
     },
     "send-eod-reports": {
         "task": "apps.reporting.tasks.send_eod_reports",
@@ -137,6 +162,26 @@ CELERY_BEAT_SCHEDULE = {
     "expire-recommendations": {
         "task": "apps.intelligence.tasks.expire_recommendations",
         "schedule": 900,
+    },
+    "engagement-send-feedback": {
+        "task": "apps.engagement.tasks.send_due_feedback_requests",
+        "schedule": 300,
+    },
+    "engagement-process-campaigns": {
+        "task": "apps.engagement.tasks.process_due_campaigns",
+        "schedule": 300,
+    },
+    "intelligence-pulse-daily": {
+        "task": "apps.intelligence.tasks.run_pulse",
+        "schedule": 3600,
+    },
+    "webhook-retry-due": {
+        "task": "apps.publicapi.tasks.retry_due_deliveries",
+        "schedule": 60,
+    },
+    "accounting-sync-closed-days": {
+        "task": "apps.accounting.tasks.sync_closed_days",
+        "schedule": 1800,
     },
     "intelligence-live-rules": {
         "task": "apps.intelligence.tasks.run_live_rules",
@@ -224,11 +269,22 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="ORION <no-reply@orion.lo
 INTEGRATIONS_MODE = env("INTEGRATIONS_MODE", default="fake")
 # Shared secret the fake adapters expect on inbound webhooks (local/test only).
 ORION_FAKE_WEBHOOK_SECRET = env("ORION_FAKE_WEBHOOK_SECRET", default="fake-webhook-secret")
+QBO_CLIENT_ID = env("QBO_CLIENT_ID", default="")
+QBO_CLIENT_SECRET = env("QBO_CLIENT_SECRET", default="")
+QBO_REDIRECT_URI = env("QBO_REDIRECT_URI", default="")
+XERO_CLIENT_ID = env("XERO_CLIENT_ID", default="")
+XERO_CLIENT_SECRET = env("XERO_CLIENT_SECRET", default="")
+XERO_REDIRECT_URI = env("XERO_REDIRECT_URI", default="")
 TWILIO_ACCOUNT_SID = env("TWILIO_ACCOUNT_SID", default="")
 TWILIO_AUTH_TOKEN = env("TWILIO_AUTH_TOKEN", default="")
 TWILIO_FROM_NUMBER = env("TWILIO_FROM_NUMBER", default="")
 STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", default="")
 STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", default="")
+# Shown to guests so the Stripe Payment Element can load (public by design).
+STRIPE_PUBLISHABLE_KEY = env("STRIPE_PUBLISHABLE_KEY", default="pk_test_fake")
+# Cloudflare Turnstile (public booking form CAPTCHA); the site key is for the frontend.
+CAPTCHA_SECRET_KEY = env("CAPTCHA_SECRET_KEY", default="")
+CAPTCHA_SITE_KEY = env("CAPTCHA_SITE_KEY", default="")
 # ORION Assistant (AI-ASSIST-01) on the Anthropic Claude API (INT-06).
 ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY", default="")
 ANTHROPIC_MODEL = env("ANTHROPIC_MODEL", default="claude-sonnet-5-5")
@@ -258,6 +314,10 @@ REST_FRAMEWORK = {
         "device_register": "10/min",
         "webhook": "600/min",
         "public": "60/min",
+        "public_booking": "10/min",
+        "public_order": "20/min",
+        "public_pay": "20/min",
+        "feedback": "30/min",
         "assistant": "20/min",
     },
 }
@@ -268,7 +328,18 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
+    "APPEND_COMPONENTS": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "description": "Public API key: `Authorization: Bearer ok_...`",
+            }
+        }
+    },
     "ENUM_NAME_OVERRIDES": {
+        "WebhookDeliveryStatusEnum": "apps.publicapi.models.DeliveryStatus",
+        "JournalSyncStatusEnum": "apps.accounting.models.SyncStatus",
         "DeviceKindEnum": "apps.tenancy.models.DeviceKind",
         "PurchaseOrderStatusEnum": "apps.inventory.models.POStatus",
         "StockCountStatusEnum": "apps.inventory.models.CountStatus",
@@ -277,6 +348,10 @@ SPECTACULAR_SETTINGS = {
         "ReasonKindEnum": "apps.orders.models.ReasonKind",
         "ExpenseCategoryEnum": "apps.finance.models.ExpenseCategory",
         "IngredientCategoryEnum": "apps.inventory.models.IngredientCategory",
+        "AccountingProviderEnum": "apps.accounting.models.Provider",
+        "PartnerProviderEnum": "apps.partners.models.Provider",
+        "DepositStatusEnum": "apps.public.models.DepositStatus",
+        "GuestOrderStatusEnum": "apps.public.models.GuestOrderStatus",
     },
 }
 

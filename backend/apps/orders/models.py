@@ -81,6 +81,10 @@ class Check(LocationModel):
     )
     covers = models.PositiveSmallIntegerField(default=1)
     notes = models.TextField(blank=True)
+    # Where the check came from: pos | delivery (INT-07). ``external_ref`` is the provider's
+    # order id for delivery checks (empty for POS checks).
+    source = models.CharField(max_length=16, default="pos")
+    external_ref = models.CharField(max_length=80, blank=True)
     prices_include_tax = models.BooleanField(default=False)
     opened_at = models.DateTimeField()
     printed_at = models.DateTimeField(null=True, blank=True)
@@ -156,6 +160,8 @@ class OrderItem(TenantModel):
         "accounts.User", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )
     sort_order = models.PositiveIntegerField(default=0)
+    # Where the line came from: staff (POS), guest (QR table ordering, FOH-06).
+    source = models.CharField(max_length=8, default="staff")
 
 
 class AppliedDiscount(TenantModel):

@@ -33,6 +33,7 @@ SELF_PROFILE = "self.profile"
 MENU_VIEW = "menu.view"
 MENU_EDIT = "menu.edit"
 MENU_EIGHTY_SIX = "menu.eighty_six"
+MENU_PRICE_APPROVE = "menu.price_approve"  # MNU-06: approve SAGE price-change suggestions
 # Inventory (MNU-04, INV-01..06, KDS-06)
 INVENTORY_VIEW = "inventory.view"
 INVENTORY_EDIT = "inventory.edit"
@@ -46,6 +47,15 @@ INVENTORY_TRANSFER = "inventory.transfer"  # INV-07, checked at each side of a t
 GUESTS_VIEW = "guests.view"
 GUESTS_EDIT = "guests.edit"
 GUESTS_PRIVACY = "guests.privacy"
+# Guest engagement (GST-03..05)
+LOYALTY_VIEW = "loyalty.view"  # a guest's points, tier and rewards
+LOYALTY_REDEEM = "loyalty.redeem"  # apply a reward to a check
+LOYALTY_REDEEM_APPROVE = "loyalty.redeem_approve"  # redeem rewards flagged as needing approval
+LOYALTY_MANAGE = "loyalty.manage"  # tiers, rewards, program settings, manual adjustments
+CAMPAIGNS_VIEW = "campaigns.view"  # segments, campaigns and send logs
+CAMPAIGNS_MANAGE = "campaigns.manage"  # draft segments and campaigns
+CAMPAIGNS_SEND = "campaigns.send"  # send or schedule a campaign
+FEEDBACK_VIEW = "feedback.view"  # survey answers and sentiment
 # Floor (FOH-01..04)
 FLOOR_VIEW = "floor.view"
 FLOOR_EDIT_PLAN = "floor.edit_plan"
@@ -83,6 +93,13 @@ REPORTS_FOOD_COST = "reports.food_cost"  # FIN-04 theoretical vs actual food cos
 FINANCE_VIEW = "finance.view"  # P&L by location and org roll-up
 FINANCE_EXPENSES = "finance.expenses"  # enter and edit operating expenses
 
+# Public API keys and outbound webhooks (INT-10): owner only
+API_MANAGE = "api.manage"
+# Accounting sync (FIN-06 / INT-08)
+ACCOUNTING_VIEW = "accounting.view"  # journal preview, sync log, reconciliation, mapping
+ACCOUNTING_SYNC = "accounting.sync"  # push a day or retry a failed sync
+ACCOUNTING_MANAGE = "accounting.manage"  # connect or disconnect the provider, edit the mapping
+
 STAFF_SELF = "staff.self"  # own schedule, availability, time off, swaps, clock
 STAFF_VIEW = "staff.view"
 STAFF_MANAGE = "staff.manage"
@@ -92,6 +109,13 @@ STAFF_SCHEDULE = "staff.schedule"
 STAFF_APPROVE_TIME = "staff.approve_time"
 
 ASSISTANT_USE = "assistant.use"  # AI-ASSIST-01: chat with the ORION Assistant
+# Public guest surfaces (FOH-05 online booking, FOH-06 QR ordering): settings, QR codes
+PUBLIC_MANAGE = "public.manage"
+
+# Channel partners (INT-07 delivery, INT-09 Reserve with Google)
+PARTNERS_VIEW = "partners.view"  # see connections, delivery orders, the failure queue
+PARTNERS_OPERATE = "partners.operate"  # accept/reject orders, map items, retry failed jobs
+PARTNERS_MANAGE = "partners.manage"  # connect a provider, credentials, auto-accept, menu sync
 
 ALL_ROLES = frozenset(Role.values)
 
@@ -103,6 +127,7 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     SELF_PROFILE: ALL_ROLES,
     MENU_VIEW: ALL_ROLES,
     MENU_EDIT: frozenset({Role.OWNER, Role.GM, Role.CHEF}),
+    MENU_PRICE_APPROVE: frozenset({Role.OWNER, Role.GM}),
     MENU_EIGHTY_SIX: frozenset(
         {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF, Role.COOK, Role.SERVER, Role.CASHIER}
     ),
@@ -121,6 +146,16 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
         {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.HOST, Role.SERVER, Role.CASHIER}
     ),
     GUESTS_PRIVACY: frozenset({Role.OWNER, Role.GM}),
+    LOYALTY_VIEW: frozenset(
+        {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.HOST, Role.SERVER, Role.CASHIER}
+    ),
+    LOYALTY_REDEEM: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.SERVER, Role.CASHIER}),
+    LOYALTY_REDEEM_APPROVE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
+    LOYALTY_MANAGE: frozenset({Role.OWNER, Role.GM}),
+    CAMPAIGNS_VIEW: frozenset({Role.OWNER, Role.GM}),
+    CAMPAIGNS_MANAGE: frozenset({Role.OWNER, Role.GM}),
+    CAMPAIGNS_SEND: frozenset({Role.OWNER, Role.GM}),
+    FEEDBACK_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
     FLOOR_VIEW: frozenset(
         {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.HOST, Role.SERVER, Role.CASHIER, Role.STAFF}
     ),
@@ -158,6 +193,10 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     REPORTS_FOOD_COST: frozenset({Role.OWNER, Role.GM, Role.CHEF}),
     FINANCE_VIEW: frozenset({Role.OWNER, Role.GM}),
     FINANCE_EXPENSES: frozenset({Role.OWNER, Role.GM}),
+    API_MANAGE: frozenset({Role.OWNER}),
+    ACCOUNTING_VIEW: frozenset({Role.OWNER, Role.GM}),
+    ACCOUNTING_SYNC: frozenset({Role.OWNER, Role.GM}),
+    ACCOUNTING_MANAGE: frozenset({Role.OWNER}),
     STAFF_SELF: ALL_ROLES,
     STAFF_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
     STAFF_MANAGE: frozenset({Role.OWNER, Role.GM}),
@@ -166,6 +205,10 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     STAFF_SCHEDULE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
     STAFF_APPROVE_TIME: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
     ASSISTANT_USE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
+    PUBLIC_MANAGE: frozenset({Role.OWNER, Role.GM}),
+    PARTNERS_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
+    PARTNERS_OPERATE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
+    PARTNERS_MANAGE: frozenset({Role.OWNER, Role.GM}),
 }
 
 ALL_PERMISSIONS = frozenset(PERMISSION_ROLES)

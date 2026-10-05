@@ -27,6 +27,7 @@ class Intent:
     card_last4: str = ""
     failure_code: str = ""
     failure_message: str = ""
+    client_secret: str = ""  # Payment Element intents only (guest-facing, never logged)
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,23 @@ class PaymentGateway(Protocol):
     def refund(self, *, intent_id: str, amount: int, idempotency_key: str) -> RefundResult: ...
 
     def connection_token(self, *, location_ref: str) -> str: ...
+
+    # Online card payments through the Stripe Payment Element (FOH-05 deposits, FOH-06 pay).
+    def create_online_intent(
+        self,
+        *,
+        amount: int,
+        currency: str,
+        idempotency_key: str,
+        metadata: dict[str, str],
+        manual_capture: bool = False,
+    ) -> Intent:
+        """A PaymentIntent for the Payment Element. ``manual_capture`` authorizes only (a hold)."""
+        ...
+
+    def retrieve_intent(self, *, intent_id: str) -> Intent: ...
+
+    def capture_intent(self, *, intent_id: str, amount: int, idempotency_key: str) -> Intent: ...
 
     def parse_webhook(self, *, payload: bytes, signature: str) -> dict[str, Any]:
         """Verify the signature and return the event. Raises ValueError when invalid."""
@@ -123,6 +141,62 @@ class FakeGateway:
 
     def connection_token(self, *, location_ref: str) -> str:
         return f"pst_fake_{location_ref[:12]}"
+
+    def create_online_intent(
+        self,
+        *,
+        amount: int,
+        currency: str,
+        idempotency_key: str,
+        metadata: dict[str, str],
+        manual_capture: bool = False,
+    ) -> Intent:
+        intent_id = f"pi_fake_{idempotency_key.replace('-', '')[:24]}"
+        self.intents.setdefault(
+            intent_id,
+            {
+                "amount": amount,
+                "currency": currency,
+                "status": "requires_payment_method",
+                "manual": manual_capture,
+                "metadata": metadata,
+            },
+        )
+        return Intent(
+            id=intent_id,
+            status=self.intents[intent_id]["status"],
+            client_secret=f"{intent_id}_secret_fake",
+        )
+
+    def complete_in_browser(self, intent_id: str, *, approve: bool = True) -> None:
+        """Test helper: what the guest's Payment Element confirmation does to the intent."""
+        row = self.intents[intent_id]
+        if not approve:
+            row["status"] = "requires_payment_method"
+            row["declined"] = True
+        else:
+            row["status"] = "requires_capture" if row.get("manual") else "succeeded"
+
+    def retrieve_intent(self, *, intent_id: str) -> Intent:
+        row = self.intents.get(intent_id)
+        if row is None:
+            return Intent(id=intent_id, status="canceled")
+        done = row["status"] in ("succeeded", "requires_capture")
+        return Intent(
+            id=intent_id,
+            status=row["status"],
+            card_brand="visa" if done else "",
+            card_last4="4242" if done else "",
+            failure_code="card_declined" if row.get("declined") else "",
+            failure_message="The card was declined." if row.get("declined") else "",
+        )
+
+    def capture_intent(self, *, intent_id: str, amount: int, idempotency_key: str) -> Intent:
+        row = self.intents[intent_id]
+        if row["status"] == "requires_capture":
+            row["status"] = "succeeded"
+            row["captured"] = amount
+        return Intent(id=intent_id, status=row["status"])
 
     def parse_webhook(self, *, payload: bytes, signature: str) -> dict[str, Any]:
         return verify(payload, signature, self.secret)
@@ -205,6 +279,59 @@ class StripeGateway:
     def connection_token(self, *, location_ref: str) -> str:
         body = self._post("/terminal/connection_tokens", {})
         return str(body["secret"])
+
+    def create_online_intent(
+        self,
+        *,
+        amount: int,
+        currency: str,
+        idempotency_key: str,
+        metadata: dict[str, str],
+        manual_capture: bool = False,
+    ) -> Intent:
+        data: dict[str, Any] = {
+            "amount": amount,
+            "currency": currency.lower(),
+            "automatic_payment_methods[enabled]": "true",
+            "capture_method": "manual" if manual_capture else "automatic",
+        }
+        data.update({f"metadata[{k}]": v for k, v in metadata.items()})
+        body = self._post("/payment_intents", data, idempotency_key)
+        intent = self._intent(body)
+        if "error" in body:
+            return intent
+        return Intent(
+            id=intent.id, status=intent.status, client_secret=str(body.get("client_secret", ""))
+        )
+
+    def retrieve_intent(self, *, intent_id: str) -> Intent:
+        response = httpx.get(
+            f"{self.base}/payment_intents/{intent_id}",
+            params={"expand[]": "latest_charge"},
+            auth=(self.secret_key, ""),
+            timeout=TIMEOUT,
+        )
+        body: dict[str, Any] = response.json()
+        if response.status_code >= 500:
+            response.raise_for_status()
+        intent = self._intent(body)
+        error = body.get("last_payment_error") or {}
+        if "error" not in body and error:
+            return Intent(
+                id=intent.id,
+                status=intent.status,
+                failure_code=str(error.get("decline_code") or error.get("code") or ""),
+                failure_message=str(error.get("message", "")),
+            )
+        return intent
+
+    def capture_intent(self, *, intent_id: str, amount: int, idempotency_key: str) -> Intent:
+        body = self._post(
+            f"/payment_intents/{intent_id}/capture",
+            {"amount_to_capture": amount},
+            idempotency_key,
+        )
+        return self._intent(body)
 
     def parse_webhook(self, *, payload: bytes, signature: str) -> dict[str, Any]:
         return verify(payload, signature, self.webhook_secret)

@@ -2,7 +2,7 @@
 
 import { CalendarPlusIcon, MagnifyingGlassIcon, SquaresFourIcon, UserPlusIcon } from "@phosphor-icons/react";
 import { useFormatter, useTranslations } from "next-intl";
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 
 import { FormError } from "@/components/auth/form-error";
 import { FloorLegend, FloorMap } from "@/components/floor/floor-map";
@@ -26,6 +26,7 @@ import {
 } from "@/lib/api/floor";
 import type { Guest } from "@/lib/api/guests";
 import { cn } from "@/lib/cn";
+import { useNoShowRisk, useWaitlistEta } from "@/lib/api/intelligence";
 import { useClock } from "@/lib/hooks/use-clock";
 import { useOnline } from "@/lib/hooks/use-online";
 import { useOutbox } from "@/lib/offline/outbox";
@@ -77,6 +78,16 @@ export function HostStand() {
   const outbox = useOutbox(HOST_GROUP);
   const now = useClock();
   const online = useOnline();
+  // AI-HOST read models: advisory, so a failed or offline fetch just shows nothing extra.
+  const etaQuery = useWaitlistEta(location.id, online);
+  const riskQuery = useNoShowRisk(location.id, undefined, online && canManage);
+  const refetchEta = etaQuery.refetch;
+  // A party added, seated or removed changes everyone's estimate, so refresh rather than wait for the timer.
+  useEffect(() => {
+    if (waitlist.dataUpdatedAt) void refetchEta();
+  }, [waitlist.dataUpdatedAt, refetchEta]);
+  const etas = useMemo(() => new Map((etaQuery.data ?? []).map((e) => [e.entry_id, e])), [etaQuery.data]);
+  const risks = useMemo(() => new Map((riskQuery.data ?? []).map((r) => [r.reservation_id, r])), [riskQuery.data]);
   const tabsId = useId();
 
   const [planChoice, setPlanChoice] = useState<string | null>(null);
@@ -222,6 +233,7 @@ export function HostStand() {
             rows={rows}
             onConfirm={confirmSeating}
             onCancel={cancelSeating}
+            onPickSuggestion={(id) => setSelected([id])}
           />
         ) : null}
 
@@ -279,6 +291,7 @@ export function HostStand() {
               errorBox(reservations.error)
             ) : (
               <UpcomingList
+                risks={risks}
                 rows={reservations.data}
                 floor={floor.data}
                 now={now}
@@ -304,6 +317,7 @@ export function HostStand() {
               errorBox(waitlist.error)
             ) : (
               <WaitlistPanel
+                etas={etas}
                 rows={waitlist.data}
                 now={now}
                 syncingIds={syncingIds}
