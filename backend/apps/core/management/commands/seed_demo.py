@@ -27,6 +27,7 @@ from ..seed.inventory import seed_inventory
 from ..seed.kitchen import seed_kitchen
 from ..seed.menu import seed_menu
 from ..seed.orders import seed_orders
+from ..seed.partners import seed_partners
 from ..seed.payments import seed_payments
 from ..seed.public import seed_public
 from ..seed.staff import seed_staff
@@ -121,6 +122,7 @@ class Command(BaseCommand):
         integration_notes = seed_integrations(
             org, location, actor=User.objects.filter(email=f"owner@{DEMO_DOMAIN}").first()
         )
+        seed_partners(location, items)
 
         codes = {
             kind: tenancy_services.issue_device_code(location=location, kind=kind, actor=None)

@@ -17,6 +17,7 @@ api_v1 = [
     path("", include("apps.payments.api.urls")),
     path("", include("apps.kitchen.api.urls")),
     path("", include("apps.engagement.api.urls")),
+    path("", include("apps.partners.api.urls")),
     path("", include("apps.staff.api.urls")),
     path("", include("apps.audit.api.urls")),
     path("", include("apps.reporting.api.urls")),
