@@ -3261,6 +3261,143 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/print/chits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["print_chits_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/print/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["print_jobs_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/print/jobs/{job_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["print_jobs_retry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/print/printers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["print_printers_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["print_printers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/print/printers/{printer_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["print_printers_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/print/printers/{printer_id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["print_printers_test"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/print/printers/{printer_id}/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Rotate the bridge token. The old one stops working immediately. */
+        post: operations["print_printers_rotate_token"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/print/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["print_receipts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/public/qr": {
         parameters: {
             query?: never;
@@ -4576,6 +4713,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/print-bridge/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Permission marker ``SIGNED_PARTNER``: no session, no CSRF. Each method authenticates the
+         *     ``Authorization: Bearer ob_...`` token of exactly one printer and touches only its jobs.
+         */
+        get: operations["print_bridge_jobs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/print-bridge/jobs/{job_id}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Permission marker ``SIGNED_PARTNER``: no session, no CSRF. Each method authenticates the
+         *     ``Authorization: Bearer ob_...`` token of exactly one printer and touches only its jobs.
+         */
+        post: operations["print_bridge_result"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/bookings/{token}": {
         parameters: {
             query?: never;
@@ -5214,6 +5391,25 @@ export interface components {
             /** Format: date-time */
             ended_at: string | null;
             paid: boolean;
+        };
+        BridgeAck: {
+            status: components["schemas"]["PrintJobStatusEnum"];
+        };
+        BridgeJob: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["PrintJobKindEnum"];
+            /** @description Base64 ESC/POS bytes to send to the printer. */
+            escpos_b64: string;
+            attempt: number;
+        };
+        BridgeJobs: {
+            jobs: components["schemas"]["BridgeJob"][];
+        };
+        BridgeResultRequest: {
+            ok: boolean;
+            /** @default  */
+            error: string;
         };
         Campaign: {
             /** Format: uuid */
@@ -7858,6 +8054,14 @@ export interface components {
         PatchedPrepTaskDoneRequest: {
             done?: boolean;
         };
+        PatchedPrinterUpdateRequest: {
+            name?: string;
+            width?: components["schemas"]["WidthEnum"];
+            /** Format: uuid */
+            station_id?: string | null;
+            opens_drawer?: boolean;
+            is_active?: boolean;
+        };
         PatchedReservationUpdateRequest: {
             party_size?: number;
             /** Format: date-time */
@@ -8134,6 +8338,98 @@ export interface components {
             rules: {
                 [key: string]: unknown;
             };
+        };
+        PrintChitRequest: {
+            /** Format: uuid */
+            ticket_id: string;
+            /** Format: uuid */
+            printer_id?: string | null;
+        };
+        PrintJob: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly printer_id: string;
+            readonly printer_name: string;
+            readonly kind: components["schemas"]["PrintJobKindEnum"];
+            readonly status: components["schemas"]["PrintJobStatusEnum"];
+            readonly title: string;
+            readonly attempts: number;
+            readonly last_error: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly printed_at: string | null;
+        };
+        /**
+         * @description * `receipt` - Receipt
+         *     * `chit` - Kitchen chit
+         *     * `test` - Test page
+         * @enum {string}
+         */
+        PrintJobKindEnum: "receipt" | "chit" | "test";
+        /**
+         * @description * `queued` - Waiting
+         *     * `claimed` - With the bridge
+         *     * `done` - Printed
+         *     * `dead` - Failed
+         * @enum {string}
+         */
+        PrintJobStatusEnum: "queued" | "claimed" | "done" | "dead";
+        PrintReceiptRequest: {
+            /** Format: uuid */
+            check_id: string;
+            /** Format: uuid */
+            printer_id?: string | null;
+            open_drawer?: boolean | null;
+        };
+        Printer: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly name: string;
+            readonly kind: components["schemas"]["PrinterKindEnum"];
+            readonly width: number;
+            /** Format: uuid */
+            readonly station_id: string | null;
+            readonly opens_drawer: boolean;
+            readonly is_active: boolean;
+            readonly token_prefix: string;
+            /** Format: date-time */
+            readonly last_seen_at: string | null;
+            readonly queued: number;
+        };
+        PrinterCreateRequest: {
+            name: string;
+            kind: components["schemas"]["PrinterKindEnum"];
+            /** @default 42 */
+            width: components["schemas"]["WidthEnum"];
+            /** Format: uuid */
+            station_id?: string | null;
+            /** @default false */
+            opens_drawer: boolean;
+        };
+        /**
+         * @description * `receipt` - Receipt printer
+         *     * `kitchen` - Kitchen printer
+         * @enum {string}
+         */
+        PrinterKindEnum: "receipt" | "kitchen";
+        /** @description Returned once, on create and on token rotation: the only time the token is shown. */
+        PrinterWithToken: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly name: string;
+            readonly kind: components["schemas"]["PrinterKindEnum"];
+            readonly width: number;
+            /** Format: uuid */
+            readonly station_id: string | null;
+            readonly opens_drawer: boolean;
+            readonly is_active: boolean;
+            readonly token_prefix: string;
+            /** Format: date-time */
+            readonly last_seen_at: string | null;
+            readonly queued: number;
+            readonly bridge_token: string;
         };
         Profile: {
             phone?: string;
@@ -9821,6 +10117,13 @@ export interface components {
             /** Format: date */
             week: string;
         };
+        /**
+         * @description * `32` - 32
+         *     * `42` - 42
+         *     * `48` - 48
+         * @enum {integer}
+         */
+        WidthEnum: 32 | 42 | 48;
         Zone: {
             /** Format: uuid */
             readonly id: string;
@@ -15808,6 +16111,226 @@ export interface operations {
             };
         };
     };
+    print_chits_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrintChitRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PrintChitRequest"];
+                "multipart/form-data": components["schemas"]["PrintChitRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrintJob"];
+                };
+            };
+        };
+    };
+    print_jobs_list: {
+        parameters: {
+            query?: {
+                printer_id?: string;
+                status?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrintJob"][];
+                };
+            };
+        };
+    };
+    print_jobs_retry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrintJob"];
+                };
+            };
+        };
+    };
+    print_printers_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Printer"][];
+                };
+            };
+        };
+    };
+    print_printers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrinterCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PrinterCreateRequest"];
+                "multipart/form-data": components["schemas"]["PrinterCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrinterWithToken"];
+                };
+            };
+        };
+    };
+    print_printers_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                printer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPrinterUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPrinterUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPrinterUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Printer"];
+                };
+            };
+        };
+    };
+    print_printers_test: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                printer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrintJob"];
+                };
+            };
+        };
+    };
+    print_printers_rotate_token: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                printer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrinterWithToken"];
+                };
+            };
+        };
+    };
+    print_receipts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrintReceiptRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PrintReceiptRequest"];
+                "multipart/form-data": components["schemas"]["PrintReceiptRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrintJob"];
+                };
+            };
+        };
+    };
     public_qr_list: {
         parameters: {
             query?: never;
@@ -18135,6 +18658,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrgPnL"];
+                };
+            };
+        };
+    };
+    print_bridge_jobs: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BridgeJobs"];
+                };
+            };
+        };
+    };
+    print_bridge_result: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BridgeResultRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BridgeResultRequest"];
+                "multipart/form-data": components["schemas"]["BridgeResultRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BridgeAck"];
                 };
             };
         };

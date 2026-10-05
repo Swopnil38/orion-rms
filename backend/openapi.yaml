@@ -7758,6 +7758,294 @@ paths:
               schema:
                 $ref: '#/components/schemas/ConnectionToken'
           description: ''
+  /api/v1/locations/{location_id}/print/chits:
+    post:
+      operationId: print_chits_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrintChitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PrintChitRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PrintChitRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintJob'
+          description: ''
+  /api/v1/locations/{location_id}/print/jobs:
+    get:
+      operationId: print_jobs_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: printer_id
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PrintJob'
+          description: ''
+  /api/v1/locations/{location_id}/print/jobs/{job_id}/retry:
+    post:
+      operationId: print_jobs_retry
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: job_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintJob'
+          description: ''
+  /api/v1/locations/{location_id}/print/printers:
+    get:
+      operationId: print_printers_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Printer'
+          description: ''
+    post:
+      operationId: print_printers_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrinterCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PrinterCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PrinterCreateRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrinterWithToken'
+          description: ''
+  /api/v1/locations/{location_id}/print/printers/{printer_id}:
+    patch:
+      operationId: print_printers_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: printer_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPrinterUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPrinterUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPrinterUpdateRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Printer'
+          description: ''
+  /api/v1/locations/{location_id}/print/printers/{printer_id}/test:
+    post:
+      operationId: print_printers_test
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: printer_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintJob'
+          description: ''
+  /api/v1/locations/{location_id}/print/printers/{printer_id}/token:
+    post:
+      operationId: print_printers_rotate_token
+      description: Rotate the bridge token. The old one stops working immediately.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: printer_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrinterWithToken'
+          description: ''
+  /api/v1/locations/{location_id}/print/receipts:
+    post:
+      operationId: print_receipts_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrintReceiptRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PrintReceiptRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PrintReceiptRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintJob'
+          description: ''
   /api/v1/locations/{location_id}/public/qr:
     get:
       operationId: public_qr_list
@@ -10782,6 +11070,59 @@ paths:
               schema:
                 $ref: '#/components/schemas/OrgPnL'
           description: ''
+  /api/v1/print-bridge/jobs:
+    get:
+      operationId: print_bridge_jobs
+      description: |-
+        Permission marker ``SIGNED_PARTNER``: no session, no CSRF. Each method authenticates the
+        ``Authorization: Bearer ob_...`` token of exactly one printer and touches only its jobs.
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+      tags:
+      - v1
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BridgeJobs'
+          description: ''
+  /api/v1/print-bridge/jobs/{job_id}/result:
+    post:
+      operationId: print_bridge_result
+      description: |-
+        Permission marker ``SIGNED_PARTNER``: no session, no CSRF. Each method authenticates the
+        ``Authorization: Bearer ob_...`` token of exactly one printer and touches only its jobs.
+      parameters:
+      - in: path
+        name: job_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BridgeResultRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BridgeResultRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BridgeResultRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BridgeAck'
+          description: ''
   /api/v1/public/bookings/{token}:
     get:
       operationId: public_booking_get
@@ -12026,6 +12367,51 @@ components:
       - ended_at
       - paid
       - started_at
+    BridgeAck:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/PrintJobStatusEnum'
+      required:
+      - status
+    BridgeJob:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/PrintJobKindEnum'
+        escpos_b64:
+          type: string
+          description: Base64 ESC/POS bytes to send to the printer.
+        attempt:
+          type: integer
+      required:
+      - attempt
+      - escpos_b64
+      - id
+      - kind
+    BridgeJobs:
+      type: object
+      properties:
+        jobs:
+          type: array
+          items:
+            $ref: '#/components/schemas/BridgeJob'
+      required:
+      - jobs
+    BridgeResultRequest:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        error:
+          type: string
+          default: ''
+          maxLength: 300
+      required:
+      - ok
     Campaign:
       type: object
       properties:
@@ -18789,6 +19175,23 @@ components:
       properties:
         done:
           type: boolean
+    PatchedPrinterUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        width:
+          $ref: '#/components/schemas/WidthEnum'
+        station_id:
+          type: string
+          format: uuid
+          nullable: true
+        opens_drawer:
+          type: boolean
+        is_active:
+          type: boolean
     PatchedReservationUpdateRequest:
       type: object
       properties:
@@ -19472,6 +19875,243 @@ components:
           additionalProperties: {}
       required:
       - rules
+    PrintChitRequest:
+      type: object
+      properties:
+        ticket_id:
+          type: string
+          format: uuid
+        printer_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - ticket_id
+    PrintJob:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        printer_id:
+          type: string
+          format: uuid
+          readOnly: true
+        printer_name:
+          type: string
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/PrintJobKindEnum'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PrintJobStatusEnum'
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        attempts:
+          type: integer
+          readOnly: true
+        last_error:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        printed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - attempts
+      - created_at
+      - id
+      - kind
+      - last_error
+      - printed_at
+      - printer_id
+      - printer_name
+      - status
+      - title
+    PrintJobKindEnum:
+      enum:
+      - receipt
+      - chit
+      - test
+      type: string
+      description: |-
+        * `receipt` - Receipt
+        * `chit` - Kitchen chit
+        * `test` - Test page
+    PrintJobStatusEnum:
+      enum:
+      - queued
+      - claimed
+      - done
+      - dead
+      type: string
+      description: |-
+        * `queued` - Waiting
+        * `claimed` - With the bridge
+        * `done` - Printed
+        * `dead` - Failed
+    PrintReceiptRequest:
+      type: object
+      properties:
+        check_id:
+          type: string
+          format: uuid
+        printer_id:
+          type: string
+          format: uuid
+          nullable: true
+        open_drawer:
+          type: boolean
+          nullable: true
+      required:
+      - check_id
+    Printer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/PrinterKindEnum'
+          readOnly: true
+        width:
+          type: integer
+          readOnly: true
+        station_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        opens_drawer:
+          type: boolean
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+        token_prefix:
+          type: string
+          readOnly: true
+        last_seen_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        queued:
+          type: integer
+          readOnly: true
+      required:
+      - id
+      - is_active
+      - kind
+      - last_seen_at
+      - name
+      - opens_drawer
+      - queued
+      - station_id
+      - token_prefix
+      - width
+    PrinterCreateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        kind:
+          $ref: '#/components/schemas/PrinterKindEnum'
+        width:
+          allOf:
+          - $ref: '#/components/schemas/WidthEnum'
+          default: 42
+        station_id:
+          type: string
+          format: uuid
+          nullable: true
+        opens_drawer:
+          type: boolean
+          default: false
+      required:
+      - kind
+      - name
+    PrinterKindEnum:
+      enum:
+      - receipt
+      - kitchen
+      type: string
+      description: |-
+        * `receipt` - Receipt printer
+        * `kitchen` - Kitchen printer
+    PrinterWithToken:
+      type: object
+      description: 'Returned once, on create and on token rotation: the only time
+        the token is shown.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/PrinterKindEnum'
+          readOnly: true
+        width:
+          type: integer
+          readOnly: true
+        station_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        opens_drawer:
+          type: boolean
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+        token_prefix:
+          type: string
+          readOnly: true
+        last_seen_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        queued:
+          type: integer
+          readOnly: true
+        bridge_token:
+          type: string
+          readOnly: true
+      required:
+      - bridge_token
+      - id
+      - is_active
+      - kind
+      - last_seen_at
+      - name
+      - opens_drawer
+      - queued
+      - station_id
+      - token_prefix
+      - width
     Profile:
       type: object
       properties:
@@ -23749,6 +24389,16 @@ components:
           format: date
       required:
       - week
+    WidthEnum:
+      enum:
+      - 32
+      - 42
+      - 48
+      type: integer
+      description: |-
+        * `32` - 32
+        * `42` - 42
+        * `48` - 48
     Zone:
       type: object
       properties:

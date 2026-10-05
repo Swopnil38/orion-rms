@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { create } from "zustand";
 
 import { ApiError, sendJson } from "@/lib/api/client";
@@ -101,19 +102,46 @@ export function enqueue(
   return full;
 }
 
+let flushRequested = false;
+
+/**
+ * Send queued entries in order. Calling it while a run is in progress does not get lost: the run
+ * goes round again when it ends, so a retry or discard made while an earlier send was failing still
+ * gets its turn instead of waiting for the next timer or reload.
+ */
 export function flush(): Promise<void> {
-  flushing ??= run().finally(() => {
+  if (flushing) {
+    flushRequested = true;
+    return flushing;
+  }
+  flushing = (async () => {
+    let backedOff: boolean;
+    do {
+      flushRequested = false;
+      backedOff = await run();
+      // A run that ended in a retryable failure has scheduled its own retry with backoff: asking
+      // again must not hammer a server that is down.
+    } while (flushRequested && !backedOff);
+  })().finally(() => {
     flushing = null;
   });
   return flushing;
 }
 
-async function run(): Promise<void> {
+/** Sends whatever a previous session left in the outbox, once, when a POS/KDS/Host surface mounts. */
+export function useFlushOnLoad() {
+  useEffect(() => {
+    void flush();
+  }, []);
+}
+
+/** Resolves true when the run stopped on a retryable failure and scheduled a backed-off retry. */
+async function run(): Promise<boolean> {
   useOutboxStore.setState({ syncing: true });
   try {
     for (;;) {
       const next = useOutboxStore.getState().entries[0];
-      if (!next || next.status === "failed") return;
+      if (!next || next.status === "failed") return false;
       try {
         const result = await sendJson(next.method, next.url, next.body, next.key);
         setEntries((entries) => entries.filter((e) => e.id !== next.id));
@@ -123,7 +151,7 @@ async function run(): Promise<void> {
           const attempts = next.attempts + 1;
           setEntries((entries) => entries.map((e) => (e.id === next.id ? { ...e, attempts } : e)));
           scheduleRetry(Math.min(MAX_BACKOFF_MS, 1000 * 2 ** Math.min(attempts, 5)));
-          return;
+          return true;
         }
         const e = error as ApiError;
         setEntries((entries) =>
@@ -133,7 +161,7 @@ async function run(): Promise<void> {
               : x,
           ),
         );
-        return;
+        return false;
       }
     }
   } finally {

@@ -21,6 +21,7 @@ REST_FRAMEWORK = {
         "pin": "1000/min",
         "device_register": "1000/min",
         "webhook": "1000/min",
+        "print_bridge": "1000/min",
         "public": "1000/min",
         "public_booking": "1000/min",
         "public_order": "1000/min",
