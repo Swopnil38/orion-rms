@@ -55,6 +55,7 @@
       "recall": "Recall last at {station}"
     },
     "bumpTicketLabel": "Bump ticket {label}",
+    "printChitLabel": "Print chit for {label}",
     "bumpItemLabel": "Bump {quantity}× {name}{seat, plural, =0 {} other {, seat #}}",
     "itemLabel": "{quantity}× {name}{seat, plural, =0 {} other {, seat #}}"
   },

@@ -28,7 +28,14 @@ const KIND_KEYS = { pos: "kindPos", kds: "kindKds", host: "kindHost" } as const;
 
 /** What a registered KDS can do with no one signed in (mirrors accounts.access on the server,
  * which is what actually enforces it). */
-const KDS_DEVICE_PERMISSIONS = ["kitchen.view", "kitchen.bump", "menu.view", "menu.eighty_six", "inventory.prep"];
+const KDS_DEVICE_PERMISSIONS = [
+  "kitchen.view",
+  "kitchen.bump",
+  "menu.view",
+  "menu.eighty_six",
+  "inventory.prep",
+  "print.use",
+];
 
 /**
  * Entry flow for tablet surfaces (POS, KDS, Host): register the tablet with a one-time code,

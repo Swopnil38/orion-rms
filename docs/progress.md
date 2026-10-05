@@ -70,7 +70,7 @@ Update this file in the same PR as the work.
 | INT-01 | R1 | Stripe (Terminal + Payment Element + webhooks) | Done (Stripe adapter + fake; Terminal and Payment Element flows; live keys not used) | #6, #13 |
 | INT-02 | R1 | Email provider (SendGrid or SMTP) | Done (email adapter + fake) | #3 |
 | INT-03 | R1 | Twilio | Done (Twilio adapter + fake, inbound STOP/START) | #3 |
-| INT-04 | R1 | ESC/POS printers via print bridge | Done (backend: printers, bridge tokens, receipt and kitchen chit jobs rendered to ESC/POS, pull queue with leases and retries; bridge client and protocol in `docs/print-bridge.md`; fake printer for tests; no desk or POS screen yet, no automatic chit when a KDS screen goes offline) | this PR |
+| INT-04 | R1 | ESC/POS printers via print bridge | Done (backend: printers, bridge tokens, receipt and kitchen chit jobs rendered to ESC/POS, pull queue with leases and retries; bridge client and protocol in `docs/print-bridge.md`; fake printer for tests; desk Settings > Printers and Print queue screens, Print receipt on the closed check and Print chit on KDS tickets through the offline outbox; no automatic chit when a KDS screen goes offline) | this PR, frontend PR |
 | PLT-07 | R2 | Alerts feed | Done (API and screens) | #11, this PR |
 | KDS-07 | R2 | Kitchen pacing (NEXUS) | Done (API; pacing alerts in the alerts feed, no KDS-board widget) | #12, this PR |
 | INV-07 | R2 | Transfers | Done (API and screens) | #12, this PR |

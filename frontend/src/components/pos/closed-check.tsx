@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { PrintButton } from "@/components/printing/print-button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { MoneyText } from "@/components/ui/money";
@@ -99,6 +100,15 @@ export function ClosedCheck({ check, onBack }: { check: Check; onBack: () => voi
             >
               {t("receipt")}
             </Button>
+            {!voided && check.number > 0 ? (
+              <PrintButton
+                locationId={loc}
+                kind="receipt"
+                documentId={check.id}
+                queueLabel={t("printReceiptLabel", { number: check.number })}
+                size="lg"
+              />
+            ) : null}
             {!voided ? (
               <Button
                 size="lg"

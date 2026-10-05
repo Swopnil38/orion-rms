@@ -21,6 +21,8 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
     ...(can("orders.view") ? [{ href: `${base}/reason-codes`, label: t("tabReasonCodes") }] : []),
     ...(can("kitchen.view") ? [{ href: `${base}/stations`, label: t("tabStations") }] : []),
     ...(can("payments.cash_drawer") ? [{ href: `${base}/drawers`, label: t("tabDrawers") }] : []),
+    ...(can("print.use") ? [{ href: `${base}/printers`, label: t("tabPrinters") }] : []),
+    ...(can("print.use") ? [{ href: `${base}/print-queue`, label: t("tabPrintQueue") }] : []),
   ];
   return (
     <>
