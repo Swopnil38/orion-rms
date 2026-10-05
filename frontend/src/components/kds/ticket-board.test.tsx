@@ -1,10 +1,9 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { renderWithSurface } from "@/components/host/test-utils";
 import { useToastStore } from "@/components/ui/toast";
-import messages from "@/i18n/messages/en";
 import type { Station } from "@/lib/api/kitchen";
 import { makeItem, makeTicket } from "@/lib/kds/test-fixtures";
 
@@ -33,18 +32,17 @@ const station: Station = {
   red_after: 900,
 };
 
-function renderBoard(tickets = [makeTicket()], overrides: Partial<Station> = {}) {
+function renderBoard(tickets = [makeTicket()], overrides: Partial<Station> = {}, permissions: string[] = []) {
   const announce = vi.fn();
-  render(
-    <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-      <TicketBoard
-        locationId="loc"
-        station={{ ...station, ...overrides }}
-        tickets={tickets}
-        clockOffsetMs={0}
-        announce={announce}
-      />
-    </NextIntlClientProvider>,
+  renderWithSurface(
+    <TicketBoard
+      locationId="loc"
+      station={{ ...station, ...overrides }}
+      tickets={tickets}
+      clockOffsetMs={0}
+      announce={announce}
+    />,
+    permissions,
   );
   return { announce };
 }
@@ -82,6 +80,16 @@ describe("TicketBoard", () => {
     expect(within(ticket).getByText("No onions")).toHaveClass("text-warning");
     expect(within(ticket).getByText("Note: Sauce on the side")).toBeInTheDocument();
     expect(within(ticket).getByRole("heading", { name: "Mains" })).toBeInTheDocument();
+  });
+
+  it("POS-07: Print chit shows only with print.use", () => {
+    renderBoard();
+    expect(screen.queryByRole("button", { name: "Print chit" })).toBeNull();
+  });
+
+  it("POS-07: Print chit is offered on a ticket for staff with print.use", () => {
+    renderBoard([makeTicket()], {}, ["print.use"]);
+    expect(screen.getByRole("button", { name: "Print chit" })).toBeInTheDocument();
   });
 
   it("KDS-02: counter orders show the order number", () => {

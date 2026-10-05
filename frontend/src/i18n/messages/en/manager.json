@@ -559,7 +559,7 @@
   },
   "settingsAdmin": {
     "title": "Settings",
-    "description": "Taxes, order rules, discounts, reason codes, kitchen stations and cash drawers for this location.",
+    "description": "Taxes, order rules, discounts, reason codes, kitchen stations, cash drawers and printers for this location.",
     "sections": "Settings sections",
     "tabTaxes": "Taxes",
     "tabOrders": "Orders & tips",
@@ -567,6 +567,8 @@
     "tabReasonCodes": "Reason codes",
     "tabStations": "Kitchen stations",
     "tabDrawers": "Cash drawers",
+    "tabPrinters": "Printers",
+    "tabPrintQueue": "Print queue",
     "name": "Name",
     "status": "Status",
     "actions": "Actions",

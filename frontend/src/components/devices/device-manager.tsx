@@ -15,8 +15,8 @@ import { TBody, THead, Table, Td, Th, Tr } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 import { useDevices, useIssueDeviceCode, useRevokeDevice, type Device, type DeviceKind } from "@/lib/api/hooks";
 
-const KIND_KEYS = { pos: "kindPos", kds: "kindKds", host: "kindHost" } as const;
-const SURFACE_PATHS = { pos: "/pos", kds: "/kds", host: "/host" } as const;
+const KIND_KEYS = { pos: "kindPos", kds: "kindKds", host: "kindHost", display: "kindDisplay" } as const;
+const SURFACE_PATHS = { pos: "/pos", kds: "/kds", host: "/host", display: "/display" } as const;
 
 /** PLT-04: a GM registers tablets as POS, KDS or Host devices via one-time codes. */
 export function DeviceManager({ locationId }: { locationId: string }) {

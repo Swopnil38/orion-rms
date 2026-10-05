@@ -23,6 +23,8 @@ from apps.core.lookups import get_or_404
 from .models import Station, Ticket, TicketItem, TicketItemStatus, TicketStatus
 
 RECENT_DONE = timedelta(minutes=10)
+# A counter order nobody collected for this long stops showing (the shift ended).
+COUNTER_WINDOW = timedelta(hours=12)
 
 
 def stations(location: Any) -> QuerySet[Station]:
@@ -211,3 +213,67 @@ def location_ids_with_open_tickets() -> set[UUID]:
         .values_list("location_id", flat=True)
         .distinct()
     )
+
+
+# --- Counter orders: the expo "call the number" screen (J-02) ----------------------------------
+
+
+@dataclass(frozen=True)
+class CounterLine:
+    name: str
+    quantity: int
+
+
+@dataclass(frozen=True)
+class CounterOrder:
+    check_id: UUID
+    number: int
+    fired_at: datetime
+    ready_at: datetime | None
+    items: list[CounterLine]
+
+
+def counter_orders(
+    location: Any, *, now: datetime | None = None
+) -> tuple[list[CounterOrder], list[CounterOrder]]:
+    """Uncollected counter orders as (preparing, ready).
+
+    An order is ready when every ticket made for it, at every station including expo, is bumped.
+    Ready orders come oldest first (the one waiting longest is called first).
+    """
+    now = now or timezone.now()
+    rows = (
+        tickets(location)
+        .filter(mode="counter", collected_at__isnull=True, fired_at__gte=now - COUNTER_WINDOW)
+        .prefetch_related(
+            Prefetch("items", queryset=TicketItem.objects.order_by("course", "seat", "created_at"))
+        )
+        .order_by("fired_at", "created_at")
+    )
+    by_check: dict[UUID, list[Ticket]] = {}
+    for ticket in rows:
+        by_check.setdefault(ticket.check_ref_id, []).append(ticket)
+    preparing: list[CounterOrder] = []
+    ready: list[CounterOrder] = []
+    for check_id, group in by_check.items():
+        seen: set[UUID] = set()
+        lines: dict[str, int] = {}
+        for ticket in group:
+            for item in ticket.items.all():
+                if item.status == TicketItemStatus.VOIDED or item.order_item_id in seen:
+                    continue
+                seen.add(item.order_item_id)
+                lines[item.name] = lines.get(item.name, 0) + item.quantity
+        if not lines:
+            continue
+        done = all(t.status == TicketStatus.DONE for t in group)
+        order = CounterOrder(
+            check_id=check_id,
+            number=group[0].check_number,
+            fired_at=min(t.fired_at for t in group),
+            ready_at=max((t.done_at for t in group if t.done_at), default=None) if done else None,
+            items=[CounterLine(name=n, quantity=q) for n, q in lines.items()],
+        )
+        (ready if done else preparing).append(order)
+    ready.sort(key=lambda o: o.ready_at or o.fired_at)
+    return preparing, ready

@@ -107,6 +107,7 @@ export function TicketBoard({
         return (
           <TicketCard
             key={ticket.id}
+            locationId={locationId}
             ticket={ticket}
             ageSeconds={age}
             aging={agingLevel(age, station)}

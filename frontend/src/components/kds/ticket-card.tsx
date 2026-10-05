@@ -13,6 +13,7 @@ import {
 import { useTranslations } from "next-intl";
 import { memo, useCallback, useId } from "react";
 
+import { PrintButton } from "@/components/printing/print-button";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import {
@@ -33,6 +34,7 @@ const AGING_STYLE: Record<AgingLevel, { header: string; Icon: typeof ClockIcon }
 };
 
 export interface TicketCardProps {
+  locationId: string;
   ticket: Ticket;
   ageSeconds: number;
   aging: AgingLevel;
@@ -59,6 +61,7 @@ export function useTicketLabel() {
  * that item; allergy items carry the red band that must be tapped before they can be bumped.
  */
 export const TicketCard = memo(function TicketCard({
+  locationId,
   ticket,
   ageSeconds,
   aging,
@@ -140,6 +143,16 @@ export const TicketCard = memo(function TicketCard({
             </ul>
           </section>
         ))}
+      </div>
+
+      <div className="border-t border-border p-2">
+        <PrintButton
+          locationId={locationId}
+          kind="chit"
+          documentId={ticket.id}
+          queueLabel={t("printChitLabel", { label })}
+          variant="ghost"
+        />
       </div>
 
       {ticket.status === "new" ? (

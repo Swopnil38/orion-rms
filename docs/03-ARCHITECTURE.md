@@ -141,6 +141,7 @@ orion/
 │   │   ├── staff/                # Employee, Availability, TimeOff, Shift, TimeEntry, TipPool
 │   │   ├── guests/               # Guest, GuestVisit, consent flag, GDPR registry
 │   │   ├── engagement/           # Guest DNA (derived), loyalty ledger and redemption, campaigns, feedback (R3)
+│   │   ├── display/              # CustomerDisplay pointer, live customer-facing feed (POS-11)
 │   │   ├── reporting/            # EOD, dashboards, exports (read-only over other domains' selectors)
 │   │   ├── intelligence/         # atlas/, nexus/, host/, sage/, vanguard/, pulse/, vault/, Recommendation
 │   │   ├── assistant/            # ORION Assistant: LLM client, tools, conversation log
@@ -189,7 +190,7 @@ Each app under `backend/apps/` is a bounded context with a public interface:
 
 Rules:
 - **No cross-app model imports.** `orders` never queries `inventory.models` directly; it calls `inventory.services.deplete_for_order_items(...)` or reacts to events. Enforced by `import-linter` contracts in CI.
-- **Dependency direction** (lower may not import higher): `core` ← `tenancy` ← `accounts`/`audit` ← `menu` ← `inventory`, `floor`, `staff`, `guests` ← `orders` ← `payments`, `kitchen` ← `engagement` ← `reporting`, `intelligence` ← `assistant`. `engagement` sits above `payments` because redeeming a loyalty reward applies a discount through the orders service; it reacts to `CheckClosed`, `CheckReopened` and `CheckVoided` by event. `notifications` and `integrations` are leaf utilities usable by anyone. Upward communication happens only through events.
+- **Dependency direction** (lower may not import higher): `core` ← `tenancy` ← `accounts`/`audit` ← `menu` ← `inventory`, `floor`, `staff`, `guests` ← `orders` ← `payments`, `kitchen` ← `engagement` ← `display`, then `reporting`, `intelligence` ← `assistant`. `engagement` sits above `payments` because redeeming a loyalty reward applies a discount through the orders service; it reacts to `CheckClosed`, `CheckReopened` and `CheckVoided` by event. `notifications` and `integrations` are leaf utilities usable by anyone. Upward communication happens only through events.
 - Views are thin: parse/validate with serializers, call one service or selector, serialize the result.
 
 ### 4.2 External boundaries and trust zones
@@ -275,6 +276,7 @@ Published in-process by services via `core.events.publish(event)`, dispatched **
 | `OrderItemVoided` | orders | kitchen (remove), inventory (reverse if not made), audit, intelligence.vault |
 | `TicketBumped` / `TicketCompleted` | kitchen | orders (mark made), realtime (POS "ready"), nexus (cook times) |
 | `CheckClosed` | orders | floor (table state), guests (visit), reporting cache, vault, engagement (loyalty points, feedback survey) |
+| `CheckChanged` | orders | display (refreshes the customer display when the presented check changes) |
 | `CheckReopened` / `CheckVoided` | orders | engagement (give back earned points, release redeemed rewards) |
 | `FeedbackReceived` | engagement | intelligence.pulse (low-score alert), notifications |
 | `PaymentSucceeded` / `PaymentFailed` | payments | orders (paid total), realtime |
@@ -295,7 +297,7 @@ If an event-driven step must be durable (e.g. sending SMS), the handler enqueues
 - **Users:** one `User` per human (email login). **Membership** = (user, organization, location or null for org-wide, role). Effective permissions for a request = union of the user's roles at the request's location.
 - **Request context:** every authenticated API call carries the active location in the URL (`/api/v1/locations/{location_id}/...`) for location-scoped resources; middleware resolves `request.org`, `request.location`, `request.permissions` and rejects mismatches with 404 (not 403, to avoid leaking existence).
 - **Sessions:** Django session cookie (HttpOnly, Secure, SameSite=Lax) issued by the API through the Next.js same-origin proxy; CSRF token required on unsafe methods. Back-office sessions expire after 12 h idle; MFA for Owner/GM [R2].
-- **Devices & PIN:** a registered `Device` (POS/KDS/Host) holds a long-lived device token in an HttpOnly cookie (stored server-side only as a keyed digest). On a registered device, staff switch user with a PIN; this creates a short-lived (8 h) user session bound to that device and location: it stops working if the device cookie is missing or different, and reaches no other location. PINs are stored as keyed digests, unique per organization, with a per-device lockout. KDS devices can run with a device-only session (no user) restricted to kitchen endpoints.
+- **Devices & PIN:** a registered `Device` (POS/KDS/Host/Display) holds a long-lived device token in an HttpOnly cookie (stored server-side only as a keyed digest). On a registered device, staff switch user with a PIN; this creates a short-lived (8 h) user session bound to that device and location: it stops working if the device cookie is missing or different, and reaches no other location. PINs are stored as keyed digests, unique per organization, with a per-device lockout. KDS devices can run with a device-only session (no user) restricted to kitchen endpoints; a customer display runs device-only and can read only the display feed (`display.view`).
 - **Permissions:** string permissions (`orders.void_sent_item`, `inventory.approve_count`, `reports.view_financials`…) mapped to roles in `accounts/permissions.py`. DRF permission class `HasPermission("...")` is declared on every view action; `tests/test_permissions_coverage.py` fails if any route lacks one. Approval flows (manager PIN on a server's device) issue a single-use, action-scoped approval token checked by the service.
 
 | Permission (examples) | Owner | GM | Shift Mgr | Chef | Server | Cashier | Host | Cook | Staff |
