@@ -73,7 +73,8 @@ export function onSynced(listener: SyncedListener): () => void {
 
 export function isRetryable(error: unknown): boolean {
   if (!(error instanceof ApiError)) return true; // network failure
-  return error.status >= 500 || error.status === 408 || error.status === 429;
+  // request_in_progress: the same idempotency key is still being processed (e.g. replay after reload).
+  return error.status >= 500 || error.status === 408 || error.status === 429 || error.code === "request_in_progress";
 }
 
 let retryTimer: ReturnType<typeof setTimeout> | null = null;

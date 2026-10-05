@@ -758,6 +758,11 @@ paths:
         name: actor_id
         schema:
           type: integer
+      - in: query
+        name: cursor
+        schema:
+          type: string
+        description: From next/previous
       - in: path
         name: location_id
         schema:
@@ -776,6 +781,11 @@ paths:
           type: string
           minLength: 1
           maxLength: 64
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: Up to 200
       - in: query
         name: since
         schema:
@@ -3921,6 +3931,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PO'
+          description: ''
+  /api/v1/locations/{location_id}/inventory/purchase-orders/{order_id}/pdf:
+    get:
+      operationId: inventory_purchase_orders_pdf
+      description: The PO as the PDF the supplier is emailed, for download or printing
+        (INV-04).
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/v1/locations/{location_id}/inventory/purchase-orders/{order_id}/send:
     post:
@@ -7213,9 +7253,9 @@ paths:
           description: ''
   /api/v1/locations/{location_id}/staff/schedule/copy:
     post:
-      operationId: v1_locations_staff_schedule_copy_create
-      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
-        resolves access.
+      operationId: staff_schedule_copy
+      description: Same behaviour as ``ScheduleActionView``; declares the copy request
+        shape in the schema.
       parameters:
       - in: path
         name: location_id
@@ -7229,13 +7269,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/WeekRefRequest'
+              $ref: '#/components/schemas/CopyWeekRequest'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/WeekRefRequest'
+              $ref: '#/components/schemas/CopyWeekRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/WeekRefRequest'
+              $ref: '#/components/schemas/CopyWeekRequest'
         required: true
       security:
       - sessionAuth: []
@@ -7248,9 +7288,9 @@ paths:
           description: ''
   /api/v1/locations/{location_id}/staff/schedule/forecast:
     post:
-      operationId: v1_locations_staff_schedule_forecast_create
-      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
-        resolves access.
+      operationId: staff_schedule_forecast
+      description: Same behaviour as ``ScheduleActionView``; declares the forecast
+        request shape.
       parameters:
       - in: path
         name: location_id
@@ -7264,13 +7304,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/WeekRefRequest'
+              $ref: '#/components/schemas/ForecastRequest'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/WeekRefRequest'
+              $ref: '#/components/schemas/ForecastRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/WeekRefRequest'
+              $ref: '#/components/schemas/ForecastRequest'
         required: true
       security:
       - sessionAuth: []
@@ -7502,8 +7542,7 @@ paths:
   /api/v1/locations/{location_id}/staff/swaps/{swap_id}/cancel:
     post:
       operationId: v1_locations_staff_swaps_cancel_create
-      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
-        resolves access.
+      description: Claim and cancel take no body; this only declares that in the schema.
       parameters:
       - in: path
         name: location_id
@@ -7519,18 +7558,6 @@ paths:
         required: true
       tags:
       - v1
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/DecisionRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/DecisionRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/DecisionRequest'
-        required: true
       security:
       - sessionAuth: []
       responses:
@@ -7543,8 +7570,7 @@ paths:
   /api/v1/locations/{location_id}/staff/swaps/{swap_id}/claim:
     post:
       operationId: v1_locations_staff_swaps_claim_create
-      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
-        resolves access.
+      description: Claim and cancel take no body; this only declares that in the schema.
       parameters:
       - in: path
         name: location_id
@@ -7560,18 +7586,6 @@ paths:
         required: true
       tags:
       - v1
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/DecisionRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/DecisionRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/DecisionRequest'
-        required: true
       security:
       - sessionAuth: []
       responses:
@@ -9587,6 +9601,18 @@ components:
       - history_days
       - items
       - min_samples
+    CopyWeekRequest:
+      type: object
+      properties:
+        from_week:
+          type: string
+          format: date
+        to_week:
+          type: string
+          format: date
+      required:
+      - from_week
+      - to_week
     CostLine:
       type: object
       properties:
@@ -10882,6 +10908,25 @@ components:
       - model_version
       - sales
       - top_items
+    ForecastRequest:
+      type: object
+      properties:
+        week:
+          type: string
+          format: date
+        forecast_sales:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - forecast_sales
+      - week
     Guest:
       type: object
       properties:
@@ -12753,6 +12798,10 @@ components:
           type: string
           format: date-time
           nullable: true
+        made_at:
+          type: string
+          format: date-time
+          nullable: true
         voided_at:
           type: string
           format: date-time
@@ -12771,6 +12820,7 @@ components:
       - line_subtotal
       - line_tax
       - line_total
+      - made_at
       - modifiers
       - modifiers_total
       - name
