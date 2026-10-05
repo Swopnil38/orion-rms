@@ -18,6 +18,7 @@ from apps.tenancy import services as tenancy_services
 from apps.tenancy.models import Brand, Location, Organization
 
 from ..seed.assistant import seed_assistant
+from ..seed.engagement import seed_engagement
 from ..seed.finance import seed_finance
 from ..seed.floor import seed_floor
 from ..seed.intelligence import seed_intelligence
@@ -112,6 +113,7 @@ class Command(BaseCommand):
         seed_staff(location)
         seed_intelligence(org, location)
         seed_finance(org, location, actor=User.objects.filter(email=f"owner@{DEMO_DOMAIN}").first())
+        seed_engagement(org, location)
         seed_assistant(location)
 
         codes = {

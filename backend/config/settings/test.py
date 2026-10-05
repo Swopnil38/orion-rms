@@ -22,6 +22,7 @@ REST_FRAMEWORK = {
         "device_register": "1000/min",
         "webhook": "1000/min",
         "public": "1000/min",
+        "feedback": "1000/min",
         "assistant": "1000/min",
     },
 }
