@@ -9,7 +9,7 @@ import {
   WarningOctagonIcon,
 } from "@phosphor-icons/react";
 import { useFormatter, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { FormError } from "@/components/auth/form-error";
 import { Badge } from "@/components/ui/badge";
@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
 import { Sheet } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
+import { NoShowRiskBadge } from "@/components/intelligence/host-hooks";
 import { TBody, THead, Table, Td, Th, Tr } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 import {
@@ -31,6 +32,7 @@ import {
   type ReservationAction,
   type ReservationStatus,
 } from "@/lib/api/floor";
+import { useNoShowRisk } from "@/lib/api/intelligence";
 import { useClock } from "@/lib/hooks/use-clock";
 import { useCan, useSurface } from "@/lib/surface";
 
@@ -66,6 +68,8 @@ export function ReservationsDesk() {
   const [day, setDay] = useState(() => todayIn(location.timezone));
   useFloorLive(location.id);
   const reservations = useReservations(location.id, day);
+  const riskQuery = useNoShowRisk(location.id, day, canManage);
+  const risks = useMemo(() => new Map((riskQuery.data ?? []).map((r) => [r.reservation_id, r])), [riskQuery.data]);
   const floor = useFloor(location.id);
   const action = useReservationAction(location.id);
   const now = useClock();
@@ -187,6 +191,7 @@ export function ReservationsDesk() {
                   <div className="flex flex-wrap gap-1">
                     <Badge tone={STATUS_TONE[r.status]}>{t(`status.${r.status}`)}</Badge>
                     {r.is_late ? <Badge tone="warning">{t("late")}</Badge> : null}
+                    <NoShowRiskBadge risk={risks.get(r.id)} detailed />
                   </div>
                 </Td>
                 <Td>{r.table_ids.map(tableName).filter(Boolean).join(" + ") || "—"}</Td>

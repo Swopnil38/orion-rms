@@ -308,6 +308,11 @@ paths:
       description: 'PLT-07: the alerts feed, limited to what this person may see.'
       parameters:
       - in: query
+        name: cursor
+        schema:
+          type: string
+        description: Page cursor
+      - in: query
         name: domain
         schema:
           type: string
@@ -456,13 +461,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ApproveRequest'
+              $ref: '#/components/schemas/DismissRequest'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/ApproveRequest'
+              $ref: '#/components/schemas/DismissRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/ApproveRequest'
+              $ref: '#/components/schemas/DismissRequest'
       security:
       - sessionAuth: []
       responses:
@@ -496,13 +501,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ApproveRequest'
+              $ref: '#/components/schemas/SnoozeRequest'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/ApproveRequest'
+              $ref: '#/components/schemas/SnoozeRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/ApproveRequest'
+              $ref: '#/components/schemas/SnoozeRequest'
+        required: true
       security:
       - sessionAuth: []
       responses:
@@ -10086,6 +10092,13 @@ components:
       - kind
       - name
       - value
+    DismissRequest:
+      type: object
+      properties:
+        feedback:
+          type: string
+          default: ''
+          maxLength: 200
     Document:
       type: object
       properties:
@@ -15238,6 +15251,14 @@ components:
       - net_sales
       - open_checks
       - open_sales
+    SnoozeRequest:
+      type: object
+      properties:
+        until:
+          type: string
+          format: date-time
+      required:
+      - until
     SplitPart:
       type: object
       properties:

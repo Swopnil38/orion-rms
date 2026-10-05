@@ -4181,6 +4181,10 @@ export interface components {
             /** @default true */
             is_active: boolean;
         };
+        DismissRequest: {
+            /** @default  */
+            feedback: string;
+        };
         Document: {
             /** Format: uuid */
             id: string;
@@ -6177,6 +6181,10 @@ export interface components {
             };
             labor_percent_bp: number | null;
         };
+        SnoozeRequest: {
+            /** Format: date-time */
+            until: string;
+        };
         SplitPart: {
             label: string;
             amount: {
@@ -7237,6 +7245,8 @@ export interface operations {
     alerts_list: {
         parameters: {
             query?: {
+                /** @description Page cursor */
+                cursor?: string;
                 domain?: string;
                 /**
                  * @description * `info` - info
@@ -7334,9 +7344,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["ApproveRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["ApproveRequest"];
-                "multipart/form-data": components["schemas"]["ApproveRequest"];
+                "application/json": components["schemas"]["DismissRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DismissRequest"];
+                "multipart/form-data": components["schemas"]["DismissRequest"];
             };
         };
         responses: {
@@ -7360,11 +7370,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/json": components["schemas"]["ApproveRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["ApproveRequest"];
-                "multipart/form-data": components["schemas"]["ApproveRequest"];
+                "application/json": components["schemas"]["SnoozeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SnoozeRequest"];
+                "multipart/form-data": components["schemas"]["SnoozeRequest"];
             };
         };
         responses: {
