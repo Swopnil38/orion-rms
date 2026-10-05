@@ -197,4 +197,6 @@ The sender address must be verified in Brevo. Payments use Stripe test keys in `
 | `make test-be` / `make test-fe` | Backend (pytest) / frontend (Vitest) tests |
 | `make e2e` | Playwright journeys against a running stack. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to use a preinstalled Chromium |
 | `make schema` | Regenerate `backend/openapi.yaml` and the frontend API types after API changes |
+| `make seed` / `make seed-history` | Load Demo Bistro. `seed-history` (same as `manage.py seed_demo --history [--days N]`) also replays 28 closed days, never today, through the real services so dashboards have data. |
+| | Opt-in and local only; about 13 minutes for 28 days (`--days 7` for a quick fill), and the default seed and e2e database are unchanged. |
 | `make migrate` / `make makemigrations` | Django migrations |
