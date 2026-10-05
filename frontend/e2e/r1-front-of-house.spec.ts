@@ -36,7 +36,7 @@ async function openHostStand(gm: Page, browser: Browser, deviceName: string) {
 
 test("J-05: a booking made on the desk is checked in and seated at the host stand", async ({ page, browser }) => {
   await signIn(page, "gm");
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
 
   // Desk: book a table (FOH-03).
   await nav(page, "Reservations");
@@ -85,7 +85,7 @@ test("J-05: a booking made on the desk is checked in and seated at the host stan
 
 test("J-06: a walk-in waits, gets the table-ready text and is seated", async ({ page, browser }) => {
   await signIn(page, "gm");
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
   const { tablet, host } = await openHostStand(page, browser, "Host stand 2");
 
   await host.getByRole("button", { name: "Add to waitlist" }).first().click();
@@ -134,7 +134,7 @@ test("J-06: a walk-in waits, gets the table-ready text and is seated", async ({ 
 
 test("FOH-01, GST-01, GST-06: floor plan editor and guest records on the desk", async ({ page }) => {
   await signIn(page, "gm");
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
 
   await nav(page, "Floor plan");
   await expect(page.getByRole("heading", { name: "Floor plan", level: 1 })).toBeVisible();

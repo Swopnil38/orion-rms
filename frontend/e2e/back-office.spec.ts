@@ -5,7 +5,7 @@ import { expectAccessible, signIn } from "./helpers";
 /** Opens the Demo Bistro Downtown desk and returns its base path (/m/<id>). */
 async function openDesk(page: import("@playwright/test").Page) {
   await signIn(page, "gm");
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
   const match = /\/m\/([^/]+)/.exec(page.url());
   expect(match).not.toBeNull();
   return `/m/${match![1]}`;

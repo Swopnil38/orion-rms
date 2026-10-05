@@ -80,14 +80,14 @@ test("J-01 kitchen: ticket arrives, allergy acknowledged, bump, recall, expo, 86
   await expect(kds.getByRole("heading", { name: "No open tickets" })).toBeVisible();
   await expectAccessible(kds);
 
-  // --- The server opens table 12 and sends: burger (seat 1) and a ribeye with an allergy. ----
+  // --- The server opens table 31 and sends: burger (seat 1) and a ribeye with an allergy. ----
   const server = await apiAs(browser, "server");
   const items = await get<Named[]>(server.request, `${L}/menu/items`);
   const groups = await get<(Named & { options: Named[] })[]>(server.request, `${L}/menu/modifier-groups`);
   const item = (name: string) => items.find((i) => i.name === name)!.id;
   const option = (group: string, name: string) =>
     groups.find((g) => g.name === group)!.options.find((o) => o.name === name)!.id;
-  const check = (await server.write("POST", `${L}/checks`, { mode: "table", table_label: "12", covers: 4 })) as {
+  const check = (await server.write("POST", `${L}/checks`, { mode: "table", table_label: "31", covers: 4 })) as {
     id: string;
     business_day: string;
   };
@@ -111,7 +111,7 @@ test("J-01 kitchen: ticket arrives, allergy acknowledged, bump, recall, expo, 86
   });
 
   // KDS-02: the ticket appears live (realtime, or the fallback poll) with all its details.
-  const ticket = kds.getByRole("article", { name: "Table 12" });
+  const ticket = kds.getByRole("article", { name: "Table 31" });
   await expect(ticket).toBeVisible({ timeout: 10_000 });
   await expect(ticket.getByText("Sofia")).toBeVisible();
   await expect(ticket.getByText("No onions")).toBeVisible();
@@ -131,7 +131,7 @@ test("J-01 kitchen: ticket arrives, allergy acknowledged, bump, recall, expo, 86
   await expect(allDay.getByRole("listitem").filter({ hasText: "Ribeye steak" })).toContainText("1");
 
   // KDS-04: the allergy blocks the bump until acknowledged.
-  await ticket.getByRole("button", { name: "Bump ticket Table 12" }).click();
+  await ticket.getByRole("button", { name: "Bump ticket Table 31" }).click();
   await expect(kds.getByText("Acknowledge the allergy on Ribeye steak first.").first()).toBeVisible();
   await expect(ticket).toBeVisible();
   await ticket.getByRole("button", { name: /Allergy: Peanuts/ }).click();
@@ -141,7 +141,7 @@ test("J-01 kitchen: ticket arrives, allergy acknowledged, bump, recall, expo, 86
   // KDS-05: bump one item, then the whole ticket.
   await ticket.getByRole("button", { name: "Bump 1× Bistro burger, seat 1" }).click();
   await expect(ticket.getByRole("button", { name: "1× Bistro burger, seat 1" })).toBeDisabled();
-  await ticket.getByRole("button", { name: "Bump ticket Table 12" }).click();
+  await ticket.getByRole("button", { name: "Bump ticket Table 31" }).click();
   await expect(ticket).toHaveCount(0);
   await expect(kds.getByRole("heading", { name: "No open tickets" })).toBeVisible();
   await synced(kds);
@@ -150,7 +150,7 @@ test("J-01 kitchen: ticket arrives, allergy acknowledged, bump, recall, expo, 86
   await kds.getByRole("button", { name: "Recall last" }).click();
   await expect(ticket).toBeVisible({ timeout: 10_000 });
   await expect(ticket.getByText("Recalled")).toBeVisible();
-  await ticket.getByRole("button", { name: "Bump ticket Table 12" }).click();
+  await ticket.getByRole("button", { name: "Bump ticket Table 31" }).click();
   await expect(ticket).toHaveCount(0);
   await synced(kds);
 
@@ -161,7 +161,7 @@ test("J-01 kitchen: ticket arrives, allergy acknowledged, bump, recall, expo, 86
   // Expo sees the whole send, with what the stations have made marked ready.
   await kds.getByRole("button", { name: "Change station" }).click();
   await kds.getByRole("button", { name: /^Expo/ }).click();
-  const expoTicket = kds.getByRole("article", { name: "Table 12" });
+  const expoTicket = kds.getByRole("article", { name: "Table 31" });
   await expect(expoTicket).toBeVisible();
   await expect(expoTicket.getByText("Fish & chips")).toBeVisible();
   await expect(expoTicket.getByText("2 of 3 ready")).toBeVisible();

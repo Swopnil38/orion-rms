@@ -14,7 +14,7 @@ async function registerPosTablet(browser: Browser): Promise<{ context: BrowserCo
   const desk = await browser.newContext();
   const page = await desk.newPage();
   await signIn(page, "gm");
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Devices" }).click();
   await page.getByRole("button", { name: "Add device" }).first().click();
   await page.getByRole("radio", { name: "POS terminal" }).check();
@@ -172,7 +172,7 @@ test.describe.serial("POS", () => {
   });
 
   test("J-03: voiding a sent item needs a reason and a manager PIN", async () => {
-    await openTable(pos, "5", 2);
+    await openTable(pos, "10", 2);
     await pick(pos, "Drinks", "Espresso");
     await panel(pos)
       .getByRole("button", { name: /^Send 1 item/ })
@@ -190,7 +190,7 @@ test.describe.serial("POS", () => {
 
     const approval = pos.getByRole("dialog", { name: "Manager approval" });
     await expect(approval).toBeVisible();
-    await expect(approval.getByText("Void 1× Espresso on table 5")).toBeVisible();
+    await expect(approval.getByText("Void 1× Espresso on table 10")).toBeVisible();
     await expectAccessible(pos);
     await enterPin(approval, PINS.shift);
     await expect(pos.getByText("Espresso voided", { exact: true })).toBeVisible();
