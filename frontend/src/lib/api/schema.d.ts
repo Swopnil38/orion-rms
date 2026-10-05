@@ -2236,6 +2236,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/menu/engineering": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Stars, plowhorses, puzzles and dogs from the last 28 days of sales and plate cost. */
+        get: operations["menu_engineering"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/menu/items": {
         parameters: {
             query?: never;
@@ -2271,6 +2288,23 @@ export interface paths {
         head?: never;
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
         patch: operations["menu_items_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/menu/items/{item_id}/description-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description MNU-06: ask ORION to draft a new description. Creates a recommendation, changes nothing. */
+        post: operations["menu_item_description_draft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/locations/{location_id}/menu/items/{item_id}/eighty-six": {
@@ -2425,6 +2459,58 @@ export interface paths {
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
         put: operations["menu_tax_categories_update"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/menu/upsell": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description POS-10: items that sell with what is on the check. Fast: cached pair table. */
+        get: operations["menu_upsell"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/menu/upsell-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["menu_upsell_settings_get"];
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["menu_upsell_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/menu/upsell/accepted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description POS-10: the cashier tapped a suggestion; counts toward the acceptance rate. */
+        post: operations["menu_upsell_accepted"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3854,6 +3940,17 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AcceptRequest: {
+            /** Format: uuid */
+            check_id: string;
+            /** Format: uuid */
+            item_id: string;
+            /** Format: uuid */
+            suggested_item_id: string;
+        };
+        Accepted: {
+            recorded: boolean;
+        };
         Adjustment: {
             /** Format: uuid */
             ingredient_id: string;
@@ -3994,6 +4091,8 @@ export interface components {
          * @enum {string}
          */
         BasisEnum: "party_daypart" | "party" | "default";
+        /** @enum {unknown} */
+        BlankEnum: "";
         Board: {
             station: components["schemas"]["Station"];
             /** Format: date-time */
@@ -5662,6 +5761,48 @@ export interface components {
         MarkReadResult: {
             updated: number;
         };
+        Matrix: {
+            /** Format: date */
+            period_start: string;
+            /** Format: date */
+            period_end: string;
+            total_units: number;
+            popularity_threshold_bp: number;
+            margin_threshold: {
+                amount: number;
+                currency: string;
+            };
+            rows: components["schemas"]["MatrixRow"][];
+            unclassified: components["schemas"]["Unclassified"][];
+            message: string;
+        };
+        MatrixRow: {
+            /** Format: uuid */
+            item_id: string;
+            name: string;
+            category: string;
+            units: number;
+            price: {
+                amount: number;
+                currency: string;
+            };
+            plate_cost: {
+                amount: number;
+                currency: string;
+            };
+            margin: {
+                amount: number;
+                currency: string;
+            };
+            margin_total: {
+                amount: number;
+                currency: string;
+            };
+            food_cost_bp: number;
+            mix_bp: number;
+            quadrant: components["schemas"]["QuadrantEnum"] | components["schemas"]["BlankEnum"];
+            hint: string;
+        };
         Me: {
             user_id: number;
             name: string;
@@ -6518,6 +6659,15 @@ export interface components {
             /** Format: uuid */
             supplier_id?: string | null;
         };
+        /**
+         * @description * `star` - star
+         *     * `plowhorse` - plowhorse
+         *     * `puzzle` - puzzle
+         *     * `dog` - dog
+         *     * `` -
+         * @enum {string}
+         */
+        QuadrantEnum: "star" | "plowhorse" | "puzzle" | "dog";
         ReasonCode: {
             /** Format: uuid */
             readonly id: string;
@@ -7125,6 +7275,21 @@ export interface components {
             /** Format: decimal */
             reorder_point?: string;
         };
+        Suggestion: {
+            /** Format: uuid */
+            item_id: string;
+            name: string;
+            price: {
+                amount: number;
+                currency: string;
+            };
+            /** Format: uuid */
+            because_item_id: string;
+            because_name: string;
+            checks_together: number;
+            confidence_bp: number;
+            reason: string;
+        };
         Suggestions: {
             party_size: number;
             predicted_turn: components["schemas"]["Turn"];
@@ -7610,6 +7775,12 @@ export interface components {
             samples: number;
             basis: string;
         };
+        Unclassified: {
+            /** Format: uuid */
+            item_id: string;
+            name: string;
+            reason: string;
+        };
         Upcoming: {
             /** Format: uuid */
             id: string;
@@ -7617,6 +7788,16 @@ export interface components {
             starts_at: string;
             party_size: number;
             guest_name: string;
+        };
+        UpsellResponse: {
+            enabled: boolean;
+            suggestions: components["schemas"]["Suggestion"][];
+        };
+        UpsellSettings: {
+            upsell_enabled: boolean;
+        };
+        UpsellSettingsRequest: {
+            upsell_enabled: boolean;
         };
         Usage: {
             tokens_in: number;
@@ -11831,6 +12012,27 @@ export interface operations {
             };
         };
     };
+    menu_engineering: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Matrix"];
+                };
+            };
+        };
+    };
     menu_items_list: {
         parameters: {
             query?: {
@@ -11948,6 +12150,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Item"];
+                };
+            };
+        };
+    };
+    menu_item_description_draft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recommendation"];
                 };
             };
         };
@@ -12302,6 +12526,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaxCategory"];
+                };
+            };
+        };
+    };
+    menu_upsell: {
+        parameters: {
+            query?: {
+                /** @description Comma-separated menu item ids */
+                item_ids?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpsellResponse"];
+                };
+            };
+        };
+    };
+    menu_upsell_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpsellSettings"];
+                };
+            };
+        };
+    };
+    menu_upsell_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpsellSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["UpsellSettingsRequest"];
+                "multipart/form-data": components["schemas"]["UpsellSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpsellSettings"];
+                };
+            };
+        };
+    };
+    menu_upsell_accepted: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AcceptRequest"];
+                "multipart/form-data": components["schemas"]["AcceptRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accepted"];
                 };
             };
         };
