@@ -1,0 +1,29 @@
+{
+  "customerDisplay": {
+    "pageTitle": "Customer display",
+    "welcomeTitle": "Welcome to {location}",
+    "welcomeBody": "Your order will appear here as it is rung up.",
+    "orderTitle": "Your order",
+    "orderNumber": "Order #{number}",
+    "linesLabel": "Items in your order",
+    "quantity": "{quantity} ×",
+    "subtotal": "Subtotal",
+    "discount": "Discounts",
+    "serviceCharge": "Service charge",
+    "tax": "Tax",
+    "total": "Total",
+    "paid": "Paid so far",
+    "balanceDue": "Balance due",
+    "thanksTitle": "Thank you!",
+    "thanksTitleName": "Thank you, {name}!",
+    "thanksBody": "Your payment was received.",
+    "callNumber": "We will call order number {number} when it is ready.",
+    "loyaltyEarned": "You earned {points, plural, one {# point} other {# points}} today.",
+    "loyaltyBalance": "Your balance is {balance, plural, one {# point} other {# points}}.",
+    "loyaltyTier": "Member tier: {tier}",
+    "loyaltyInviteTitle": "Join our loyalty program",
+    "loyaltyInviteBody": "Ask at the counter to sign up and earn points on every visit.",
+    "loadError": "This screen lost its connection and is trying again.",
+    "regionLabel": "Customer display"
+  }
+}

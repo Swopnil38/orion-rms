@@ -70,6 +70,7 @@ class DeviceKind(models.TextChoices):
     POS = "pos", "POS terminal"
     KDS = "kds", "KDS station"
     HOST = "host", "Host stand"
+    DISPLAY = "display", "Customer display"
 
 
 class Device(LocationModel):

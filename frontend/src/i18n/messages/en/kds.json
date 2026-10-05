@@ -12,6 +12,7 @@
     "viewLabel": "View",
     "tabTickets": "Tickets",
     "tabPrep": "Prep & waste",
+    "tabCounter": "Counter orders",
     "allDay": "All day",
     "allDayTitle": "All day — {station}",
     "allDayEmpty": "Nothing left to make.",
@@ -57,7 +58,30 @@
     "bumpTicketLabel": "Bump ticket {label}",
     "printChitLabel": "Print chit for {label}",
     "bumpItemLabel": "Bump {quantity}× {name}{seat, plural, =0 {} other {, seat #}}",
-    "itemLabel": "{quantity}× {name}{seat, plural, =0 {} other {, seat #}}"
+    "itemLabel": "{quantity}× {name}{seat, plural, =0 {} other {, seat #}}",
+    "counter": {
+      "title": "Counter orders",
+      "boardLabel": "Counter orders",
+      "readyTitle": "Ready to call",
+      "preparingTitle": "Preparing",
+      "readyCount": "{count, plural, =0 {Nothing ready} one {# ready} other {# ready}}",
+      "preparingCount": "{count, plural, =0 {Nothing preparing} one {# preparing} other {# preparing}}",
+      "number": "#{number}",
+      "orderNumber": "Order {number}",
+      "waiting": "Ready for {time}",
+      "collect": "Mark collected",
+      "collectLabel": "Mark order {number} collected",
+      "collectSent": "Order {number} collected",
+      "callAnnouncement": "Order {number} is ready",
+      "readyEmptyTitle": "No orders ready",
+      "readyEmptyBody": "When the kitchen finishes a counter order, its number appears here to call out.",
+      "preparingEmpty": "Nothing in the kitchen for the counter.",
+      "preparingItems": "{count, plural, one {# item} other {# items}}",
+      "loadError": "Couldn't load the counter orders.",
+      "outbox": {
+        "collect": "Collect order {number}"
+      }
+    }
   },
   "kds86": {
     "title": "86 items",

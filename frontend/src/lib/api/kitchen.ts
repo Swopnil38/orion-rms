@@ -22,6 +22,7 @@ export const kitchenKeys = {
   stations: (locationId: string) => ["locations", locationId, "kitchen", "stations"] as const,
   boards: (locationId: string) => ["locations", locationId, "kitchen", "board"] as const,
   board: (locationId: string, stationId: string) => ["locations", locationId, "kitchen", "board", stationId] as const,
+  counterOrders: (locationId: string) => ["locations", locationId, "kitchen", "counter-orders"] as const,
 };
 
 /** Outbox group for this location's kitchen writes. */
@@ -148,6 +149,7 @@ export function useKitchenSync(locationId: string) {
         if (entry.group !== kitchenGroup(locationId)) return;
         if (isTicketBody(result)) patchBoards(queryClient, locationId, result);
         void queryClient.invalidateQueries({ queryKey: kitchenKeys.boards(locationId) });
+        void queryClient.invalidateQueries({ queryKey: kitchenKeys.counterOrders(locationId) });
       }),
     [queryClient, locationId],
   );
@@ -169,4 +171,7 @@ export const kitchenActions = {
     queue(locationId, `/ticket-items/${itemId}/acknowledge-allergy`, label),
   recall: (locationId: string, stationId: string, label: string) =>
     queue(locationId, `/stations/${stationId}/recall`, label),
+  /** Expo: the customer took their counter order (J-02). */
+  collect: (locationId: string, checkId: string, label: string) =>
+    queue(locationId, `/counter-orders/${checkId}/collect`, label),
 };

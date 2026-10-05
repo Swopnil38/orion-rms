@@ -3,6 +3,7 @@
 import {
   ArrowCounterClockwiseIcon,
   ArrowsLeftRightIcon,
+  BellRingingIcon,
   ChefHatIcon,
   ClipboardTextIcon,
   CookingPotIcon,
@@ -34,6 +35,7 @@ import { discard, useFlushOnLoad, useOutbox } from "@/lib/offline/outbox";
 import { useCan, useSurface } from "@/lib/surface";
 
 import { AllDayPanel } from "./all-day-panel";
+import { CounterCall } from "./counter-call";
 import { EightySixSheet } from "./eighty-six-sheet";
 import { PrepWaste } from "./prep-waste";
 import { StationPicker } from "./station-picker";
@@ -104,7 +106,7 @@ export function KdsScreen() {
  * a stuck entry would hold back every later bump. Tell the cook, drop it, and refetch the truth.
  * Also sends anything still queued from before a reload straight away.
  */
-function useOutboxSync(locationId: string) {
+export function useOutboxSync(locationId: string) {
   const t = useTranslations("kds");
   const queryClient = useQueryClient();
   const kitchen = useOutbox(kitchenGroup(locationId)).failed;
@@ -128,7 +130,7 @@ function useOutboxSync(locationId: string) {
   }, [kitchen, prep, t, queryClient, locationId]);
 }
 
-type Tab = "tickets" | "prep";
+type Tab = "tickets" | "prep" | "counter";
 
 function StationView({ station, onChangeStation }: { station: Station; onChangeStation: () => void }) {
   const t = useTranslations("kds");
@@ -187,6 +189,17 @@ function StationView({ station, onChangeStation }: { station: Station; onChangeS
           >
             {t("tabTickets")}
           </Button>
+          {station.is_expo ? (
+            <Button
+              size="md"
+              variant={tab === "counter" ? "primary" : "ghost"}
+              aria-pressed={tab === "counter"}
+              icon={<BellRingingIcon aria-hidden weight="bold" className="size-5" />}
+              onClick={() => setTab("counter")}
+            >
+              {t("tabCounter")}
+            </Button>
+          ) : null}
           {canPrep ? (
             <Button
               size="md"
@@ -247,6 +260,8 @@ function StationView({ station, onChangeStation }: { station: Station; onChangeS
 
       {tab === "prep" ? (
         <PrepWaste locationId={location.id} />
+      ) : tab === "counter" ? (
+        <CounterCall locationId={location.id} />
       ) : (
         <div className="flex flex-1">
           {board.isPending ? (
