@@ -214,6 +214,8 @@ def open_check(
     guest_id: UUID | None = None,
     notes: str = "",
     client_id: UUID | None = None,
+    source: str = "pos",
+    external_ref: str = "",
 ) -> Check:
     """Open a check. Replaying the same ``client_id`` returns the same check (offline sync)."""
     if client_id is not None:
@@ -257,6 +259,8 @@ def open_check(
         guest_id=guest_id,
         covers=covers,
         notes=notes,
+        source=source,
+        external_ref=external_ref[:80],
         prices_include_tax=location.prices_include_tax,
         opened_at=now,
         created_by=actor,

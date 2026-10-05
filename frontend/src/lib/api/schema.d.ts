@@ -286,7 +286,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
-        post: operations["v1_locations_alerts_approve_create"];
+        post: operations["locations_alerts_approve_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -303,7 +303,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
-        post: operations["v1_locations_alerts_dismiss_create"];
+        post: operations["locations_alerts_dismiss_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -320,7 +320,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
-        post: operations["v1_locations_alerts_snooze_create"];
+        post: operations["locations_alerts_snooze_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1361,7 +1361,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
-        post: operations["v1_locations_inventory_counts_approve_create"];
+        post: operations["locations_inventory_counts_approve_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1378,7 +1378,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
-        post: operations["v1_locations_inventory_counts_discard_create"];
+        post: operations["locations_inventory_counts_discard_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1395,7 +1395,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
-        post: operations["v1_locations_inventory_counts_submit_create"];
+        post: operations["locations_inventory_counts_submit_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2057,7 +2057,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
-        post: operations["v1_locations_kitchen_ticket_items_acknowledge_allergy_create"];
+        post: operations["locations_kitchen_ticket_items_acknowledge_allergy_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2074,7 +2074,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
-        post: operations["v1_locations_kitchen_ticket_items_bump_create"];
+        post: operations["locations_kitchen_ticket_items_bump_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2091,7 +2091,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
-        post: operations["v1_locations_kitchen_tickets_bump_create"];
+        post: operations["locations_kitchen_tickets_bump_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2108,7 +2108,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
-        post: operations["v1_locations_kitchen_tickets_start_create"];
+        post: operations["locations_kitchen_tickets_start_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2396,6 +2396,195 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/partners/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["partners_connections_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["partners_connections_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/partners/connections/{connection_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["partners_connections_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["partners_connections_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/partners/connections/{connection_id}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Queue a menu push (delivery) or a reservation feed upload (Google). */
+        post: operations["partners_connections_sync"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/partners/delivery-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["partners_delivery_orders_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/partners/delivery-orders/{order_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["partners_delivery_orders_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/partners/delivery-orders/{order_id}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["partners_delivery_orders_action"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/partners/google-bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["partners_google_bookings_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/partners/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The failure queue: calls to partners that are waiting to retry or gave up. */
+        get: operations["partners_jobs_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/partners/jobs/{job_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["partners_jobs_retry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/partners/mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["partners_mappings_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/partners/mappings/{mapping_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["partners_mappings_update"];
         trace?: never;
     };
     "/api/v1/locations/{location_id}/payments/{payment_id}/cancel": {
@@ -2962,7 +3151,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
-        post: operations["v1_locations_staff_schedule_apply_templates_create"];
+        post: operations["locations_staff_schedule_apply_templates_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3013,7 +3202,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
-        post: operations["v1_locations_staff_schedule_publish_create"];
+        post: operations["locations_staff_schedule_publish_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3065,7 +3254,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
-        post: operations["v1_locations_staff_shifts_claim_create"];
+        post: operations["locations_staff_shifts_claim_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3082,7 +3271,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
-        post: operations["v1_locations_staff_shifts_offer_create"];
+        post: operations["locations_staff_shifts_offer_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3116,7 +3305,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** @description Claim and cancel take no body; this only declares that in the schema. */
-        post: operations["v1_locations_staff_swaps_cancel_create"];
+        post: operations["locations_staff_swaps_cancel_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3133,7 +3322,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** @description Claim and cancel take no body; this only declares that in the schema. */
-        post: operations["v1_locations_staff_swaps_claim_create"];
+        post: operations["locations_staff_swaps_claim_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3150,7 +3339,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
-        post: operations["v1_locations_staff_swaps_decide_create"];
+        post: operations["locations_staff_swaps_decide_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3916,6 +4105,38 @@ export interface components {
             paid: boolean;
             approval_token?: string;
         };
+        Connection: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly provider: components["schemas"]["ProviderEnum"];
+            readonly store_id: string;
+            readonly enabled: boolean;
+            readonly auto_accept: boolean;
+            readonly options: {
+                [key: string]: unknown;
+            };
+            readonly has_credentials: boolean;
+            /** @description Where the provider is told to send requests (signed with the webhook secret). */
+            readonly webhook_path: string;
+            /** Format: date-time */
+            readonly last_menu_sync_at: string | null;
+            /** Format: date-time */
+            readonly last_feed_at: string | null;
+        };
+        ConnectionCreateRequest: {
+            credentials?: {
+                [key: string]: string;
+            };
+            provider: components["schemas"]["ProviderEnum"];
+            store_id: string;
+            /** @default false */
+            enabled: boolean;
+            /** @default false */
+            auto_accept: boolean;
+            options?: {
+                [key: string]: unknown;
+            };
+        };
         ConnectionToken: {
             secret: string;
         };
@@ -4088,6 +4309,72 @@ export interface components {
         DecisionRequest: {
             approve: boolean;
         };
+        /**
+         * @description * `accept` - accept
+         *     * `reject` - reject
+         *     * `ready` - ready
+         *     * `picked_up` - picked_up
+         * @enum {string}
+         */
+        DeliveryActionActionEnum: "accept" | "reject" | "ready" | "picked_up";
+        DeliveryActionRequest: {
+            action: components["schemas"]["DeliveryActionActionEnum"];
+            /** @default  */
+            reason: string;
+        };
+        DeliveryLine: {
+            external_id: string;
+            name: string;
+            quantity: number;
+            notes: string;
+            modifiers: components["schemas"]["DeliveryModifier"][];
+        };
+        DeliveryModifier: {
+            external_id: string;
+            name: string;
+            quantity: number;
+        };
+        DeliveryOrder: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly connection_id: string;
+            readonly provider: string;
+            readonly external_id: string;
+            readonly display_id: string;
+            readonly status: components["schemas"]["DeliveryOrderStatusEnum"];
+            readonly customer_name: string;
+            readonly provider_total: {
+                amount: number;
+                currency: string;
+            };
+            /** Format: uuid */
+            readonly check_id: string | null;
+            readonly check_number: number;
+            readonly check_total: {
+                amount: number;
+                currency: string;
+            };
+            readonly problem: string;
+            readonly lines: components["schemas"]["DeliveryLine"][];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly accepted_at: string | null;
+        };
+        /**
+         * @description * `needs_mapping` - Needs menu mapping
+         *     * `pending_accept` - Waiting for a manager
+         *     * `accepted` - Accepted
+         *     * `ready` - Ready for pickup
+         *     * `picked_up` - Picked up
+         *     * `completed` - Completed
+         *     * `rejected` - Rejected
+         *     * `canceled` - Canceled by provider
+         *     * `failed` - Could not be injected
+         * @enum {string}
+         */
+        DeliveryOrderStatusEnum: "needs_mapping" | "pending_accept" | "accepted" | "ready" | "picked_up" | "completed" | "rejected" | "canceled" | "failed";
         Detail: {
             detail: string;
         };
@@ -4501,6 +4788,17 @@ export interface components {
                 currency: string;
             };
         };
+        GoogleBooking: {
+            readonly booking_id: string;
+            /** Format: uuid */
+            readonly reservation_id: string;
+            readonly status: string;
+            /** Format: date-time */
+            readonly starts_at: string;
+            readonly party_size: number;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         Guest: {
             /** Format: uuid */
             id: string;
@@ -4831,6 +5129,36 @@ export interface components {
             /** @default false */
             send: boolean;
         };
+        Job: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly connection_id: string;
+            readonly provider: string;
+            readonly kind: components["schemas"]["JobKindEnum"];
+            readonly status: components["schemas"]["JobStatusEnum"];
+            readonly attempts: number;
+            /** Format: date-time */
+            readonly next_attempt_at: string;
+            readonly last_error: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `status` - Order status
+         *     * `menu` - Menu sync
+         *     * `availability` - Item availability (86)
+         *     * `feed` - Reservation feed
+         * @enum {string}
+         */
+        JobKindEnum: "status" | "menu" | "availability" | "feed";
+        /**
+         * @description * `pending` - Pending
+         *     * `done` - Done
+         *     * `dead` - Failed for good
+         * @enum {string}
+         */
+        JobStatusEnum: "pending" | "done" | "dead";
         KitchenLoad: {
             /** Format: date-time */
             server_time: string;
@@ -4972,6 +5300,23 @@ export interface components {
             /** Format: email */
             email: string;
             password: string;
+        };
+        Mapping: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly connection_id: string;
+            readonly provider: string;
+            readonly kind: string;
+            readonly external_id: string;
+            readonly external_name: string;
+            /** Format: uuid */
+            readonly item_id: string | null;
+            readonly item_name: string;
+            /** Format: uuid */
+            readonly option_id: string | null;
+            readonly option_name: string;
+            readonly is_mapped: boolean;
         };
         MarkReadRequest: {
             ids?: string[] | null;
@@ -5349,6 +5694,17 @@ export interface components {
             guest_id?: string | null;
             notes?: string;
         };
+        PatchedConnectionUpdateRequest: {
+            credentials?: {
+                [key: string]: string;
+            };
+            store_id?: string;
+            enabled?: boolean;
+            auto_accept?: boolean;
+            options?: {
+                [key: string]: unknown;
+            };
+        };
         PatchedExpenseWriteRequest: {
             category?: components["schemas"]["ExpenseCategoryEnum"];
             amount?: {
@@ -5423,6 +5779,12 @@ export interface components {
             sort_order?: number;
             is_active?: boolean;
             modifier_group_ids?: string[];
+        };
+        PatchedMappingWriteRequest: {
+            /** Format: uuid */
+            item_id?: string | null;
+            /** Format: uuid */
+            option_id?: string | null;
         };
         PatchedMenuWriteRequest: {
             name?: string;
@@ -5677,6 +6039,13 @@ export interface components {
             hire_date?: string | null;
             notes?: string;
         };
+        /**
+         * @description * `ubereats` - Uber Eats
+         *     * `doordash` - DoorDash
+         *     * `google_reserve` - Reserve with Google
+         * @enum {string}
+         */
+        ProviderEnum: "ubereats" | "doordash" | "google_reserve";
         /**
          * @description * `draft` - Draft
          *     * `sent` - Sent
@@ -7294,7 +7663,7 @@ export interface operations {
             };
         };
     };
-    v1_locations_alerts_approve_create: {
+    locations_alerts_approve_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -7322,7 +7691,7 @@ export interface operations {
             };
         };
     };
-    v1_locations_alerts_dismiss_create: {
+    locations_alerts_dismiss_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -7350,7 +7719,7 @@ export interface operations {
             };
         };
     };
-    v1_locations_alerts_snooze_create: {
+    locations_alerts_snooze_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -9290,7 +9659,7 @@ export interface operations {
             };
         };
     };
-    v1_locations_inventory_counts_approve_create: {
+    locations_inventory_counts_approve_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -9312,7 +9681,7 @@ export interface operations {
             };
         };
     };
-    v1_locations_inventory_counts_discard_create: {
+    locations_inventory_counts_discard_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -9334,7 +9703,7 @@ export interface operations {
             };
         };
     };
-    v1_locations_inventory_counts_submit_create: {
+    locations_inventory_counts_submit_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -10640,7 +11009,7 @@ export interface operations {
             };
         };
     };
-    v1_locations_kitchen_ticket_items_acknowledge_allergy_create: {
+    locations_kitchen_ticket_items_acknowledge_allergy_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -10662,7 +11031,7 @@ export interface operations {
             };
         };
     };
-    v1_locations_kitchen_ticket_items_bump_create: {
+    locations_kitchen_ticket_items_bump_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -10684,7 +11053,7 @@ export interface operations {
             };
         };
     };
-    v1_locations_kitchen_tickets_bump_create: {
+    locations_kitchen_tickets_bump_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -10706,7 +11075,7 @@ export interface operations {
             };
         };
     };
-    v1_locations_kitchen_tickets_start_create: {
+    locations_kitchen_tickets_start_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11386,6 +11755,316 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderSettings"];
+                };
+            };
+        };
+    };
+    partners_connections_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Connection"][];
+                };
+            };
+        };
+    };
+    partners_connections_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConnectionCreateRequest"];
+                "multipart/form-data": components["schemas"]["ConnectionCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Connection"];
+                };
+            };
+        };
+    };
+    partners_connections_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Connection"];
+                };
+            };
+        };
+    };
+    partners_connections_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedConnectionUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedConnectionUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedConnectionUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Connection"];
+                };
+            };
+        };
+    };
+    partners_connections_sync: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+        };
+    };
+    partners_delivery_orders_list: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryOrder"][];
+                };
+            };
+        };
+    };
+    partners_delivery_orders_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryOrder"];
+                };
+            };
+        };
+    };
+    partners_delivery_orders_action: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryActionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeliveryActionRequest"];
+                "multipart/form-data": components["schemas"]["DeliveryActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryOrder"];
+                };
+            };
+        };
+    };
+    partners_google_bookings_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleBooking"][];
+                };
+            };
+        };
+    };
+    partners_jobs_list: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"][];
+                };
+            };
+        };
+    };
+    partners_jobs_retry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+        };
+    };
+    partners_mappings_list: {
+        parameters: {
+            query?: {
+                unmapped?: boolean;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mapping"][];
+                };
+            };
+        };
+    };
+    partners_mappings_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                mapping_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedMappingWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedMappingWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedMappingWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mapping"];
                 };
             };
         };
@@ -12425,7 +13104,7 @@ export interface operations {
             };
         };
     };
-    v1_locations_staff_schedule_apply_templates_create: {
+    locations_staff_schedule_apply_templates_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12506,7 +13185,7 @@ export interface operations {
             };
         };
     };
-    v1_locations_staff_schedule_publish_create: {
+    locations_staff_schedule_publish_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12609,7 +13288,7 @@ export interface operations {
             };
         };
     };
-    v1_locations_staff_shifts_claim_create: {
+    locations_staff_shifts_claim_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12631,7 +13310,7 @@ export interface operations {
             };
         };
     };
-    v1_locations_staff_shifts_offer_create: {
+    locations_staff_shifts_offer_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12674,7 +13353,7 @@ export interface operations {
             };
         };
     };
-    v1_locations_staff_swaps_cancel_create: {
+    locations_staff_swaps_cancel_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12696,7 +13375,7 @@ export interface operations {
             };
         };
     };
-    v1_locations_staff_swaps_claim_create: {
+    locations_staff_swaps_claim_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12718,7 +13397,7 @@ export interface operations {
             };
         };
     };
-    v1_locations_staff_swaps_decide_create: {
+    locations_staff_swaps_decide_create: {
         parameters: {
             query?: never;
             header?: never;

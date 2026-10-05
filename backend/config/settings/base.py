@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "apps.orders",
     "apps.payments",
     "apps.kitchen",
+    "apps.partners",
     "apps.staff",
     "apps.reporting",
     "apps.intelligence",
@@ -117,6 +118,18 @@ CELERY_BEAT_SCHEDULE = {
     "fire-due-courses": {
         "task": "apps.orders.tasks.fire_due_courses",
         "schedule": 30,
+    },
+    "partners-process-outbound": {
+        "task": "apps.partners.tasks.process_outbound_jobs",
+        "schedule": 60,
+    },
+    "partners-purge-nonces": {
+        "task": "apps.partners.tasks.purge_signed_nonces",
+        "schedule": 3600,
+    },
+    "partners-refresh-google-feeds": {
+        "task": "apps.partners.tasks.refresh_google_feeds",
+        "schedule": 3600,
     },
     "send-eod-reports": {
         "task": "apps.reporting.tasks.send_eod_reports",
