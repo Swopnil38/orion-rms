@@ -46,7 +46,7 @@ test("GM registers a POS tablet and a server signs in with a PIN", async ({ page
 
   // The GM sees the new tablet in the device list.
   await page.reload();
-  await expect(page.getByRole("cell", { name: "Front POS" }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Front POS" }).first()).toBeVisible();
   await tablet.close();
 });
 
