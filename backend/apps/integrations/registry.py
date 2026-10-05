@@ -10,7 +10,9 @@ from functools import cache
 
 from django.conf import settings
 
+from .accounting import AccountingProvider, FakeAccounting
 from .email import DjangoEmail, EmailSender
+from .outbound_webhooks import FakeWebhookTransport, HttpxTransport, WebhookTransport
 from .sms import FakeSms, SmsSender, TwilioSms
 from .stripe_gateway import FakeGateway, PaymentGateway, StripeGateway
 from .weather import FakeWeather, OpenMeteoWeather, WeatherProvider
@@ -72,3 +74,37 @@ def weather() -> WeatherProvider:
 def fake_weather() -> FakeWeather:
     """The deterministic weather source (tests and local only)."""
     return _fake_weather()
+
+
+@cache
+def _fake_accounting(provider: str) -> FakeAccounting:
+    return FakeAccounting(name=provider)
+
+
+def accounting(provider: str) -> AccountingProvider:
+    if live():
+        from .accounting.live import build
+
+        return build(provider)
+    return _fake_accounting(provider)
+
+
+def fake_accounting(provider: str = "qbo") -> FakeAccounting:
+    """The in-memory QuickBooks/Xero (tests and local only)."""
+    return _fake_accounting(provider)
+
+
+@cache
+def _fake_webhooks() -> FakeWebhookTransport:
+    return FakeWebhookTransport()
+
+
+def webhook_transport() -> WebhookTransport:
+    if live():
+        return HttpxTransport()
+    return _fake_webhooks()
+
+
+def fake_webhook_transport() -> FakeWebhookTransport:
+    """Records outbound webhook deliveries (tests and local only)."""
+    return _fake_webhooks()

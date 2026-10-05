@@ -242,6 +242,163 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/accounting/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The connected chart of accounts, for the mapping screen. */
+        get: operations["accounting_accounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/authorize-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["accounting_authorize_url"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["accounting_connection_get"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["accounting_connection_connect"];
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["accounting_connection_disconnect"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/journal-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["accounting_journal_preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/mapping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["accounting_mapping_get"];
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        put: operations["accounting_mapping_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["accounting_reconciliation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/syncs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["accounting_syncs_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["accounting_syncs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/syncs/{sync_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["accounting_syncs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/syncs/{sync_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["accounting_syncs_retry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/alerts": {
         parameters: {
             query?: never;
@@ -339,6 +496,41 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description API keys belong to the organization; any of its locations reaches them. */
+        get: operations["api_keys_list"];
+        put?: never;
+        /** @description API keys belong to the organization; any of its locations reaches them. */
+        post: operations["api_keys_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/api-keys/{key_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["api_keys_revoke"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3366,6 +3558,127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/webhook-deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The delivery log: one row per event and endpoint, newest first. */
+        get: operations["webhook_deliveries_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/webhook-deliveries/{delivery_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["webhook_deliveries_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/webhook-deliveries/{delivery_id}/redeliver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["webhook_deliveries_redeliver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/webhook-endpoints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["webhook_endpoints_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["webhook_endpoints_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/webhook-endpoints/{endpoint_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        delete: operations["webhook_endpoints_delete"];
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["webhook_endpoints_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/webhook-endpoints/{endpoint_id}/rotate-secret": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["webhook_endpoints_rotate_secret"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/webhook-endpoints/{endpoint_id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["webhook_endpoints_test"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications": {
         parameters: {
             query?: never;
@@ -3438,6 +3751,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base for public endpoints: ``Authorization: Bearer <key>``, a scope per method and a
+         *     per-key rate limit. No session or cookie is ever consulted.
+         */
+        get: operations["public_checks_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base for public endpoints: ``Authorization: Bearer <key>``, a scope per method and a
+         *     per-key rate limit. No session or cookie is ever consulted.
+         */
+        get: operations["public_inventory_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base for public endpoints: ``Authorization: Bearer <key>``, a scope per method and a
+         *     per-key rate limit. No session or cookie is ever consulted.
+         */
+        get: operations["public_locations_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/menu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base for public endpoints: ``Authorization: Bearer <key>``, a scope per method and a
+         *     per-key rate limit. No session or cookie is ever consulted.
+         */
+        get: operations["public_menu_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base for public endpoints: ``Authorization: Bearer <key>``, a scope per method and a
+         *     per-key rate limit. No session or cookie is ever consulted.
+         */
+        get: operations["public_sales_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3485,6 +3898,48 @@ export interface components {
         AnonymizeRequest: {
             reason?: string;
         };
+        ApiKey: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            prefix: string;
+            scopes: string[];
+            rate_limit_per_minute: number;
+            /** Format: date-time */
+            expires_at: string | null;
+            /** Format: date-time */
+            last_used_at: string | null;
+            /** Format: date-time */
+            revoked_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        ApiKeyCreated: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            prefix: string;
+            scopes: string[];
+            rate_limit_per_minute: number;
+            /** Format: date-time */
+            expires_at: string | null;
+            /** Format: date-time */
+            last_used_at: string | null;
+            /** Format: date-time */
+            revoked_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** @description The plaintext key. Shown once; store it now. */
+            key: string;
+        };
+        ApiKeyWriteRequest: {
+            name: string;
+            scopes: components["schemas"]["ScopesEnum"][];
+            /** @default 60 */
+            rate_limit_per_minute: number;
+            /** Format: date-time */
+            expires_at?: string | null;
+        };
         AppliedDiscount: {
             /** Format: uuid */
             id: string;
@@ -3523,6 +3978,14 @@ export interface components {
         AskRequest: {
             text: string;
         };
+        Attempt: {
+            number: number;
+            status_code: number | null;
+            error: string;
+            duration_ms: number;
+            /** Format: date-time */
+            created_at: string;
+        };
         AuditEntry: {
             /** Format: uuid */
             id: string;
@@ -3547,6 +4010,10 @@ export interface components {
             /** Format: uri */
             previous: string | null;
             results: components["schemas"]["AuditEntry"][];
+        };
+        AuthorizeUrl: {
+            url: string;
+            state: string;
         };
         Availability: {
             tables: components["schemas"]["Table"][];
@@ -3916,6 +4383,21 @@ export interface components {
             paid: boolean;
             approval_token?: string;
         };
+        ConnectWriteRequest: {
+            provider: components["schemas"]["ProviderEnum"];
+            code: string;
+            state: string;
+            /** @default  */
+            tenant_id: string;
+        };
+        Connection: {
+            connected: boolean;
+            provider: string;
+            tenant_id: string;
+            needs_reauth: boolean;
+            /** Format: date-time */
+            connected_at: string | null;
+        };
         ConnectionToken: {
             secret: string;
         };
@@ -4087,6 +4569,48 @@ export interface components {
         };
         DecisionRequest: {
             approve: boolean;
+        };
+        Delivery: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            endpoint_id: string;
+            /** Format: uuid */
+            event_id: string;
+            event_type: string;
+            status: components["schemas"]["WebhookDeliveryStatusEnum"];
+            attempts: number;
+            /** Format: date-time */
+            next_attempt_at: string | null;
+            last_status_code: number | null;
+            last_error: string;
+            /** Format: date-time */
+            delivered_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        DeliveryDetail: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            endpoint_id: string;
+            /** Format: uuid */
+            event_id: string;
+            event_type: string;
+            status: components["schemas"]["WebhookDeliveryStatusEnum"];
+            attempts: number;
+            /** Format: date-time */
+            next_attempt_at: string | null;
+            last_status_code: number | null;
+            last_error: string;
+            /** Format: date-time */
+            delivered_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+            payload: {
+                [key: string]: unknown;
+            };
+            attempt_log: components["schemas"]["Attempt"][];
         };
         Detail: {
             detail: string;
@@ -4345,6 +4869,37 @@ export interface components {
                 currency: string;
             };
         };
+        Endpoint: {
+            /** Format: uuid */
+            id: string;
+            url: string;
+            description: string;
+            event_types: string[];
+            is_active: boolean;
+            disabled_reason: string;
+            consecutive_failures: number;
+            /** Format: date-time */
+            created_at: string;
+        };
+        EndpointCreated: {
+            /** Format: uuid */
+            id: string;
+            url: string;
+            description: string;
+            event_types: string[];
+            is_active: boolean;
+            disabled_reason: string;
+            consecutive_failures: number;
+            /** Format: date-time */
+            created_at: string;
+            /** @description The signing secret. Shown once; store it now. */
+            secret: string;
+        };
+        EndpointWriteRequest: {
+            url: string;
+            event_types: components["schemas"]["EventTypesEnum"][];
+            description?: string;
+        };
         Estimate: {
             /** Format: decimal */
             value: string;
@@ -4353,6 +4908,15 @@ export interface components {
             /** Format: decimal */
             upper: string;
         };
+        /**
+         * @description * `check.closed` - check.closed
+         *     * `payment.succeeded` - payment.succeeded
+         *     * `payment.refunded` - payment.refunded
+         *     * `menu.item_availability_changed` - menu.item_availability_changed
+         *     * `inventory.stock_low` - inventory.stock_low
+         * @enum {string}
+         */
+        EventTypesEnum: "check.closed" | "payment.succeeded" | "payment.refunded" | "menu.item_availability_changed" | "inventory.stock_low";
         Expense: {
             /** Format: uuid */
             id: string;
@@ -4401,6 +4965,12 @@ export interface components {
             /** Format: date */
             period_end?: string | null;
             note?: string;
+        };
+        ExternalAccount: {
+            id: string;
+            code: string;
+            name: string;
+            type: string;
         };
         Floor: {
             plans: components["schemas"]["FloorPlan"][];
@@ -4831,6 +5401,35 @@ export interface components {
             /** @default false */
             send: boolean;
         };
+        JournalLine: {
+            key: string;
+            description: string;
+            /** @description Minor units */
+            debit: number;
+            /** @description Minor units */
+            credit: number;
+            account_name?: string;
+        };
+        JournalPreview: {
+            /** Format: date */
+            business_day: string;
+            currency: string;
+            lines: components["schemas"]["JournalLine"][];
+            debit_total: number;
+            credit_total: number;
+            unmapped_keys: string[];
+            summary: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * @description * `pending` - Pending
+         *     * `synced` - Synced
+         *     * `failed` - Failed
+         *     * `blocked` - Blocked: accounts not mapped
+         * @enum {string}
+         */
+        JournalSyncStatusEnum: "pending" | "synced" | "failed" | "blocked";
         KitchenLoad: {
             /** Format: date-time */
             server_time: string;
@@ -4968,10 +5567,31 @@ export interface components {
             labor_percent_bp: number | null;
             open_alerts: number | null;
         };
+        LogEntry: {
+            event: string;
+            ok: boolean;
+            message: string;
+            attempt: number;
+            /** Format: date-time */
+            created_at: string;
+        };
         LoginRequest: {
             /** Format: email */
             email: string;
             password: string;
+        };
+        MappingEntryRequest: {
+            key: string;
+            account_id: string;
+        };
+        MappingRow: {
+            key: string;
+            title: string;
+            account_id: string;
+            account_name: string;
+        };
+        MappingWriteRequest: {
+            entries: components["schemas"]["MappingEntryRequest"][];
         };
         MarkReadRequest: {
             ids?: string[] | null;
@@ -5349,6 +5969,12 @@ export interface components {
             guest_id?: string | null;
             notes?: string;
         };
+        PatchedEndpointPatchRequest: {
+            url?: string;
+            event_types?: components["schemas"]["EventTypesEnum"][];
+            description?: string;
+            is_active?: boolean;
+        };
         PatchedExpenseWriteRequest: {
             category?: components["schemas"]["ExpenseCategoryEnum"];
             amount?: {
@@ -5678,6 +6304,98 @@ export interface components {
             notes?: string;
         };
         /**
+         * @description * `qbo` - qbo
+         *     * `xero` - xero
+         * @enum {string}
+         */
+        ProviderEnum: "qbo" | "xero";
+        PublicCheck: {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            /** Format: date */
+            business_day: string;
+            mode: string;
+            status: string;
+            covers: number;
+            /** Format: date-time */
+            opened_at: string;
+            /** Format: date-time */
+            closed_at: string | null;
+            /** @description Minor units */
+            subtotal: number;
+            discount_total: number;
+            service_charge_total: number;
+            tax_total: number;
+            total: number;
+            tip_total: number;
+            lines: components["schemas"]["PublicLine"][];
+        };
+        PublicChecksPage: {
+            currency: string;
+            count: number;
+            results: components["schemas"]["PublicCheck"][];
+        };
+        PublicLine: {
+            /** Format: uuid */
+            item_id: string;
+            name: string;
+            quantity: number;
+            unit_price: number;
+            line_total: number;
+            status: string;
+        };
+        PublicLocation: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            timezone: string;
+            currency: string;
+        };
+        PublicMenu: {
+            currency: string;
+            menus: {
+                [key: string]: unknown;
+            }[];
+            categories: {
+                [key: string]: unknown;
+            }[];
+            items: {
+                [key: string]: unknown;
+            }[];
+        };
+        PublicSales: {
+            currency: string;
+            days: components["schemas"]["PublicSalesDay"][];
+        };
+        PublicSalesDay: {
+            /** Format: date */
+            business_day: string;
+            checks: number;
+            covers: number;
+            gross: number;
+            discounts: number;
+            net: number;
+            tax: number;
+            tips: number;
+            service_charges: number;
+            by_category: {
+                [key: string]: unknown;
+            }[];
+            by_tender: {
+                [key: string]: unknown;
+            }[];
+        };
+        PublicStock: {
+            /** Format: uuid */
+            ingredient_id: string;
+            name: string;
+            base_unit: string;
+            on_hand: string;
+            reorder_point: string;
+            below_reorder: boolean;
+        };
+        /**
          * @description * `draft` - Draft
          *     * `sent` - Sent
          *     * `partially_received` - Partially received
@@ -5827,6 +6545,22 @@ export interface components {
             /** Format: uri */
             previous: string | null;
             results: components["schemas"]["Recommendation"][];
+        };
+        ReconRow: {
+            /** Format: date */
+            business_day: string;
+            status: string;
+            matched: boolean;
+            external_id: string;
+            orion: {
+                [key: string]: unknown;
+            };
+            synced: {
+                [key: string]: unknown;
+            } | null;
+            variance: {
+                [key: string]: number;
+            };
         };
         Refund: {
             /** Format: uuid */
@@ -6020,6 +6754,14 @@ export interface components {
                 currency: string;
             };
         };
+        /**
+         * @description * `menu:read` - menu:read
+         *     * `checks:read` - checks:read
+         *     * `sales:read` - sales:read
+         *     * `inventory:read` - inventory:read
+         * @enum {string}
+         */
+        ScopesEnum: "menu:read" | "checks:read" | "sales:read" | "inventory:read";
         SeatWriteRequest: {
             table_ids: string[];
             covers: number;
@@ -6298,6 +7040,51 @@ export interface components {
             claimed_by_id: number | null;
             readonly claimed_by_name: string;
             status: string;
+        };
+        Sync: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            business_day: string;
+            provider: string;
+            status: components["schemas"]["JournalSyncStatusEnum"];
+            reference: string;
+            external_id: string;
+            debit_total: number;
+            credit_total: number;
+            attempts: number;
+            last_error: string;
+            /** Format: date-time */
+            next_attempt_at: string | null;
+            /** Format: date-time */
+            synced_at: string | null;
+        };
+        SyncDetail: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            business_day: string;
+            provider: string;
+            status: components["schemas"]["JournalSyncStatusEnum"];
+            reference: string;
+            external_id: string;
+            debit_total: number;
+            credit_total: number;
+            attempts: number;
+            last_error: string;
+            /** Format: date-time */
+            next_attempt_at: string | null;
+            /** Format: date-time */
+            synced_at: string | null;
+            lines: components["schemas"]["JournalLine"][];
+            summary: {
+                [key: string]: unknown;
+            };
+            log: components["schemas"]["LogEntry"][];
+        };
+        SyncWriteRequest: {
+            /** Format: date */
+            business_day: string;
         };
         Table: {
             /** Format: uuid */
@@ -6876,6 +7663,14 @@ export interface components {
             reason: components["schemas"]["ReasonEnum"];
             note?: string;
         };
+        /**
+         * @description * `pending` - Pending
+         *     * `delivered` - Delivered
+         *     * `failed` - Failed, will retry
+         *     * `dead` - Gave up
+         * @enum {string}
+         */
+        WebhookDeliveryStatusEnum: "pending" | "delivered" | "failed" | "dead";
         Week: {
             /** Format: date */
             week_start: string;
@@ -7234,6 +8029,305 @@ export interface operations {
             };
         };
     };
+    accounting_accounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExternalAccount"][];
+                };
+            };
+        };
+    };
+    accounting_authorize_url: {
+        parameters: {
+            query: {
+                provider: "qbo" | "xero";
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthorizeUrl"];
+                };
+            };
+        };
+    };
+    accounting_connection_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Connection"];
+                };
+            };
+        };
+    };
+    accounting_connection_connect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConnectWriteRequest"];
+                "multipart/form-data": components["schemas"]["ConnectWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Connection"];
+                };
+            };
+        };
+    };
+    accounting_connection_disconnect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounting_journal_preview: {
+        parameters: {
+            query?: {
+                business_day?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JournalPreview"];
+                };
+            };
+        };
+    };
+    accounting_mapping_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MappingRow"][];
+                };
+            };
+        };
+    };
+    accounting_mapping_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MappingWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MappingWriteRequest"];
+                "multipart/form-data": components["schemas"]["MappingWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MappingRow"][];
+                };
+            };
+        };
+    };
+    accounting_reconciliation: {
+        parameters: {
+            query?: {
+                end?: string;
+                start?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReconRow"][];
+                };
+            };
+        };
+    };
+    accounting_syncs_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sync"][];
+                };
+            };
+        };
+    };
+    accounting_syncs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SyncWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SyncWriteRequest"];
+                "multipart/form-data": components["schemas"]["SyncWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sync"];
+                };
+            };
+        };
+    };
+    accounting_syncs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                sync_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncDetail"];
+                };
+            };
+        };
+    };
+    accounting_syncs_retry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+                sync_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sync"];
+                };
+            };
+        };
+    };
     alerts_list: {
         parameters: {
             query?: {
@@ -7396,6 +8490,75 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Summary"];
                 };
+            };
+        };
+    };
+    api_keys_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiKey"][];
+                };
+            };
+        };
+    };
+    api_keys_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApiKeyWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApiKeyWriteRequest"];
+                "multipart/form-data": components["schemas"]["ApiKeyWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiKeyCreated"];
+                };
+            };
+        };
+    };
+    api_keys_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -13163,6 +14326,215 @@ export interface operations {
             };
         };
     };
+    webhook_deliveries_list: {
+        parameters: {
+            query?: {
+                endpoint?: string;
+                status?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Delivery"][];
+                };
+            };
+        };
+    };
+    webhook_deliveries_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                delivery_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryDetail"];
+                };
+            };
+        };
+    };
+    webhook_deliveries_redeliver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                delivery_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Delivery"];
+                };
+            };
+        };
+    };
+    webhook_endpoints_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Endpoint"][];
+                };
+            };
+        };
+    };
+    webhook_endpoints_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EndpointWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EndpointWriteRequest"];
+                "multipart/form-data": components["schemas"]["EndpointWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EndpointCreated"];
+                };
+            };
+        };
+    };
+    webhook_endpoints_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                endpoint_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    webhook_endpoints_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                endpoint_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedEndpointPatchRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedEndpointPatchRequest"];
+                "multipart/form-data": components["schemas"]["PatchedEndpointPatchRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Endpoint"];
+                };
+            };
+        };
+    };
+    webhook_endpoints_rotate_secret: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                endpoint_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EndpointCreated"];
+                };
+            };
+        };
+    };
+    webhook_endpoints_test: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                endpoint_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Delivery"];
+                };
+            };
+        };
+    };
     notifications_list: {
         parameters: {
             query?: {
@@ -13253,6 +14625,118 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrgPnL"];
+                };
+            };
+        };
+    };
+    public_checks_list: {
+        parameters: {
+            query: {
+                business_day?: string;
+                limit?: number;
+                /** @description A location of the key's organization */
+                location: string;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicChecksPage"];
+                };
+            };
+        };
+    };
+    public_inventory_list: {
+        parameters: {
+            query: {
+                /** @description A location of the key's organization */
+                location: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicStock"][];
+                };
+            };
+        };
+    };
+    public_locations_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicLocation"][];
+                };
+            };
+        };
+    };
+    public_menu_get: {
+        parameters: {
+            query: {
+                /** @description A location of the key's organization */
+                location: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicMenu"];
+                };
+            };
+        };
+    };
+    public_sales_get: {
+        parameters: {
+            query: {
+                end?: string;
+                /** @description A location of the key's organization */
+                location: string;
+                start?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicSales"];
                 };
             };
         };
