@@ -50,7 +50,25 @@ export function GuestProfile({ guestId, onDeleted }: { guestId: string; onDelete
     <div className="flex flex-col gap-6">
       <Card>
         <CardHeader
-          title={<span id="guest-profile-title">{g.display_name}</span>}
+          title={
+            <span className="flex items-center gap-3">
+              <span
+                aria-hidden
+                className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand text-body font-semibold text-brand-fg"
+              >
+                {g.display_name
+                  .split(/\s+/)
+                  .filter(Boolean)
+                  .map((w) => w[0])
+                  .slice(0, 2)
+                  .join("")
+                  .toUpperCase()}
+              </span>
+              <span id="guest-profile-title" className="text-h2 font-bold">
+                {g.display_name}
+              </span>
+            </span>
+          }
           description={[g.phone, g.email].filter(Boolean).join(" · ") || undefined}
           actions={
             <div className="flex flex-wrap gap-1">

@@ -49,7 +49,7 @@ export function CountSheet({ locationId, countId }: { locationId: string; countI
             {t("backToCounts")}
           </Link>
         </Button>
-        <h2 className="text-h2 font-semibold">
+        <h2 className="text-h1 font-bold tracking-tight">
           {count.data?.storage_zone_id
             ? t("countOfZone", {
                 zone: zones.data?.find((z) => z.id === count.data?.storage_zone_id)?.name ?? "",
