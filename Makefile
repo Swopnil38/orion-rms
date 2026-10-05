@@ -6,7 +6,7 @@ BE := cd backend &&
 FE := cd frontend &&
 COMPOSE := docker compose
 
-.PHONY: screens help up down logs seed migrate makemigrations schema schema-check \
+.PHONY: screens help up down logs seed seed-history migrate makemigrations schema schema-check \
         check check-be check-fe test-be test-fe lint-be lint-fe e2e install
 
 help: ## List commands
@@ -27,6 +27,9 @@ logs: ## Follow stack logs
 
 seed: ## Load the Demo Bistro data (local only)
 	$(BE) uv run python manage.py seed_demo
+
+seed-history: seed ## Also replay 28 days of closed trading for dashboards (local only, minutes)
+	$(BE) uv run python manage.py seed_demo --history
 
 migrate: ## Apply Django migrations
 	$(BE) uv run python manage.py migrate
