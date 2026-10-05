@@ -25,6 +25,7 @@ REST_FRAMEWORK = {
         "public_booking": "1000/min",
         "public_order": "1000/min",
         "public_pay": "1000/min",
+        "feedback": "1000/min",
         "assistant": "1000/min",
     },
 }

@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "apps.orders",
     "apps.payments",
     "apps.kitchen",
+    "apps.engagement",
     "apps.staff",
     "apps.reporting",
     "apps.intelligence",
@@ -146,6 +147,18 @@ CELERY_BEAT_SCHEDULE = {
     "expire-recommendations": {
         "task": "apps.intelligence.tasks.expire_recommendations",
         "schedule": 900,
+    },
+    "engagement-send-feedback": {
+        "task": "apps.engagement.tasks.send_due_feedback_requests",
+        "schedule": 300,
+    },
+    "engagement-process-campaigns": {
+        "task": "apps.engagement.tasks.process_due_campaigns",
+        "schedule": 300,
+    },
+    "intelligence-pulse-daily": {
+        "task": "apps.intelligence.tasks.run_pulse",
+        "schedule": 3600,
     },
     "intelligence-live-rules": {
         "task": "apps.intelligence.tasks.run_live_rules",
@@ -275,6 +288,7 @@ REST_FRAMEWORK = {
         "public_booking": "10/min",
         "public_order": "20/min",
         "public_pay": "20/min",
+        "feedback": "30/min",
         "assistant": "20/min",
     },
 }

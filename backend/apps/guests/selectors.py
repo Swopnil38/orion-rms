@@ -50,6 +50,36 @@ def visits(guest: Guest, *, limit: int = 50) -> QuerySet[GuestVisit]:
     return guest.visits.select_related("location").order_by("-visited_at")[:limit]
 
 
+def all_visits(guest: Guest) -> QuerySet[GuestVisit]:
+    return guest.visits.select_related("location").order_by("visited_at")
+
+
+def visit_times(org: Any) -> list[tuple[UUID, Any]]:
+    """(guest_id, visited_at) of every visit of non-anonymized guests, oldest first per guest."""
+    return list(
+        GuestVisit.objects.filter(organization=org, guest__anonymized_at__isnull=True)
+        .order_by("guest_id", "visited_at")
+        .values_list("guest_id", "visited_at")
+    )
+
+
+def guest_ids_last_seen_at(org: Any, location_id: UUID | str) -> list[UUID]:
+    """Guests whose most recent visit was at this location."""
+    latest = (
+        GuestVisit.objects.filter(organization=org, guest__anonymized_at__isnull=True)
+        .order_by("guest_id", "-visited_at")
+        .distinct("guest_id")
+        .values_list("guest_id", "location_id")
+    )
+    return [guest_id for guest_id, loc in latest if str(loc) == str(location_id)]
+
+
+def guests_with_phone(phone: str) -> QuerySet[Guest]:
+    """Guests of ANY organization with this phone. Only for SMS STOP replies, which carry no
+    tenant: an opt-out of a number applies wherever that number belongs to a guest."""
+    return Guest.objects.filter(phone=phone, anonymized_at__isnull=True)
+
+
 def guest_export(guest: Guest) -> dict[str, Any]:
     return {
         "id": str(guest.id),

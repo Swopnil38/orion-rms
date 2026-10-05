@@ -29,7 +29,7 @@ from apps.guests import services as guests
 from apps.menu import selectors as menu
 
 from . import pricing, selectors
-from .events import CheckClosed, CheckReopened, OrderItemsSent, OrderItemVoided
+from .events import CheckClosed, CheckReopened, CheckVoided, OrderItemsSent, OrderItemVoided
 from .models import (
     ACTIVE_ITEM_STATUSES,
     AppliedDiscount,
@@ -623,8 +623,13 @@ def apply_discount(
     comp: bool = False,
     reason: str = "",
     approval_token: str | None = None,
+    authorized_by: Any = None,
 ) -> Check:
     """Apply a configured discount, a custom one, or a comp to the check or one item.
+
+    ``authorized_by`` is for a higher domain that already enforced its own approval rule (e.g.
+    loyalty reward redemption, GST-03): that person is recorded as the approver and the
+    discount permission check is skipped. Never pass a value taken from a request.
 
     Comps always need ``orders.comp``. Discounts need ``orders.discount`` unless they are a
     percentage within the location's no-approval limit and not flagged as requiring approval.
@@ -660,9 +665,12 @@ def apply_discount(
             and not (configured and configured.requires_approval)
         )
         action = perms.ORDERS_CREATE if within else perms.ORDERS_DISCOUNT
-    approver = accounts.authorize(
-        location=location, actor=actor, action=action, approval_token=approval_token
-    )
+    if authorized_by is not None:
+        approver = authorized_by
+    else:
+        approver = accounts.authorize(
+            location=location, actor=actor, action=action, approval_token=approval_token
+        )
     before_total = int(check.total)
     applied = AppliedDiscount.objects.create(
         organization_id=check.organization_id,
@@ -999,7 +1007,15 @@ def void_check(
         and not Check.objects.filter(seating_id=check.seating_id, status=CheckStatus.OPEN).exists()
     ):
         floor.close_seating(seating_id=check.seating_id, location=check.location, spend=0)
-    return _touch(check)
+    _touch(check)
+    publish(
+        CheckVoided(
+            organization_id=check.organization_id,
+            location_id=check.location_id,
+            check_id=check.id,
+        )
+    )
+    return check
 
 
 # --- Configuration -----------------------------------------------------------------------------

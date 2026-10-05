@@ -215,6 +215,18 @@ def finished_seatings(location: Any, *, since: datetime) -> list[tuple[int, date
     ]
 
 
+def guest_section_counts(org: Any, guest_id: UUID | str) -> list[tuple[str, int]]:
+    """(section name, parties) for a guest's finished seatings, most frequent first (GST-02)."""
+    rows = (
+        Seating.objects.filter(organization=org, guest_id=guest_id, status=SeatingStatus.CLOSED)
+        .filter(tables__section__isnull=False)
+        .values_list("tables__section__name")
+        .annotate(parties=Count("id", distinct=True))
+        .order_by("-parties", "tables__section__name")
+    )
+    return [(name, int(n)) for name, n in rows]
+
+
 def upcoming_holds(location: Any, start: datetime, end: datetime) -> list[ReservationTable]:
     """Active table holds overlapping [start, end) for bookings not yet seated or finished."""
     return list(

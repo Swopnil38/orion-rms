@@ -139,7 +139,8 @@ orion/
 │   │   ├── floor/                # FloorPlan, Table, Reservation, WaitlistEntry
 │   │   ├── inventory/            # Ingredient, UnitConversion, StockMovement, Supplier, PurchaseOrder, Count
 │   │   ├── staff/                # Employee, Availability, TimeOff, Shift, TimeEntry, TipPool
-│   │   ├── guests/               # Guest, consent, loyalty (R3), campaigns (R3)
+│   │   ├── guests/               # Guest, GuestVisit, consent flag, GDPR registry
+│   │   ├── engagement/           # Guest DNA (derived), loyalty ledger and redemption, campaigns, feedback (R3)
 │   │   ├── reporting/            # EOD, dashboards, exports (read-only over other domains' selectors)
 │   │   ├── intelligence/         # atlas/, nexus/, host/, sage/, vanguard/, pulse/, vault/, Recommendation
 │   │   ├── assistant/            # ORION Assistant: LLM client, tools, conversation log
@@ -188,7 +189,7 @@ Each app under `backend/apps/` is a bounded context with a public interface:
 
 Rules:
 - **No cross-app model imports.** `orders` never queries `inventory.models` directly; it calls `inventory.services.deplete_for_order_items(...)` or reacts to events. Enforced by `import-linter` contracts in CI.
-- **Dependency direction** (lower may not import higher): `core` ← `tenancy` ← `accounts`/`audit` ← `menu` ← `inventory`, `floor`, `staff`, `guests` ← `orders` ← `payments`, `kitchen` ← `reporting`, `intelligence` ← `assistant`. `notifications` and `integrations` are leaf utilities usable by anyone. Upward communication happens only through events.
+- **Dependency direction** (lower may not import higher): `core` ← `tenancy` ← `accounts`/`audit` ← `menu` ← `inventory`, `floor`, `staff`, `guests` ← `orders` ← `payments`, `kitchen` ← `engagement` ← `reporting`, `intelligence` ← `assistant`. `engagement` sits above `payments` because redeeming a loyalty reward applies a discount through the orders service; it reacts to `CheckClosed`, `CheckReopened` and `CheckVoided` by event. `notifications` and `integrations` are leaf utilities usable by anyone. Upward communication happens only through events.
 - Views are thin: parse/validate with serializers, call one service or selector, serialize the result.
 
 ### 4.2 External boundaries and trust zones
@@ -273,7 +274,9 @@ Published in-process by services via `core.events.publish(event)`, dispatched **
 | `OrderItemsSent` | orders | kitchen (create tickets), inventory (deplete), realtime (POS/KDS), intelligence.nexus |
 | `OrderItemVoided` | orders | kitchen (remove), inventory (reverse if not made), audit, intelligence.vault |
 | `TicketBumped` / `TicketCompleted` | kitchen | orders (mark made), realtime (POS "ready"), nexus (cook times) |
-| `CheckClosed` | orders | floor (table state), guests (visit), reporting cache, vault |
+| `CheckClosed` | orders | floor (table state), guests (visit), reporting cache, vault, engagement (loyalty points, feedback survey) |
+| `CheckReopened` / `CheckVoided` | orders | engagement (give back earned points, release redeemed rewards) |
+| `FeedbackReceived` | engagement | intelligence.pulse (low-score alert), notifications |
 | `PaymentSucceeded` / `PaymentFailed` | payments | orders (paid total), realtime |
 | `StockBelowReorderPoint` | inventory | menu (auto-86 when zero), notifications, atlas |
 | `ReservationChanged` | floor | notifications (SMS/email), realtime (Host), host intelligence |

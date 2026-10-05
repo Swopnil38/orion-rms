@@ -4,6 +4,7 @@ from django.utils import timezone
 
 from apps.accounts import permissions as perms
 from apps.core.events import subscribe
+from apps.engagement.events import FeedbackReceived
 from apps.floor.events import ReservationChanged
 from apps.inventory import selectors as inventory
 from apps.inventory.events import StockBelowReorderPoint
@@ -52,5 +53,32 @@ def on_low_stock(event: StockBelowReorderPoint) -> None:
         model_version="rule-reorder-point-v1",
         # One alert per ingredient per day, so a dismissal holds for the day.
         dedupe_key=f"low_stock:{event.ingredient_id}:{timezone.localdate().isoformat()}",
+        source="event",
+    )
+
+
+@subscribe(FeedbackReceived)
+def on_feedback_received(event: FeedbackReceived) -> None:
+    """A low survey score is an alert for the managers (GST-05). The guest's comment is never
+    copied into the alert: it is untrusted text and stays in the feedback list."""
+    if not event.low:
+        return
+    location = tenancy.get_location(event.location_id)
+    if location is None:
+        return
+    services.recommend(
+        location=location,
+        domain="pulse",
+        kind="pulse.low_feedback",
+        severity="warning",
+        title=f"A guest rated their visit {event.rating} of 5",
+        explanation=(
+            f"A guest scored their visit {event.rating} out of 5, at or below your alert level. "
+            "Read what they wrote under Feedback and follow up while it is fresh."
+        ),
+        evidence={"feedback_id": str(event.feedback_id), "rating": event.rating},
+        view_permission=perms.FEEDBACK_VIEW,
+        model_version="pulse-rules-v1",
+        dedupe_key=f"pulse:low_feedback:{event.feedback_id}",
         source="event",
     )
