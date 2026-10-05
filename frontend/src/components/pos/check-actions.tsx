@@ -2,6 +2,7 @@
 
 import {
   ArrowsLeftRightIcon,
+  CoinsIcon,
   PrinterIcon,
   ProhibitIcon,
   TagIcon,
@@ -18,14 +19,16 @@ import { MoneyText } from "@/components/ui/money";
 import { Sheet } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
 import { useCheckMutations, useDiscounts, useOpenChecks, useServers, type Check } from "@/lib/api/orders";
+import { useCan } from "@/lib/surface";
 
+import { GuestRewardsForm } from "./guest-rewards";
 import { MoneyInput, parseMinor } from "./money-input";
 import { useCheckTitle, usePos } from "./pos-context";
 import { ReasonPicker } from "./reason-picker";
 import { ReceiptDialog } from "./receipt-dialog";
 import { ChoiceChips, Stepper } from "./stepper";
 
-type Section = "menu" | "discount" | "transfer" | "merge" | "server" | "void" | "covers";
+type Section = "menu" | "guest" | "discount" | "transfer" | "merge" | "server" | "void" | "covers";
 
 /** Check-level actions (POS-02, POS-05, POS-07): print, discounts, move, merge, hand over, void. */
 export function CheckActionsSheet({
@@ -51,6 +54,9 @@ export function CheckActionsSheet({
     onClose();
   };
   const live = online && !syncing;
+  const canRedeem = useCan("loyalty.redeem");
+  const canViewLoyalty = useCan("loyalty.view");
+  const canGuest = canRedeem || canViewLoyalty;
 
   const item = (key: Section, icon: ReactNode, label: string, needsLive = true) => (
     <li>
@@ -100,6 +106,9 @@ export function CheckActionsSheet({
                 false,
               )}
               {item("discount", <TagIcon aria-hidden weight="bold" className="size-5" />, t("section.discount"))}
+              {canGuest
+                ? item("guest", <CoinsIcon aria-hidden weight="bold" className="size-5" />, t("section.guest"))
+                : null}
               {check.mode === "table"
                 ? item(
                     "transfer",
@@ -127,6 +136,7 @@ export function CheckActionsSheet({
               {t("back")}
             </Button>
             {section === "covers" ? <CoversForm check={check} onDone={close} /> : null}
+            {section === "guest" ? <GuestRewardsForm check={check} onDone={close} /> : null}
             {section === "discount" ? <DiscountForm check={check} onDone={close} /> : null}
             {section === "transfer" ? <TransferForm check={check} onDone={close} /> : null}
             {section === "merge" ? <MergeForm check={check} onDone={close} /> : null}

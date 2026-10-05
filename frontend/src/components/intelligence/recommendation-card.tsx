@@ -247,5 +247,8 @@ function resultSummary(t: ReturnType<typeof useTranslations>, rec: Recommendatio
     return t("resultShifts", { count: result.shifts_created, conflicts: Number(result.conflicts ?? 0) });
   if (rec.kind === "nexus.fire_course" && typeof result.fired_items === "number")
     return t("resultFired", { count: result.fired_items, course: String(result.course ?? "") });
+  if (rec.kind === "sage.price_change" && typeof result.new_price === "number") return t("resultPrice");
+  if (rec.kind === "sage.description") return t("resultDescription");
+  if (rec.kind === "pulse.winback_campaign" && result.campaign_id !== undefined) return t("resultCampaign");
   return undefined;
 }

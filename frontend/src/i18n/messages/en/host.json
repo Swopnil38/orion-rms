@@ -178,6 +178,7 @@
     "time": "Time",
     "guest": "Guest",
     "partySize": "Party size",
+    "statusColumn": "Status",
     "status": {
       "booked": "Booked",
       "confirmed": "Confirmed",

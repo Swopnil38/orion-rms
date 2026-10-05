@@ -9,15 +9,19 @@ import type { Recommendation } from "@/lib/api/intelligence";
 import { useSurface } from "@/lib/surface";
 
 import {
+  parseDescriptionPayload,
   parseDraftSchedule,
   parsePoPayload,
+  parsePricePayload,
   parseQuantity,
+  parseWinbackPayload,
   poTotal,
   type DraftShift,
   type PoLine,
   type PoPayload,
 } from "./logic";
 import { RecommendationCard } from "./recommendation-card";
+import { DescriptionCard, PriceChangeCard, WinbackCard } from "./sage-pulse-cards";
 
 /** Picks the preview for the recommendation's kind; unknown kinds get the generic card. */
 export function AlertCard({ rec }: { rec: Recommendation }) {
@@ -28,6 +32,18 @@ export function AlertCard({ rec }: { rec: Recommendation }) {
   if (rec.kind === "vanguard.draft_schedule") {
     const draft = parseDraftSchedule(rec.payload);
     if (draft) return <DraftScheduleCard rec={rec} shifts={draft.shifts} />;
+  }
+  if (rec.kind === "sage.price_change") {
+    const price = parsePricePayload(rec.payload);
+    if (price) return <PriceChangeCard rec={rec} price={price} />;
+  }
+  if (rec.kind === "sage.description") {
+    const draft = parseDescriptionPayload(rec.payload);
+    if (draft) return <DescriptionCard rec={rec} draft={draft} />;
+  }
+  if (rec.kind === "pulse.winback_campaign") {
+    const winback = parseWinbackPayload(rec.payload);
+    if (winback) return <WinbackCard rec={rec} winback={winback} />;
   }
   return <RecommendationCard rec={rec} />;
 }
