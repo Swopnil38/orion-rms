@@ -1,6 +1,6 @@
 "use client";
 
-import { ForkKnifeIcon } from "@phosphor-icons/react";
+import { ForkKnifeIcon, PlusIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +24,7 @@ export function MenuFilterPanel({ value, onChange }: { value: MenuFilters; onCha
   const active = value.allergens.length + value.dietary.length;
   return (
     <details className="rounded-md border border-border bg-surface p-4" open={active > 0 ? true : undefined}>
-      <summary className="cursor-pointer text-label font-semibold">
+      <summary className="flex min-h-11 cursor-pointer items-center text-body font-semibold">
         {active > 0 ? t("titleActive", { count: active }) : t("title")}
       </summary>
       <div className="mt-3 flex flex-col gap-4">
@@ -42,11 +42,7 @@ export function MenuFilterPanel({ value, onChange }: { value: MenuFilters; onCha
           value={value.dietary as (typeof DIETARY_KEYS)[number][]}
           onChange={(dietary) => onChange({ ...value, dietary })}
         />
-        {active > 0 ? (
-          <Button size="sm" onClick={() => onChange({ allergens: [], dietary: [] })}>
-            {t("clear")}
-          </Button>
-        ) : null}
+        {active > 0 ? <Button onClick={() => onChange({ allergens: [], dietary: [] })}>{t("clear")}</Button> : null}
       </div>
     </details>
   );
@@ -86,18 +82,18 @@ export function MenuList({
     <div className="flex flex-col gap-6">
       {sections.map(({ category, items }) => (
         <section key={category.id} aria-labelledby={`cat-${category.id}`} className="flex flex-col gap-2">
-          <h2 id={`cat-${category.id}`} className="text-h3 font-semibold">
+          <h2 id={`cat-${category.id}`} className="border-b border-border pb-2 text-h2 font-bold tracking-tight">
             {category.name}
           </h2>
           <ul className="flex flex-col gap-2">
             {items.map((item) => (
-              <li key={item.id} className="flex flex-col gap-2 rounded-md border border-border bg-surface p-4">
+              <li key={item.id} className="flex flex-col gap-3 rounded-md border border-border bg-surface p-4 shadow-1">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex flex-col gap-1">
                     <span className="text-body-touch font-semibold">{item.name}</span>
                     {item.description ? <span className="text-label text-muted">{item.description}</span> : null}
                   </div>
-                  <span className="tabular shrink-0 text-body-touch">{money(item.price.amount)}</span>
+                  <span className="tabular shrink-0 text-body-touch font-bold">{money(item.price.amount)}</span>
                 </div>
                 {item.allergens.length > 0 || item.dietary_tags.length > 0 ? (
                   <ul className="flex flex-wrap gap-1" aria-label={t("tags", { name: item.name })}>
@@ -114,9 +110,10 @@ export function MenuList({
                   </ul>
                 ) : null}
                 {canOrder ? (
-                  <div>
+                  <div className="flex justify-end">
                     <Button
-                      variant={item.available ? "primary" : "secondary"}
+                      variant="secondary"
+                      icon={item.available ? <PlusIcon aria-hidden weight="bold" className="size-5" /> : undefined}
                       disabled={!item.available}
                       aria-label={
                         item.available ? t("addNamed", { name: item.name }) : t("unavailableNamed", { name: item.name })
