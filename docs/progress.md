@@ -45,6 +45,7 @@ Update this file in the same PR as the work.
 | KDS-03 | R1 | Ticket aging | Done (API and screens) | #7, frontend PR |
 | KDS-04 | R1 | Allergy acknowledgement | Done (API and screens) | #7, frontend PR |
 | KDS-05 | R1 | Bump, recall, all-day view | Done (API and screens) | #7, frontend PR |
+| KDS-08 | R1 | Counter order call-out (expo) | Done (API: counter-orders list and collect; screens: Counter orders tab on the expo station and `/kds/call`; no audible chime) | this PR |
 | KDS-06 | R1 | Prep list & waste log | Done (API and screens) | #3, frontend PR |
 | FOH-01 | R1 | Floor plan editor | Done (API and screens) | #4, frontend PR |
 | FOH-02 | R1 | Live floor map | Done (API and screens) | #4, frontend PR |
@@ -87,6 +88,7 @@ Update this file in the same PR as the work.
 | INT-05 | R2 | Weather API (Open-Meteo) | Done (Open-Meteo + fake adapter) | #12 |
 | INT-06 | R2 | Anthropic Claude API | Done (Anthropic adapter + fake) | #12 |
 | MNU-06 | R3 | Menu engineering (SAGE) | Done (backend: menu matrix, price suggestions, margin erosion, description drafts; screens done) | this PR |
+| POS-11 | R1 | Customer display | Done (API: display feed and present; `display` device kind; `/display` screen; POS mirrors counter orders; paired per location, not per terminal) | this PR |
 | POS-10 | R3 | Upsell suggestions | Done (backend: selector, endpoints, switch, acceptance event; POS UI done) | this PR |
 | FOH-05 | R3 | Online booking widget | Done (backend: public availability, booking, signed manage links, deposit holds; widget done) | this PR |
 | FOH-06 | R3 | QR table ordering & pay | Done (backend: signed table QR, public menu, guest orders, pay, split, receipt; page done) | this PR |
@@ -108,7 +110,7 @@ Update this file in the same PR as the work.
 |---|---|
 | R0 foundation: GM registers a POS tablet, server signs in with PIN (`e2e/r0-foundation.spec.ts`) | In review |
 | J-01 Dine-in service | Done (Playwright, server side) |
-| J-02 Counter / quick service (`e2e/pos.spec.ts`: cashier PIN, counter order, cash into the open drawer, close sends the items to the KDS with the order number, bump; the no-drawer warning is its own test) | Done (Playwright). The customer display and an expo "call the number" screen are not built; expo can bump the ticket |
+| J-02 Counter / quick service (`e2e/pos.spec.ts`: cashier PIN, counter order, cash into the open drawer, close sends the items to the KDS with the order number, bump; the no-drawer warning is its own test) | Done (Playwright, now with the customer display and the expo "call the number" screen in the same journey) |
 | J-03 Void, comp and discount with approval | Done (Playwright) |
 | J-04 Opening and closing a shift | Done (Playwright) |
 | J-05 Reservation to seating | Done (Playwright) |

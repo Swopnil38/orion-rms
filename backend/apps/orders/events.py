@@ -47,3 +47,13 @@ class CheckVoided(DomainEvent):
     organization_id: UUID
     location_id: UUID
     check_id: UUID
+
+
+@dataclass(frozen=True, kw_only=True)
+class CheckChanged(DomainEvent):
+    """Lines, totals or status of an open check changed (the customer display follows it)."""
+
+    organization_id: UUID
+    location_id: UUID
+    check_id: UUID
+    version: int

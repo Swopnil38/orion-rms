@@ -235,6 +235,11 @@ Format: **ID [Release] Name** — description, then acceptance criteria (AC). AC
 **POS-09 [R1] Offline resilience.** If the network or server is unreachable, POS keeps taking orders and cash payments, queues them locally with client-generated IDs, shows a calm "Offline — orders are saved" banner, and syncs when back. Card payments require connectivity (Stripe Terminal offline mode is a later option).
 - AC: Pulling the network for 30 minutes during a scripted session loses zero orders and creates zero duplicates after sync.
 
+**POS-11 [R1] Customer display.** A read-only screen facing the customer at the counter. It is a registered device of kind "display" with no staff controls and no sign-in. While the cashier rings up a counter order it shows the live lines, modifiers and total (with any discount, service charge, tax and part-payment); once the check is paid it thanks the customer, says the order number to listen for and shows the loyalty prompt (points earned and balance for a guest on the check, otherwise an invitation to join); a few seconds later it returns to its welcome.
+- AC: The display shows exactly the check's server-priced lines and total, and follows changes within 2 s.
+- AC: A display device can read only the display feed at its own location: no checks, menu, kitchen or other location, and it cannot change anything.
+- AC: The feed carries no staff names, notes or allergy details.
+
 **POS-10 [R3] Upsell suggestions.** Contextual "goes well with" suggestions from SAGE/PULSE, one tap to add.
 
 ### 5.4 Kitchen (KDS)
@@ -251,6 +256,11 @@ Format: **ID [Release] Name** — description, then acceptance criteria (AC). AC
 **KDS-05 [R1] Bump, recall, all-day view.** Bump item or ticket; recall last bumped; "all day" counts per item across open tickets.
 
 **KDS-06 [R1] Prep list & waste log.** Daily prep list (manual in R1, ATLAS-generated in R2) with check-off; waste logging with item, quantity and reason (overproduction, spoiled, dropped, returned) which depletes inventory.
+
+**KDS-08 [R1] Counter order call-out (expo).** A counter order is "ready" when every ticket made for it, at every station including expo, is bumped. The expo screen (a tab on the expo station, or the dedicated `/kds/call` screen) lists ready orders large, oldest first, with their items, and each has "Mark collected". Orders still cooking are listed beside them. A newly ready number is announced to screen readers.
+- AC: An order becomes ready only after all its tickets are bumped; a voided item never shows.
+- AC: Marking collected removes the order, is safe to repeat, and is refused (422 `order_not_ready`) for an order that is not ready. A recalled ticket puts the order back in "preparing".
+- AC: Table checks never appear; the list works on a KDS device with no one signed in.
 
 **KDS-07 [R2] Kitchen pacing (NEXUS).** See §5.10.
 

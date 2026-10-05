@@ -43,6 +43,8 @@ class Ticket(LocationModel):
     started_at = models.DateTimeField(null=True, blank=True)
     done_at = models.DateTimeField(null=True, blank=True)
     recalled_at = models.DateTimeField(null=True, blank=True)
+    # Counter orders (J-02): the customer picked the order up, so expo stops calling the number.
+    collected_at = models.DateTimeField(null=True, blank=True)
     version = models.PositiveIntegerField(default=1)
 
     class Meta:

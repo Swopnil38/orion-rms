@@ -29,7 +29,14 @@ from apps.guests import services as guests
 from apps.menu import selectors as menu
 
 from . import pricing, selectors
-from .events import CheckClosed, CheckReopened, CheckVoided, OrderItemsSent, OrderItemVoided
+from .events import (
+    CheckChanged,
+    CheckClosed,
+    CheckReopened,
+    CheckVoided,
+    OrderItemsSent,
+    OrderItemVoided,
+)
 from .models import (
     ACTIVE_ITEM_STATUSES,
     AppliedDiscount,
@@ -71,6 +78,14 @@ def _touch(check: Check) -> Check:
         "pos",
         "check.updated",
         {"check_id": str(check.id), "version": check.version, "status": check.status},
+    )
+    publish(
+        CheckChanged(
+            organization_id=check.organization_id,
+            location_id=check.location_id,
+            check_id=check.id,
+            version=check.version,
+        )
     )
     return check
 

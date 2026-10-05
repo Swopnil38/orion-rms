@@ -77,6 +77,10 @@ PAYMENTS_CASH_VARIANCE = "payments.cash_variance"
 PAYMENTS_HOUSE_CHARGE = "payments.house_charge"  # charge a check to a house account (POS-04)
 PAYMENTS_HOUSE_ACCOUNTS = "payments.house_accounts"  # manage accounts, settle, statements
 
+# Customer-facing display (POS-11): showing a check on it, and being the screen that shows it
+DISPLAY_PRESENT = "display.present"
+DISPLAY_VIEW = "display.view"
+
 KITCHEN_VIEW = "kitchen.view"
 KITCHEN_BUMP = "kitchen.bump"
 KITCHEN_MANAGE = "kitchen.manage_stations"
@@ -183,6 +187,10 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     PAYMENTS_CASH_VARIANCE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
     PAYMENTS_HOUSE_CHARGE: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
     PAYMENTS_HOUSE_ACCOUNTS: frozenset({Role.OWNER, Role.GM}),
+    DISPLAY_PRESENT: frozenset(
+        {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.SERVER, Role.CASHIER}
+    ),
+    DISPLAY_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER}),
     KITCHEN_VIEW: frozenset(
         {Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF, Role.COOK, Role.SERVER}
     ),
@@ -230,3 +238,6 @@ def permissions_for_roles(roles: frozenset[str] | set[str]) -> frozenset[str]:
 KDS_DEVICE_PERMISSIONS = frozenset(
     {KITCHEN_VIEW, KITCHEN_BUMP, MENU_VIEW, MENU_EIGHTY_SIX, INVENTORY_PREP}
 )
+
+# What a customer display can do with no one signed in: show the check it is given, nothing else.
+DISPLAY_DEVICE_PERMISSIONS = frozenset({DISPLAY_VIEW})
