@@ -80,7 +80,7 @@ export function PurchaseOrderDetail({ locationId, orderId }: { locationId: strin
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           {back}
-          <h2 className="text-h2 font-semibold">{t("poTitle", { number: po.number })}</h2>
+          <h2 className="text-h1 font-bold tracking-tight">{t("poTitle", { number: po.number })}</h2>
           <Badge tone={PO_STATUS_TONE[po.status]}>{t(`poStatus.${po.status}`)}</Badge>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -126,7 +126,7 @@ export function PurchaseOrderDetail({ locationId, orderId }: { locationId: strin
         </div>
       </div>
 
-      <dl className="grid gap-4 rounded-md border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="grid gap-4 rounded-lg border border-border bg-surface p-6 shadow-1 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <dt className="text-label text-muted">{t("supplier")}</dt>
           <dd className="font-semibold">{po.supplier_name}</dd>

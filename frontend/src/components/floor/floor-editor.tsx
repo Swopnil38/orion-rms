@@ -202,7 +202,7 @@ export function FloorEditor() {
         <FormError error={floor.error} fallback={tc("errorGeneric")} referenceLabel={(id) => tc("reference", { id })} />
       ) : (
         <div className="flex flex-col gap-6">
-          <div className="flex flex-wrap items-end gap-3">
+          <Card className="flex flex-wrap items-end gap-3 p-4">
             {plans.length ? (
               <SelectField
                 label={t("plan")}
@@ -249,7 +249,7 @@ export function FloorEditor() {
                 ) : null}
               </div>
             ) : null}
-          </div>
+          </Card>
 
           {!plan ? (
             <EmptyState
@@ -321,7 +321,7 @@ export function FloorEditor() {
                   role="group"
                   aria-label={t("canvasLabel", { plan: plan.name })}
                   aria-describedby="floor-editor-help"
-                  className="relative w-full overflow-hidden rounded-md border border-border bg-surface"
+                  className="relative w-full overflow-hidden rounded-lg border border-border bg-surface-sunken"
                   style={{
                     aspectRatio: `${bounds.width} / ${bounds.height}`,
                     backgroundImage:

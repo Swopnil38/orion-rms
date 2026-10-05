@@ -8,6 +8,7 @@ import { formatMoney } from "@/lib/format";
 import { useSurface } from "@/lib/surface";
 
 import { isQuadrant } from "./engineering-logic";
+import { scatterScales } from "./scatter-scale";
 
 const W = 1040;
 const H = 380;
@@ -39,11 +40,12 @@ export function MatrixScatter({ matrix }: { matrix: MenuMatrix }) {
 
   const xThreshold = matrix.popularity_threshold_bp;
   const yThreshold = matrix.margin_threshold.amount;
-  const xMax = Math.max(xThreshold * 1.6, ...rows.map((r) => r.mix_bp)) * 1.1 || 1;
-  const yMin = Math.min(0, ...rows.map((r) => r.margin.amount));
-  const yMax = Math.max(yThreshold * 1.4, ...rows.map((r) => r.margin.amount)) * 1.2 || 1;
-  const sx = (v: number) => PAD.left + (v / xMax) * (W - PAD.left - PAD.right);
-  const sy = (v: number) => H - PAD.bottom - ((v - yMin) / (yMax - yMin || 1)) * (H - PAD.top - PAD.bottom);
+  const { sx, sy } = scatterScales(
+    rows.map((r) => ({ mixBp: r.mix_bp, margin: r.margin.amount })),
+    xThreshold,
+    yThreshold,
+    { width: W, height: H, pad: PAD },
+  );
   const cx = sx(xThreshold);
   const cy = sy(yThreshold);
   const pct = (bp: number) => format.number(bp / 10_000, { style: "percent", maximumFractionDigits: 1 });

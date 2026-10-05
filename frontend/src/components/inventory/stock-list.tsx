@@ -17,22 +17,13 @@ import { SelectField } from "@/components/ui/select-field";
 import { StatStrip, StatTile } from "@/components/ui/stat-strip";
 import { TBody, THead, Table, Td, Th, Tr } from "@/components/ui/table";
 import { INGREDIENT_CATEGORIES, useIngredients, useZones } from "@/lib/api/inventory";
-import { formatQuantity, formatUnitCost, isDecimal, lineCostMinor, toScaled } from "@/lib/backoffice/decimal";
+import { formatQuantity, formatUnitCost, isDecimal, lineCostMinor } from "@/lib/backoffice/decimal";
 import { useLocationMoney } from "@/lib/backoffice/forms";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { useCan } from "@/lib/surface";
 
-/** On hand as a whole percent of par (exact integer maths), capped at 100; null without a par level. */
-const DEC = { maxFractionDigits: 12 };
-
-function parPercent(onHand: string, par: string): number | null {
-  if (!isDecimal(onHand, DEC) || !isDecimal(par, DEC)) return null;
-  const parScaled = toScaled(par, 6);
-  if (parScaled <= BigInt(0)) return null;
-  const pct = Number((toScaled(onHand, 6) * BigInt(100)) / parScaled);
-  return Math.min(100, pct);
-}
+import { parPercent, WIDE_DECIMAL } from "./par-percent";
 
 /** INV-01 / INV-02: ingredients with on-hand (sum of the ledger), par, reorder point and cost. */
 export function StockList({ locationId }: { locationId: string }) {
@@ -61,7 +52,7 @@ export function StockList({ locationId }: { locationId: string }) {
   // Exact minor-unit arithmetic (no floats): on hand × average cost per base unit.
   const stockValue = (ingredients.data ?? []).reduce(
     (sum, i) =>
-      i.stock && isDecimal(i.stock.on_hand, DEC) && isDecimal(i.stock.avg_unit_cost, DEC)
+      i.stock && isDecimal(i.stock.on_hand, WIDE_DECIMAL) && isDecimal(i.stock.avg_unit_cost, WIDE_DECIMAL)
         ? sum + lineCostMinor(i.stock.on_hand, "1", i.stock.avg_unit_cost)
         : sum,
     0,
