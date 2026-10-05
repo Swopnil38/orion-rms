@@ -195,6 +195,31 @@
       "discountApproval": "{discount} on {name}",
       "needsConnection": "Voids, comps and discounts need a connection and a synced check."
     },
+    "upsell": {
+      "title": "Goes well with",
+      "add": "Add {name}, often ordered with {because}",
+      "because": "with {name}"
+    },
+    "guestRewards": {
+      "pickBody": "Put the guest on this check to use their points. Points are earned when the check is paid.",
+      "search": "Find the guest",
+      "noSearchAccess": "Ask a manager to add the guest to this check.",
+      "attached": "{name} is on this check.",
+      "remove": "Take guest off",
+      "balance": "{points} points",
+      "noLoyaltyAccess": "You can't see loyalty points. Ask a manager.",
+      "loadFailed": "Could not load their points. Check the connection and try again.",
+      "notEnrolled": "No points yet. They start earning when this check is paid.",
+      "noRewards": "No rewards are offered right now.",
+      "rewards": "Rewards",
+      "cost": "{points} points",
+      "needsManager": "needs a manager",
+      "short": "{points} more points needed",
+      "redeem": "Use",
+      "redeemNamed": "Use reward: {name}",
+      "approvalReason": "A manager needs to approve the reward {reward}.",
+      "redeemed": "{reward} applied to the check."
+    },
     "actions": {
       "title": "Check actions",
       "back": "Back",
@@ -203,6 +228,7 @@
       "waitForSync": "Wait for this check to finish syncing.",
       "section": {
         "covers": "Guests",
+        "guest": "Guest and rewards",
         "discount": "Discount",
         "transfer": "Move items to another check",
         "merge": "Merge checks",

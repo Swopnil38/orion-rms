@@ -30,6 +30,7 @@ import {
 import { useClock } from "@/lib/hooks/use-clock";
 import { useCan } from "@/lib/surface";
 
+import { GuestOrdersButton } from "./guest-orders";
 import type { PosView } from "./pos-app";
 import { useCheckTitle, usePos } from "./pos-context";
 import { ChoiceChips, Stepper } from "./stepper";
@@ -111,6 +112,7 @@ export function TablesScreen({
             >
               {t("counterOrder")}
             </Button>
+            <GuestOrdersButton />
             {canDrawer ? (
               <Button
                 icon={<CashRegisterIcon aria-hidden weight="bold" className="size-5" />}
