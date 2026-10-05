@@ -17,6 +17,16 @@ class PrinterKind(models.TextChoices):
     KITCHEN = "kitchen", "Kitchen printer"
 
 
+class PrinterDriver(models.TextChoices):
+    """How a job reaches the paper. ``bridge``: only the on-site bridge pulls it. The others are
+    the printer's own HTTP print API, called from the POS/KDS browser (``lib/print``); the bridge
+    still picks the job up if the browser could not deliver it."""
+
+    BRIDGE = "bridge", "Print bridge (raw port 9100)"
+    EPSON_EPOS = "epson_epos", "Epson ePOS-Print (browser)"
+    STAR_WEBPRNT = "star_webprnt", "Star WebPRNT (browser)"
+
+
 class Printer(LocationModel):
     name = models.CharField(max_length=60)
     kind = models.CharField(max_length=8, choices=PrinterKind.choices)
@@ -25,6 +35,12 @@ class Printer(LocationModel):
     # A kitchen printer prints the chits of one KDS station (the fallback for an offline screen);
     # empty means every station.
     station_id = models.UUIDField(null=True, blank=True)
+    driver = models.CharField(
+        max_length=14, choices=PrinterDriver.choices, default=PrinterDriver.BRIDGE
+    )
+    # LAN address the browser uses for the HTTP drivers ("192.168.1.50" or "192.168.1.50:8080").
+    host = models.CharField(max_length=120, blank=True)
+    use_https = models.BooleanField(default=False)
     opens_drawer = models.BooleanField(default=False)  # kick the cash drawer with a cash receipt
     is_active = models.BooleanField(default=True)
     # The bridge's credential. Only a keyed hash is stored; the plaintext is shown once.

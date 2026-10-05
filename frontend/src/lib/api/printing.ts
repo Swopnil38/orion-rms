@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { enqueue } from "@/lib/offline/outbox";
+import type { DeliveryApi } from "@/lib/print";
 
 import { api, unwrap, type Schemas } from "./client";
 
@@ -17,6 +18,8 @@ export type PrintJobKind = Schemas["PrintJobKindEnum"];
 
 /** Characters per line the server can render for (Architecture §8). */
 export const PAPER_WIDTHS = [32, 42, 48] as const;
+export type PrinterDriver = Schemas["DriverEnum"];
+export const PRINTER_DRIVERS: readonly PrinterDriver[] = ["bridge", "epson_epos", "star_webprnt"];
 export const PRINTER_KINDS: readonly PrinterKind[] = ["receipt", "kitchen"];
 export const JOB_STATUSES: readonly PrintJobStatus[] = ["queued", "claimed", "done", "dead"];
 
@@ -138,4 +141,24 @@ export function queuePrint(loc: string, kind: "receipt" | "chit", id: string, la
     group: printGroup(kind, id),
     independent: true,
   });
+}
+
+// --- Printing from the browser over the printer's HTTP API (lib/print) ----------------------
+
+/** The calls `lib/print`'s `deliverJob` makes: lease the job, then report how it went. A failure
+ * report hands the job straight to the server's bridge queue. */
+export function browserDeliveryApi(loc: string): DeliveryApi {
+  const path = (jobId: string) => ({ params: { path: { location_id: loc, job_id: jobId } } });
+  return {
+    claim: async (jobId) =>
+      unwrap(await api.POST("/api/v1/locations/{location_id}/print/jobs/{job_id}/browser-claim", path(jobId))),
+    report: async (jobId, result) => {
+      unwrap(
+        await api.POST("/api/v1/locations/{location_id}/print/jobs/{job_id}/browser-result", {
+          ...path(jobId),
+          body: { ok: result.ok, error: result.ok ? "" : result.error.slice(0, 300) },
+        }),
+      );
+    },
+  };
 }

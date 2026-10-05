@@ -9,6 +9,17 @@
     "name": "Name",
     "nameRequired": "Give the printer a name.",
     "kind": "Type",
+    "driver": "How it prints",
+    "driverHelp": "Epson and Star printers can print straight from the tablet over the restaurant network. If the tablet cannot reach the printer, the job goes to the bridge instead.",
+    "drivers": {
+      "bridge": "Print bridge only",
+      "epson_epos": "Epson ePOS from the tablet",
+      "star_webprnt": "Star WebPRNT from the tablet"
+    },
+    "host": "Printer address",
+    "hostRequired": "Enter the printer's address, like 192.168.1.50.",
+    "useHttpsLabel": "Use a secure connection (https)",
+    "useHttpsHelp": "Required when ORION runs on https and the printer has a certificate; otherwise the browser blocks it and the bridge prints instead.",
     "kindLocked": "The type cannot be changed after the printer is added.",
     "kinds": {
       "receipt": "Receipt printer",
@@ -80,6 +91,8 @@
       "sentReceipt": "Receipt sent to the printer",
       "sentChit": "Chit sent to the printer",
       "sent": "Sent to the printer.",
+      "printing": "Printing...",
+      "viaBridge": "Could not reach the printer from this tablet. It is queued for the print bridge.",
       "offline": "No connection. It will print when the tablet is back online.",
       "failed": "The print request was refused.",
       "discard": "Cancel print"

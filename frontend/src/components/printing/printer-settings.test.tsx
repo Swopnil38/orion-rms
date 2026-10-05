@@ -12,6 +12,9 @@ const printer = (over: Partial<Printer> = {}): Printer => ({
   kind: "receipt",
   width: 42,
   station_id: null,
+  driver: "bridge",
+  host: "",
+  use_https: false,
   opens_drawer: false,
   is_active: true,
   token_prefix: "ab12cd34",
@@ -93,7 +96,16 @@ describe("PrinterSettings (INT-04)", () => {
     fireEvent.click(within(sheet).getByRole("button", { name: "Add printer" }));
 
     expect(saveMutate.mock.calls[0]?.[0]).toEqual({
-      create: { name: "Bar", kind: "receipt", width: 42, station_id: null, opens_drawer: true },
+      create: {
+        name: "Bar",
+        kind: "receipt",
+        width: 42,
+        station_id: null,
+        opens_drawer: true,
+        driver: "bridge",
+        host: "",
+        use_https: false,
+      },
     });
     const issued = await screen.findByRole("dialog", { name: "Bridge token for Bar" });
     expect(within(issued).getByLabelText("Bridge token")).toHaveValue(TOKEN);
@@ -112,7 +124,33 @@ describe("PrinterSettings (INT-04)", () => {
     fireEvent.click(within(sheet).getByRole("button", { name: "Save" }));
     expect(saveMutate.mock.calls[0]?.[0]).toEqual({
       id: "p1",
-      patch: { name: "Front counter", width: 42, station_id: null, opens_drawer: false, is_active: false },
+      patch: {
+        name: "Front counter",
+        width: 42,
+        station_id: null,
+        opens_drawer: false,
+        driver: "bridge",
+        host: "",
+        use_https: false,
+        is_active: false,
+      },
+    });
+  });
+
+  it("configures a browser-printed Epson: address required, sent with the driver", () => {
+    renderWithSurface(<PrinterSettings locationId="loc-1" />, MANAGER);
+    fireEvent.click(screen.getAllByRole("button", { name: "New printer" })[0]!);
+    const sheet = screen.getByRole("dialog", { name: "New printer" });
+    fireEvent.change(within(sheet).getByLabelText("Name"), { target: { value: "Bar" } });
+    expect(within(sheet).queryByLabelText("Printer address")).toBeNull();
+    fireEvent.change(within(sheet).getByLabelText("How it prints"), { target: { value: "epson_epos" } });
+    fireEvent.click(within(sheet).getByRole("button", { name: "Add printer" }));
+    expect(within(sheet).getByText(/Enter the printer's address/)).toBeInTheDocument();
+    expect(saveMutate).not.toHaveBeenCalled();
+    fireEvent.change(within(sheet).getByLabelText("Printer address"), { target: { value: " 192.168.1.50 " } });
+    fireEvent.click(within(sheet).getByRole("button", { name: "Add printer" }));
+    expect(saveMutate.mock.calls[0]?.[0]).toMatchObject({
+      create: { driver: "epson_epos", host: "192.168.1.50", use_https: false },
     });
   });
 

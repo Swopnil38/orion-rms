@@ -11,6 +11,8 @@ urlpatterns = [
     path(P + "printers/<uuid:printer_id>/test", v.PrinterTestView.as_view()),
     path(P + "jobs", v.JobListView.as_view()),
     path(P + "jobs/<uuid:job_id>/retry", v.JobRetryView.as_view()),
+    path(P + "jobs/<uuid:job_id>/browser-claim", v.JobBrowserClaimView.as_view()),
+    path(P + "jobs/<uuid:job_id>/browser-result", v.JobBrowserResultView.as_view()),
     path(P + "receipts", v.PrintReceiptView.as_view()),
     path(P + "chits", v.PrintChitView.as_view()),
     # The bridge (permission marker SIGNED_PARTNER: the printer's own bearer token)
