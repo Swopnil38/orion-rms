@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import host
+from . import host, sage
 from . import nexus as nexus_views
 from . import views as v
 
@@ -19,6 +19,12 @@ urlpatterns = [
     path(L + "kitchen/cook-times", nexus_views.CookTimesView.as_view()),
     path(L + "kitchen/load", nexus_views.KitchenLoadView.as_view()),
     path(L + "kitchen/pacing", nexus_views.PacingView.as_view()),
+    # AI-SAGE / MNU-06, POS-10
+    path(L + "menu/engineering", sage.MenuEngineeringView.as_view()),
+    path(L + "menu/upsell", sage.UpsellView.as_view()),
+    path(L + "menu/upsell/accepted", sage.UpsellAcceptedView.as_view()),
+    path(L + "menu/upsell-settings", sage.UpsellSettingsView.as_view()),
+    path(L + "menu/items/<uuid:item_id>/description-draft", sage.DescriptionDraftView.as_view()),
     # AI-HOST
     path(L + "floor/suggest-table", host.SuggestTableView.as_view()),
     path(L + "floor/turn-times", host.TurnTimesView.as_view()),

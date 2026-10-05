@@ -94,3 +94,33 @@ class Forecast(LocationModel):
                 nulls_distinct=False,
             )
         ]
+
+
+class SageSettings(LocationModel):
+    """Per-location AI-SAGE switches (POS-10)."""
+
+    upsell_enabled = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["location"], name="sagesettings_unique")]
+
+
+class UpsellAcceptance(LocationModel):
+    """A cashier tapped a "goes well with" suggestion (POS-10 acceptance tracking).
+
+    Unique per check, base item and suggested item so a retried tap never double-counts."""
+
+    check_id = models.UUIDField()
+    item_id = models.UUIDField()  # the item the suggestion was shown for
+    suggested_item_id = models.UUIDField()
+    accepted_by = models.ForeignKey(
+        "accounts.User", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["check_id", "item_id", "suggested_item_id"], name="upsellaccept_unique"
+            )
+        ]
+        indexes = [models.Index(fields=["location", "created_at"])]
