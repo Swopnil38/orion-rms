@@ -98,6 +98,32 @@ def test_int06_fake_is_scriptable_and_has_a_default_reply() -> None:
     assert len(fake.calls) == 3
 
 
+def test_int06_fake_demo_skill_drafts_a_shift_then_says_it_awaits_approval() -> None:
+    fake = llm.FakeLLM()
+    tools = [{"name": "draft_shift_change"}]
+    ask = [
+        {
+            "role": "user",
+            "content": [{"type": "text", "text": "Draft a server shift on 2027-03-01"}],
+        }
+    ]
+    first = fake.create(messages=ask, tools=tools, system="s", max_tokens=5)
+    assert first.tool_uses[0].name == "draft_shift_change"
+    assert first.tool_uses[0].input["starts_at"] == "2027-03-01T17:00:00"
+    done = [
+        *ask,
+        {"role": "user", "content": [{"type": "tool_result", "content": '{"draft_id":"x"}'}]},
+    ]
+    assert (
+        fake.create(messages=done, tools=tools, system="s", max_tokens=5).text
+        == fake_llm.DRAFT_REPLY
+    )
+    # Without the tool on offer (a user who may not schedule) the demo skill stays quiet.
+    assert (
+        fake.create(messages=ask, tools=[], system="s", max_tokens=5).text == fake_llm.DEFAULT_REPLY
+    )
+
+
 def test_int06_fake_is_used_in_tests_and_without_a_key(settings) -> None:  # type: ignore[no-untyped-def]
     assert isinstance(llm.client(), llm.FakeLLM)
     settings.INTEGRATIONS_MODE = "live"

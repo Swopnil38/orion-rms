@@ -80,7 +80,7 @@ test("PLT-07: a snoozed alert leaves the open feed and can still be dismissed wi
   await signIn(page, "gm");
   await nav(page, /^Alerts/);
   const feed = page.getByRole("list", { name: "Alerts" });
-  await page.getByLabel("From").selectOption("vanguard");
+  await page.getByLabel("From", { exact: true }).selectOption("vanguard");
   const card = feed.getByRole("article").first();
   await expect(card).toBeVisible();
   const title = (await card.getByRole("heading", { level: 2 }).textContent()) ?? "";
