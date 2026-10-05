@@ -7,6 +7,7 @@ import kds from "./kds.json";
 import manager from "./manager.json";
 import money from "./money.json";
 import pos from "./pos.json";
+import publicGuest from "./public.json";
 import reports from "./reports.json";
 import staff from "./staff.json";
 
@@ -21,6 +22,7 @@ const messages = {
   ...intelligence,
   ...assistant,
   ...money,
+  ...publicGuest,
 };
 
 export default messages;

@@ -18,15 +18,15 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
+    const common = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+    ];
     return [
-      {
-        source: "/:path*",
-        headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "X-Frame-Options", value: "DENY" },
-        ],
-      },
+      // Everything refuses to be framed, except the booking widget (FOH-05), which a restaurant embeds
+      // on its own website. Manage links and all staff screens stay unframeable.
+      { source: "/:path((?!book/[^/]+$).*)", headers: [...common, { key: "X-Frame-Options", value: "DENY" }] },
+      { source: "/book/:slug", headers: common },
     ];
   },
 };
