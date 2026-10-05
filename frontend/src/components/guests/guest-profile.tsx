@@ -17,7 +17,9 @@ import { toast } from "@/components/ui/toast";
 import { downloadJson, useAnonymizeGuest, useExportGuest, useGuest, type GuestDetail } from "@/lib/api/guests";
 import { useCan, useSurface } from "@/lib/surface";
 
+import { GuestDnaCard } from "./guest-dna";
 import { GuestForm } from "./guest-form";
+import { GuestLoyaltyCard } from "./guest-loyalty";
 import { AllergyBand } from "./guest-summary";
 
 /** One guest: details, allergies, tags, notes, visit history and no-shows (GST-01). */
@@ -28,6 +30,7 @@ export function GuestProfile({ guestId, onDeleted }: { guestId: string; onDelete
   const { location } = useSurface();
   const canEdit = useCan("guests.edit");
   const canPrivacy = useCan("guests.privacy");
+  const canLoyalty = useCan("loyalty.view");
   const guest = useGuest(location.id, guestId);
 
   if (guest.isPending) {
@@ -66,6 +69,9 @@ export function GuestProfile({ guestId, onDeleted }: { guestId: string; onDelete
           onSaved={() => toast({ tone: "success", title: t("savedToast", { name: g.display_name }) })}
         />
       </Card>
+
+      <GuestDnaCard guestId={g.id} />
+      {canLoyalty ? <GuestLoyaltyCard guestId={g.id} guestName={g.display_name} /> : null}
 
       <Card>
         <CardHeader title={t("visitHistory")} />

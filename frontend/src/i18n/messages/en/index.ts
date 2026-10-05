@@ -1,6 +1,7 @@
 // One file per surface so work on different surfaces never edits the same file.
 import core from "./core.json";
 import assistant from "./assistant.json";
+import engagement from "./engagement.json";
 import host from "./host.json";
 import integrations from "./integrations.json";
 import intelligence from "./intelligence.json";
@@ -23,6 +24,7 @@ const messages = {
   ...assistant,
   ...money,
   ...integrations,
+  ...engagement,
 };
 
 export default messages;
