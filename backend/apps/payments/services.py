@@ -9,6 +9,7 @@ applying it twice is a no-op.
 from __future__ import annotations
 
 import logging
+from datetime import datetime, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -261,6 +262,130 @@ def cancel_payment(*, payment: Payment, actor: Any = None) -> Payment:
     return apply_intent(payment_id=payment.id, intent=intent)
 
 
+# --- Card, online (Stripe Payment Element: QR pay at table, FOH-06) ------------------------------
+
+ONLINE_CHANNEL = "online"  # Payment.reader_id of payments made from a guest's own device
+ONLINE_PAYMENT_TTL_MINUTES = 20
+
+
+def start_online_card_payment(
+    *,
+    location: Any,
+    check_id: UUID | str,
+    amount: int,
+    tip: int = 0,
+    client_id: UUID | None = None,
+) -> tuple[Payment, str]:
+    """Reserve ``amount`` of the check and open a Payment Element intent for the guest.
+
+    Returns the pending payment and the intent's client secret (empty when the gateway failed or
+    the payment is no longer pending). Replaying ``client_id`` returns the same payment.
+    """
+    _money(amount, "amount", minimum=1)
+    _money(tip, "tip")
+    with transaction.atomic():
+        existing = _replayed(location, client_id)
+        if existing is None:
+            check = _reserve(location, check_id, amount)
+            kwargs: dict[str, Any] = {"pk": client_id} if client_id else {}
+            payment = Payment.objects.create(
+                **kwargs,
+                organization_id=location.organization_id,
+                location=location,
+                check_ref=check,
+                tender=Tender.CARD,
+                amount=amount,
+                tip=tip,
+                reader_id=ONLINE_CHANNEL,
+                business_day=business_day(location, timezone.now()),
+            )
+        else:
+            payment = existing
+            if str(payment.check_ref_id) != str(check_id):
+                raise errors.Conflict("That id is already used.", code="id_conflict")
+    if payment.status != PaymentStatus.PENDING:
+        return payment, ""
+    try:
+        intent = registry.payments().create_online_intent(
+            amount=int(payment.amount) + int(payment.tip),
+            currency=location.currency,
+            idempotency_key=str(payment.id),
+            metadata={
+                "payment_id": str(payment.id),
+                "check_id": str(payment.check_ref_id),
+                "location_id": str(location.id),
+            },
+        )
+    except Exception:
+        logger.exception("online intent failed", extra={"payment_id": str(payment.id)})
+        failed = apply_intent(
+            payment_id=payment.id,
+            intent=Intent(
+                id="",
+                status="requires_payment_method",
+                failure_code="gateway_unavailable",
+                failure_message="Card payments are unavailable right now. Ask your server.",
+            ),
+        )
+        return failed, ""
+    if not payment.provider_intent_id:
+        with transaction.atomic():
+            Payment.objects.filter(pk=payment.pk).update(provider_intent_id=intent.id)
+        payment.provider_intent_id = intent.id
+    return payment, intent.client_secret
+
+
+def confirm_online_payment(*, location: Any, payment_id: UUID | str) -> Payment:
+    """After the guest's Payment Element confirms, ask the gateway what happened and apply it.
+
+    A payment the guest has not completed stays pending; a decline is retryable on the same
+    intent, so it is not final here (expiry or the webhook settle abandoned ones).
+    """
+    payment = selectors.get_payment(location, payment_id)
+    if payment.status != PaymentStatus.PENDING or not payment.provider_intent_id:
+        return payment
+    try:
+        intent = registry.payments().retrieve_intent(intent_id=payment.provider_intent_id)
+    except Exception:
+        logger.exception("intent lookup failed", extra={"payment_id": str(payment.id)})
+        raise errors.BusinessRuleViolation(
+            "We could not confirm your payment yet. Try again in a moment.",
+            code="gateway_unavailable",
+        ) from None
+    if intent.status == "succeeded":
+        return apply_intent(payment_id=payment.id, intent=intent)
+    if intent.status == "canceled":
+        return apply_intent(payment_id=payment.id, intent=intent)
+    return payment  # not finished (or declined and retryable): still pending
+
+
+def expire_stale_online_payments(*, now: datetime | None = None) -> int:
+    """Release the balance held by guest payments nobody finished (beat task)."""
+    now = now or timezone.now()
+    cutoff = now - timedelta(minutes=ONLINE_PAYMENT_TTL_MINUTES)
+    stale = Payment.objects.filter(
+        reader_id=ONLINE_CHANNEL, status=PaymentStatus.PENDING, created_at__lt=cutoff
+    ).select_related("location")
+    expired = 0
+    for payment in stale:
+        gateway = registry.payments()
+        try:
+            if payment.provider_intent_id:
+                latest = gateway.retrieve_intent(intent_id=payment.provider_intent_id)
+                if latest.status == "succeeded":
+                    apply_intent(payment_id=payment.id, intent=latest)
+                    continue
+                gateway.cancel_intent(intent_id=payment.provider_intent_id)
+        except Exception:
+            logger.exception(
+                "could not expire online payment", extra={"payment_id": str(payment.id)}
+            )
+            continue
+        apply_intent(payment_id=payment.id, intent=Intent(id="", status="canceled"))
+        expired += 1
+    return expired
+
+
 def terminal_connection_token(*, location: Any) -> str:
     return registry.payments().connection_token(location_ref=str(location.id))
 
@@ -279,6 +404,8 @@ def record_stripe_event(event: dict[str, Any]) -> Payment | None:
     if payment is None:
         logger.warning("stripe event for unknown intent", extra={"event_id": event.get("id")})
         return None
+    if kind == "payment_intent.payment_failed" and payment.reader_id == ONLINE_CHANNEL:
+        return payment  # a declined card on a Payment Element intent can be retried: not final
     charge = obj.get("latest_charge") if isinstance(obj.get("latest_charge"), dict) else {}
     card = ((charge or {}).get("payment_method_details") or {}).get("card_present") or {}
     error = obj.get("last_payment_error") or {}

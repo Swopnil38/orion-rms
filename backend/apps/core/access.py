@@ -24,6 +24,9 @@ from . import errors
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 # Inbound provider webhooks: no session or CSRF; the view must verify the provider signature.
 WEBHOOK = "__webhook__"
+# Reachable by anyone, signed in or not. Every PUBLIC endpoint is a deliberate decision: it must
+# appear in ``PUBLIC_ENDPOINTS`` in ``tests/test_permissions_coverage.py`` with a reason, must be
+# throttled, and (public/ routes) must scope all data from a slug or signed token.
 PUBLIC = "__public__"
 AUTHENTICATED = "__authenticated__"
 
@@ -101,7 +104,14 @@ class OrionPermission(BasePermission):
         if required == WEBHOOK:
             return True
         if required == PUBLIC:
-            if (request.method or "").upper() not in SAFE_METHODS:
+            # A public write needs CSRF protection unless the view opts out with
+            # ``public_no_csrf``. Opting out is only allowed for views with no ambient
+            # credentials (``authentication_classes = []``): they act on a signed token or
+            # slug carried in the URL, which a cross-site request cannot forge. The permission
+            # coverage test enforces that pairing and an explicit allowlist.
+            if (request.method or "").upper() not in SAFE_METHODS and not getattr(
+                view, "public_no_csrf", False
+            ):
                 _enforce_csrf(request)
             return True
         location_id = view.kwargs.get("location_id") if hasattr(view, "kwargs") else None

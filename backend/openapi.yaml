@@ -2630,6 +2630,93 @@ paths:
               schema:
                 $ref: '#/components/schemas/Forecast'
           description: ''
+  /api/v1/locations/{location_id}/guest-orders:
+    get:
+      operationId: guest_orders_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StaffGuestOrder'
+          description: ''
+  /api/v1/locations/{location_id}/guest-orders/{order_id}/confirm:
+    post:
+      operationId: guest_orders_confirm
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffGuestOrder'
+          description: ''
+  /api/v1/locations/{location_id}/guest-orders/{order_id}/reject:
+    post:
+      operationId: guest_orders_reject
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffGuestOrder'
+          description: ''
   /api/v1/locations/{location_id}/guests:
     get:
       operationId: guests_search
@@ -5947,6 +6034,110 @@ paths:
               schema:
                 $ref: '#/components/schemas/ConnectionToken'
           description: ''
+  /api/v1/locations/{location_id}/public/qr:
+    get:
+      operationId: public_qr_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TableQr'
+          description: ''
+  /api/v1/locations/{location_id}/public/qr/rotate:
+    post:
+      operationId: public_qr_rotate
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicSettings'
+          description: ''
+  /api/v1/locations/{location_id}/public/settings:
+    get:
+      operationId: public_settings_get
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicSettings'
+          description: ''
+    put:
+      operationId: public_settings_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicSettingsWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PublicSettingsWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PublicSettingsWriteRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicSettings'
+          description: ''
   /api/v1/locations/{location_id}/reason-codes:
     get:
       operationId: reason_codes_list
@@ -8293,6 +8484,465 @@ paths:
               schema:
                 $ref: '#/components/schemas/OrgPnL'
           description: ''
+  /api/v1/public/bookings/{token}:
+    get:
+      operationId: public_booking_get
+      description: Base for every unauthenticated guest endpoint.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/public/bookings/{token}/cancel:
+    post:
+      operationId: public_booking_cancel
+      description: Base for every unauthenticated guest endpoint.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/public/bookings/{token}/change:
+    post:
+      operationId: public_booking_change
+      description: Base for every unauthenticated guest endpoint.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModifyBookingInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ModifyBookingInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ModifyBookingInRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingResult'
+          description: ''
+  /api/v1/public/bookings/{token}/deposit:
+    post:
+      operationId: public_deposit_session
+      description: Base for every unauthenticated guest endpoint.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Deposit'
+          description: ''
+  /api/v1/public/bookings/{token}/deposit/confirm:
+    post:
+      operationId: public_deposit_confirm
+      description: Base for every unauthenticated guest endpoint.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/public/locations/{slug}:
+    get:
+      operationId: public_location
+      description: Base for every unauthenticated guest endpoint.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicLocation'
+          description: ''
+  /api/v1/public/locations/{slug}/availability:
+    get:
+      operationId: public_availability
+      description: Base for every unauthenticated guest endpoint.
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+        description: Local date, YYYY-MM-DD
+        required: true
+      - in: query
+        name: party_size
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicAvailability'
+          description: ''
+  /api/v1/public/locations/{slug}/bookings:
+    post:
+      operationId: public_book
+      description: Base for every unauthenticated guest endpoint.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BookInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BookInRequest'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingResult'
+          description: ''
+  /api/v1/public/locations/{slug}/menu:
+    get:
+      operationId: public_location_menu
+      description: The same menu for a location's public page (read-only, no table
+        needed).
+      parameters:
+      - in: query
+        name: allergens
+        schema:
+          type: string
+        description: Comma-separated allergens to avoid
+      - in: query
+        name: dietary
+        schema:
+          type: string
+        description: Comma-separated dietary tags to require
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicMenu'
+          description: ''
+  /api/v1/public/tables/{token}:
+    get:
+      operationId: public_table
+      description: Base for every unauthenticated guest endpoint.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableInfo'
+          description: ''
+  /api/v1/public/tables/{token}/check:
+    get:
+      operationId: public_table_check
+      description: Base for every unauthenticated guest endpoint.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableCheck'
+          description: ''
+  /api/v1/public/tables/{token}/menu:
+    get:
+      operationId: public_table_menu
+      description: |-
+        The guest menu. ``allergens`` hides items containing any of them; ``dietary`` keeps only
+        items carrying all of those tags.
+      parameters:
+      - in: query
+        name: allergens
+        schema:
+          type: string
+        description: Comma-separated allergens to avoid
+      - in: query
+        name: dietary
+        schema:
+          type: string
+        description: Comma-separated dietary tags to require
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicMenu'
+          description: ''
+  /api/v1/public/tables/{token}/orders:
+    post:
+      operationId: public_table_order
+      description: Base for every unauthenticated guest endpoint.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CartRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CartRequest'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestOrder'
+          description: ''
+  /api/v1/public/tables/{token}/orders/{client_id}:
+    get:
+      operationId: public_table_order_get
+      description: Base for every unauthenticated guest endpoint.
+      parameters:
+      - in: path
+        name: client_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestOrder'
+          description: ''
+  /api/v1/public/tables/{token}/payments:
+    post:
+      operationId: public_table_payment_start
+      description: Base for every unauthenticated guest endpoint.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuestPaymentInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GuestPaymentInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GuestPaymentInRequest'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestPayment'
+          description: ''
+  /api/v1/public/tables/{token}/payments/{payment_id}/confirm:
+    post:
+      operationId: public_table_payment_confirm
+      description: Base for every unauthenticated guest endpoint.
+      parameters:
+      - in: path
+        name: payment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestPaymentResult'
+          description: ''
+  /api/v1/public/tables/{token}/payments/{payment_id}/receipt:
+    get:
+      operationId: public_table_receipt
+      description: Base for every unauthenticated guest endpoint.
+      parameters:
+      - in: path
+        name: payment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestReceipt'
+          description: ''
+  /api/v1/public/tables/{token}/payments/{payment_id}/receipt/email:
+    post:
+      operationId: public_table_receipt_email
+      description: Base for every unauthenticated guest endpoint.
+      parameters:
+      - in: path
+        name: payment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReceiptEmailInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReceiptEmailInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReceiptEmailInRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReceiptEmail'
+          description: ''
 components:
   schemas:
     Adjustment:
@@ -8631,6 +9281,159 @@ components:
       - server_time
       - station
       - tickets
+    BookInRequest:
+      type: object
+      properties:
+        starts_at:
+          type: string
+          format: date-time
+        party_size:
+          type: integer
+          maximum: 50
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        phone:
+          type: string
+          default: ''
+          maxLength: 20
+        email:
+          oneOf:
+          - type: string
+            format: email
+            default: ''
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        notes:
+          type: string
+          default: ''
+          maxLength: 300
+        occasion:
+          type: string
+          default: ''
+          maxLength: 40
+        captcha_token:
+          type: string
+          default: ''
+          maxLength: 2048
+      required:
+      - name
+      - party_size
+      - starts_at
+    Booking:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          description: A reservation status, or pending_deposit while the card hold
+            is due.
+        starts_at:
+          type: string
+          format: date-time
+        party_size:
+          type: integer
+        duration_minutes:
+          type: integer
+        occasion:
+          type: string
+        notes:
+          type: string
+        location:
+          $ref: '#/components/schemas/BookingPlace'
+        cancellation_policy:
+          type: string
+        free_change_until:
+          type: string
+          format: date-time
+        can_change:
+          type: boolean
+        can_cancel:
+          type: boolean
+        deposit:
+          allOf:
+          - $ref: '#/components/schemas/Deposit'
+          nullable: true
+      required:
+      - can_cancel
+      - can_change
+      - cancellation_policy
+      - deposit
+      - duration_minutes
+      - free_change_until
+      - id
+      - location
+      - notes
+      - occasion
+      - party_size
+      - starts_at
+      - status
+    BookingPlace:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        phone:
+          type: string
+        timezone:
+          type: string
+      required:
+      - address
+      - name
+      - phone
+      - timezone
+    BookingResult:
+      type: object
+      properties:
+        booking:
+          $ref: '#/components/schemas/Booking'
+        manage_token:
+          type: string
+          description: Signed link token for this one booking; keep it private.
+      required:
+      - booking
+      - manage_token
+    BookingRules:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        party_size_max:
+          type: integer
+        max_days_ahead:
+          type: integer
+        min_notice_minutes:
+          type: integer
+        slot_minutes:
+          type: integer
+        cancel_cutoff_hours:
+          type: integer
+        cancellation_policy:
+          type: string
+        deposit:
+          $ref: '#/components/schemas/DepositTerms'
+        captcha_required:
+          type: boolean
+        captcha_site_key:
+          type: string
+      required:
+      - cancel_cutoff_hours
+      - cancellation_policy
+      - captcha_required
+      - captcha_site_key
+      - deposit
+      - enabled
+      - max_days_ahead
+      - min_notice_minutes
+      - party_size_max
+      - slot_minutes
     Break:
       type: object
       properties:
@@ -8647,6 +9450,53 @@ components:
       - ended_at
       - paid
       - started_at
+    CartLineRequest:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          maximum: 20
+          minimum: 1
+          default: 1
+        modifiers:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          maxItems: 30
+        notes:
+          type: string
+          default: ''
+          maxLength: 200
+        allergy:
+          type: string
+          default: ''
+          maxLength: 200
+      required:
+      - item_id
+    CartRequest:
+      type: object
+      properties:
+        client_id:
+          type: string
+          format: uuid
+          description: Chosen by the guest's device; makes retries safe.
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartLineRequest'
+          maxItems: 20
+          minItems: 1
+        note:
+          type: string
+          default: ''
+          maxLength: 200
+      required:
+      - client_id
+      - items
     Catalog:
       type: object
       properties:
@@ -9898,6 +10748,73 @@ components:
           type: boolean
       required:
       - approve
+    Deposit:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/DepositStatusEnum'
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        client_secret:
+          type: string
+          description: Payment Element secret; empty unless due.
+        publishable_key:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - amount
+      - client_secret
+      - expires_at
+      - publishable_key
+      - status
+    DepositStatusEnum:
+      enum:
+      - pending
+      - held
+      - captured
+      - released
+      - expired
+      type: string
+      description: |-
+        * `pending` - Awaiting card
+        * `held` - Held
+        * `captured` - Captured
+        * `released` - Released
+        * `expired` - Expired
+    DepositTerms:
+      type: object
+      properties:
+        per_cover:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        min_party_size:
+          type: integer
+        dates:
+          type: array
+          items:
+            type: string
+            format: date
+      required:
+      - dates
+      - min_party_size
+      - per_cover
     Detail:
       type: object
       properties:
@@ -10990,6 +11907,155 @@ components:
       - phone
       - tags
       - visit_count
+    GuestCheck:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GuestCheckItem'
+        subtotal:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        discount_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        service_charge_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tax_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        paid_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        balance_due:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        payable_now:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tip_options:
+          type: array
+          items:
+            $ref: '#/components/schemas/GuestTipOption'
+        awaiting_confirmation:
+          type: boolean
+      required:
+      - awaiting_confirmation
+      - balance_due
+      - discount_total
+      - id
+      - items
+      - number
+      - paid_total
+      - payable_now
+      - service_charge_total
+      - subtotal
+      - tax_total
+      - tip_options
+      - total
+    GuestCheckItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        quantity:
+          type: integer
+        modifiers:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+        origin:
+          type: string
+          description: 'staff or guest: who added the line.'
+        line_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - id
+      - line_total
+      - modifiers
+      - name
+      - origin
+      - quantity
+      - status
     GuestDetail:
       type: object
       properties:
@@ -11059,6 +12125,256 @@ components:
       required:
       - guest
       - visits
+    GuestOrder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        client_id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/GuestOrderStatusEnum'
+      required:
+      - client_id
+      - id
+      - status
+    GuestOrderStatusEnum:
+      enum:
+      - pending
+      - sent
+      - rejected
+      type: string
+      description: |-
+        * `pending` - Waiting for the server
+        * `sent` - Sent to the kitchen
+        * `rejected` - Declined
+    GuestPayment:
+      type: object
+      properties:
+        payment_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tip:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        currency:
+          type: string
+        client_secret:
+          type: string
+        publishable_key:
+          type: string
+      required:
+      - amount
+      - client_secret
+      - currency
+      - payment_id
+      - publishable_key
+      - status
+      - tip
+    GuestPaymentInRequest:
+      type: object
+      properties:
+        client_id:
+          type: string
+          format: uuid
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+          description: Omit to pay everything still due.
+        ways:
+          type: integer
+          maximum: 20
+          minimum: 2
+          description: Pay one even share of this many.
+        tip:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+          default:
+            amount: 0
+            currency: USD
+      required:
+      - client_id
+    GuestPaymentResult:
+      type: object
+      properties:
+        payment_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+        failure_message:
+          type: string
+        check_closed:
+          type: boolean
+      required:
+      - check_closed
+      - failure_message
+      - payment_id
+      - status
+    GuestReceipt:
+      type: object
+      properties:
+        location_name:
+          type: string
+        number:
+          type: integer
+        table:
+          type: string
+        currency:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReceiptLine'
+        discounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReceiptDiscount'
+        subtotal:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        service_charge_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tax_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        prices_include_tax:
+          type: boolean
+        total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        paid:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        tip:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        balance_due:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        paid_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - balance_due
+      - currency
+      - discounts
+      - lines
+      - location_name
+      - number
+      - paid
+      - paid_at
+      - prices_include_tax
+      - service_charge_total
+      - subtotal
+      - table
+      - tax_total
+      - tip
+      - total
+    GuestTipOption:
+      type: object
+      properties:
+        percent_bp:
+          type: integer
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - amount
+      - percent_bp
     GuestVisit:
       type: object
       properties:
@@ -12283,6 +13599,133 @@ components:
             $ref: '#/components/schemas/MenuWindowRequest'
       required:
       - offered
+    MenuCategory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        menu_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - menu_id
+      - name
+    MenuGroup:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        min_select:
+          type: integer
+        max_select:
+          type: integer
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuOption'
+      required:
+      - id
+      - max_select
+      - min_select
+      - name
+      - options
+    MenuInfo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
+    MenuItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        category_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        available:
+          type: boolean
+        allergens:
+          type: array
+          items:
+            type: string
+        dietary_tags:
+          type: array
+          items:
+            type: string
+        image_url:
+          type: string
+        modifier_group_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - allergens
+      - available
+      - category_id
+      - description
+      - dietary_tags
+      - id
+      - image_url
+      - modifier_group_ids
+      - name
+      - price
+    MenuOption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        price_delta:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        child_group_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - child_group_ids
+      - id
+      - name
+      - price_delta
     MenuWindow:
       type: object
       properties:
@@ -12571,6 +14014,16 @@ components:
             additionalProperties: {}
       required:
       - option_id
+    ModifyBookingInRequest:
+      type: object
+      properties:
+        starts_at:
+          type: string
+          format: date-time
+        party_size:
+          type: integer
+          maximum: 50
+          minimum: 1
     Movement:
       type: object
       properties:
@@ -14014,6 +15467,266 @@ components:
           nullable: true
         notes:
           type: string
+    PublicAvailability:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        party_size:
+          type: integer
+        deposit:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+          description: Deposit a party of this size owes on this date (0 = none).
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/Slot'
+      required:
+      - date
+      - deposit
+      - party_size
+      - slots
+    PublicLocation:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        address:
+          type: string
+        phone:
+          type: string
+        timezone:
+          type: string
+        currency:
+          type: string
+        booking:
+          $ref: '#/components/schemas/BookingRules'
+      required:
+      - address
+      - booking
+      - currency
+      - name
+      - phone
+      - slug
+      - timezone
+    PublicMenu:
+      type: object
+      properties:
+        location_name:
+          type: string
+        currency:
+          type: string
+        menus:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuInfo'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuCategory'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuItem'
+        modifier_groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuGroup'
+      required:
+      - categories
+      - currency
+      - items
+      - location_name
+      - menus
+      - modifier_groups
+    PublicSettings:
+      type: object
+      properties:
+        public_slug:
+          nullable: true
+          oneOf:
+          - type: string
+            maxLength: 80
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        booking_enabled:
+          type: boolean
+        booking_max_days_ahead:
+          type: integer
+          maximum: 365
+          minimum: 1
+        booking_min_notice_minutes:
+          type: integer
+          maximum: 10080
+          minimum: 0
+        booking_party_size_max:
+          type: integer
+          maximum: 50
+          minimum: 1
+        booking_slot_minutes:
+          type: integer
+          maximum: 240
+          minimum: 5
+        booking_first_slot:
+          type: string
+          format: time
+        booking_last_slot:
+          type: string
+          format: time
+        booking_closed_weekdays:
+          type: array
+          items:
+            type: integer
+            maximum: 6
+            minimum: 0
+          maxItems: 7
+        require_captcha:
+          type: boolean
+        cancellation_policy:
+          type: string
+          maxLength: 1000
+        cancel_cutoff_hours:
+          type: integer
+          maximum: 720
+          minimum: 0
+        deposit_per_cover:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        deposit_min_party_size:
+          type: integer
+          maximum: 50
+          minimum: 1
+        deposit_dates:
+          type: array
+          items:
+            type: string
+            format: date
+          maxItems: 366
+        qr_ordering_enabled:
+          type: boolean
+        qr_payment_enabled:
+          type: boolean
+        qr_auto_send:
+          type: boolean
+        qr_token_version:
+          type: integer
+          readOnly: true
+      required:
+      - booking_closed_weekdays
+      - booking_enabled
+      - booking_first_slot
+      - booking_last_slot
+      - booking_max_days_ahead
+      - booking_min_notice_minutes
+      - booking_party_size_max
+      - booking_slot_minutes
+      - cancel_cutoff_hours
+      - cancellation_policy
+      - deposit_dates
+      - deposit_min_party_size
+      - deposit_per_cover
+      - public_slug
+      - qr_auto_send
+      - qr_ordering_enabled
+      - qr_payment_enabled
+      - qr_token_version
+      - require_captcha
+    PublicSettingsWriteRequest:
+      type: object
+      properties:
+        public_slug:
+          nullable: true
+          oneOf:
+          - type: string
+            maxLength: 80
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        booking_enabled:
+          type: boolean
+        booking_max_days_ahead:
+          type: integer
+          maximum: 365
+          minimum: 1
+        booking_min_notice_minutes:
+          type: integer
+          maximum: 10080
+          minimum: 0
+        booking_party_size_max:
+          type: integer
+          maximum: 50
+          minimum: 1
+        booking_slot_minutes:
+          type: integer
+          maximum: 240
+          minimum: 5
+        booking_first_slot:
+          type: string
+          format: time
+        booking_last_slot:
+          type: string
+          format: time
+        booking_closed_weekdays:
+          type: array
+          items:
+            type: integer
+            maximum: 6
+            minimum: 0
+          maxItems: 7
+        require_captcha:
+          type: boolean
+        cancellation_policy:
+          type: string
+          maxLength: 1000
+        cancel_cutoff_hours:
+          type: integer
+          maximum: 720
+          minimum: 0
+        deposit_per_cover:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        deposit_min_party_size:
+          type: integer
+          maximum: 50
+          minimum: 1
+        deposit_dates:
+          type: array
+          items:
+            type: string
+            format: date
+          maxItems: 366
+        qr_ordering_enabled:
+          type: boolean
+        qr_payment_enabled:
+          type: boolean
+        qr_auto_send:
+          type: boolean
     PurchaseOrderStatusEnum:
       enum:
       - draft
@@ -14146,6 +15859,70 @@ components:
       - created_at
       - id
       - order_id
+    ReceiptDiscount:
+      type: object
+      properties:
+        name:
+          type: string
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+      required:
+      - amount
+      - name
+    ReceiptEmail:
+      type: object
+      properties:
+        queued:
+          type: boolean
+      required:
+      - queued
+    ReceiptEmailInRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+      required:
+      - email
+    ReceiptLine:
+      type: object
+      properties:
+        name:
+          type: string
+        quantity:
+          type: integer
+        modifiers:
+          type: array
+          items:
+            type: string
+        amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        comp:
+          type: boolean
+      required:
+      - amount
+      - comp
+      - modifiers
+      - name
+      - quantity
     ReceiptLineWriteRequest:
       type: object
       properties:
@@ -15196,6 +16973,17 @@ components:
       - ends_at
       - role
       - starts_at
+    Slot:
+      type: object
+      properties:
+        starts_at:
+          type: string
+          format: date-time
+        available:
+          type: boolean
+      required:
+      - available
+      - starts_at
     Snapshot:
       type: object
       properties:
@@ -15281,6 +17069,73 @@ components:
       - amount
       - label
       - seat
+    StaffGuestOrder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/GuestOrderStatusEnum'
+        table_id:
+          type: string
+          format: uuid
+        table_name:
+          type: string
+        check_id:
+          type: string
+          format: uuid
+        note:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        decided_at:
+          type: string
+          format: date-time
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffGuestOrderItem'
+      required:
+      - check_id
+      - created_at
+      - decided_at
+      - id
+      - items
+      - note
+      - status
+      - table_id
+      - table_name
+    StaffGuestOrderItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        quantity:
+          type: integer
+        modifiers:
+          type: array
+          items:
+            type: string
+        notes:
+          type: string
+        allergy:
+          type: string
+        status:
+          type: string
+      required:
+      - allergy
+      - id
+      - modifiers
+      - name
+      - notes
+      - quantity
+      - status
     Station:
       type: object
       properties:
@@ -15617,6 +17472,64 @@ components:
       required:
       - floor_plan_id
       - name
+    TableCheck:
+      type: object
+      properties:
+        currency:
+          type: string
+        check:
+          allOf:
+          - $ref: '#/components/schemas/GuestCheck'
+          nullable: true
+      required:
+      - check
+      - currency
+    TableInfo:
+      type: object
+      properties:
+        location_name:
+          type: string
+        table_name:
+          type: string
+        currency:
+          type: string
+        ordering_enabled:
+          type: boolean
+        payment_enabled:
+          type: boolean
+        auto_send:
+          type: boolean
+        seated:
+          type: boolean
+        has_check:
+          type: boolean
+      required:
+      - auto_send
+      - currency
+      - has_check
+      - location_name
+      - ordering_enabled
+      - payment_enabled
+      - seated
+      - table_name
+    TableQr:
+      type: object
+      properties:
+        table_id:
+          type: string
+          format: uuid
+        table_name:
+          type: string
+        token:
+          type: string
+        path:
+          type: string
+          description: Frontend path to encode in the QR code.
+      required:
+      - path
+      - table_id
+      - table_name
+      - token
     TableRequest:
       type: object
       properties:
