@@ -15,7 +15,9 @@ mkdirSync(OUT, { recursive: true });
 const shot = async (page: Page, name: string) => {
   await page.waitForLoadState("networkidle");
   // Realtime surfaces never go network-idle; wait for their loading spinners instead.
-  await page.waitForFunction(() => !document.querySelector(".animate-spin"), undefined, { timeout: 10_000 }).catch(() => {});
+  await page
+    .waitForFunction(() => !document.querySelector(".animate-spin"), undefined, { timeout: 10_000 })
+    .catch(() => {});
   await page.waitForTimeout(300);
   await page.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important}" });
   await page.screenshot({ path: join(OUT, `${name}.png`) });
