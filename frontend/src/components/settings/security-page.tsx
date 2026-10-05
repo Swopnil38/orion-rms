@@ -46,12 +46,12 @@ export function SecurityPage() {
               </Badge>
             }
           />
-          <dl className="flex flex-col gap-3 text-body">
-            <div className="flex justify-between gap-4">
+          <dl className="flex flex-col divide-y divide-border text-body">
+            <div className="flex justify-between gap-4 py-3">
               <dt className="text-muted">{t("required")}</dt>
               <dd>{mfa.is_required ? t("yes") : t("no")}</dd>
             </div>
-            <div className="flex justify-between gap-4">
+            <div className="flex justify-between gap-4 py-3">
               <dt className="text-muted">{t("recoveryRemaining")}</dt>
               <dd>{mfa.enrolled ? mfa.recovery_codes_remaining : t("none")}</dd>
             </div>
