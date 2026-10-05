@@ -17,6 +17,10 @@ def _fmt(amount: int, currency: str) -> str:
     return f"{sign}{symbol}{abs(amount) // 100}.{abs(amount) % 100:02d}"
 
 
+def format_money(amount: int, currency: str) -> str:
+    return _fmt(amount, currency)
+
+
 def receipt_data(location: Any, check_id: UUID | str) -> dict[str, Any]:
     check = orders.get_check_detail(location, check_id)
     lines = [

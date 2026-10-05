@@ -1,6 +1,6 @@
 import type { JournalSyncStatus, MappingRow, ReconRow } from "@/lib/api/accounting";
 import type { WebhookDeliveryStatus } from "@/lib/api/integrations";
-import type { PartnerJobStatus } from "@/lib/api/partners";
+import type { DeliveryOrderStatus, PartnerJobStatus } from "@/lib/api/partners";
 
 export type Tone = "neutral" | "success" | "warning" | "danger" | "info";
 
@@ -188,4 +188,60 @@ export function slotsPerDay(o: Pick<ReserveOptions, "slot_minutes" | "service_st
   const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
   const span = minutes(o.service_end) - minutes(o.service_start);
   return span > 0 && o.slot_minutes > 0 ? Math.ceil(span / o.slot_minutes) : 0;
+}
+
+export type OrderFilter = "attention" | "active" | "finished" | "all";
+export const ORDER_FILTERS: readonly OrderFilter[] = ["attention", "active", "finished", "all"];
+
+const ORDER_GROUP: Record<DeliveryOrderStatus, Exclude<OrderFilter, "all">> = {
+  needs_mapping: "attention",
+  pending_accept: "attention",
+  failed: "attention",
+  accepted: "active",
+  ready: "active",
+  picked_up: "active",
+  completed: "finished",
+  rejected: "finished",
+  canceled: "finished",
+};
+
+export function orderInFilter(status: DeliveryOrderStatus, filter: OrderFilter): boolean {
+  return filter === "all" || ORDER_GROUP[status] === filter;
+}
+
+export function orderTone(status: DeliveryOrderStatus): Tone {
+  const tones: Record<DeliveryOrderStatus, Tone> = {
+    needs_mapping: "warning",
+    pending_accept: "info",
+    failed: "danger",
+    accepted: "success",
+    ready: "success",
+    picked_up: "neutral",
+    completed: "neutral",
+    rejected: "neutral",
+    canceled: "danger",
+  };
+  return tones[status];
+}
+
+export type OrderAction = "accept" | "reject" | "ready" | "picked_up";
+
+/**
+ * What a person can do with an order in this state. An order with unmatched items cannot be
+ * accepted (the server refuses it); it can still be rejected.
+ */
+export function orderActions(status: DeliveryOrderStatus): { primary: OrderAction | null; reject: boolean } {
+  switch (status) {
+    case "pending_accept":
+    case "failed":
+      return { primary: "accept", reject: true };
+    case "needs_mapping":
+      return { primary: null, reject: true };
+    case "accepted":
+      return { primary: "ready", reject: false };
+    case "ready":
+      return { primary: "picked_up", reject: false };
+    default:
+      return { primary: null, reject: false };
+  }
 }

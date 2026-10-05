@@ -124,3 +124,37 @@ export async function signIn(page: Page, who: string) {
   }
   await signInWithUi(page, who);
 }
+
+/** A signed-in API client for a demo user (own browser context = own session) that sends CSRF and idempotency keys. */
+export async function apiAs(browser: Browser, who: string) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await signIn(page, who);
+  await expect(page).not.toHaveURL(/\/login/);
+  const request = page.request;
+  await request.get("/api/v1/auth/csrf");
+  const csrf = (await context.cookies()).find((c) => c.name === "csrftoken")?.value ?? "";
+  let n = 0;
+  const write = async (method: "POST" | "PUT" | "PATCH", url: string, data: unknown) => {
+    n += 1;
+    const response = await request.fetch(url, {
+      method,
+      data,
+      headers: { "X-CSRFToken": csrf, "Idempotency-Key": `e2e-${who}-${Date.now()}-${n}` },
+    });
+    expect(response.ok(), `${method} ${url}: ${await response.text()}`).toBeTruthy();
+    return response.json();
+  };
+  const get = async <T>(url: string): Promise<T> => {
+    const response = await request.get(url);
+    expect(response.ok(), `GET ${url}`).toBeTruthy();
+    return (await response.json()) as T;
+  };
+  return { context, request, write, get };
+}
+
+/** The Downtown location id for the signed-in demo user. */
+export async function downtownId(api: Awaited<ReturnType<typeof apiAs>>): Promise<string> {
+  const rows = await api.get<{ location: { id: string; name: string } }[]>("/api/v1/locations");
+  return rows.find((r) => r.location.name === "Demo Bistro Downtown")?.location.id ?? rows[0]!.location.id;
+}

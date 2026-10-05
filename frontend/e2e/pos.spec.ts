@@ -1,14 +1,14 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 
-import { expectAccessible, signIn } from "./helpers";
+import { apiAs, downtownId, expectAccessible, signIn } from "./helpers";
 
 /**
  * POS journeys (server side): J-04 open a drawer, J-01 dine-in with modifiers, courses and a card
- * payment with tip, J-03 void a sent item with a manager PIN, and POS-09 offline order + cash.
+ * payment with tip, J-03 void a sent item with a manager PIN, and POS-09 offline order + cash, and J-02 a cashier counter order paid, sent and bumped.
  * Runs against `make seed` data; the tests share one registered tablet and run in order.
  */
 
-const PINS = { server: "5000", shift: "3000" } as const;
+const PINS = { server: "5000", shift: "3000", cashier: "6000" } as const;
 
 async function registerPosTablet(browser: Browser): Promise<{ context: BrowserContext; pos: Page }> {
   const desk = await browser.newContext();
@@ -87,6 +87,34 @@ test.describe.serial("POS", () => {
 
   test.afterAll(async () => {
     await context.close();
+  });
+
+  test("POS-04: with no cash drawer open, cash is blocked before the payment is queued", async () => {
+    await signInWithPin(pos, PINS.shift);
+    await pos.getByRole("button", { name: "Counter order" }).first().click();
+    await expect(panel(pos)).toBeVisible();
+    await pick(pos, "Drinks", "Espresso");
+    await panel(pos).getByRole("button", { name: "Pay" }).click();
+    await pos.getByRole("radio", { name: "Cash" }).click();
+    await expect(pos.getByRole("alert").filter({ hasText: "No cash drawer is open" })).toBeVisible();
+    await expect(pos.getByRole("button", { name: /^Take .* cash$/ })).toBeDisabled();
+    await expectAccessible(pos);
+
+    // An order with nothing on it is dropped when the cashier leaves, so it does not linger as open.
+    await pos.getByRole("button", { name: "Back to order" }).click();
+    await panel(pos)
+      .getByRole("button", { name: /Espresso/ })
+      .click();
+    await pos
+      .getByRole("dialog", { name: "1× Espresso" })
+      .getByRole("button", { name: "Remove item", exact: true })
+      .click();
+    await expect(panel(pos).getByText("Espresso")).toHaveCount(0);
+    await pos.getByRole("navigation", { name: "Menu categories" }).getByRole("button", { name: "Tables" }).click();
+    await expect(pos.getByRole("heading", { name: "Tables", level: 1 })).toBeVisible();
+    // Let the queued discard reach the server before signing out: a write sent without a session is rejected.
+    await expect(pos.getByText(/changes? syncing/)).toHaveCount(0, { timeout: 15_000 });
+    await signOut(pos);
   });
 
   test("J-04: a shift manager opens the cash drawer with a counted float", async () => {
@@ -242,5 +270,85 @@ test.describe.serial("POS", () => {
     const payments = await (await pos.request.get(`/api/v1/locations/${loc}/checks/${eight[0]!.id}/payments`)).json();
     expect(payments.payments).toHaveLength(1);
     expect(payments.payments[0].tender).toBe("cash");
+  });
+
+  test("J-02: a cashier rings a counter order, pays cash, and the kitchen gets a ticket with the order number", async ({
+    browser,
+  }) => {
+    test.setTimeout(120_000);
+    await signOut(pos);
+    await signInWithPin(pos, PINS.cashier);
+
+    // The kitchen screen for the fry station, which makes the fish & chips.
+    const gm = await apiAs(browser, "gm");
+    const L = `/api/v1/locations/${await downtownId(gm)}`;
+    const { code } = (await gm.write("POST", `${L}/devices/codes`, { kind: "kds" })) as { code: string };
+    const kdsContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const kds = await kdsContext.newPage();
+    await kds.goto("/kds");
+    await kds.getByLabel("Registration code").fill(code);
+    await kds.getByLabel("Device name").fill("Fry KDS (counter)");
+    await kds.getByRole("button", { name: "Register tablet" }).click();
+    await kds.getByRole("button", { name: /^Fry/ }).click();
+    await expect(kds.getByRole("heading", { level: 1, name: "Fry" })).toBeVisible();
+
+    // Counter mode: no table, no seats; quantity chips instead (POS-01).
+    await pos.getByRole("button", { name: "Counter order" }).first().click();
+    await expect(panel(pos)).toBeVisible();
+    await expect(pos.getByRole("radiogroup", { name: "Seat" })).toHaveCount(0);
+    await expectAccessible(pos);
+    await pos.getByRole("radio", { name: "×2", exact: true }).click();
+    await pick(pos, "Mains", "Fish & chips");
+    await expect(panel(pos).getByText("Fish & chips")).toBeVisible();
+    await pos.getByRole("radio", { name: "×1", exact: true }).click();
+    await pick(pos, "Drinks", "Lemonade");
+
+    // Paid before sent: nothing on any counter check has reached the kitchen yet.
+    await expect(pos.getByText(/changes? syncing/)).toHaveCount(0);
+    const open = await gm.get<{ id: string; mode: string }[]>(`${L}/checks?status=open`);
+    for (const c of open.filter((x) => x.mode === "counter")) {
+      const detail = await gm.get<{ items: { status: string }[] }>(`${L}/checks/${c.id}`);
+      expect(detail.items.filter((i) => i.status === "sent")).toHaveLength(0);
+    }
+    await panel(pos).getByRole("button", { name: "Pay" }).click();
+    await pos.getByRole("radio", { name: "Cash" }).click();
+    await expect(pos.getByRole("alert").filter({ hasText: "No cash drawer is open" })).toHaveCount(0);
+    await expectAccessible(pos);
+    await pos.getByRole("button", { name: /^Take .* cash$/ }).click();
+    await expect(pos.getByText("Paid in full")).toBeVisible();
+    await pos.getByRole("button", { name: "Close check" }).click();
+
+    // Closing sends the items and shows the order number to call.
+    const banner = pos.getByText(/^Order #\d+ is paid and sent to the kitchen\.$/);
+    await expect(banner).toBeVisible();
+    await expectAccessible(pos);
+    const orderNumber = Number((await banner.textContent())?.match(/#(\d+)/)?.[1]);
+    expect(orderNumber).toBeGreaterThan(0);
+
+    // KDS-02: the fry ticket carries the order number, not a table; only the fried item is on it.
+    const ticket = kds.getByRole("article", { name: `Order #${orderNumber}` });
+    await expect(ticket).toBeVisible({ timeout: 15_000 });
+    await expect(ticket.getByText("Fish & chips")).toBeVisible();
+    await expect(ticket.getByText("Lemonade")).toHaveCount(0);
+    await expectAccessible(kds);
+
+    // KDS-05: bump it.
+    await ticket.getByRole("button", { name: `Bump ticket Order #${orderNumber}` }).click();
+    await expect(ticket).toHaveCount(0);
+
+    // Server truth: one closed counter check, fully paid by one cash payment, three portions sent.
+    await expect(pos.getByText(/changes? syncing/)).toHaveCount(0, { timeout: 30_000 });
+    const closed = await gm.get<
+      { id: string; number: number; mode: string; total: { amount: number }; paid_total: { amount: number } }[]
+    >(`${L}/checks?status=closed`);
+    const mine = closed.filter((c) => c.number === orderNumber && c.mode === "counter");
+    expect(mine).toHaveLength(1);
+    expect(mine[0]!.paid_total.amount).toBe(mine[0]!.total.amount);
+    const detail = await gm.get<{ items: { status: string; quantity: number }[] }>(`${L}/checks/${mine[0]!.id}`);
+    expect(detail.items.filter((i) => i.status === "sent").reduce((n, i) => n + i.quantity, 0)).toBe(3);
+    const payments = await gm.get<{ payments: { tender: string }[] }>(`${L}/checks/${mine[0]!.id}/payments`);
+    expect(payments.payments.map((p) => p.tender)).toEqual(["cash"]);
+
+    await Promise.all([kdsContext.close(), gm.context.close()]);
   });
 });

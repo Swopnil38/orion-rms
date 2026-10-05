@@ -24,11 +24,12 @@ import {
   useCardPayment,
   useCheckPayments,
   useDeviceSetting,
+  useDrawerSessions,
   useSplit,
   type Payment,
 } from "@/lib/api/payments";
 import type { OverlaidCheck } from "@/lib/api/pos-offline";
-import { useMoney } from "@/lib/surface";
+import { useCan, useMoney } from "@/lib/surface";
 
 import { HouseTender } from "./house-tender";
 import { MoneyInput } from "./money-input";
@@ -87,6 +88,11 @@ export function PaymentPanel({
   const [reader, setReader] = useDeviceSetting(loc, "reader");
   const [readerDraft, setReaderDraft] = useState("");
   const [drawerId] = useDeviceSetting(loc, "drawer");
+  const canDrawer = useCan("payments.cash_drawer");
+  const sessions = useDrawerSessions(loc, canDrawer && online);
+  // Cash goes into an open drawer. Someone who can open one is told before the payment is queued, not
+  // after "Paid in full" has already been shown. Offline, or without drawer rights, the server decides.
+  const noOpenDrawer = canDrawer && online && !!sessions.data && !sessions.data.some((s) => s.status === "open");
   const [cardPaymentId, setCardPaymentId] = useState<string | null>(null);
 
   const split = useSplit(loc, check.id, mode === "full" || !online || syncing ? null : mode, ways, itemIds);
@@ -426,6 +432,12 @@ export function PaymentPanel({
                     error={cashShort ? t("notEnough") : undefined}
                   />
                 </div>
+                {noOpenDrawer ? (
+                  <p role="alert" className="flex items-center gap-2 rounded-md bg-warning-bg p-3 text-warning">
+                    <WarningOctagonIcon aria-hidden weight="bold" className="size-5" />
+                    {t("noOpenDrawer")}
+                  </p>
+                ) : null}
                 <p className="text-h3" aria-live="polite">
                   {t("change", {
                     amount: format({
@@ -437,7 +449,7 @@ export function PaymentPanel({
                 <Button
                   variant="primary"
                   size="xl"
-                  disabled={payAmount <= 0 || cashShort}
+                  disabled={payAmount <= 0 || cashShort || noOpenDrawer}
                   icon={<MoneyIcon aria-hidden weight="bold" className="size-6" />}
                   onClick={takeCash}
                 >

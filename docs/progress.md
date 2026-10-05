@@ -70,7 +70,7 @@ Update this file in the same PR as the work.
 | INT-01 | R1 | Stripe (Terminal + Payment Element + webhooks) | Done (Stripe adapter + fake; Terminal and Payment Element flows; live keys not used) | #6, #13 |
 | INT-02 | R1 | Email provider (SendGrid or SMTP) | Done (email adapter + fake) | #3 |
 | INT-03 | R1 | Twilio | Done (Twilio adapter + fake, inbound STOP/START) | #3 |
-| INT-04 | R1 | ESC/POS printers via print bridge | Not started (receipt data and text done; ESC/POS print bridge not built) | |
+| INT-04 | R1 | ESC/POS printers via print bridge | Done (backend: printers, bridge tokens, receipt and kitchen chit jobs rendered to ESC/POS, pull queue with leases and retries; bridge client and protocol in `docs/print-bridge.md`; fake printer for tests; no desk or POS screen yet, no automatic chit when a KDS screen goes offline) | this PR |
 | PLT-07 | R2 | Alerts feed | Done (API and screens) | #11, this PR |
 | KDS-07 | R2 | Kitchen pacing (NEXUS) | Done (API; pacing alerts in the alerts feed, no KDS-board widget) | #12, this PR |
 | INV-07 | R2 | Transfers | Done (API and screens) | #12, this PR |
@@ -97,7 +97,7 @@ Update this file in the same PR as the work.
 | AI-SAGE | R3 | Menu & pricing | Done (backend; screens next) | this PR |
 | AI-PULSE | R3 | Guests | Done (backend: churn, win-back drafts, sentiment; UI done) | this PR |
 | FIN-06 | R4 | Accounting sync | Done (backend: daily journal, mapping, retry, reconciliation; fakes only; desk screens: connect, account mapping, journal preview and send, sync log, reconciliation) | this PR |
-| INT-07 | R4 | Uber Eats / DoorDash | Done (backend: signed webhook, mapping, delivery checks, status updates; live adapters untested; desk screens: delivery stores, menu mapping, failure queue; the order accept and reject list is not built) | this PR |
+| INT-07 | R4 | Uber Eats / DoorDash | Done (backend: signed webhook, mapping, delivery checks, status updates; live adapters untested; desk screens: delivery stores, menu mapping, delivery order accept and reject list, failure queue) | this PR |
 | INT-08 | R4 | QuickBooks Online / Xero | Done (backend: QuickBooks and Xero adapters with fakes; live untested) | this PR |
 | INT-09 | R4 | Google Reserve | Done (backend: availability, booking, feed, signed requests; live feed upload not built; desk screen: bookable-time settings, connection, Google bookings) | this PR |
 | INT-10 | R4 | Public REST API + webhooks | Done (backend: API keys, scoped read API, signed webhooks; desk screens: API keys, webhook endpoints, delivery log) | this PR |
@@ -108,7 +108,7 @@ Update this file in the same PR as the work.
 |---|---|
 | R0 foundation: GM registers a POS tablet, server signs in with PIN (`e2e/r0-foundation.spec.ts`) | In review |
 | J-01 Dine-in service | Done (Playwright, server side) |
-| J-02 Counter / quick service | Not started |
+| J-02 Counter / quick service (`e2e/pos.spec.ts`: cashier PIN, counter order, cash into the open drawer, close sends the items to the KDS with the order number, bump; the no-drawer warning is its own test) | Done (Playwright). The customer display and an expo "call the number" screen are not built; expo can bump the ticket |
 | J-03 Void, comp and discount with approval | Done (Playwright) |
 | J-04 Opening and closing a shift | Done (Playwright) |
 | J-05 Reservation to seating | Done (Playwright) |
@@ -116,8 +116,8 @@ Update this file in the same PR as the work.
 | J-07 Receiving and counting stock | Done (Playwright) |
 | J-08 Building the weekly schedule | Done (Playwright) |
 | J-09 Clocking in and out | Done (Playwright) |
-| J-10 Morning briefing with intelligence | Not started |
-| J-11 Asking the ORION Assistant | Not started |
-| J-12 Guest books online and orders at the table | Not started |
-| J-13 Menu engineering review | Not started |
+| J-10 Morning briefing with intelligence (`e2e/j10-morning-briefing.spec.ts`: alerts with reasons and approve/snooze/dismiss, draft week, Vault, forecast by hour, prep list) | Done (Playwright). The Today dashboard itself has no intelligence cards; the briefing is the Alerts feed plus Forecast |
+| J-11 Asking the ORION Assistant (`e2e/assistant.spec.ts`) | Partial (Playwright covers asking, the data chip and the answer; approving an assistant draft is not in a journey) |
+| J-12 Guest books online and orders at the table (`e2e/r3-guest.spec.ts`: FOH-05 booking and FOH-06 QR order, confirm, pay) | Partial (two separate specs; one run does not link the booking to the table, and KDS arrival and loyalty points are not asserted) |
+| J-13 Menu engineering review (`e2e/r3-guest-experience.spec.ts`) | Done (Playwright) |
 | R4 integrations desk: API keys and webhooks, accounting and reconciliation, delivery mapping and failure queue, Google Reserve (`e2e/r4-integrations.spec.ts`) | Done (Playwright) |
