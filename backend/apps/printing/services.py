@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import secrets
 from datetime import datetime, timedelta
 from typing import Any
@@ -19,11 +20,15 @@ from apps.kitchen import selectors as kitchen
 from apps.payments import receipts
 
 from . import render, selectors
-from .models import JobKind, JobStatus, Printer, PrinterKind, PrintJob
+from .models import JobKind, JobStatus, Printer, PrinterDriver, PrinterKind, PrintJob
 
 MAX_ATTEMPTS = 5
 LEASE = timedelta(seconds=60)
 BACKOFF = (10, 30, 120, 600)  # seconds before attempt 2, 3, 4, 5
+# A job for a browser-driven printer waits this long before the bridge may take it, so the
+# browser that queued it can claim it first and the paper never prints twice.
+BROWSER_GRACE = timedelta(seconds=20)
+_HOST = re.compile(r"^[A-Za-z0-9]([A-Za-z0-9.-]{0,100}[A-Za-z0-9])?(:\d{1,5})?$")
 
 
 def _audit(printer: Printer, actor: Any, action: str, **after: Any) -> None:
@@ -56,13 +61,27 @@ def _validated(data: dict[str, Any]) -> dict[str, Any]:
         )
     if "kind" in out and out["kind"] not in PrinterKind.values:
         raise errors.ValidationError(fields={"kind": ["Unknown printer type."]})
+    if "driver" in out and out["driver"] not in PrinterDriver.values:
+        raise errors.ValidationError(fields={"driver": ["Unknown printer driver."]})
+    if "host" in out:
+        out["host"] = str(out["host"]).strip()
+        if out["host"] and not _HOST.match(out["host"]):
+            raise errors.ValidationError(
+                fields={"host": ["Use the printer's address, like 192.168.1.50."]}
+            )
     return out
+
+
+def _check_driver(*, driver: str, host: str) -> None:
+    if driver != PrinterDriver.BRIDGE and not host:
+        raise errors.ValidationError(fields={"host": ["Enter the printer's address."]})
 
 
 @transaction.atomic
 def create_printer(*, location: Any, data: dict[str, Any], actor: Any) -> tuple[Printer, str]:
     """Create a printer. The bridge token is returned once and only its hash is stored."""
     data = _validated(data)
+    _check_driver(driver=data.get("driver", PrinterDriver.BRIDGE), host=data.get("host", ""))
     plaintext, prefix, digest = _new_token()
     try:
         with transaction.atomic():
@@ -87,6 +106,7 @@ def update_printer(*, printer: Printer, data: dict[str, Any], actor: Any) -> Pri
     printer = Printer.objects.select_for_update().get(pk=printer.pk)
     data = _validated(data)
     data.pop("kind", None)  # a receipt printer does not become a kitchen printer
+    _check_driver(driver=data.get("driver", printer.driver), host=data.get("host", printer.host))
     for field, value in data.items():
         setattr(printer, field, value)
     try:
@@ -142,7 +162,8 @@ def _enqueue(
                 ref_id=ref_id,
                 label=label[:80],
                 dedupe_key=dedupe_key,
-                available_at=timezone.now(),
+                available_at=timezone.now()
+                + (BROWSER_GRACE if printer.driver != PrinterDriver.BRIDGE else timedelta()),
                 created_by=actor if getattr(actor, "pk", None) else None,
             )
     except IntegrityError:
@@ -294,6 +315,66 @@ def report_result(
         else:
             job.status = JobStatus.QUEUED
             job.available_at = now + timedelta(seconds=BACKOFF[min(job.attempts, 4) - 1])
+    job.save()
+    return job
+
+
+# --- Browser side: the POS/KDS prints with the printer's own HTTP API ----------------------------
+
+
+@transaction.atomic
+def claim_for_browser(
+    *, location: Any, job_id: UUID | str, now: datetime | None = None
+) -> PrintJob:
+    """Lease one job to the browser that queued it. Only for printers with a browser driver; the
+    lease keeps the bridge away while the browser prints. A finished job is refused and a job
+    someone else is printing right now is a conflict."""
+    now = now or timezone.now()
+    found = selectors.get_job(location, job_id)
+    job = PrintJob.objects.select_for_update().select_related("printer").get(pk=found.pk)
+    if job.printer.driver == PrinterDriver.BRIDGE or not job.printer.host:
+        raise errors.BusinessRuleViolation(
+            "This printer prints through the bridge.", code="printer_not_browser"
+        )
+    if job.status in (JobStatus.DONE, JobStatus.DEAD):
+        raise errors.InvalidTransition("This print job is already finished.")
+    if job.status == JobStatus.CLAIMED and job.lease_until and job.lease_until > now:
+        raise errors.Conflict("This print job is being printed.", code="job_leased")
+    job.status = JobStatus.CLAIMED
+    job.attempts += 1
+    job.lease_until = now + LEASE
+    job.save(update_fields=["status", "attempts", "lease_until", "updated_at"])
+    return job
+
+
+@transaction.atomic
+def report_browser_result(
+    *,
+    location: Any,
+    job_id: UUID | str,
+    ok: bool,
+    error: str = "",
+    now: datetime | None = None,
+) -> PrintJob:
+    """The browser's answer. Success is final. Failure hands the job straight to the bridge
+    (no backoff: the browser could not reach the printer, the bridge may)."""
+    now = now or timezone.now()
+    found = selectors.get_job(location, job_id)
+    job = PrintJob.objects.select_for_update().get(pk=found.pk)
+    if job.status == JobStatus.DONE:
+        return job
+    if ok:
+        job.status = JobStatus.DONE
+        job.printed_at = now
+        job.last_error = ""
+    elif job.status == JobStatus.CLAIMED:
+        job.last_error = error[:300]
+        if job.attempts >= MAX_ATTEMPTS:
+            job.status = JobStatus.DEAD
+        else:
+            job.status = JobStatus.QUEUED
+            job.available_at = now
+    job.lease_until = None
     job.save()
     return job
 

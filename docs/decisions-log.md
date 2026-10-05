@@ -251,3 +251,11 @@ Architectural decisions live in `docs/adr/`.
 - **Realtime without a new coupling.** `orders` publishes `CheckChanged` from its single `_touch` choke point; the new `display` app (above `engagement`, below `reporting`) subscribes and broadcasts on the `display` topic only when the changed check is the presented one.
 - **"Ready" means every ticket is bumped.** A counter order is ready when all its tickets at every station, expo included, are done. `Ticket.collected_at` marks the hand-over; collecting is idempotent, refused until ready, and a recalled ticket clears it. Orders older than 12 hours stop showing. Only counter-mode checks appear.
 - **Not built:** an audible chime on the expo screen, a per-terminal display pairing, a display idle slideshow or branding.
+
+## Browser print drivers (INT-04)
+
+- **The server still renders and queues every job.** The browser drivers only deliver the bytes the server already rendered, so receipts and chits look identical on every path, the idempotent queue stays the record of what was printed, and the bridge fallback needs no second rendering.
+- **Fallback is the job state, not client logic.** A browser claim leases the job; a failed or lost attempt returns it to `queued` for the bridge. A browser-driven printer's new jobs are hidden from the bridge for 20 seconds (`BROWSER_GRACE`) so the bridge does not race the tablet. Policy values live in `printing.services`.
+- **Mixed content is detected up front.** An https page never attempts a plain-http printer; it falls back at once instead of waiting for an opaque network error.
+- **Not verified on hardware.** The Epson and Star XML formats follow the vendors' documentation and are unit tested only. Documented in `docs/print-bridge.md`; no driver is the default.
+- **Not built:** PDF/browser-print fallback (the original sketch in Architecture §8), printer discovery, and automatic chits from KDS.

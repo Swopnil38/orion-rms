@@ -7935,6 +7935,76 @@ paths:
                 items:
                   $ref: '#/components/schemas/PrintJob'
           description: ''
+  /api/v1/locations/{location_id}/print/jobs/{job_id}/browser-claim:
+    post:
+      operationId: print_jobs_browser_claim
+      description: Lease a job to the browser that queued it so it can print over
+        the printer's HTTP API.
+      parameters:
+      - in: path
+        name: job_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrowserJob'
+          description: ''
+  /api/v1/locations/{location_id}/print/jobs/{job_id}/browser-result:
+    post:
+      operationId: print_jobs_browser_result
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: job_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BrowserResultRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BrowserResultRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BrowserResultRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintJob'
+          description: ''
   /api/v1/locations/{location_id}/print/jobs/{job_id}/retry:
     post:
       operationId: print_jobs_retry
@@ -12521,6 +12591,46 @@ components:
           maxLength: 300
       required:
       - ok
+    BrowserJob:
+      type: object
+      description: What the POS/KDS browser needs to print one job itself.
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/PrintJobKindEnum'
+        driver:
+          $ref: '#/components/schemas/DriverEnum'
+        host:
+          type: string
+        use_https:
+          type: boolean
+        width:
+          type: integer
+        escpos_b64:
+          type: string
+          description: Base64 ESC/POS bytes for the printer.
+      required:
+      - driver
+      - escpos_b64
+      - host
+      - id
+      - kind
+      - use_https
+      - width
+    BrowserResultRequest:
+      type: object
+      description: The browser's report after trying the printer's HTTP API.
+      properties:
+        ok:
+          type: boolean
+        error:
+          type: string
+          default: ''
+          maxLength: 300
+      required:
+      - ok
     Campaign:
       type: object
       properties:
@@ -15068,6 +15178,16 @@ components:
       - opening_float
       - over_short
       - status
+    DriverEnum:
+      enum:
+      - bridge
+      - epson_epos
+      - star_webprnt
+      type: string
+      description: |-
+        * `bridge` - Print bridge (raw port 9100)
+        * `epson_epos` - Epson ePOS-Print (browser)
+        * `star_webprnt` - Star WebPRNT (browser)
     EightySixEntry:
       type: object
       properties:
@@ -19521,6 +19641,13 @@ components:
           nullable: true
         opens_drawer:
           type: boolean
+        driver:
+          $ref: '#/components/schemas/DriverEnum'
+        host:
+          type: string
+          maxLength: 120
+        use_https:
+          type: boolean
         is_active:
           type: boolean
     PatchedReservationUpdateRequest:
@@ -20241,6 +20368,10 @@ components:
         printer_name:
           type: string
           readOnly: true
+        driver:
+          allOf:
+          - $ref: '#/components/schemas/DriverEnum'
+          readOnly: true
         kind:
           allOf:
           - $ref: '#/components/schemas/PrintJobKindEnum'
@@ -20270,6 +20401,7 @@ components:
       required:
       - attempts
       - created_at
+      - driver
       - id
       - kind
       - last_error
@@ -20337,6 +20469,16 @@ components:
           format: uuid
           readOnly: true
           nullable: true
+        driver:
+          allOf:
+          - $ref: '#/components/schemas/DriverEnum'
+          readOnly: true
+        host:
+          type: string
+          readOnly: true
+        use_https:
+          type: boolean
+          readOnly: true
         opens_drawer:
           type: boolean
           readOnly: true
@@ -20355,6 +20497,8 @@ components:
           type: integer
           readOnly: true
       required:
+      - driver
+      - host
       - id
       - is_active
       - kind
@@ -20364,6 +20508,7 @@ components:
       - queued
       - station_id
       - token_prefix
+      - use_https
       - width
     PrinterCreateRequest:
       type: object
@@ -20383,6 +20528,17 @@ components:
           format: uuid
           nullable: true
         opens_drawer:
+          type: boolean
+          default: false
+        driver:
+          allOf:
+          - $ref: '#/components/schemas/DriverEnum'
+          default: bridge
+        host:
+          type: string
+          default: ''
+          maxLength: 120
+        use_https:
           type: boolean
           default: false
       required:
@@ -20420,6 +20576,16 @@ components:
           format: uuid
           readOnly: true
           nullable: true
+        driver:
+          allOf:
+          - $ref: '#/components/schemas/DriverEnum'
+          readOnly: true
+        host:
+          type: string
+          readOnly: true
+        use_https:
+          type: boolean
+          readOnly: true
         opens_drawer:
           type: boolean
           readOnly: true
@@ -20442,6 +20608,8 @@ components:
           readOnly: true
       required:
       - bridge_token
+      - driver
+      - host
       - id
       - is_active
       - kind
@@ -20451,6 +20619,7 @@ components:
       - queued
       - station_id
       - token_prefix
+      - use_https
       - width
     Profile:
       type: object
