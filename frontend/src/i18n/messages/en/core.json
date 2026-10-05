@@ -99,7 +99,8 @@
     "timesheets": "Timesheets",
     "guests": "Guests",
     "settings": "Settings",
-    "audit": "Audit log"
+    "audit": "Audit log",
+    "security": "Security"
   },
   "today": {
     "title": "Today",
