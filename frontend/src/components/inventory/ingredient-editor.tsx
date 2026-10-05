@@ -8,6 +8,7 @@ import { useState, type FormEvent } from "react";
 
 import { FormError } from "@/components/auth/form-error";
 import { RecipeEditor, trimZeros } from "@/components/menu/recipe-editor";
+import { StatStrip, StatTile } from "@/components/ui/stat-strip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -73,7 +74,7 @@ function NewIngredient({ locationId }: { locationId: string }) {
     <div className="flex flex-col gap-6">
       <div className="flex items-center gap-3">
         <BackLink locationId={locationId} />
-        <h2 className="text-h2 font-semibold">{t("newIngredient")}</h2>
+        <h2 className="text-h1 font-bold tracking-tight">{t("newIngredient")}</h2>
       </div>
       {suppliers.isPending ? (
         <TableSkeleton rows={6} />
@@ -129,30 +130,26 @@ function ExistingIngredient({ locationId, ingredientId }: { locationId: string; 
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-3">
         <BackLink locationId={locationId} />
-        <h2 className="text-h2 font-semibold">{data.name}</h2>
+        <h2 className="text-h1 font-bold tracking-tight">{data.name}</h2>
         {data.is_prep ? <Badge tone="info">{t("prepBadge")}</Badge> : null}
         {data.below_reorder ? <Badge tone="warning">{t("belowReorder")}</Badge> : null}
       </div>
-      <dl className="grid gap-4 rounded-md border border-border bg-surface p-4 sm:grid-cols-3">
-        <div>
-          <dt className="text-label text-muted">{t("onHand")}</dt>
-          <dd className="text-h2 font-semibold tabular">
-            {t("qtyUnit", { qty: formatQuantity(data.stock?.on_hand ?? "0", locale), unit })}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-label text-muted">{t("avgCost")}</dt>
-          <dd className="text-h3 font-semibold tabular">
-            {t("perUnit", { cost: formatUnitCost(data.stock?.avg_unit_cost ?? "0", currency, locale), unit })}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-label text-muted">{t("lastCost")}</dt>
-          <dd className="text-h3 font-semibold tabular">
-            {t("perUnit", { cost: formatUnitCost(data.stock?.last_unit_cost ?? "0", currency, locale), unit })}
-          </dd>
-        </div>
-      </dl>
+      <StatStrip label={t("statsLabel")} className="mb-0 lg:grid-cols-3">
+        <StatTile
+          label={t("onHand")}
+          value={t("qtyUnit", { qty: formatQuantity(data.stock?.on_hand ?? "0", locale), unit })}
+          tone={data.below_reorder ? "warning" : undefined}
+          hint={data.below_reorder ? t("belowReorder") : undefined}
+        />
+        <StatTile
+          label={t("avgCost")}
+          value={t("perUnit", { cost: formatUnitCost(data.stock?.avg_unit_cost ?? "0", currency, locale), unit })}
+        />
+        <StatTile
+          label={t("lastCost")}
+          value={t("perUnit", { cost: formatUnitCost(data.stock?.last_unit_cost ?? "0", currency, locale), unit })}
+        />
+      </StatStrip>
       <IngredientForm
         key={JSON.stringify(data.purchase_units)}
         ingredient={data}
