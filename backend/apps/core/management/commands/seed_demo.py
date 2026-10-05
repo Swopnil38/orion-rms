@@ -21,6 +21,7 @@ from ..seed.assistant import seed_assistant
 from ..seed.engagement import seed_engagement
 from ..seed.finance import seed_finance
 from ..seed.floor import seed_floor
+from ..seed.integrations import seed_integrations
 from ..seed.intelligence import seed_intelligence
 from ..seed.inventory import seed_inventory
 from ..seed.kitchen import seed_kitchen
@@ -117,6 +118,9 @@ class Command(BaseCommand):
         seed_engagement(org, location)
         seed_assistant(location)
         seed_public(location)
+        integration_notes = seed_integrations(
+            org, location, actor=User.objects.filter(email=f"owner@{DEMO_DOMAIN}").first()
+        )
 
         codes = {
             kind: tenancy_services.issue_device_code(location=location, kind=kind, actor=None)
@@ -126,5 +130,7 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(f"Demo Bistro ready (location id {location.id})."))
         self.stdout.write(f"Sign in as any of {', '.join(s[0] for s in DEMO_STAFF)}@{DEMO_DOMAIN}")
         self.stdout.write(f"Password: {DEMO_PASSWORD}  ·  PINs: owner 1000 … staff 9000")
+        for note in integration_notes:
+            self.stdout.write(note)
         for kind, issued in codes.items():
             self.stdout.write(f"{kind.upper()} device code (15 min): {issued.code}")

@@ -24,6 +24,8 @@ api_v1 = [
     path("", include("apps.finance.api.urls")),
     path("", include("apps.assistant.api.urls")),
     path("", include("apps.public.api.urls")),
+    path("", include("apps.publicapi.api.urls")),
+    path("", include("apps.accounting.api.urls")),
 ]
 
 urlpatterns = [
