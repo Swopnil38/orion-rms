@@ -23,6 +23,11 @@ export interface OutboxEntry {
   label: string;
   /** Groups entries (e.g. by check id) so screens can show what is still syncing. */
   group?: string;
+  /**
+   * Nothing else depends on this write (a print job): if the server refuses it, it waits for a
+   * person without holding back the entries queued after it.
+   */
+  independent?: boolean;
   createdAt: number;
   attempts: number;
   status: "pending" | "failed";
@@ -83,7 +88,8 @@ let flushing: Promise<void> | null = null;
 
 /** Queue a write and try to send it right away. Returns the entry (its id is the client id). */
 export function enqueue(
-  entry: Pick<OutboxEntry, "method" | "url" | "label"> & Partial<Pick<OutboxEntry, "id" | "body" | "group">>,
+  entry: Pick<OutboxEntry, "method" | "url" | "label"> &
+    Partial<Pick<OutboxEntry, "id" | "body" | "group" | "independent">>,
 ): OutboxEntry {
   const full: OutboxEntry = {
     id: entry.id ?? uuid7(),
@@ -93,6 +99,7 @@ export function enqueue(
     body: entry.body,
     label: entry.label,
     group: entry.group,
+    independent: entry.independent,
     createdAt: Date.now(),
     attempts: 0,
     status: "pending",
@@ -140,7 +147,9 @@ async function run(): Promise<boolean> {
   useOutboxStore.setState({ syncing: true });
   try {
     for (;;) {
-      const next = useOutboxStore.getState().entries[0];
+      // A refused write stops the queue so later writes that depend on it are not sent out of
+      // order; a refused independent one (a print job) is stepped over.
+      const next = useOutboxStore.getState().entries.find((e) => !(e.status === "failed" && e.independent));
       if (!next || next.status === "failed") return false;
       try {
         const result = await sendJson(next.method, next.url, next.body, next.key);

@@ -96,6 +96,20 @@ describe("outbox", () => {
     expect(o.useOutboxStore.getState().entries).toEqual([]);
   });
 
+  it("a refused independent entry (a print job) does not hold back the writes behind it", async () => {
+    const o = await fresh();
+    sendJson.mockImplementation(async (_m: string, url: string) => {
+      if (url === "/print") throw new ApiError(422, { code: "no_printer", message: "No printer" });
+      return {};
+    });
+    o.enqueue({ method: "POST", url: "/print", label: "print", independent: true });
+    o.enqueue({ method: "POST", url: "/b", label: "b" });
+    await o.flush();
+    const entries = o.useOutboxStore.getState().entries;
+    expect(entries.map((e) => [e.url, e.status])).toEqual([["/print", "failed"]]);
+    expect(sendJson.mock.calls.map((c) => c[1])).toEqual(["/print", "/b"]);
+  });
+
   it("discard of a failed head while a run is finishing still lets later entries go", async () => {
     const o = await fresh();
     let release: () => void = () => {};

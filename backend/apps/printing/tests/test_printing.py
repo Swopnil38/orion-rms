@@ -503,3 +503,37 @@ class TestBridgeApi:
     def test_int04_bridge_client_stops_on_a_rejected_token(self) -> None:
         with pytest.raises(PermissionError):
             Bridge(lambda m, p, b: (401, {}), FakeTransport()).poll_once()
+
+    def test_pos07_kds_device_can_print_a_chit_for_its_own_location_only(
+        self, tenant_a, tenant_b, menu, django_capture_on_commit_callbacks
+    ) -> None:
+        from django.conf import settings
+        from rest_framework.test import APIClient
+
+        from apps.tenancy import services as tenancy
+
+        stations = make_stations(tenant_a, expo=False)
+        make_printer(tenant_a, name="Pass", kind="kitchen")
+        server = tenant_a.user("server")
+        with django_capture_on_commit_callbacks(execute=True):
+            check = orders.open_check(location=tenant_a.location, actor=server, table_label="9")
+            check = orders.add_items(check=check, items=[{"item_id": menu.fries.id}], actor=server)
+            orders.send_items(check=check, actor=server)
+        ticket = Ticket.objects.get(station=stations["fry"])
+        issued = tenancy.issue_device_code(
+            location=tenant_a.location, kind="kds", actor=tenant_a.user("gm")
+        )
+        registered = tenancy.register_device(code=issued.code, name="Fry screen")
+        device = APIClient()
+        device.cookies[settings.ORION_DEVICE_COOKIE] = registered.token
+
+        ok = device.post(
+            url(tenant_a, "chits"), {"ticket_id": str(ticket.id)}, format="json", **key()
+        )
+        assert ok.status_code == 201, ok.content
+        # Not the printer admin screens, and not another location.
+        denied = device.post(
+            url(tenant_a, "printers"), {"name": "x", "kind": "kitchen"}, format="json"
+        )
+        assert denied.status_code in (401, 403)
+        assert device.get(url(tenant_b, "printers")).status_code == 401

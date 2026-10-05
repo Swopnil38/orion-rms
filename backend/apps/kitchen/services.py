@@ -304,6 +304,7 @@ def recall_last(*, station: Station, actor: Any = None) -> Ticket:
     ticket.status = TicketStatus.IN_PROGRESS
     ticket.done_at = None
     ticket.recalled_at = timezone.now()
+    ticket.collected_at = None  # back in the kitchen: the number is no longer ready to call
     ticket.version += 1
     ticket.save()
     _changed(ticket, "ticket.recalled")
@@ -327,3 +328,39 @@ def void_items(*, location: Any, order_item_ids: list[UUID]) -> None:
             locked = _lock_ticket(ticket)
             if locked.status != TicketStatus.DONE:
                 _after_item_change(locked)
+
+
+@transaction.atomic
+def collect_order(*, location: Any, check_id: UUID, actor: Any = None) -> int:
+    """J-02: the customer took their counter order; expo stops calling its number.
+
+    Marks every ticket of the check collected. Only a ready order can be collected (every ticket
+    bumped). Collecting again is a no-op. Returns how many tickets changed.
+    """
+    group = list(
+        selectors.tickets(location)
+        .select_for_update()
+        .filter(check_ref_id=check_id, mode="counter")
+        .order_by("created_at")
+    )
+    if not group:
+        raise errors.NotFound("That counter order was not found.")
+    pending = [t for t in group if t.collected_at is None]
+    if not pending:
+        return 0
+    if any(t.status != TicketStatus.DONE for t in group):
+        raise errors.BusinessRuleViolation(
+            "This order is not ready yet.", code="order_not_ready", fields={}
+        )
+    now = timezone.now()
+    for ticket in pending:
+        ticket.collected_at = now
+        ticket.version += 1
+        ticket.save(update_fields=["collected_at", "version", "updated_at"])
+    realtime.broadcast(
+        location.id,
+        "kitchen",
+        "order.collected",
+        {"check_id": str(check_id), "station_id": str(pending[0].station_id)},
+    )
+    return len(pending)

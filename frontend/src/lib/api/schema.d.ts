@@ -1104,6 +1104,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/display": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The customer display feed (GET) and the cashier's "show this check" (PUT). */
+        get: operations["display_current"];
+        /** @description The customer display feed (GET) and the cashier's "show this check" (PUT). */
+        put: operations["display_present"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/drawer-sessions": {
         parameters: {
             query?: never;
@@ -2354,6 +2372,40 @@ export interface paths {
         get: operations["kitchen_cook_times"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/kitchen/counter-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["kitchen_counter_orders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/kitchen/counter-orders/{check_id}/collect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["kitchen_counter_collect"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5936,6 +5988,26 @@ export interface components {
             /** Format: uuid */
             storage_zone_id?: string | null;
         };
+        CounterLine: {
+            name: string;
+            quantity: number;
+        };
+        CounterOrder: {
+            /** Format: uuid */
+            check_id: string;
+            number: number;
+            /** Format: date-time */
+            fired_at: string;
+            /** Format: date-time */
+            ready_at: string | null;
+            items: components["schemas"]["CounterLine"][];
+        };
+        CounterOrders: {
+            /** Format: date-time */
+            server_time: string;
+            preparing: components["schemas"]["CounterOrder"][];
+            ready: components["schemas"]["CounterOrder"][];
+        };
         /**
          * @description * `hold` - hold
          *     * `fire` - fire
@@ -6164,9 +6236,10 @@ export interface components {
          * @description * `pos` - POS terminal
          *     * `kds` - KDS station
          *     * `host` - Host stand
+         *     * `display` - Customer display
          * @enum {string}
          */
-        DeviceKindEnum: "pos" | "kds" | "host";
+        DeviceKindEnum: "pos" | "kds" | "host" | "display";
         DeviceRegisterRequest: {
             code: string;
             name: string;
@@ -6230,6 +6303,66 @@ export interface components {
         DismissRequest: {
             /** @default  */
             feedback: string;
+        };
+        Display: {
+            state: components["schemas"]["StateEnum"];
+            /** Format: date-time */
+            server_time: string;
+            /** Format: uuid */
+            check_id: string | null;
+            number: number | null;
+            mode: string;
+            version: number;
+            lines: components["schemas"]["DisplayLine"][];
+            subtotal: {
+                amount: number;
+                currency: string;
+            };
+            discount_total: {
+                amount: number;
+                currency: string;
+            };
+            service_charge_total: {
+                amount: number;
+                currency: string;
+            };
+            tax_total: {
+                amount: number;
+                currency: string;
+            };
+            total: {
+                amount: number;
+                currency: string;
+            };
+            paid_total: {
+                amount: number;
+                currency: string;
+            };
+            balance_due: {
+                amount: number;
+                currency: string;
+            };
+            /** Format: date-time */
+            thanks_until: string | null;
+            loyalty: components["schemas"]["DisplayLoyalty"] | null;
+            loyalty_invite: boolean;
+        };
+        DisplayLine: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            quantity: number;
+            modifiers: string[];
+            line_total: {
+                amount: number;
+                currency: string;
+            };
+        };
+        DisplayLoyalty: {
+            first_name: string;
+            points_earned: number;
+            balance: number;
+            tier: string;
         };
         DnaChurn: {
             at_risk: boolean;
@@ -8329,6 +8462,10 @@ export interface components {
             quantity: string;
             note?: string;
         };
+        PresentRequest: {
+            /** Format: uuid */
+            check_id: string | null;
+        };
         Preview: {
             matched: number;
             email: number;
@@ -9275,6 +9412,13 @@ export interface components {
             allergy: string;
             status: string;
         };
+        /**
+         * @description * `idle` - idle
+         *     * `order` - order
+         *     * `thanks` - thanks
+         * @enum {string}
+         */
+        StateEnum: "idle" | "order" | "thanks";
         Station: {
             /** Format: uuid */
             readonly id: string;
@@ -12034,6 +12178,54 @@ export interface operations {
             };
         };
     };
+    display_current: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Display"];
+                };
+            };
+        };
+    };
+    display_present: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PresentRequest"];
+                "multipart/form-data": components["schemas"]["PresentRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Display"];
+                };
+            };
+        };
+    };
     drawer_sessions_list: {
         parameters: {
             query?: {
@@ -14446,6 +14638,49 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CookTimes"];
+                };
+            };
+        };
+    };
+    kitchen_counter_orders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CounterOrders"];
+                };
+            };
+        };
+    };
+    kitchen_counter_collect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CounterOrders"];
                 };
             };
         };

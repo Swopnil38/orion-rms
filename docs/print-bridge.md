@@ -14,7 +14,7 @@ POS / KDS  --POST /print/receipts-->  ORION  (renders ESC/POS bytes, queues a jo
 
 ## Setup
 
-1. In ORION, add a printer (Settings, Printers: `POST /api/v1/locations/{id}/print/printers`).
+1. In ORION, add a printer under Settings, Printers (API: `POST /api/v1/locations/{id}/print/printers`). Settings, Print queue lists jobs; a manager retries failed ones there.
    Choose its type (`receipt` or `kitchen`), paper width (32, 42 or 48 characters), whether it
    kicks the cash drawer, and for a kitchen printer optionally the KDS station it serves.
 2. Copy the **bridge token** (`ob_<prefix>_<secret>`) from the response. It is shown once; only a

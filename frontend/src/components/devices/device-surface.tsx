@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useState, type FormEvent, type ReactNode } from "react";
 
 import { FormError } from "@/components/auth/form-error";
+import { DisplayShell } from "@/components/shell/display-shell";
 import { TouchShell } from "@/components/shell/touch-shell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -24,11 +25,21 @@ import {
 import { SurfaceProvider } from "@/lib/surface";
 import { ForceTheme } from "@/lib/theme";
 
-const KIND_KEYS = { pos: "kindPos", kds: "kindKds", host: "kindHost" } as const;
+const KIND_KEYS = { pos: "kindPos", kds: "kindKds", host: "kindHost", display: "kindDisplay" } as const;
 
 /** What a registered KDS can do with no one signed in (mirrors accounts.access on the server,
  * which is what actually enforces it). */
-const KDS_DEVICE_PERMISSIONS = ["kitchen.view", "kitchen.bump", "menu.view", "menu.eighty_six", "inventory.prep"];
+const KDS_DEVICE_PERMISSIONS = [
+  "kitchen.view",
+  "kitchen.bump",
+  "menu.view",
+  "menu.eighty_six",
+  "inventory.prep",
+  "print.use",
+];
+
+/** A customer display shows what it is given and nothing else: no PIN, no staff controls. */
+const DISPLAY_DEVICE_PERMISSIONS = ["display.view"];
 
 /**
  * Entry flow for tablet surfaces (POS, KDS, Host): register the tablet with a one-time code,
@@ -85,6 +96,16 @@ export function DeviceSurface({
           </Button>
         </div>
       </TouchShell>
+    );
+  }
+
+  if (kind === "display") {
+    return (
+      <DisplayShell>
+        <SurfaceProvider value={{ location: registered.location, permissions: DISPLAY_DEVICE_PERMISSIONS, user: null }}>
+          {children}
+        </SurfaceProvider>
+      </DisplayShell>
     );
   }
 
