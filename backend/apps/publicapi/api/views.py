@@ -321,13 +321,13 @@ class PublicLocationsView(ApiKeyAPIView):
     required_scopes = {"get": None}  # any valid key may list its organization's locations
 
     @extend_schema(
-        responses=s.PublicLocationSerializer(many=True),
+        responses=s.OpenLocationSerializer(many=True),
         operation_id="public_locations_list",
         auth=BEARER,
     )
     def get(self, request: Request) -> Response:
         rows = selectors.public_locations(self.organization)
-        return Response(s.PublicLocationSerializer(rows, many=True).data)
+        return Response(s.OpenLocationSerializer(rows, many=True).data)
 
 
 class PublicMenuView(ApiKeyAPIView):
@@ -335,7 +335,7 @@ class PublicMenuView(ApiKeyAPIView):
 
     @extend_schema(
         parameters=[LOCATION_PARAM],
-        responses=s.PublicMenuSerializer,
+        responses=s.OpenMenuSerializer,
         operation_id="public_menu_get",
         auth=BEARER,
     )
@@ -344,7 +344,7 @@ class PublicMenuView(ApiKeyAPIView):
             self.organization, request.query_params.get("location")
         )
         return Response(
-            s.PublicMenuSerializer(selectors.public_menu(location, at=timezone.now())).data
+            s.OpenMenuSerializer(selectors.public_menu(location, at=timezone.now())).data
         )
 
 

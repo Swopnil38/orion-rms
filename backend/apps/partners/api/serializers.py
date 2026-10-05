@@ -15,7 +15,7 @@ CredentialsField = serializers.DictField(
 )
 
 
-class ConnectionSerializer(serializers.Serializer):
+class PartnerConnectionSerializer(serializers.Serializer):
     id = serializers.UUIDField(read_only=True)
     provider = serializers.ChoiceField(choices=Provider.choices, read_only=True)
     store_id = serializers.CharField(read_only=True)
