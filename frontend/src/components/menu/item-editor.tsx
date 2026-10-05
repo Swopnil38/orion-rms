@@ -63,7 +63,9 @@ export function ItemEditor({ locationId, itemId }: { locationId: string; itemId:
               {t("backToItems")}
             </Link>
           </Button>
-          <h2 className="text-h2 font-semibold">{itemId ? (item.data?.name ?? t("editItem")) : t("newItem")}</h2>
+          <h2 className="text-h1 font-bold tracking-tight">
+            {itemId ? (item.data?.name ?? t("editItem")) : t("newItem")}
+          </h2>
           {item.data?.is_86d ? (
             <Badge tone="danger" icon={<ProhibitIcon aria-hidden className="size-3" />}>
               {t("eightySixBadge")}

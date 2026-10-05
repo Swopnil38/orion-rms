@@ -58,7 +58,7 @@ export function ZoneManager({ locationId }: { locationId: string }) {
           body={t("zonesEmptyBody")}
         />
       ) : (
-        <ul className="mb-4 flex flex-col divide-y divide-border rounded-md border border-border bg-surface">
+        <ul className="mb-4 flex flex-col divide-y divide-border rounded-lg border border-border bg-surface shadow-1">
           {zones.data.map((z) => (
             <li key={z.id} className="flex min-h-11 items-center justify-between gap-2 px-4 py-1">
               {renaming?.id === z.id ? (
