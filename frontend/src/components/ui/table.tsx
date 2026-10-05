@@ -5,14 +5,14 @@ import { cn } from "@/lib/cn";
 /** Desk data table primitives (Design System §4.4). TanStack Table builds on these. */
 export function Table({ className, ...props }: HTMLAttributes<HTMLTableElement>) {
   return (
-    <div className="w-full overflow-x-auto rounded-md border border-border">
+    <div className="w-full overflow-x-auto rounded-lg border border-border bg-surface shadow-1">
       <table className={cn("w-full border-collapse text-body", className)} {...props} />
     </div>
   );
 }
 
 export function THead({ className, ...props }: HTMLAttributes<HTMLTableSectionElement>) {
-  return <thead className={cn("sticky top-0 bg-surface-sunken", className)} {...props} />;
+  return <thead className={cn("sticky top-0 bg-surface-sunken/70", className)} {...props} />;
 }
 
 export function TBody(props: HTMLAttributes<HTMLTableSectionElement>) {
@@ -21,7 +21,13 @@ export function TBody(props: HTMLAttributes<HTMLTableSectionElement>) {
 
 export function Tr({ className, ...props }: HTMLAttributes<HTMLTableRowElement>) {
   return (
-    <tr className={cn("h-11 border-b border-border last:border-b-0 hover:bg-surface-sunken", className)} {...props} />
+    <tr
+      className={cn(
+        "h-12 border-b border-border transition-colors last:border-b-0 hover:bg-surface-sunken/60",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 
@@ -29,7 +35,11 @@ export function Th({ className, numeric, ...props }: ThHTMLAttributes<HTMLTableC
   return (
     <th
       scope="col"
-      className={cn("px-4 text-left text-label font-medium text-muted", numeric && "text-right", className)}
+      className={cn(
+        "h-10 px-4 text-left text-caption font-semibold tracking-wider text-muted uppercase",
+        numeric && "text-right",
+        className,
+      )}
       {...props}
     />
   );

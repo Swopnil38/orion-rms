@@ -18,7 +18,7 @@ export interface TabNavItem {
 export function TabNav({ label, items }: { label: string; items: readonly TabNavItem[] }) {
   const pathname = usePathname();
   return (
-    <nav aria-label={label} className="mb-6 overflow-x-auto border-b border-border">
+    <nav aria-label={label} className="mb-8 overflow-x-auto border-b border-border">
       <ul className="flex min-w-max gap-1">
         {items.map((item) => {
           const under = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
@@ -29,9 +29,9 @@ export function TabNav({ label, items }: { label: string; items: readonly TabNav
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "-mb-px flex h-10 items-center border-b-2 px-3 text-body font-medium",
+                  "-mb-px flex h-11 items-center border-b-2 px-4 text-body font-medium transition-colors",
                   "focus-visible:outline-2 focus-visible:outline-focus",
-                  active ? "border-primary text-text" : "border-transparent text-muted hover:text-text",
+                  active ? "border-primary font-semibold text-text" : "border-transparent text-muted hover:text-text",
                 )}
               >
                 {item.label}
