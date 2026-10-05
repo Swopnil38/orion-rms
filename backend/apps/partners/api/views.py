@@ -37,23 +37,23 @@ class PartnersBase(LocationAPIView):
         return {"currency": self.location.currency}
 
     def connection_body(self, connection: PartnerConnection) -> dict[str, Any]:
-        return dict(s.ConnectionSerializer(connection).data)
+        return dict(s.PartnerConnectionSerializer(connection).data)
 
 
 class ConnectionListView(PartnersBase):
     required_permissions = {"get": VIEW, "post": MANAGE}
 
     @extend_schema(
-        responses=s.ConnectionSerializer(many=True), operation_id="partners_connections_list"
+        responses=s.PartnerConnectionSerializer(many=True), operation_id="partners_connections_list"
     )
     def get(self, request: Request, location_id: str) -> Response:
         return Response(
-            s.ConnectionSerializer(selectors.connections(self.location), many=True).data
+            s.PartnerConnectionSerializer(selectors.connections(self.location), many=True).data
         )
 
     @extend_schema(
         request=s.ConnectionCreateSerializer,
-        responses={201: s.ConnectionSerializer},
+        responses={201: s.PartnerConnectionSerializer},
         operation_id="partners_connections_create",
     )
     def post(self, request: Request, location_id: str) -> Response:
@@ -67,7 +67,9 @@ class ConnectionListView(PartnersBase):
 class ConnectionDetailView(PartnersBase):
     required_permissions = {"get": VIEW, "patch": MANAGE}
 
-    @extend_schema(responses=s.ConnectionSerializer, operation_id="partners_connections_retrieve")
+    @extend_schema(
+        responses=s.PartnerConnectionSerializer, operation_id="partners_connections_retrieve"
+    )
     def get(self, request: Request, location_id: str, connection_id: str) -> Response:
         return Response(
             self.connection_body(selectors.get_connection(self.location, connection_id))
@@ -75,7 +77,7 @@ class ConnectionDetailView(PartnersBase):
 
     @extend_schema(
         request=s.ConnectionUpdateSerializer,
-        responses=s.ConnectionSerializer,
+        responses=s.PartnerConnectionSerializer,
         operation_id="partners_connections_update",
     )
     def patch(self, request: Request, location_id: str, connection_id: str) -> Response:

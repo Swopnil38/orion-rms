@@ -97,14 +97,14 @@ class DeliveryDetailSerializer(DeliverySerializer):
 # --- Public API ----------------------------------------------------------------------------------
 
 
-class PublicLocationSerializer(serializers.Serializer):
+class OpenLocationSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     name = serializers.CharField()
     timezone = serializers.CharField()
     currency = serializers.CharField()
 
 
-class PublicMenuSerializer(serializers.Serializer):
+class OpenMenuSerializer(serializers.Serializer):
     currency = serializers.CharField()
     menus = serializers.ListField(child=serializers.DictField())
     categories = serializers.ListField(child=serializers.DictField())

@@ -98,7 +98,12 @@ function useDecide(loc: string, action: "approve" | "dismiss") {
       const params = { path: { location_id: loc, rec_id: recId } };
       return action === "approve"
         ? unwrap(await api.POST("/api/v1/locations/{location_id}/alerts/{rec_id}/approve", { params, body: {} }))
-        : unwrap(await api.POST("/api/v1/locations/{location_id}/alerts/{rec_id}/dismiss", { params, body: {} }));
+        : unwrap(
+            await api.POST("/api/v1/locations/{location_id}/alerts/{rec_id}/dismiss", {
+              params,
+              body: { feedback: "" },
+            }),
+          );
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: assistantKeys.drafts(loc) }),
   });

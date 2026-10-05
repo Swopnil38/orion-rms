@@ -302,6 +302,377 @@ paths:
               schema:
                 $ref: '#/components/schemas/Location'
           description: ''
+  /api/v1/locations/{location_id}/accounting/accounts:
+    get:
+      operationId: accounting_accounts
+      description: The connected chart of accounts, for the mapping screen.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExternalAccount'
+          description: ''
+  /api/v1/locations/{location_id}/accounting/authorize-url:
+    get:
+      operationId: accounting_authorize_url
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: provider
+        schema:
+          type: string
+          enum:
+          - qbo
+          - xero
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthorizeUrl'
+          description: ''
+  /api/v1/locations/{location_id}/accounting/connection:
+    get:
+      operationId: accounting_connection_get
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Connection'
+          description: ''
+    post:
+      operationId: accounting_connection_connect
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConnectWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConnectWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Connection'
+          description: ''
+    delete:
+      operationId: accounting_connection_disconnect
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/locations/{location_id}/accounting/journal-preview:
+    get:
+      operationId: accounting_journal_preview
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: business_day
+        schema:
+          type: string
+          format: date
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JournalPreview'
+          description: ''
+  /api/v1/locations/{location_id}/accounting/mapping:
+    get:
+      operationId: accounting_mapping_get
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MappingRow'
+          description: ''
+    put:
+      operationId: accounting_mapping_put
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MappingWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MappingWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MappingWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MappingRow'
+          description: ''
+  /api/v1/locations/{location_id}/accounting/reconciliation:
+    get:
+      operationId: accounting_reconciliation
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReconRow'
+          description: ''
+  /api/v1/locations/{location_id}/accounting/syncs:
+    get:
+      operationId: accounting_syncs_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Sync'
+          description: ''
+    post:
+      operationId: accounting_syncs_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SyncWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SyncWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SyncWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sync'
+          description: ''
+  /api/v1/locations/{location_id}/accounting/syncs/{sync_id}:
+    get:
+      operationId: accounting_syncs_get
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: sync_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncDetail'
+          description: ''
+  /api/v1/locations/{location_id}/accounting/syncs/{sync_id}/retry:
+    post:
+      operationId: accounting_syncs_retry
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: sync_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sync'
+          description: ''
   /api/v1/locations/{location_id}/alerts:
     get:
       operationId: alerts_list
@@ -541,6 +912,90 @@ paths:
               schema:
                 $ref: '#/components/schemas/Summary'
           description: ''
+  /api/v1/locations/{location_id}/api-keys:
+    get:
+      operationId: api_keys_list
+      description: API keys belong to the organization; any of its locations reaches
+        them.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ApiKey'
+          description: ''
+    post:
+      operationId: api_keys_create
+      description: API keys belong to the organization; any of its locations reaches
+        them.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiKeyWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ApiKeyWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ApiKeyWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiKeyCreated'
+          description: ''
+  /api/v1/locations/{location_id}/api-keys/{key_id}:
+    delete:
+      operationId: api_keys_revoke
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: key_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/locations/{location_id}/approvals:
     post:
       operationId: approvals_create
@@ -812,6 +1267,232 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuditPage'
+          description: ''
+  /api/v1/locations/{location_id}/campaigns:
+    get:
+      operationId: campaigns_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Campaign'
+          description: ''
+    post:
+      operationId: campaigns_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampaignWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampaignWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+          description: ''
+  /api/v1/locations/{location_id}/campaigns/{campaign_id}:
+    get:
+      operationId: campaigns_retrieve
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+          description: ''
+    patch:
+      operationId: campaigns_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCampaignPatchRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCampaignPatchRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCampaignPatchRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+          description: ''
+  /api/v1/locations/{location_id}/campaigns/{campaign_id}/cancel:
+    post:
+      operationId: campaigns_cancel
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+          description: ''
+  /api/v1/locations/{location_id}/campaigns/{campaign_id}/recipients:
+    get:
+      operationId: campaigns_recipients
+      description: 'The send log: who was messaged and who was skipped, and why.'
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Recipient'
+          description: ''
+  /api/v1/locations/{location_id}/campaigns/{campaign_id}/send:
+    post:
+      operationId: campaigns_send
+      description: 'Approve a draft: it is delivered now, or from ``at``, never during
+        quiet hours.'
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendCampaignRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SendCampaignRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SendCampaignRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
           description: ''
   /api/v1/locations/{location_id}/checks:
     get:
@@ -2014,6 +2695,62 @@ paths:
               schema:
                 $ref: '#/components/schemas/DrawerSession'
           description: ''
+  /api/v1/locations/{location_id}/engagement/settings:
+    get:
+      operationId: engagement_settings
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+          description: ''
+    patch:
+      operationId: engagement_settings_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSettingsWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSettingsWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSettingsWriteRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+          description: ''
   /api/v1/locations/{location_id}/expenses:
     get:
       operationId: expenses_list
@@ -2149,6 +2886,58 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/locations/{location_id}/feedback:
+    get:
+      operationId: feedback_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: max_rating
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Feedback'
+          description: ''
+  /api/v1/locations/{location_id}/feedback/summary:
+    get:
+      operationId: feedback_summary
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedbackSummary'
+          description: ''
   /api/v1/locations/{location_id}/floor:
     get:
       operationId: floor_retrieve
@@ -2883,6 +3672,35 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/locations/{location_id}/guests/{guest_id}/dna:
+    get:
+      operationId: guest_dna
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: guest_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestDna'
+          description: ''
   /api/v1/locations/{location_id}/guests/{guest_id}/export:
     post:
       operationId: guests_export
@@ -2910,6 +3728,76 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GuestExport'
+          description: ''
+  /api/v1/locations/{location_id}/guests/{guest_id}/loyalty:
+    get:
+      operationId: guest_loyalty
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: guest_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyAccount'
+          description: ''
+  /api/v1/locations/{location_id}/guests/{guest_id}/loyalty/adjust:
+    post:
+      operationId: guest_loyalty_adjust
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: guest_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdjustRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdjustRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdjustRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Balance'
           description: ''
   /api/v1/locations/{location_id}/house-accounts:
     get:
@@ -5088,6 +5976,264 @@ paths:
               schema:
                 $ref: '#/components/schemas/Ticket'
           description: ''
+  /api/v1/locations/{location_id}/loyalty/redemptions:
+    post:
+      operationId: loyalty_redeem
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RedeemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RedeemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RedeemRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Redemption'
+          description: ''
+  /api/v1/locations/{location_id}/loyalty/redemptions/{redemption_id}:
+    delete:
+      operationId: loyalty_redemption_reverse
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: redemption_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/locations/{location_id}/loyalty/rewards:
+    get:
+      operationId: loyalty_rewards
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reward'
+          description: ''
+    post:
+      operationId: loyalty_reward_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RewardRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RewardRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RewardRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reward'
+          description: ''
+  /api/v1/locations/{location_id}/loyalty/rewards/{reward_id}:
+    patch:
+      operationId: loyalty_reward_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: reward_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRewardWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRewardWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRewardWriteRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reward'
+          description: ''
+  /api/v1/locations/{location_id}/loyalty/tiers:
+    get:
+      operationId: loyalty_tiers
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Tier'
+          description: ''
+    post:
+      operationId: loyalty_tier_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TierRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TierRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TierRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tier'
+          description: ''
+  /api/v1/locations/{location_id}/loyalty/tiers/{tier_id}:
+    patch:
+      operationId: loyalty_tier_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: tier_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTierWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTierWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTierWriteRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tier'
+          description: ''
   /api/v1/locations/{location_id}/menu/catalog:
     get:
       operationId: menu_catalog
@@ -6113,6 +7259,412 @@ paths:
               schema:
                 $ref: '#/components/schemas/OrderSettings'
           description: ''
+  /api/v1/locations/{location_id}/partners/connections:
+    get:
+      operationId: partners_connections_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PartnerConnection'
+          description: ''
+    post:
+      operationId: partners_connections_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectionCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConnectionCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConnectionCreateRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerConnection'
+          description: ''
+  /api/v1/locations/{location_id}/partners/connections/{connection_id}:
+    get:
+      operationId: partners_connections_retrieve
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: connection_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerConnection'
+          description: ''
+    patch:
+      operationId: partners_connections_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: connection_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedConnectionUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedConnectionUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedConnectionUpdateRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerConnection'
+          description: ''
+  /api/v1/locations/{location_id}/partners/connections/{connection_id}/sync:
+    post:
+      operationId: partners_connections_sync
+      description: Queue a menu push (delivery) or a reservation feed upload (Google).
+      parameters:
+      - in: path
+        name: connection_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+          description: ''
+  /api/v1/locations/{location_id}/partners/delivery-orders:
+    get:
+      operationId: partners_delivery_orders_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeliveryOrder'
+          description: ''
+  /api/v1/locations/{location_id}/partners/delivery-orders/{order_id}:
+    get:
+      operationId: partners_delivery_orders_retrieve
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryOrder'
+          description: ''
+  /api/v1/locations/{location_id}/partners/delivery-orders/{order_id}/actions:
+    post:
+      operationId: partners_delivery_orders_action
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryActionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeliveryActionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeliveryActionRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryOrder'
+          description: ''
+  /api/v1/locations/{location_id}/partners/google-bookings:
+    get:
+      operationId: partners_google_bookings_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GoogleBooking'
+          description: ''
+  /api/v1/locations/{location_id}/partners/jobs:
+    get:
+      operationId: partners_jobs_list
+      description: 'The failure queue: calls to partners that are waiting to retry
+        or gave up.'
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Job'
+          description: ''
+  /api/v1/locations/{location_id}/partners/jobs/{job_id}/retry:
+    post:
+      operationId: partners_jobs_retry
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: job_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+          description: ''
+  /api/v1/locations/{location_id}/partners/mappings:
+    get:
+      operationId: partners_mappings_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: unmapped
+        schema:
+          type: boolean
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Mapping'
+          description: ''
+  /api/v1/locations/{location_id}/partners/mappings/{mapping_id}:
+    patch:
+      operationId: partners_mappings_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: mapping_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMappingWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMappingWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMappingWriteRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mapping'
+          description: ''
   /api/v1/locations/{location_id}/payments/{payment_id}/cancel:
     post:
       operationId: payments_cancel
@@ -7026,6 +8578,164 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReservationSettings'
+          description: ''
+  /api/v1/locations/{location_id}/segments:
+    get:
+      operationId: segments_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Segment'
+          description: ''
+    post:
+      operationId: segments_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SegmentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SegmentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SegmentRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Segment'
+          description: ''
+  /api/v1/locations/{location_id}/segments/{segment_id}:
+    patch:
+      operationId: segments_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: segment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSegmentWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSegmentWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSegmentWriteRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Segment'
+          description: ''
+    delete:
+      operationId: segments_archive
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: segment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/locations/{location_id}/segments/preview:
+    post:
+      operationId: segments_preview
+      description: How many consenting guests a set of rules reaches, per channel.
+        Counts only.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreviewRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PreviewRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PreviewRequestRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preview'
           description: ''
   /api/v1/locations/{location_id}/staff/certifications/{cert_id}:
     put:
@@ -8545,6 +10255,278 @@ paths:
                 items:
                   $ref: '#/components/schemas/WaitEta'
           description: ''
+  /api/v1/locations/{location_id}/webhook-deliveries:
+    get:
+      operationId: webhook_deliveries_list
+      description: 'The delivery log: one row per event and endpoint, newest first.'
+      parameters:
+      - in: query
+        name: endpoint
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Delivery'
+          description: ''
+  /api/v1/locations/{location_id}/webhook-deliveries/{delivery_id}:
+    get:
+      operationId: webhook_deliveries_get
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: delivery_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryDetail'
+          description: ''
+  /api/v1/locations/{location_id}/webhook-deliveries/{delivery_id}/redeliver:
+    post:
+      operationId: webhook_deliveries_redeliver
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: delivery_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+          description: ''
+  /api/v1/locations/{location_id}/webhook-endpoints:
+    get:
+      operationId: webhook_endpoints_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Endpoint'
+          description: ''
+    post:
+      operationId: webhook_endpoints_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EndpointWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EndpointWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EndpointWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EndpointCreated'
+          description: ''
+  /api/v1/locations/{location_id}/webhook-endpoints/{endpoint_id}:
+    patch:
+      operationId: webhook_endpoints_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: endpoint_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEndpointPatchRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEndpointPatchRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEndpointPatchRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Endpoint'
+          description: ''
+    delete:
+      operationId: webhook_endpoints_delete
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: endpoint_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/locations/{location_id}/webhook-endpoints/{endpoint_id}/rotate-secret:
+    post:
+      operationId: webhook_endpoints_rotate_secret
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: endpoint_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EndpointCreated'
+          description: ''
+  /api/v1/locations/{location_id}/webhook-endpoints/{endpoint_id}/test:
+    post:
+      operationId: webhook_endpoints_test
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: endpoint_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+          description: ''
   /api/v1/notifications:
     get:
       operationId: notifications_list
@@ -8590,6 +10572,150 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MarkReadResult'
+          description: ''
+  /api/v1/open/checks:
+    get:
+      operationId: public_checks_list
+      description: |-
+        Base for public endpoints: ``Authorization: Bearer <key>``, a scope per method and a
+        per-key rate limit. No session or cookie is ever consulted.
+      parameters:
+      - in: query
+        name: business_day
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: limit
+        schema:
+          type: integer
+      - in: query
+        name: location
+        schema:
+          type: string
+          format: uuid
+        description: A location of the key's organization
+        required: true
+      - in: query
+        name: offset
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicChecksPage'
+          description: ''
+  /api/v1/open/inventory:
+    get:
+      operationId: public_inventory_list
+      description: |-
+        Base for public endpoints: ``Authorization: Bearer <key>``, a scope per method and a
+        per-key rate limit. No session or cookie is ever consulted.
+      parameters:
+      - in: query
+        name: location
+        schema:
+          type: string
+          format: uuid
+        description: A location of the key's organization
+        required: true
+      tags:
+      - v1
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicStock'
+          description: ''
+  /api/v1/open/locations:
+    get:
+      operationId: public_locations_list
+      description: |-
+        Base for public endpoints: ``Authorization: Bearer <key>``, a scope per method and a
+        per-key rate limit. No session or cookie is ever consulted.
+      tags:
+      - v1
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OpenLocation'
+          description: ''
+  /api/v1/open/menu:
+    get:
+      operationId: public_menu_get
+      description: |-
+        Base for public endpoints: ``Authorization: Bearer <key>``, a scope per method and a
+        per-key rate limit. No session or cookie is ever consulted.
+      parameters:
+      - in: query
+        name: location
+        schema:
+          type: string
+          format: uuid
+        description: A location of the key's organization
+        required: true
+      tags:
+      - v1
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenMenu'
+          description: ''
+  /api/v1/open/sales:
+    get:
+      operationId: public_sales_get
+      description: |-
+        Base for public endpoints: ``Authorization: Bearer <key>``, a scope per method and a
+        per-key rate limit. No session or cookie is ever consulted.
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: location
+        schema:
+          type: string
+          format: uuid
+        description: A location of the key's organization
+        required: true
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      tags:
+      - v1
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicSales'
           description: ''
   /api/v1/org/overview:
     get:
@@ -8761,6 +10887,57 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/public/feedback/{token}:
+    get:
+      operationId: public_survey
+      description: The guest's survey page. The long random token in the link is the
+        credential.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SurveyInfo'
+          description: ''
+    post:
+      operationId: public_survey_answer
+      description: The guest's survey page. The long random token in the link is the
+        credential.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SurveyAnswerRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SurveyAnswerRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SurveyAnswerRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SurveyInfo'
           description: ''
   /api/v1/public/locations/{slug}:
     get:
@@ -9115,6 +11292,47 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReceiptEmail'
           description: ''
+  /api/v1/public/unsubscribe/{token}:
+    get:
+      operationId: public_unsubscribe_info
+      description: |-
+        GET only tells the page what it is about to switch off (mail scanners prefetch links);
+        POST does it.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnsubscribeInfo'
+          description: ''
+    post:
+      operationId: public_unsubscribe
+      description: |-
+        GET only tells the page what it is about to switch off (mail scanners prefetch links);
+        POST does it.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnsubscribeInfo'
+          description: ''
 components:
   schemas:
     AcceptRequest:
@@ -9140,6 +11358,18 @@ components:
           type: boolean
       required:
       - recorded
+    AdjustRequest:
+      type: object
+      properties:
+        points:
+          type: integer
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required:
+      - points
+      - reason
     Adjustment:
       type: object
       properties:
@@ -9232,6 +11462,116 @@ components:
         reason:
           type: string
           maxLength: 200
+    ApiKey:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        prefix:
+          type: string
+        scopes:
+          type: array
+          items:
+            type: string
+        rate_limit_per_minute:
+          type: integer
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        last_used_at:
+          type: string
+          format: date-time
+          nullable: true
+        revoked_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - expires_at
+      - id
+      - last_used_at
+      - name
+      - prefix
+      - rate_limit_per_minute
+      - revoked_at
+      - scopes
+    ApiKeyCreated:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        prefix:
+          type: string
+        scopes:
+          type: array
+          items:
+            type: string
+        rate_limit_per_minute:
+          type: integer
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        last_used_at:
+          type: string
+          format: date-time
+          nullable: true
+        revoked_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        key:
+          type: string
+          description: The plaintext key. Shown once; store it now.
+      required:
+      - created_at
+      - expires_at
+      - id
+      - key
+      - last_used_at
+      - name
+      - prefix
+      - rate_limit_per_minute
+      - revoked_at
+      - scopes
+    ApiKeyWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        scopes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScopesEnum'
+          minItems: 1
+        rate_limit_per_minute:
+          type: integer
+          maximum: 6000
+          minimum: 1
+          default: 60
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - name
+      - scopes
     AppliedDiscount:
       type: object
       properties:
@@ -9323,6 +11663,27 @@ components:
           maxLength: 4000
       required:
       - text
+    Attempt:
+      type: object
+      properties:
+        number:
+          type: integer
+        status_code:
+          type: integer
+          nullable: true
+        error:
+          type: string
+        duration_ms:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - duration_ms
+      - error
+      - number
+      - status_code
     AuditEntry:
       type: object
       properties:
@@ -9388,6 +11749,16 @@ components:
       - next
       - previous
       - results
+    AuthorizeUrl:
+      type: object
+      properties:
+        url:
+          type: string
+        state:
+          type: string
+      required:
+      - state
+      - url
     Availability:
       type: object
       properties:
@@ -9440,6 +11811,13 @@ components:
             $ref: '#/components/schemas/AvailabilityRowRequest'
       required:
       - rows
+    Balance:
+      type: object
+      properties:
+        balance:
+          type: integer
+      required:
+      - balance
     BaseUnitEnum:
       enum:
       - g
@@ -9648,6 +12026,83 @@ components:
       - ended_at
       - paid
       - started_at
+    Campaign:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        segment_id:
+          type: string
+          format: uuid
+        segment_name:
+          type: string
+        channel:
+          type: string
+        subject:
+          type: string
+        body:
+          type: string
+        status:
+          type: string
+        source:
+          type: string
+        scheduled_at:
+          type: string
+          format: date-time
+          nullable: true
+        sent_at:
+          type: string
+          format: date-time
+          nullable: true
+        sent_count:
+          type: integer
+        skipped_count:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - body
+      - channel
+      - created_at
+      - id
+      - name
+      - scheduled_at
+      - segment_id
+      - segment_name
+      - sent_at
+      - sent_count
+      - skipped_count
+      - source
+      - status
+      - subject
+    CampaignWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        segment_id:
+          type: string
+          format: uuid
+        channel:
+          $ref: '#/components/schemas/ChannelEnum'
+        subject:
+          type: string
+          maxLength: 200
+        body:
+          type: string
+          minLength: 1
+          maxLength: 5000
+      required:
+      - body
+      - channel
+      - name
+      - segment_id
     CartLineRequest:
       type: object
       properties:
@@ -9885,6 +12340,14 @@ components:
           nullable: true
       required:
       - name
+    ChannelEnum:
+      enum:
+      - email
+      - sms
+      type: string
+      description: |-
+        * `email` - email
+        * `sms` - sms
     Check:
       type: object
       properties:
@@ -10534,6 +12997,83 @@ components:
           maxLength: 200
       required:
       - action
+    ConnectWriteProviderEnum:
+      enum:
+      - qbo
+      - xero
+      type: string
+      description: |-
+        * `qbo` - qbo
+        * `xero` - xero
+    ConnectWriteRequest:
+      type: object
+      properties:
+        provider:
+          $ref: '#/components/schemas/ConnectWriteProviderEnum'
+        code:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        state:
+          type: string
+          minLength: 1
+          maxLength: 200
+        tenant_id:
+          type: string
+          default: ''
+          maxLength: 120
+      required:
+      - code
+      - provider
+      - state
+    Connection:
+      type: object
+      properties:
+        connected:
+          type: boolean
+        provider:
+          type: string
+        tenant_id:
+          type: string
+        needs_reauth:
+          type: boolean
+        connected_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - connected
+      - connected_at
+      - needs_reauth
+      - provider
+      - tenant_id
+    ConnectionCreateRequest:
+      type: object
+      properties:
+        credentials:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 500
+          writeOnly: true
+        provider:
+          $ref: '#/components/schemas/PartnerProviderEnum'
+        store_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        enabled:
+          type: boolean
+          default: false
+        auto_accept:
+          type: boolean
+          default: false
+        options:
+          type: object
+          additionalProperties: {}
+      required:
+      - provider
+      - store_id
     ConnectionToken:
       type: object
       properties:
@@ -10946,6 +13486,276 @@ components:
           type: boolean
       required:
       - approve
+    Delivery:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        endpoint_id:
+          type: string
+          format: uuid
+        event_id:
+          type: string
+          format: uuid
+        event_type:
+          type: string
+        status:
+          $ref: '#/components/schemas/WebhookDeliveryStatusEnum'
+        attempts:
+          type: integer
+        next_attempt_at:
+          type: string
+          format: date-time
+          nullable: true
+        last_status_code:
+          type: integer
+          nullable: true
+        last_error:
+          type: string
+        delivered_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - attempts
+      - created_at
+      - delivered_at
+      - endpoint_id
+      - event_id
+      - event_type
+      - id
+      - last_error
+      - last_status_code
+      - next_attempt_at
+      - status
+    DeliveryActionActionEnum:
+      enum:
+      - accept
+      - reject
+      - ready
+      - picked_up
+      type: string
+      description: |-
+        * `accept` - accept
+        * `reject` - reject
+        * `ready` - ready
+        * `picked_up` - picked_up
+    DeliveryActionRequest:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/DeliveryActionActionEnum'
+        reason:
+          type: string
+          default: ''
+          maxLength: 200
+      required:
+      - action
+    DeliveryDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        endpoint_id:
+          type: string
+          format: uuid
+        event_id:
+          type: string
+          format: uuid
+        event_type:
+          type: string
+        status:
+          $ref: '#/components/schemas/WebhookDeliveryStatusEnum'
+        attempts:
+          type: integer
+        next_attempt_at:
+          type: string
+          format: date-time
+          nullable: true
+        last_status_code:
+          type: integer
+          nullable: true
+        last_error:
+          type: string
+        delivered_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        payload:
+          type: object
+          additionalProperties: {}
+        attempt_log:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attempt'
+      required:
+      - attempt_log
+      - attempts
+      - created_at
+      - delivered_at
+      - endpoint_id
+      - event_id
+      - event_type
+      - id
+      - last_error
+      - last_status_code
+      - next_attempt_at
+      - payload
+      - status
+    DeliveryLine:
+      type: object
+      properties:
+        external_id:
+          type: string
+        name:
+          type: string
+        quantity:
+          type: integer
+        notes:
+          type: string
+        modifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryModifier'
+      required:
+      - external_id
+      - modifiers
+      - name
+      - notes
+      - quantity
+    DeliveryModifier:
+      type: object
+      properties:
+        external_id:
+          type: string
+        name:
+          type: string
+        quantity:
+          type: integer
+      required:
+      - external_id
+      - name
+      - quantity
+    DeliveryOrder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        connection_id:
+          type: string
+          format: uuid
+          readOnly: true
+        provider:
+          type: string
+          readOnly: true
+        external_id:
+          type: string
+          readOnly: true
+        display_id:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/DeliveryOrderStatusEnum'
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        provider_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+          readOnly: true
+        check_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        check_number:
+          type: integer
+          readOnly: true
+        check_total:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+          readOnly: true
+        problem:
+          type: string
+          readOnly: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryLine'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        accepted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - accepted_at
+      - check_id
+      - check_number
+      - check_total
+      - connection_id
+      - created_at
+      - customer_name
+      - display_id
+      - external_id
+      - id
+      - lines
+      - problem
+      - provider
+      - provider_total
+      - status
+    DeliveryOrderStatusEnum:
+      enum:
+      - needs_mapping
+      - pending_accept
+      - accepted
+      - ready
+      - picked_up
+      - completed
+      - rejected
+      - canceled
+      - failed
+      type: string
+      description: |-
+        * `needs_mapping` - Needs menu mapping
+        * `pending_accept` - Waiting for a manager
+        * `accepted` - Accepted
+        * `ready` - Ready for pickup
+        * `picked_up` - Picked up
+        * `completed` - Completed
+        * `rejected` - Rejected
+        * `canceled` - Canceled by provider
+        * `failed` - Could not be injected
     Deposit:
       type: object
       properties:
@@ -11214,6 +14024,72 @@ components:
           type: string
           default: ''
           maxLength: 200
+    DnaChurn:
+      type: object
+      properties:
+        at_risk:
+          type: boolean
+        risk_bp:
+          type: integer
+        days_since_last_visit:
+          type: integer
+        usual_days_between_visits:
+          type: integer
+        model_version:
+          type: string
+      required:
+      - at_risk
+    DnaConsent:
+      type: object
+      properties:
+        marketing:
+          type: boolean
+      required:
+      - marketing
+    DnaItem:
+      type: object
+      properties:
+        name:
+          type: string
+        quantity:
+          type: integer
+      required:
+      - name
+      - quantity
+    DnaLoyalty:
+      type: object
+      properties:
+        tier:
+          type: string
+        balance:
+          type: integer
+        lifetime_points:
+          type: integer
+      required:
+      - balance
+      - lifetime_points
+      - tier
+    DnaPreferences:
+      type: object
+      properties:
+        favorite_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DnaItem'
+        preferred_server:
+          type: string
+          nullable: true
+        preferred_section:
+          type: string
+          nullable: true
+        preferred_location:
+          type: string
+          nullable: true
+      required:
+      - favorite_items
+      - preferred_location
+      - preferred_section
+      - preferred_server
     Document:
       type: object
       properties:
@@ -11654,6 +14530,92 @@ components:
       - voided_checks
       - voided_checks_amount
       - voids
+    Endpoint:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+        description:
+          type: string
+        event_types:
+          type: array
+          items:
+            type: string
+        is_active:
+          type: boolean
+        disabled_reason:
+          type: string
+        consecutive_failures:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - consecutive_failures
+      - created_at
+      - description
+      - disabled_reason
+      - event_types
+      - id
+      - is_active
+      - url
+    EndpointCreated:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+        description:
+          type: string
+        event_types:
+          type: array
+          items:
+            type: string
+        is_active:
+          type: boolean
+        disabled_reason:
+          type: string
+        consecutive_failures:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        secret:
+          type: string
+          description: The signing secret. Shown once; store it now.
+      required:
+      - consecutive_failures
+      - created_at
+      - description
+      - disabled_reason
+      - event_types
+      - id
+      - is_active
+      - secret
+      - url
+    EndpointWriteRequest:
+      type: object
+      properties:
+        url:
+          type: string
+          minLength: 1
+          maxLength: 500
+        event_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventTypesEnum'
+          minItems: 1
+        description:
+          type: string
+          maxLength: 120
+      required:
+      - event_types
+      - url
     Estimate:
       type: object
       properties:
@@ -11673,6 +14635,20 @@ components:
       - lower
       - upper
       - value
+    EventTypesEnum:
+      enum:
+      - check.closed
+      - payment.succeeded
+      - payment.refunded
+      - menu.item_availability_changed
+      - inventory.stock_low
+      type: string
+      description: |-
+        * `check.closed` - check.closed
+        * `payment.succeeded` - payment.succeeded
+        * `payment.refunded` - payment.refunded
+        * `menu.item_availability_changed` - menu.item_availability_changed
+        * `inventory.stock_low` - inventory.stock_low
     Expense:
       type: object
       properties:
@@ -11787,6 +14763,62 @@ components:
       required:
       - amount
       - category
+    ExternalAccount:
+      type: object
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+      required:
+      - code
+      - id
+      - name
+      - type
+    Feedback:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        rating:
+          type: integer
+        comment:
+          type: string
+        guest_name:
+          type: string
+          readOnly: true
+        answered_at:
+          type: string
+          format: date-time
+      required:
+      - answered_at
+      - comment
+      - guest_name
+      - id
+      - rating
+    FeedbackSummary:
+      type: object
+      properties:
+        responses:
+          type: integer
+        average_rating_x100:
+          type: integer
+        distribution:
+          type: object
+          additionalProperties:
+            type: integer
+        sent:
+          type: integer
+      required:
+      - average_rating_x100
+      - distribution
+      - responses
+      - sent
     Floor:
       type: object
       properties:
@@ -12060,6 +15092,37 @@ components:
       required:
       - forecast_sales
       - week
+    GoogleBooking:
+      type: object
+      properties:
+        booking_id:
+          type: string
+          readOnly: true
+        reservation_id:
+          type: string
+          format: uuid
+          readOnly: true
+        status:
+          type: string
+          readOnly: true
+        starts_at:
+          type: string
+          format: date-time
+          readOnly: true
+        party_size:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - booking_id
+      - created_at
+      - party_size
+      - reservation_id
+      - starts_at
+      - status
     Guest:
       type: object
       properties:
@@ -12314,6 +15377,89 @@ components:
       - tags
       - visit_count
       - visits
+    GuestDna:
+      type: object
+      properties:
+        guest_id:
+          type: string
+          format: uuid
+        visit_count:
+          type: integer
+        no_show_count:
+          type: integer
+        first_visit_at:
+          type: string
+          format: date-time
+          nullable: true
+        last_visit_at:
+          type: string
+          format: date-time
+          nullable: true
+        lifetime_spend:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        average_spend:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        average_days_between_visits:
+          type: number
+          format: double
+          nullable: true
+        visits_per_month:
+          type: number
+          format: double
+        allergies:
+          type: array
+          items:
+            type: string
+        tags:
+          type: array
+          items:
+            type: string
+        consent:
+          $ref: '#/components/schemas/DnaConsent'
+        loyalty:
+          allOf:
+          - $ref: '#/components/schemas/DnaLoyalty'
+          nullable: true
+        preferences:
+          allOf:
+          - $ref: '#/components/schemas/DnaPreferences'
+          nullable: true
+        churn:
+          allOf:
+          - $ref: '#/components/schemas/DnaChurn'
+          nullable: true
+      required:
+      - allergies
+      - average_days_between_visits
+      - average_spend
+      - churn
+      - consent
+      - first_visit_at
+      - guest_id
+      - last_visit_at
+      - lifetime_spend
+      - loyalty
+      - no_show_count
+      - preferences
+      - tags
+      - visit_count
+      - visits_per_month
     GuestExport:
       type: object
       properties:
@@ -13351,6 +16497,137 @@ components:
           default: false
       required:
       - items
+    Job:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        connection_id:
+          type: string
+          format: uuid
+          readOnly: true
+        provider:
+          type: string
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/JobKindEnum'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/JobStatusEnum'
+          readOnly: true
+        attempts:
+          type: integer
+          readOnly: true
+        next_attempt_at:
+          type: string
+          format: date-time
+          readOnly: true
+        last_error:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - attempts
+      - connection_id
+      - created_at
+      - id
+      - kind
+      - last_error
+      - next_attempt_at
+      - provider
+      - status
+    JobKindEnum:
+      enum:
+      - status
+      - menu
+      - availability
+      - feed
+      type: string
+      description: |-
+        * `status` - Order status
+        * `menu` - Menu sync
+        * `availability` - Item availability (86)
+        * `feed` - Reservation feed
+    JobStatusEnum:
+      enum:
+      - pending
+      - done
+      - dead
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `done` - Done
+        * `dead` - Failed for good
+    JournalLine:
+      type: object
+      properties:
+        key:
+          type: string
+        description:
+          type: string
+        debit:
+          type: integer
+          description: Minor units
+        credit:
+          type: integer
+          description: Minor units
+        account_name:
+          type: string
+      required:
+      - credit
+      - debit
+      - description
+      - key
+    JournalPreview:
+      type: object
+      properties:
+        business_day:
+          type: string
+          format: date
+        currency:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/JournalLine'
+        debit_total:
+          type: integer
+        credit_total:
+          type: integer
+        unmapped_keys:
+          type: array
+          items:
+            type: string
+        summary:
+          type: object
+          additionalProperties: {}
+      required:
+      - business_day
+      - credit_total
+      - currency
+      - debit_total
+      - lines
+      - summary
+      - unmapped_keys
+    JournalSyncStatusEnum:
+      enum:
+      - pending
+      - synced
+      - failed
+      - blocked
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `synced` - Synced
+        * `failed` - Failed
+        * `blocked` - Blocked: accounts not mapped
     KitchenLoad:
       type: object
       properties:
@@ -13711,6 +16988,26 @@ components:
       - open_sales
       - organization_id
       - organization_name
+    LogEntry:
+      type: object
+      properties:
+        event:
+          type: string
+        ok:
+          type: boolean
+        message:
+          type: string
+        attempt:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - attempt
+      - created_at
+      - event
+      - message
+      - ok
     LoginRequest:
       type: object
       properties:
@@ -13725,6 +17022,133 @@ components:
       required:
       - email
       - password
+    LoyaltyAccount:
+      type: object
+      properties:
+        guest_id:
+          type: string
+          format: uuid
+        enrolled:
+          type: boolean
+        balance:
+          type: integer
+        lifetime_points:
+          type: integer
+        tier:
+          type: string
+        next_tier:
+          type: string
+          nullable: true
+        points_to_next_tier:
+          type: integer
+          nullable: true
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/PointsEntry'
+      required:
+      - balance
+      - enrolled
+      - entries
+      - guest_id
+      - lifetime_points
+      - next_tier
+      - points_to_next_tier
+      - tier
+    Mapping:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        connection_id:
+          type: string
+          format: uuid
+          readOnly: true
+        provider:
+          type: string
+          readOnly: true
+        kind:
+          type: string
+          readOnly: true
+        external_id:
+          type: string
+          readOnly: true
+        external_name:
+          type: string
+          readOnly: true
+        item_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        item_name:
+          type: string
+          readOnly: true
+        option_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        option_name:
+          type: string
+          readOnly: true
+        is_mapped:
+          type: boolean
+          readOnly: true
+      required:
+      - connection_id
+      - external_id
+      - external_name
+      - id
+      - is_mapped
+      - item_id
+      - item_name
+      - kind
+      - option_id
+      - option_name
+      - provider
+    MappingEntryRequest:
+      type: object
+      properties:
+        key:
+          type: string
+          minLength: 1
+          maxLength: 140
+        account_id:
+          type: string
+          maxLength: 120
+      required:
+      - account_id
+      - key
+    MappingRow:
+      type: object
+      properties:
+        key:
+          type: string
+        title:
+          type: string
+        account_id:
+          type: string
+        account_name:
+          type: string
+      required:
+      - account_id
+      - account_name
+      - key
+      - title
+    MappingWriteRequest:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/MappingEntryRequest'
+          maxItems: 200
+          minItems: 1
+      required:
+      - entries
     MarkReadRequest:
       type: object
       properties:
@@ -14475,6 +17899,48 @@ components:
     NullEnum:
       enum:
       - null
+    OpenLocation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        timezone:
+          type: string
+        currency:
+          type: string
+      required:
+      - currency
+      - id
+      - name
+      - timezone
+    OpenMenu:
+      type: object
+      properties:
+        currency:
+          type: string
+        menus:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        categories:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - categories
+      - currency
+      - items
+      - menus
     OrderItem:
       type: object
       properties:
@@ -14892,6 +18358,69 @@ components:
       - items
       - next_cook_seconds
       - table_label
+    PartnerConnection:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        provider:
+          allOf:
+          - $ref: '#/components/schemas/PartnerProviderEnum'
+          readOnly: true
+        store_id:
+          type: string
+          readOnly: true
+        enabled:
+          type: boolean
+          readOnly: true
+        auto_accept:
+          type: boolean
+          readOnly: true
+        options:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        has_credentials:
+          type: boolean
+          readOnly: true
+        webhook_path:
+          type: string
+          description: Where the provider is told to send requests (signed with the
+            webhook secret).
+          readOnly: true
+        last_menu_sync_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        last_feed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - auto_accept
+      - enabled
+      - has_credentials
+      - id
+      - last_feed_at
+      - last_menu_sync_at
+      - options
+      - provider
+      - store_id
+      - webhook_path
+    PartnerProviderEnum:
+      enum:
+      - ubereats
+      - doordash
+      - google_reserve
+      type: string
+      description: |-
+        * `ubereats` - Uber Eats
+        * `doordash` - DoorDash
+        * `google_reserve` - Reserve with Google
     PasswordResetConfirmRequest:
       type: object
       properties:
@@ -14920,6 +18449,25 @@ components:
           minLength: 1
       required:
       - email
+    PatchedCampaignPatchRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        segment_id:
+          type: string
+          format: uuid
+        channel:
+          $ref: '#/components/schemas/ChannelEnum'
+        subject:
+          type: string
+          maxLength: 200
+        body:
+          type: string
+          minLength: 1
+          maxLength: 5000
     PatchedCategoryWriteRequest:
       type: object
       properties:
@@ -14954,6 +18502,43 @@ components:
         notes:
           type: string
           maxLength: 1000
+    PatchedConnectionUpdateRequest:
+      type: object
+      properties:
+        credentials:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 500
+          writeOnly: true
+        store_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        enabled:
+          type: boolean
+        auto_accept:
+          type: boolean
+        options:
+          type: object
+          additionalProperties: {}
+    PatchedEndpointPatchRequest:
+      type: object
+      properties:
+        url:
+          type: string
+          minLength: 1
+          maxLength: 500
+        event_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventTypesEnum'
+          minItems: 1
+        description:
+          type: string
+          maxLength: 120
+        is_active:
+          type: boolean
     PatchedExpenseWriteRequest:
       type: object
       properties:
@@ -15165,6 +18750,17 @@ components:
           items:
             type: string
             format: uuid
+    PatchedMappingWriteRequest:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+          nullable: true
+        option_id:
+          type: string
+          format: uuid
+          nullable: true
     PatchedMenuWriteRequest:
       type: object
       properties:
@@ -15223,6 +18819,32 @@ components:
           items:
             type: string
             format: uuid
+    PatchedRewardWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        points_cost:
+          type: integer
+          minimum: 1
+        discount_amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        requires_approval:
+          type: boolean
+          default: false
+        is_active:
+          type: boolean
+          default: true
     PatchedSeatingUpdateRequest:
       type: object
       properties:
@@ -15237,6 +18859,41 @@ components:
         merge_seating_id:
           type: string
           format: uuid
+    PatchedSegmentWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        rules:
+          type: object
+          additionalProperties: {}
+    PatchedSettingsWriteRequest:
+      type: object
+      properties:
+        points_per_unit:
+          type: integer
+          maximum: 100
+          minimum: 0
+        quiet_hours_start:
+          type: integer
+          maximum: 23
+          minimum: 0
+        quiet_hours_end:
+          type: integer
+          maximum: 23
+          minimum: 0
+        feedback_enabled:
+          type: boolean
+        feedback_delay_minutes:
+          type: integer
+          maximum: 10080
+          minimum: 0
+        low_score_threshold:
+          type: integer
+          maximum: 4
+          minimum: 1
     PatchedSupplierWriteRequest:
       type: object
       properties:
@@ -15278,6 +18935,20 @@ components:
             minimum: 0
         notes:
           type: string
+    PatchedTierWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 40
+        min_points:
+          type: integer
+          minimum: 0
+        earn_multiplier_bp:
+          type: integer
+          maximum: 100000
+          minimum: 10000
     PatchedTimeEntryEditRequest:
       type: object
       properties:
@@ -15649,6 +19320,35 @@ components:
       - prime_cost_percent_bp
       - revenue
       - start
+    PointsEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        points:
+          type: integer
+        balance_after:
+          type: integer
+        check_id:
+          type: string
+          format: uuid
+          nullable: true
+        note:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - balance_after
+      - check_id
+      - created_at
+      - id
+      - kind
+      - note
+      - points
     PrepBatch:
       type: object
       properties:
@@ -15751,6 +19451,27 @@ components:
       - business_day
       - ingredient_id
       - quantity
+    Preview:
+      type: object
+      properties:
+        matched:
+          type: integer
+        email:
+          type: integer
+        sms:
+          type: integer
+      required:
+      - email
+      - matched
+      - sms
+    PreviewRequestRequest:
+      type: object
+      properties:
+        rules:
+          type: object
+          additionalProperties: {}
+      required:
+      - rules
     Profile:
       type: object
       properties:
@@ -15815,6 +19536,101 @@ components:
       - deposit
       - party_size
       - slots
+    PublicCheck:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+        business_day:
+          type: string
+          format: date
+        mode:
+          type: string
+        status:
+          type: string
+        covers:
+          type: integer
+        opened_at:
+          type: string
+          format: date-time
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        subtotal:
+          type: integer
+          description: Minor units
+        discount_total:
+          type: integer
+        service_charge_total:
+          type: integer
+        tax_total:
+          type: integer
+        total:
+          type: integer
+        tip_total:
+          type: integer
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicLine'
+      required:
+      - business_day
+      - closed_at
+      - covers
+      - discount_total
+      - id
+      - lines
+      - mode
+      - number
+      - opened_at
+      - service_charge_total
+      - status
+      - subtotal
+      - tax_total
+      - tip_total
+      - total
+    PublicChecksPage:
+      type: object
+      properties:
+        currency:
+          type: string
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicCheck'
+      required:
+      - count
+      - currency
+      - results
+    PublicLine:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        quantity:
+          type: integer
+        unit_price:
+          type: integer
+        line_total:
+          type: integer
+        status:
+          type: string
+      required:
+      - item_id
+      - line_total
+      - name
+      - quantity
+      - status
+      - unit_price
     PublicLocation:
       type: object
       properties:
@@ -15870,6 +19686,62 @@ components:
       - location_name
       - menus
       - modifier_groups
+    PublicSales:
+      type: object
+      properties:
+        currency:
+          type: string
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicSalesDay'
+      required:
+      - currency
+      - days
+    PublicSalesDay:
+      type: object
+      properties:
+        business_day:
+          type: string
+          format: date
+        checks:
+          type: integer
+        covers:
+          type: integer
+        gross:
+          type: integer
+        discounts:
+          type: integer
+        net:
+          type: integer
+        tax:
+          type: integer
+        tips:
+          type: integer
+        service_charges:
+          type: integer
+        by_category:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        by_tender:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - business_day
+      - by_category
+      - by_tender
+      - checks
+      - covers
+      - discounts
+      - gross
+      - net
+      - service_charges
+      - tax
+      - tips
     PublicSettings:
       type: object
       properties:
@@ -16047,6 +19919,29 @@ components:
           type: boolean
         qr_auto_send:
           type: boolean
+    PublicStock:
+      type: object
+      properties:
+        ingredient_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        base_unit:
+          type: string
+        on_hand:
+          type: string
+        reorder_point:
+          type: string
+        below_reorder:
+          type: boolean
+      required:
+      - base_unit
+      - below_reorder
+      - ingredient_id
+      - name
+      - on_hand
+      - reorder_point
     PurchaseOrderStatusEnum:
       enum:
       - draft
@@ -16360,6 +20255,31 @@ components:
             $ref: '#/components/schemas/RecipeLineRequest'
       required:
       - lines
+    Recipient:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        guest_name:
+          type: string
+          readOnly: true
+        status:
+          type: string
+        reason:
+          type: string
+        to:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - guest_name
+      - id
+      - reason
+      - status
+      - to
     Recommendation:
       type: object
       properties:
@@ -16450,6 +20370,83 @@ components:
       - next
       - previous
       - results
+    ReconRow:
+      type: object
+      properties:
+        business_day:
+          type: string
+          format: date
+        status:
+          type: string
+        matched:
+          type: boolean
+        external_id:
+          type: string
+        orion:
+          type: object
+          additionalProperties: {}
+        synced:
+          type: object
+          additionalProperties: {}
+          nullable: true
+        variance:
+          type: object
+          additionalProperties:
+            type: integer
+      required:
+      - business_day
+      - external_id
+      - matched
+      - orion
+      - status
+      - synced
+      - variance
+    RedeemRequest:
+      type: object
+      properties:
+        check_id:
+          type: string
+          format: uuid
+        reward_id:
+          type: string
+          format: uuid
+        approval_token:
+          type: string
+      required:
+      - check_id
+      - reward_id
+    Redemption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        check_id:
+          type: string
+          format: uuid
+        reward_name:
+          type: string
+        points:
+          type: integer
+        discount_amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        status:
+          type: string
+      required:
+      - check_id
+      - discount_amount
+      - id
+      - points
+      - reward_name
+      - status
     Refund:
       type: object
       properties:
@@ -16784,6 +20781,70 @@ components:
       required:
       - party_size
       - starts_at
+    Reward:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        points_cost:
+          type: integer
+          minimum: 1
+        discount_amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        requires_approval:
+          type: boolean
+          default: false
+        is_active:
+          type: boolean
+          default: true
+      required:
+      - discount_amount
+      - id
+      - name
+      - points_cost
+    RewardRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        points_cost:
+          type: integer
+          minimum: 1
+        discount_amount:
+          type: object
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+          required:
+          - amount
+          - currency
+        requires_approval:
+          type: boolean
+          default: false
+        is_active:
+          type: boolean
+          default: true
+      required:
+      - discount_amount
+      - name
+      - points_cost
     RiskFactor:
       type: object
       properties:
@@ -16958,6 +21019,18 @@ components:
       - quantity
       - tax
       - tips
+    ScopesEnum:
+      enum:
+      - menu:read
+      - checks:read
+      - sales:read
+      - inventory:read
+      type: string
+      description: |-
+        * `menu:read` - menu:read
+        * `checks:read` - checks:read
+        * `sales:read` - sales:read
+        * `inventory:read` - inventory:read
     SeatWriteRequest:
       type: object
       properties:
@@ -17088,6 +21161,42 @@ components:
           default: 0
       required:
       - name
+    Segment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        rules:
+          type: object
+          additionalProperties: {}
+      required:
+      - id
+      - name
+      - rules
+    SegmentRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        rules:
+          type: object
+          additionalProperties: {}
+      required:
+      - name
+      - rules
+    SendCampaignRequest:
+      type: object
+      properties:
+        at:
+          type: string
+          format: date-time
     SendRequest:
       type: object
       properties:
@@ -17134,6 +21243,38 @@ components:
       description: |-
         * `password` - password
         * `pin` - pin
+    Settings:
+      type: object
+      properties:
+        points_per_unit:
+          type: integer
+          maximum: 100
+          minimum: 0
+        quiet_hours_start:
+          type: integer
+          maximum: 23
+          minimum: 0
+        quiet_hours_end:
+          type: integer
+          maximum: 23
+          minimum: 0
+        feedback_enabled:
+          type: boolean
+        feedback_delay_minutes:
+          type: integer
+          maximum: 10080
+          minimum: 0
+        low_score_threshold:
+          type: integer
+          maximum: 4
+          minimum: 1
+      required:
+      - feedback_delay_minutes
+      - feedback_enabled
+      - low_score_threshold
+      - points_per_unit
+      - quiet_hours_end
+      - quiet_hours_start
     ShapeEnum:
       enum:
       - round
@@ -17757,6 +21898,32 @@ components:
           type: string
       required:
       - name
+    SurveyAnswerRequest:
+      type: object
+      properties:
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        comment:
+          type: string
+          maxLength: 1000
+      required:
+      - rating
+    SurveyInfo:
+      type: object
+      properties:
+        place:
+          type: string
+        answered:
+          type: boolean
+        rating:
+          type: integer
+          nullable: true
+      required:
+      - answered
+      - place
+      - rating
     Swap:
       type: object
       properties:
@@ -17783,6 +21950,120 @@ components:
       - offered_by_id
       - shift
       - status
+    Sync:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        business_day:
+          type: string
+          format: date
+        provider:
+          type: string
+        status:
+          $ref: '#/components/schemas/JournalSyncStatusEnum'
+        reference:
+          type: string
+        external_id:
+          type: string
+        debit_total:
+          type: integer
+        credit_total:
+          type: integer
+        attempts:
+          type: integer
+        last_error:
+          type: string
+        next_attempt_at:
+          type: string
+          format: date-time
+          nullable: true
+        synced_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - attempts
+      - business_day
+      - credit_total
+      - debit_total
+      - external_id
+      - id
+      - last_error
+      - next_attempt_at
+      - provider
+      - reference
+      - status
+      - synced_at
+    SyncDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        business_day:
+          type: string
+          format: date
+        provider:
+          type: string
+        status:
+          $ref: '#/components/schemas/JournalSyncStatusEnum'
+        reference:
+          type: string
+        external_id:
+          type: string
+        debit_total:
+          type: integer
+        credit_total:
+          type: integer
+        attempts:
+          type: integer
+        last_error:
+          type: string
+        next_attempt_at:
+          type: string
+          format: date-time
+          nullable: true
+        synced_at:
+          type: string
+          format: date-time
+          nullable: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/JournalLine'
+        summary:
+          type: object
+          additionalProperties: {}
+        log:
+          type: array
+          items:
+            $ref: '#/components/schemas/LogEntry'
+      required:
+      - attempts
+      - business_day
+      - credit_total
+      - debit_total
+      - external_id
+      - id
+      - last_error
+      - lines
+      - log
+      - next_attempt_at
+      - provider
+      - reference
+      - status
+      - summary
+      - synced_at
+    SyncWriteRequest:
+      type: object
+      properties:
+        business_day:
+          type: string
+          format: date
+      required:
+      - business_day
     Table:
       type: object
       properties:
@@ -18265,6 +22546,46 @@ components:
       - ready
       - seat
       - status
+    Tier:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 40
+        min_points:
+          type: integer
+          minimum: 0
+        earn_multiplier_bp:
+          type: integer
+          maximum: 100000
+          minimum: 10000
+      required:
+      - earn_multiplier_bp
+      - id
+      - min_points
+      - name
+    TierRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 40
+        min_points:
+          type: integer
+          minimum: 0
+        earn_multiplier_bp:
+          type: integer
+          maximum: 100000
+          minimum: 10000
+      required:
+      - earn_multiplier_bp
+      - min_points
+      - name
     TimeEntry:
       type: object
       properties:
@@ -18932,6 +23253,13 @@ components:
       - item_id
       - name
       - reason
+    UnsubscribeInfo:
+      type: object
+      properties:
+        channel:
+          type: string
+      required:
+      - channel
     Upcoming:
       type: object
       properties:
@@ -19354,6 +23682,18 @@ components:
       required:
       - quantity
       - reason
+    WebhookDeliveryStatusEnum:
+      enum:
+      - pending
+      - delivered
+      - failed
+      - dead
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `delivered` - Delivered
+        * `failed` - Failed, will retry
+        * `dead` - Gave up
     Week:
       type: object
       properties:
@@ -19450,6 +23790,10 @@ components:
       required:
       - name
   securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: 'Public API key: `Authorization: Bearer ok_...`'
     sessionAuth:
       type: apiKey
       in: cookie

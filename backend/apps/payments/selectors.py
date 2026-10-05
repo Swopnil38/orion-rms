@@ -216,7 +216,7 @@ def get_house_account(org: Any, account_id: UUID | str, *, lock: bool = False) -
 def house_entries(account: HouseAccount) -> QuerySet[HouseAccountEntry]:
     return HouseAccountEntry.objects.filter(
         organization_id=account.organization_id, account=account
-    ).order_by("created_at")
+    ).order_by("created_at", "id")
 
 
 def house_balance_from_ledger(account: HouseAccount) -> int:

@@ -12,7 +12,6 @@ import {
   ClockIcon,
   GearIcon,
   ListChecksIcon,
-  ShieldCheckIcon,
   SparkleIcon,
   PackageIcon,
   ShieldCheckIcon,

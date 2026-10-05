@@ -50,7 +50,7 @@ AUTH_FLOW = "sign-in / recovery flow: the caller has no session yet; throttled, 
 DEVICE_BOOT = "device bootstrap: a tablet has no session yet; its own cookie/code is the secret"
 GUEST_BOOKING = "online booking widget (FOH-05): scoped by location slug or signed booking token"
 GUEST_TABLE = "QR table ordering and pay (FOH-06): scoped by signed, expiring table token"
-GUEST_FEEDBACK = "guest survey and unsubscribe links (GST-04/05): scoped by a signed or digested token"
+GUEST_FEEDBACK = "guest survey and unsubscribe links (GST-04/05): scoped by a signed token"
 OPEN_API = "public REST API (INT-10): Bearer API key, per-key scope and rate limit, org-scoped"
 TABLE = "api/v1/public/tables/<str:token>"
 

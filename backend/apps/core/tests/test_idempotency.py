@@ -3,7 +3,7 @@
 from typing import Any
 
 import pytest
-from django.http import HttpRequest, JsonResponse
+from django.http import HttpRequest, JsonResponse, StreamingHttpResponse
 from django.test import RequestFactory
 from django.views import View
 
@@ -27,6 +27,12 @@ class Explodes(View):
     def post(self, request: HttpRequest) -> JsonResponse:
         Counter.calls += 1
         return JsonResponse({"error": "boom"}, status=500)
+
+
+class Streams(View):
+    def post(self, request: HttpRequest) -> StreamingHttpResponse:
+        Counter.calls += 1
+        return StreamingHttpResponse(iter([b"data: hi\n\n"]), content_type="text/event-stream")
 
 
 def _run(view_cls: Any, key: str | None, body: bytes = b'{"a":1}') -> Any:
@@ -97,3 +103,10 @@ def test_server_error_frees_the_key_for_retry() -> None:
     _run(Explodes, "key-4")
     assert Counter.calls == 2
     assert not IdempotencyRecord.objects.filter(key="key-4").exists()
+
+
+@pytest.mark.django_db
+def test_streaming_response_is_not_stored_and_frees_the_key() -> None:
+    response = _run(Streams, "key-5")
+    assert response.status_code == 200
+    assert not IdempotencyRecord.objects.filter(key="key-5").exists()

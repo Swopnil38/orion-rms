@@ -348,6 +348,8 @@ SPECTACULAR_SETTINGS = {
         "ReasonKindEnum": "apps.orders.models.ReasonKind",
         "ExpenseCategoryEnum": "apps.finance.models.ExpenseCategory",
         "IngredientCategoryEnum": "apps.inventory.models.IngredientCategory",
+        "AccountingProviderEnum": "apps.accounting.models.Provider",
+        "PartnerProviderEnum": "apps.partners.models.Provider",
         "DepositStatusEnum": "apps.public.models.DepositStatus",
         "GuestOrderStatusEnum": "apps.public.models.GuestOrderStatus",
     },
