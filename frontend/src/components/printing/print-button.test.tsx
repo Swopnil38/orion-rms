@@ -11,7 +11,14 @@ vi.mock("@/lib/api/client", async (importOriginal) => {
   return { ...actual, sendJson: (...args: unknown[]) => sendJson(...args) };
 });
 
+const deliveryApi = { claim: vi.fn(), report: vi.fn() };
+vi.mock("@/lib/api/printing", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/api/printing")>();
+  return { ...actual, browserDeliveryApi: () => deliveryApi };
+});
+
 import { useOutboxStore } from "@/lib/offline/outbox";
+import { FakePrintDriver, setDriverOverrides } from "@/lib/print";
 
 import { PrintButton } from "./print-button";
 
@@ -30,8 +37,13 @@ describe("PrintButton (POS-07, INT-04)", () => {
     localStorage.clear();
     useOutboxStore.setState({ entries: [], syncing: false });
     useToastStore.setState({ toasts: [] });
+    deliveryApi.claim.mockReset();
+    deliveryApi.report.mockReset().mockResolvedValue(undefined);
   });
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    setDriverOverrides({});
+    vi.restoreAllMocks();
+  });
 
   it("is hidden without print.use", () => {
     renderButton(["orders.view"]);
@@ -90,5 +102,49 @@ describe("PrintButton (POS-07, INT-04)", () => {
     ).toBeInTheDocument();
     expect(useOutboxStore.getState().entries).toHaveLength(1);
     expect(useOutboxStore.getState().entries[0]?.independent).toBe(true);
+  });
+
+  describe("printer with a browser driver (INT-04)", () => {
+    const JOB = { id: "job-1", driver: "epson_epos", status: "queued" };
+    const CLAIM = { id: "job-1", driver: "epson_epos", host: "192.168.1.50", use_https: false, escpos_b64: "G0A=" };
+
+    it("prints from the tablet, reports success, and never goes through the bridge", async () => {
+      const fake = new FakePrintDriver("epson_epos");
+      setDriverOverrides({ epson_epos: fake });
+      sendJson.mockResolvedValue(JOB);
+      deliveryApi.claim.mockResolvedValue(CLAIM);
+      renderButton();
+      fireEvent.click(screen.getByRole("button", { name: "Print receipt" }));
+      await waitFor(() => expect(deliveryApi.report).toHaveBeenCalledWith("job-1", { ok: true }));
+      expect(fake.printed).toHaveLength(1);
+      expect(sendJson).toHaveBeenCalledTimes(1); // still exactly one idempotent queue request
+      await waitFor(() => expect(useToastStore.getState().toasts[0]?.title).toBe("Receipt sent to the printer"));
+    });
+
+    it("falls back to the bridge queue when the tablet cannot reach the printer", async () => {
+      const fake = new FakePrintDriver("epson_epos");
+      fake.failWith("mixed_content");
+      setDriverOverrides({ epson_epos: fake });
+      sendJson.mockResolvedValue(JOB);
+      deliveryApi.claim.mockResolvedValue(CLAIM);
+      renderButton();
+      fireEvent.click(screen.getByRole("button", { name: "Print receipt" }));
+      await waitFor(() =>
+        expect(deliveryApi.report).toHaveBeenCalledWith("job-1", {
+          ok: false,
+          error: expect.stringContaining("mixed_content"),
+        }),
+      );
+      await waitFor(() => expect(useToastStore.getState().toasts[0]?.title).toMatch(/queued for the print bridge/));
+      expect(useOutboxStore.getState().entries).toEqual([]);
+    });
+
+    it("a bridge printer never touches the browser driver", async () => {
+      sendJson.mockResolvedValue({ id: "job-2", driver: "bridge", status: "queued" });
+      renderButton();
+      fireEvent.click(screen.getByRole("button", { name: "Print receipt" }));
+      await waitFor(() => expect(screen.getByText("Sent to the printer.")).toBeInTheDocument());
+      expect(deliveryApi.claim).not.toHaveBeenCalled();
+    });
   });
 });

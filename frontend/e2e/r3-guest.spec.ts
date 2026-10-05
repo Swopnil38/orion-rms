@@ -2,8 +2,15 @@ import { expect, test, type Browser, type BrowserContext, type Page } from "@pla
 
 import { addDays, todayIn } from "../src/lib/public/time";
 
-import { expectAccessible, signIn } from "./helpers";
-import { mintSurveyToken, mintUnsubscribeToken, surveyRow } from "./support";
+import { apiAs, downtownId, expectAccessible, signIn } from "./helpers";
+import {
+  mintSurveyToken,
+  mintUnsubscribeToken,
+  pendingOnlineIntent,
+  runBackgroundWork,
+  signedIntentSucceeded,
+  surveyRow,
+} from "./support";
 
 /**
  * R3 guest web, all unauthenticated except where staff act: FOH-05 online booking widget and manage link,
@@ -16,6 +23,9 @@ const SLUG = "demo-bistro";
 const TZ = "America/New_York";
 // A dev server compiles each route on first visit; later assertions use the default timeout.
 const FIRST_VISIT = { timeout: 30_000 };
+
+// A click on something that never appears should fail the step, not hold the test until its timeout.
+test.use({ actionTimeout: 20_000 });
 
 async function guestPage(browser: Browser): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser.newContext({ viewport: PHONE });
@@ -331,4 +341,237 @@ test("FOH-06: a guest orders from the table QR, staff confirm or decline at the 
 
   await guestContext.close();
   await posContext.close();
+});
+
+// --- J-12 -----------------------------------------------------------------------------------------
+
+/** A tablet registered with a one-time code from the signed-in desk (the same path as the Devices screen). */
+async function registerTablet(
+  browser: Browser,
+  code: string,
+  path: "/pos" | "/host" | "/kds",
+  name: string,
+  pin?: string,
+): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  await page.goto(path);
+  await page.getByLabel("Registration code").fill(code);
+  await page.getByLabel("Device name").fill(name);
+  await page.getByRole("button", { name: "Register tablet" }).click();
+  if (pin) {
+    await expect(page.getByRole("heading", { name: "Enter your PIN" })).toBeVisible();
+    for (const digit of pin) await page.getByRole("button", { name: `Digit ${digit}` }).click();
+  }
+  return { context, page };
+}
+
+test("J-12: a guest books online, is seated, orders from the table QR, staff confirm, the kitchen gets it, the guest pays a share and earns points", async ({
+  browser,
+}) => {
+  test.setTimeout(300_000); // three tablets, two phones and the desk, with realtime and polling between them
+  const stamp = Date.now().toString(36);
+  const lastName = `Hamilton${stamp}`;
+  const guestName = `Margaret ${lastName}`;
+  const deviceNames = ["J-12 host stand", "J-12 POS", "J-12 KDS"];
+
+  // The desk (GM): booking hours that always include a slot later today, and the codes for three tablets.
+  const gm = await apiAs(browser, "gm");
+  const locationId = await downtownId(gm);
+  const L = `/api/v1/locations/${locationId}`;
+  const original = await gm.get<Record<string, unknown>>(`${L}/public/settings`);
+  const restore = {
+    booking_closed_weekdays: original.booking_closed_weekdays,
+    booking_first_slot: original.booking_first_slot,
+    booking_last_slot: original.booking_last_slot,
+    booking_slot_minutes: original.booking_slot_minutes,
+    booking_min_notice_minutes: original.booking_min_notice_minutes,
+  };
+  const opened: BrowserContext[] = [];
+  try {
+    await gm.write("PUT", `${L}/public/settings`, {
+      booking_closed_weekdays: [],
+      booking_first_slot: "00:00:00",
+      booking_last_slot: "23:45:00",
+      booking_slot_minutes: 15,
+      booking_min_notice_minutes: 0,
+    });
+    const code = async (kind: string) =>
+      ((await gm.write("POST", `${L}/devices/codes`, { kind })) as { code: string }).code;
+    const [hostCode, posCode, kdsCode] = [await code("host"), await code("pos"), await code("kds")];
+    const qr = await gm.get<{ table_name: string; path: string }[]>(`${L}/public/qr`);
+
+    // 1. The guest books online for a table later today.
+    const { context: guestContext, page: guest } = await guestPage(browser);
+    opened.push(guestContext);
+    await guest.goto(`/book/${SLUG}`);
+    await expect(guest.getByRole("heading", { level: 1, name: /Book a table at Demo Bistro/ })).toBeVisible(
+      FIRST_VISIT,
+    );
+    // A party of six is held on one of the big tables, which no other journey sits at.
+    for (let n = 0; n < 4; n++) await guest.getByRole("button", { name: "One more guest" }).click();
+    await guest.getByLabel("Date").fill(todayIn(TZ));
+    const slots = guest.getByRole("radiogroup", { name: "Time" });
+    await expect(slots).toBeVisible({ timeout: 15_000 });
+    await slots.locator("[role=radio]:not([disabled])").first().click();
+    await guest.getByLabel("Name").fill(guestName);
+    await guest.getByLabel("Email").fill(`margaret.${stamp}@example.com`);
+    await guest.getByRole("button", { name: "Book table" }).click();
+    await expect(guest.getByRole("heading", { name: "You are booked" })).toBeVisible();
+
+    // 2. They arrive: the host stand checks them in and seats them at the table that was held for them.
+    const host = await registerTablet(browser, hostCode, "/host", deviceNames[0]!, "7000");
+    opened.push(host.context);
+    await expect(host.page.getByRole("heading", { name: "Floor", exact: true })).toBeVisible();
+    const upcoming = host.page.getByRole("tabpanel");
+    await expect(upcoming.getByText(guestName)).toBeVisible({ timeout: 15_000 });
+    await upcoming.getByRole("button", { name: `Check in ${guestName}` }).click();
+    await expect(upcoming.getByRole("button", { name: `Check in ${guestName}` })).toHaveCount(0);
+    await upcoming.getByRole("button", { name: `Seat ${guestName}` }).click();
+    // The booking's table is already chosen on the seating panel; if it is not free any more, the host
+    // takes the first suggested table instead.
+    const panel = host.page.getByRole("region", { name: "Seating a party" });
+    const seatButton = panel.getByRole("button", { name: /^Seat( at .+)?$/ });
+    await expect(seatButton).toBeVisible();
+    if (((await seatButton.textContent()) ?? "").trim() === "Seat") {
+      await panel.getByRole("button", { name: /^Use / }).first().click();
+    }
+    await expect(seatButton).toHaveText(/^Seat at /);
+    const table = ((await seatButton.textContent()) ?? "").replace(/^Seat at /, "").trim();
+    expect(table).not.toBe("");
+    await seatButton.click();
+    await expect(
+      host.page.getByRole("button", { name: new RegExp(`^Table ${table}: Seated, party of 6`) }),
+    ).toBeVisible();
+    const qrPath = qr.find((r) => r.table_name === table)?.path ?? "";
+    expect(qrPath).toMatch(/^\/t\//);
+
+    // 3. The server picks the table up on the POS: the booking's guest is already on the check.
+    const pos = await registerTablet(browser, posCode, "/pos", deviceNames[1]!, "5000");
+    opened.push(pos.context);
+    await expect(pos.page.getByRole("heading", { name: "Tables", level: 1 })).toBeVisible();
+    await pos.page.getByRole("button", { name: new RegExp(`^Table ${table},`) }).click();
+    await expect(
+      pos.page.getByRole("complementary", { name: /^Check for/ }).getByRole("heading", { name: `Table ${table}` }),
+    ).toBeVisible();
+    await pos.page.getByRole("navigation", { name: "Menu categories" }).getByRole("button", { name: "Tables" }).click();
+    await expect(pos.page.getByRole("heading", { name: "Tables", level: 1 })).toBeVisible();
+
+    // 4. The kitchen screen (fry station) is waiting.
+    const kds = await registerTablet(browser, kdsCode, "/kds", deviceNames[2]!);
+    opened.push(kds.context);
+    await expect(kds.page.getByRole("heading", { name: "Choose this screen's station" })).toBeVisible();
+    await kds.page.getByRole("button", { name: /^Fry/ }).click();
+    await expect(kds.page.getByRole("heading", { level: 1, name: "Fry" })).toBeVisible();
+
+    // 5. At the table the guest scans the QR code and orders; it waits for the server.
+    const phone = await guestPage(browser);
+    opened.push(phone.context);
+    await phone.page.goto(qrPath);
+    await expect(phone.page.getByRole("heading", { level: 1, name: new RegExp(`Table ${table}`) })).toBeVisible(
+      FIRST_VISIT,
+    );
+    await expect(phone.page.getByText(/Your table is not open yet/)).toHaveCount(0);
+    await phone.page.getByRole("button", { name: "Add Fish & chips" }).click();
+    await phone.page
+      .getByRole("dialog", { name: "Fish & chips" })
+      .getByRole("button", { name: /^Add to order/ })
+      .click();
+    await phone.page.getByRole("button", { name: /^View order, 1 item/ }).click();
+    await phone.page.getByRole("dialog", { name: "Your order" }).getByRole("button", { name: "Send order" }).click();
+    await expect(phone.page.getByText("Waiting for your server")).toBeVisible();
+    await expect(kds.page.getByRole("article", { name: `Table ${table}` })).toHaveCount(0);
+
+    // 6. The server confirms it on the POS; it lands on the table's check and goes to the kitchen.
+    await expect(pos.page.getByRole("button", { name: /^Guest orders/ }).getByText("1")).toBeVisible({
+      timeout: 15_000,
+    });
+    await pos.page.getByRole("button", { name: /^Guest orders/ }).click();
+    const staff = pos.page.getByRole("dialog", { name: "Guest orders" });
+    await expect(staff.getByText("1 × Fish & chips")).toBeVisible();
+    await staff.getByRole("button", { name: `Confirm order for ${table}` }).click();
+    await expect(staff.getByText("No guest orders waiting")).toBeVisible();
+    await staff.getByRole("button", { name: "Close" }).last().click();
+    await expect(phone.page.getByText("Sent to the kitchen")).toBeVisible({ timeout: 15_000 });
+
+    // 7. The KDS ticket arrives exactly like a POS order, and the server's POS shows it on the table's check.
+    const ticket = kds.page.getByRole("article", { name: `Table ${table}` });
+    await expect(ticket).toBeVisible({ timeout: 15_000 });
+    await expect(ticket.getByText("Fish & chips")).toBeVisible();
+    await pos.page.getByRole("button", { name: new RegExp(`^Table ${table},`) }).click();
+    await expect(pos.page.getByRole("complementary", { name: /^Check for/ }).getByText(/Fish & chips/)).toBeVisible();
+    await pos.page.getByRole("navigation", { name: "Menu categories" }).getByRole("button", { name: "Tables" }).click();
+    await ticket.getByRole("button", { name: `Bump ticket Table ${table}` }).click();
+    await expect(ticket).toHaveCount(0);
+
+    // 8. The guest pays their half with a tip. The card is confirmed with the gateway (played by the test,
+    //    as the demo gateway has no card form), then the page asks the server what happened.
+    const pay = async (open: () => Promise<void>) => {
+      await open();
+      await phone.page.getByRole("button", { name: /^Continue to pay/ }).click();
+      await expect(phone.page.getByText(/no card is charged/i)).toBeVisible();
+      const { body, signature } = signedIntentSucceeded(pendingOnlineIntent());
+      const delivered = await phone.context.request.post("/api/v1/webhooks/stripe", {
+        data: body,
+        headers: { "Content-Type": "application/json", "Stripe-Signature": signature },
+      });
+      expect(delivered.ok(), await delivered.text()).toBeTruthy();
+      runBackgroundWork(lastName);
+      await phone.page.getByRole("button", { name: /^Pay \$/ }).click();
+      await expect(phone.page.getByRole("heading", { name: "Thank you" })).toBeVisible();
+    };
+    await phone.page.getByRole("radio", { name: "Your bill" }).click();
+    await expect(phone.page.getByText("1 × Fish & chips")).toBeVisible();
+    await pay(async () => {
+      await phone.page.getByRole("radio", { name: "Split evenly" }).click();
+      await expect(phone.page.getByText(/^Your share:/)).toBeVisible();
+      await phone.page.getByRole("radio", { name: "20%" }).click();
+    });
+    await expectAccessible(phone.page);
+    await expect(phone.page.getByText("Part of the bill is still unpaid.")).toBeVisible();
+
+    // 9. Their companion pays the rest on the same bill; the check closes itself.
+    await phone.page.getByRole("button", { name: "Back to the bill" }).click();
+    await pay(async () => {
+      await phone.page.getByRole("radio", { name: /^Everything/ }).click();
+    });
+    await expect(phone.page.getByText("Part of the bill is still unpaid.")).toHaveCount(0);
+
+    // 10. Points accrue to the booking's guest profile (the worker's job, run here), and the desk shows them.
+    const work = runBackgroundWork(lastName);
+    expect(work.balance).toBeGreaterThan(0);
+    const desk = await gm.context.newPage();
+    await desk.goto("/locations");
+    await desk.getByRole("link", { name: /Demo Bistro Downtown/ }).click();
+    await desk.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Guests" }).click();
+    await desk.getByLabel("Search guests").fill(lastName);
+    await desk.getByRole("button", { name: new RegExp(guestName) }).click();
+    const loyalty = desk.locator('[aria-labelledby="guest-loyalty-title"]');
+    await expect(loyalty.getByRole("heading", { name: "Loyalty" })).toBeVisible();
+    await expect(loyalty.getByText(`Check #${work.checkNumber}`)).toBeVisible();
+    await expect(loyalty.getByText(work.balance.toLocaleString("en-US")).first()).toBeVisible();
+    await expectAccessible(desk);
+
+    // The booking itself is closed out: seated, then completed when the bill was paid.
+    await desk.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Reservations" }).click();
+    await expect(desk.getByRole("row", { name: new RegExp(guestName) }).getByText("Completed")).toBeVisible();
+
+    // 11. Paying the bill in full ended the party; leave the floor as it was found by marking the table clean.
+    await host.page
+      .getByRole("button", { name: new RegExp(`^Table ${table}: Needs cleaning`) })
+      .click({ timeout: 30_000 });
+    await host.page.getByRole("dialog").getByRole("button", { name: "Mark clean" }).click();
+    await expect(host.page.getByRole("button", { name: new RegExp(`^Table ${table}: Available`) })).toBeVisible();
+  } finally {
+    for (const context of opened) await context.close().catch(() => undefined);
+    // A fresh session: the one above may be closed if the test timed out.
+    const cleaner = await apiAs(browser, "gm");
+    const devices = await cleaner.get<{ id: string; name: string; revoked_at: string | null }[]>(`${L}/devices`);
+    for (const device of devices.filter((d) => deviceNames.includes(d.name) && !d.revoked_at)) {
+      await cleaner.write("POST", `${L}/devices/${device.id}/revoke`, {});
+    }
+    await cleaner.write("PUT", `${L}/public/settings`, restore);
+    await cleaner.context.close();
+    await gm.context.close();
+  }
 });

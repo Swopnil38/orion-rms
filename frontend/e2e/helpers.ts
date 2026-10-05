@@ -145,12 +145,20 @@ export async function apiAs(browser: Browser, who: string) {
     expect(response.ok(), `${method} ${url}: ${await response.text()}`).toBeTruthy();
     return response.json();
   };
+  const remove = async (url: string) => {
+    n += 1;
+    const response = await request.fetch(url, {
+      method: "DELETE",
+      headers: { "X-CSRFToken": csrf, "Idempotency-Key": `e2e-${who}-${Date.now()}-${n}` },
+    });
+    expect(response.ok(), `DELETE ${url}: ${await response.text()}`).toBeTruthy();
+  };
   const get = async <T>(url: string): Promise<T> => {
     const response = await request.get(url);
     expect(response.ok(), `GET ${url}`).toBeTruthy();
     return (await response.json()) as T;
   };
-  return { context, request, write, get };
+  return { context, request, write, remove, get };
 }
 
 /** The Downtown location id for the signed-in demo user. */

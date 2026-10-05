@@ -20,12 +20,14 @@ import { TBody, THead, Table, Td, Th, Tr } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 import {
   PAPER_WIDTHS,
+  PRINTER_DRIVERS,
   PRINTER_KINDS,
   useRotateToken,
   usePrinters,
   useSavePrinter,
   useTestPrint,
   type Printer,
+  type PrinterDriver,
   type PrinterKind,
 } from "@/lib/api/printing";
 import { useKitchenStations } from "@/lib/api/settings";
@@ -117,6 +119,7 @@ export function PrinterSettings({ locationId }: { locationId: string }) {
                 <Td className="text-muted">
                   {[
                     t("widthValue", { width: p.width }),
+                    p.driver !== "bridge" ? `${t(`drivers.${p.driver}`)} ${p.host}` : null,
                     p.opens_drawer ? t("opensDrawer") : null,
                     p.station_id ? stationName(p.station_id) : null,
                   ]
@@ -239,19 +242,31 @@ function PrinterForm({
   const [kind, setKind] = useState<PrinterKind>(printer?.kind ?? "receipt");
   const [width, setWidth] = useState(String(printer?.width ?? 42));
   const [stationId, setStationId] = useState(printer?.station_id ?? "");
+  const [driver, setDriver] = useState<PrinterDriver>(printer?.driver ?? "bridge");
+  const [host, setHost] = useState(printer?.host ?? "");
+  const [useHttps, setUseHttps] = useState(printer?.use_https ?? false);
   const [opensDrawer, setOpensDrawer] = useState(printer?.opens_drawer ?? false);
   const [isActive, setIsActive] = useState(printer?.is_active ?? true);
   const [nameError, setNameError] = useState<string>();
+  const [hostError, setHostError] = useState<string>();
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!name.trim()) return setNameError(t("nameRequired"));
+    if (driver !== "bridge" && !host.trim()) {
+      setNameError(undefined);
+      return setHostError(t("hostRequired"));
+    }
     setNameError(undefined);
+    setHostError(undefined);
     const common = {
       name: name.trim(),
       width: Number(width) as (typeof PAPER_WIDTHS)[number],
       station_id: kind === "kitchen" && stationId ? stationId : null,
       opens_drawer: kind === "receipt" && opensDrawer,
+      driver,
+      host: driver === "bridge" ? "" : host.trim(),
+      use_https: driver !== "bridge" && useHttps,
     };
     save.mutate(
       printer ? { id: printer.id, patch: { ...common, is_active: isActive } } : { create: { ...common, kind } },
@@ -292,6 +307,34 @@ function PrinterForm({
         onChange={(e) => setWidth(e.target.value)}
         error={fieldError(save.error, "width")}
       />
+      <SelectField
+        label={t("driver")}
+        value={driver}
+        helper={t("driverHelp")}
+        options={PRINTER_DRIVERS.map((d) => ({ value: d, label: t(`drivers.${d}`) }))}
+        onChange={(e) => setDriver(e.target.value as PrinterDriver)}
+        error={fieldError(save.error, "driver")}
+      />
+      {driver !== "bridge" ? (
+        <>
+          <Input
+            label={t("host")}
+            value={host}
+            maxLength={120}
+            inputMode="url"
+            autoComplete="off"
+            placeholder="192.168.1.50"
+            onChange={(e) => setHost(e.target.value)}
+            error={hostError ?? fieldError(save.error, "host")}
+          />
+          <CheckboxField
+            label={t("useHttpsLabel")}
+            description={t("useHttpsHelp")}
+            checked={useHttps}
+            onChange={(e) => setUseHttps(e.target.checked)}
+          />
+        </>
+      ) : null}
       {kind === "kitchen" ? (
         <SelectField
           label={t("station")}

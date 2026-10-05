@@ -537,3 +537,121 @@ class TestBridgeApi:
         )
         assert denied.status_code in (401, 403)
         assert device.get(url(tenant_b, "printers")).status_code == 401
+
+
+# --- Browser drivers (INT-04): the POS/KDS prints over the printer's HTTP API ---------------------
+
+
+class TestBrowserDriver:
+    def epson(self, tenant: Any, **data: Any):
+        return make_printer(tenant, driver="epson_epos", host="192.168.1.50", **data)
+
+    def test_int04_http_driver_needs_an_address_and_a_sane_one(self, tenant_a) -> None:
+        with pytest.raises(errors.ValidationError):
+            make_printer(tenant_a, driver="star_webprnt")
+        with pytest.raises(errors.ValidationError):
+            make_printer(tenant_a, driver="epson_epos", host="http://x/y")
+        printer, _ = self.epson(tenant_a)
+        assert printer.driver == "epson_epos" and printer.use_https is False
+        with pytest.raises(errors.ValidationError):
+            services.update_printer(
+                printer=printer, data={"driver": "bridge", "host": "bad host"}, actor=None
+            )
+
+    def test_int04_bridge_stays_away_until_the_browser_had_its_chance(self, tenant_a) -> None:
+        printer, _ = self.epson(tenant_a)
+        job = services.enqueue_test(printer=printer, actor=tenant_a.user("gm"))
+        assert services.claim_jobs(printer=printer) == []
+        later = timezone.now() + services.BROWSER_GRACE + timedelta(seconds=1)
+        assert [j.id for j in services.claim_jobs(printer=printer, now=later)] == [job.id]
+
+    def test_int04_browser_claim_then_success_is_final_and_never_reaches_the_bridge(
+        self, tenant_a
+    ) -> None:
+        printer, _ = self.epson(tenant_a)
+        job = services.enqueue_test(printer=printer, actor=tenant_a.user("gm"))
+        claimed = services.claim_for_browser(location=tenant_a.location, job_id=job.id)
+        assert claimed.status == JobStatus.CLAIMED
+        with pytest.raises(errors.Conflict):  # a second screen cannot print it at once
+            services.claim_for_browser(location=tenant_a.location, job_id=job.id)
+        done = services.report_browser_result(location=tenant_a.location, job_id=job.id, ok=True)
+        again = services.report_browser_result(
+            location=tenant_a.location, job_id=job.id, ok=False, error="late"
+        )
+        assert done.status == again.status == JobStatus.DONE and again.last_error == ""
+        far = timezone.now() + timedelta(hours=1)
+        assert services.claim_jobs(printer=printer, now=far) == []
+
+    def test_int04_browser_failure_hands_the_job_to_the_bridge_at_once(self, tenant_a) -> None:
+        printer, _ = self.epson(tenant_a)
+        job = services.enqueue_test(printer=printer, actor=tenant_a.user("gm"))
+        services.claim_for_browser(location=tenant_a.location, job_id=job.id)
+        failed = services.report_browser_result(
+            location=tenant_a.location, job_id=job.id, ok=False, error="mixed content"
+        )
+        assert failed.status == JobStatus.QUEUED and failed.last_error == "mixed content"
+        assert [j.id for j in services.claim_jobs(printer=printer)] == [job.id]
+
+    def test_int04_bridge_printers_refuse_browser_claims_and_finished_jobs_too(
+        self, tenant_a
+    ) -> None:
+        bridge_printer, _ = make_printer(tenant_a, name="Raw")
+        job = services.enqueue_test(printer=bridge_printer, actor=tenant_a.user("gm"))
+        with pytest.raises(errors.BusinessRuleViolation):
+            services.claim_for_browser(location=tenant_a.location, job_id=job.id)
+        printer, _ = self.epson(tenant_a, name="Epson")
+        done = services.enqueue_test(printer=printer, actor=tenant_a.user("gm"))
+        services.claim_for_browser(location=tenant_a.location, job_id=done.id)
+        services.report_browser_result(location=tenant_a.location, job_id=done.id, ok=True)
+        with pytest.raises(errors.InvalidTransition):
+            services.claim_for_browser(location=tenant_a.location, job_id=done.id)
+
+    def test_int04_browser_api_returns_bytes_and_checks_permission_and_tenant(
+        self, tenant_a, tenant_b, client_for
+    ) -> None:
+        import base64
+
+        printer, _ = self.epson(tenant_a)
+        job = services.enqueue_test(printer=printer, actor=tenant_a.user("gm"))
+        claim = url(tenant_a, f"jobs/{job.id}/browser-claim")
+        assert client_for(tenant_a.user("host")).post(claim).status_code == 403
+        assert client_for(tenant_b.user("gm")).post(claim).status_code in (403, 404)
+        r = client_for(tenant_a.user("cashier")).post(claim)
+        assert r.status_code == 200, r.content
+        body = r.json()
+        assert body["driver"] == "epson_epos" and body["host"] == "192.168.1.50"
+        assert base64.b64decode(body["escpos_b64"]) == bytes(job.data)
+        result = url(tenant_a, f"jobs/{job.id}/browser-result")
+        other = client_for(tenant_b.user("gm")).post(result, {"ok": True}, format="json")
+        assert other.status_code in (403, 404)
+        r = client_for(tenant_a.user("cashier")).post(result, {"ok": True}, format="json")
+        assert r.status_code == 200 and r.json()["status"] == "done"
+
+    def test_int04_printer_api_exposes_and_updates_driver_fields(
+        self, tenant_a, client_for
+    ) -> None:
+        gm = client_for(tenant_a.user("gm"))
+        body = {
+            "name": "Epson",
+            "kind": "receipt",
+            "driver": "epson_epos",
+            "host": "192.168.1.50",
+            "use_https": True,
+        }
+        r = gm.post(url(tenant_a, "printers"), body, format="json")
+        assert r.status_code == 201, r.content
+        assert (r.json()["driver"], r.json()["host"], r.json()["use_https"]) == (
+            "epson_epos",
+            "192.168.1.50",
+            True,
+        )
+        bad = gm.post(
+            url(tenant_a, "printers"),
+            {"name": "x", "kind": "receipt", "driver": "star_webprnt"},
+            format="json",
+        )
+        assert bad.status_code == 400
+        patched = gm.patch(
+            url(tenant_a, f"printers/{r.json()['id']}"), {"driver": "bridge"}, format="json"
+        )
+        assert patched.status_code == 200 and patched.json()["driver"] == "bridge"

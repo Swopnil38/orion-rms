@@ -8,6 +8,7 @@ const job = (over: Partial<PrintJob> = {}): PrintJob => ({
   id: "j1",
   printer_id: "p1",
   printer_name: "Front counter",
+  driver: "bridge",
   kind: "receipt",
   status: "done",
   title: "Receipt, check 12",

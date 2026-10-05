@@ -141,6 +141,48 @@ class JobRetryView(LocationAPIView):
         return Response(s.PrintJobSerializer(job).data)
 
 
+class JobBrowserClaimView(LocationAPIView):
+    """Lease a job to the browser that queued it so it can print over the printer's HTTP API."""
+
+    required_permissions = {"post": USE}
+    idempotency_exempt = True
+
+    @extend_schema(
+        request=None, responses=s.BrowserJobSerializer, operation_id="print_jobs_browser_claim"
+    )
+    def post(self, request: Request, location_id: str, job_id: str) -> Response:
+        job = services.claim_for_browser(location=self.location, job_id=job_id)
+        printer = job.printer
+        return Response(
+            {
+                "id": str(job.id),
+                "kind": job.kind,
+                "driver": printer.driver,
+                "host": printer.host,
+                "use_https": printer.use_https,
+                "width": printer.width,
+                "escpos_b64": base64.b64encode(bytes(job.data)).decode(),
+            }
+        )
+
+
+class JobBrowserResultView(LocationAPIView):
+    required_permissions = {"post": USE}
+    idempotency_exempt = True
+
+    @extend_schema(
+        request=s.BrowserResultSerializer,
+        responses=s.PrintJobSerializer,
+        operation_id="print_jobs_browser_result",
+    )
+    def post(self, request: Request, location_id: str, job_id: str) -> Response:
+        data = self.validated(s.BrowserResultSerializer)
+        job = services.report_browser_result(
+            location=self.location, job_id=job_id, ok=data["ok"], error=data["error"]
+        )
+        return Response(s.PrintJobSerializer(job).data)
+
+
 class PrintReceiptView(LocationAPIView):
     required_permissions = {"post": USE}
     idempotency_required = True

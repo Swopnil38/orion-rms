@@ -3347,6 +3347,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/print/jobs/{job_id}/browser-claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Lease a job to the browser that queued it so it can print over the printer's HTTP API. */
+        post: operations["print_jobs_browser_claim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/print/jobs/{job_id}/browser-result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["print_jobs_browser_result"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/print/jobs/{job_id}/retry": {
         parameters: {
             query?: never;
@@ -5463,6 +5497,24 @@ export interface components {
             /** @default  */
             error: string;
         };
+        /** @description What the POS/KDS browser needs to print one job itself. */
+        BrowserJob: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["PrintJobKindEnum"];
+            driver: components["schemas"]["DriverEnum"];
+            host: string;
+            use_https: boolean;
+            width: number;
+            /** @description Base64 ESC/POS bytes for the printer. */
+            escpos_b64: string;
+        };
+        /** @description The browser's report after trying the printer's HTTP API. */
+        BrowserResultRequest: {
+            ok: boolean;
+            /** @default  */
+            error: string;
+        };
         Campaign: {
             /** Format: uuid */
             id: string;
@@ -6495,6 +6547,13 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /**
+         * @description * `bridge` - Print bridge (raw port 9100)
+         *     * `epson_epos` - Epson ePOS-Print (browser)
+         *     * `star_webprnt` - Star WebPRNT (browser)
+         * @enum {string}
+         */
+        DriverEnum: "bridge" | "epson_epos" | "star_webprnt";
         EightySixEntry: {
             /** Format: uuid */
             item_id: string;
@@ -8193,6 +8252,9 @@ export interface components {
             /** Format: uuid */
             station_id?: string | null;
             opens_drawer?: boolean;
+            driver?: components["schemas"]["DriverEnum"];
+            host?: string;
+            use_https?: boolean;
             is_active?: boolean;
         };
         PatchedReservationUpdateRequest: {
@@ -8488,6 +8550,7 @@ export interface components {
             /** Format: uuid */
             readonly printer_id: string;
             readonly printer_name: string;
+            readonly driver: components["schemas"]["DriverEnum"];
             readonly kind: components["schemas"]["PrintJobKindEnum"];
             readonly status: components["schemas"]["PrintJobStatusEnum"];
             readonly title: string;
@@ -8528,6 +8591,9 @@ export interface components {
             readonly width: number;
             /** Format: uuid */
             readonly station_id: string | null;
+            readonly driver: components["schemas"]["DriverEnum"];
+            readonly host: string;
+            readonly use_https: boolean;
             readonly opens_drawer: boolean;
             readonly is_active: boolean;
             readonly token_prefix: string;
@@ -8544,6 +8610,12 @@ export interface components {
             station_id?: string | null;
             /** @default false */
             opens_drawer: boolean;
+            /** @default bridge */
+            driver: components["schemas"]["DriverEnum"];
+            /** @default  */
+            host: string;
+            /** @default false */
+            use_https: boolean;
         };
         /**
          * @description * `receipt` - Receipt printer
@@ -8560,6 +8632,9 @@ export interface components {
             readonly width: number;
             /** Format: uuid */
             readonly station_id: string | null;
+            readonly driver: components["schemas"]["DriverEnum"];
+            readonly host: string;
+            readonly use_https: boolean;
             readonly opens_drawer: boolean;
             readonly is_active: boolean;
             readonly token_prefix: string;
@@ -16393,6 +16468,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PrintJob"][];
+                };
+            };
+        };
+    };
+    print_jobs_browser_claim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowserJob"];
+                };
+            };
+        };
+    };
+    print_jobs_browser_result: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrowserResultRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BrowserResultRequest"];
+                "multipart/form-data": components["schemas"]["BrowserResultRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrintJob"];
                 };
             };
         };
