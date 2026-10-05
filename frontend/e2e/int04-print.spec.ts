@@ -36,8 +36,19 @@ test.describe("INT-04 print bridge screens", () => {
     await signIn(gm, "gm");
   });
 
-  test.afterAll(async () => {
+  test.afterAll(async ({ browser }) => {
     await gmContext.close();
+    // The cash drawer is shared tablet state: leave it closed so a later spec (POS-04) that expects no
+    // open drawer does not depend on file order.
+    const api = await apiAs(browser, "gm");
+    const location = await downtownId(api);
+    const sessions = await api.get<{ id: string; status: string }[]>(`/api/v1/locations/${location}/drawer-sessions`);
+    for (const session of sessions.filter((row) => row.status === "open")) {
+      await api.write("POST", `/api/v1/locations/${location}/drawer-sessions/${session.id}/close`, {
+        counted_cash: 15000,
+      });
+    }
+    await api.context.close();
   });
 
   test("INT-04: the manager adds a printer, sees the bridge token once, edits it, rotates the token and sends a test page", async () => {

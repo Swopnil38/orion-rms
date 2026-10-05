@@ -204,7 +204,7 @@ test.describe.serial("POS", () => {
     await expectAccessible(pos);
 
     // Structured receipt.
-    await pos.getByRole("button", { name: "Receipt" }).click();
+    await pos.getByRole("button", { name: "Receipt", exact: true }).click();
     const receipt = pos.getByRole("dialog", { name: "Receipt" });
     await expect(receipt.getByText("1× Bistro burger")).toBeVisible();
     await expect(receipt.getByText(/^Paid by /)).toBeVisible();
