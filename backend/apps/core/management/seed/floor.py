@@ -18,7 +18,7 @@ TABLES: list[tuple[str, str, str, int, int, int, str]] = [
     *[(str(i), "round", "indoor", 6, 60 + (i - 9) * 160, 340, "B") for i in range(9, 12)],
     ("12", "rect", "indoor", 8, 540, 340, "B"),
     *[(f"P{i}", "round", "patio", 4, 60 + (i - 1) * 120, 520, "B") for i in range(1, 5)],
-    *[(f"B{i}", "bar", "bar", 1, 720 + (i - 1) * 50, 60, "A") for i in range(1, 7)],
+    *[(f"B{i}", "bar", "bar", 1, 700, 60 + (i - 1) * 70, "A") for i in range(1, 7)],
 ]
 
 BOOKINGS: list[tuple[str, str, int, int, str, str]] = [
@@ -48,7 +48,8 @@ def seed_floor(location: Any) -> None:
                 "seats_max": seats,
                 "x": x,
                 "y": y,
-                "width": 120 if shape == "rect" else (40 if shape == "bar" else 80),
+                "width": 120 if shape == "rect" else (56 if shape == "bar" else 80),
+                "height": 56 if shape == "bar" else 80,
                 "section_id": sections[section].id,
                 "reservable": shape != "bar",
             }
