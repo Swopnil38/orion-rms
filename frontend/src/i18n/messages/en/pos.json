@@ -396,6 +396,7 @@
       "tips": "Tips",
       "covers": "Guests",
       "receipt": "Receipt",
+      "printReceiptLabel": "Print receipt for check {number}",
       "reopen": "Reopen check",
       "done": "Done",
       "offline": "Receipts and reopening need a connection.",
