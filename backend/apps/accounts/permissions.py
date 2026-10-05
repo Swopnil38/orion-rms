@@ -226,7 +226,8 @@ def permissions_for_roles(roles: frozenset[str] | set[str]) -> frozenset[str]:
     return frozenset(perm for perm, allowed in PERMISSION_ROLES.items() if allowed & set(roles))
 
 
-# What a KDS device can do with no one signed in (Architecture §6): kitchen screens only.
+# What a KDS device can do with no one signed in (Architecture §6): kitchen screens, and reprinting
+# a chit for a ticket on its screen (POS-07: chits are the fallback when a station is offline).
 KDS_DEVICE_PERMISSIONS = frozenset(
-    {KITCHEN_VIEW, KITCHEN_BUMP, MENU_VIEW, MENU_EIGHTY_SIX, INVENTORY_PREP}
+    {KITCHEN_VIEW, KITCHEN_BUMP, MENU_VIEW, MENU_EIGHTY_SIX, INVENTORY_PREP, PRINT_USE}
 )
