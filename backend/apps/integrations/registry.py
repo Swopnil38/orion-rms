@@ -10,6 +10,7 @@ from functools import cache
 
 from django.conf import settings
 
+from .captcha import CaptchaVerifier, FakeCaptcha, TurnstileCaptcha
 from .email import DjangoEmail, EmailSender
 from .sms import FakeSms, SmsSender, TwilioSms
 from .stripe_gateway import FakeGateway, PaymentGateway, StripeGateway
@@ -72,3 +73,9 @@ def weather() -> WeatherProvider:
 def fake_weather() -> FakeWeather:
     """The deterministic weather source (tests and local only)."""
     return _fake_weather()
+
+
+def captcha() -> CaptchaVerifier:
+    if live():
+        return TurnstileCaptcha(settings.CAPTCHA_SECRET_KEY)
+    return FakeCaptcha()

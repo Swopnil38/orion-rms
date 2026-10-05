@@ -42,6 +42,11 @@ def payments_for_check(location: Any, check_id: UUID) -> QuerySet[Payment]:
     return payments(location).filter(check_ref_id=check_id).order_by("created_at")
 
 
+def payment_by_client_id(location: Any, client_id: UUID) -> Payment | None:
+    """A payment of this location created under a client-chosen id (replayed requests)."""
+    return payments(location).filter(pk=client_id).first()
+
+
 def pending_amount(location: Any, check_id: UUID) -> int:
     total = (
         payments(location)

@@ -111,6 +111,24 @@ def covers_in_slot(
     return int(qs.aggregate(n=Sum("party_size"))["n"] or 0)
 
 
+def slot_has_capacity(
+    location: Any,
+    settings: ReservationSettings,
+    starts_at: datetime,
+    party_size: int,
+    *,
+    exclude_id: UUID | None = None,
+) -> bool:
+    """The location's max-covers-per-15-minutes rule (FOH-03); 0 means no limit."""
+    if not settings.max_covers_per_slot:
+        return True
+    slot = starts_at.replace(
+        minute=starts_at.minute - starts_at.minute % 15, second=0, microsecond=0
+    )
+    booked = covers_in_slot(location, slot, slot + timedelta(minutes=15), exclude_id=exclude_id)
+    return booked + party_size <= settings.max_covers_per_slot
+
+
 def reservations_due_reminder(now: datetime) -> QuerySet[Reservation]:
     """Bookings starting within each location's reminder window that have not been reminded and
     were not made at the last minute (booked at least 2 hours before they start)."""

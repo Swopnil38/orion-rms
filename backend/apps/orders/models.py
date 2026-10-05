@@ -156,6 +156,8 @@ class OrderItem(TenantModel):
         "accounts.User", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )
     sort_order = models.PositiveIntegerField(default=0)
+    # Where the line came from: staff (POS), guest (QR table ordering, FOH-06).
+    source = models.CharField(max_length=8, default="staff")
 
 
 class AppliedDiscount(TenantModel):

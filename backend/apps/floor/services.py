@@ -402,13 +402,13 @@ def _check_capacity(
     party_size: int,
     exclude_id: UUID | None,
 ) -> None:
-    if not settings.max_covers_per_slot:
-        return
-    slot = _slot_start(starts_at)
-    booked = selectors.covers_in_slot(
-        location, slot, slot + timedelta(minutes=SLOT_MINUTES), exclude_id=exclude_id
-    )
-    if booked + party_size > settings.max_covers_per_slot:
+    if not selectors.slot_has_capacity(
+        location, settings, starts_at, party_size, exclude_id=exclude_id
+    ):
+        slot = _slot_start(starts_at)
+        booked = selectors.covers_in_slot(
+            location, slot, slot + timedelta(minutes=SLOT_MINUTES), exclude_id=exclude_id
+        )
         raise errors.BusinessRuleViolation(
             f"That time is full ({booked} of {settings.max_covers_per_slot} covers booked). "
             "Try another slot.",
@@ -503,7 +503,11 @@ def _when(reservation: Reservation) -> str:
 
 
 @transaction.atomic
-def create_reservation(*, location: Any, data: dict[str, Any], actor: Any = None) -> Reservation:
+def create_reservation(
+    *, location: Any, data: dict[str, Any], actor: Any = None, notify: bool = True
+) -> Reservation:
+    """``notify=False`` skips the standard confirmation (online bookings send their own, with a
+    manage link, once any deposit is secured)."""
     party_size = int(data["party_size"])
     if party_size < 1:
         raise errors.ValidationError(fields={"party_size": ["At least one guest."]})
@@ -527,20 +531,23 @@ def create_reservation(*, location: Any, data: dict[str, Any], actor: Any = None
         created_by=actor,
     )
     _hold_tables(reservation, list(data.get("table_ids") or []))
-    _send_guest_message(
-        reservation,
-        "reservation.confirmation",
-        f"{location.name}: you're booked for {party_size} on {_when(reservation)}. "
-        f"Reply or call {location.phone or 'us'} to change.",
-    )
-    reservation.confirmation_sent_at = timezone.now()
-    reservation.save(update_fields=["confirmation_sent_at", "updated_at"])
+    if notify:
+        _send_guest_message(
+            reservation,
+            "reservation.confirmation",
+            f"{location.name}: you're booked for {party_size} on {_when(reservation)}. "
+            f"Reply or call {location.phone or 'us'} to change.",
+        )
+        reservation.confirmation_sent_at = timezone.now()
+        reservation.save(update_fields=["confirmation_sent_at", "updated_at"])
     _reservation_changed(reservation)
     return reservation
 
 
 @transaction.atomic
-def update_reservation(*, reservation: Reservation, data: dict[str, Any]) -> Reservation:
+def update_reservation(
+    *, reservation: Reservation, data: dict[str, Any], notify: bool = True
+) -> Reservation:
     reservation = Reservation.objects.select_for_update().get(pk=reservation.pk)
     if reservation.status not in (
         ReservationStatus.BOOKED,
@@ -566,7 +573,7 @@ def update_reservation(*, reservation: Reservation, data: dict[str, Any]) -> Res
         if table_ids is None:
             table_ids = [h.table_id for h in reservation.holds.all()]
         _hold_tables(reservation, list(table_ids))
-    if moved:
+    if moved and notify:
         _send_guest_message(
             reservation,
             "reservation.changed",
@@ -575,6 +582,14 @@ def update_reservation(*, reservation: Reservation, data: dict[str, Any]) -> Res
         )
     _reservation_changed(reservation)
     return reservation
+
+
+@transaction.atomic
+def mark_confirmation_sent(*, reservation: Reservation) -> None:
+    """For callers that send their own confirmation (online booking)."""
+    Reservation.objects.filter(pk=reservation.pk).update(
+        confirmation_sent_at=timezone.now(), updated_at=timezone.now()
+    )
 
 
 def _transition(reservation: Reservation, allowed: set[str], to: str) -> Reservation:
