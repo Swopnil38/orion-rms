@@ -2,6 +2,7 @@
 import core from "./core.json";
 import assistant from "./assistant.json";
 import host from "./host.json";
+import integrations from "./integrations.json";
 import intelligence from "./intelligence.json";
 import kds from "./kds.json";
 import manager from "./manager.json";
@@ -21,6 +22,7 @@ const messages = {
   ...intelligence,
   ...assistant,
   ...money,
+  ...integrations,
 };
 
 export default messages;
