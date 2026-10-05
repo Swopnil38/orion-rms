@@ -4,6 +4,7 @@ Idempotent: running it twice leaves one copy. Later releases extend it with menu
 schedules and sales history as those features land.
 """
 
+import time as time_module
 from datetime import time
 from typing import Any
 
@@ -21,6 +22,7 @@ from ..seed.assistant import seed_assistant
 from ..seed.engagement import seed_engagement
 from ..seed.finance import seed_finance
 from ..seed.floor import seed_floor
+from ..seed.history import seed_history
 from ..seed.integrations import seed_integrations
 from ..seed.intelligence import seed_intelligence
 from ..seed.inventory import seed_inventory
@@ -60,11 +62,34 @@ class Command(BaseCommand):
             help="Run even when DEBUG is off (staging demo environments only).",
         )
 
-    @transaction.atomic
+        parser.add_argument(
+            "--history",
+            action="store_true",
+            help="Also replay closed trading history (never today) so dashboards have data.",
+        )
+        parser.add_argument(
+            "--days", type=int, default=28, help="Days of history to create (with --history)."
+        )
+
     def handle(self, *args: Any, **options: Any) -> None:
         if not settings.DEBUG and not options["allow_non_debug"]:
             raise CommandError("seed_demo only runs with DEBUG on (or --allow-non-debug).")
+        if options["days"] < 1:
+            raise CommandError("--days must be at least 1.")
+        org, location = self._seed_base()
+        if options["history"]:
+            # Outside the transaction above: events and queued work must fire as each check commits.
+            started = time_module.monotonic()
+            created = seed_history(org, location, days=options["days"])
+            if created:
+                took = time_module.monotonic() - started
+                summary = ", ".join(f"{n} {k}" for k, n in sorted(created.items()))
+                self.stdout.write(self.style.SUCCESS(f"History seeded in {took:.0f}s: {summary}."))
+            else:
+                self.stdout.write("History already present; nothing to add.")
 
+    @transaction.atomic
+    def _seed_base(self) -> tuple[Organization, Location]:
         org = Organization.objects.filter(slug="demo-bistro-group").first()
         if org is None:
             org = tenancy_services.create_organization(
@@ -136,3 +161,4 @@ class Command(BaseCommand):
             self.stdout.write(note)
         for kind, issued in codes.items():
             self.stdout.write(f"{kind.upper()} device code (15 min): {issued.code}")
+        return org, location
