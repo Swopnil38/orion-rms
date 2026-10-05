@@ -106,13 +106,19 @@ function EndpointsSection({ locationId }: { locationId: string }) {
           <TBody>
             {endpoints.data.map((e) => (
               <Tr key={e.id}>
-                <Td>
-                  <div className="flex flex-col">
-                    <span className="font-mono text-label break-all">{e.url}</span>
+                <Td className="min-w-64 py-3">
+                  <div className="flex flex-col gap-1">
+                    <code className="font-mono text-label break-all">{e.url}</code>
                     {e.description ? <span className="text-caption text-muted">{e.description}</span> : null}
                   </div>
                 </Td>
-                <Td className="text-muted">{e.event_types.map((x) => t(`event_${msgKey(x)}`)).join(", ")}</Td>
+                <Td>
+                  <span className="flex flex-wrap gap-1">
+                    {e.event_types.map((x) => (
+                      <Badge key={x}>{t(`event_${msgKey(x)}`)}</Badge>
+                    ))}
+                  </span>
+                </Td>
                 <Td>
                   {e.is_active ? (
                     <Badge tone={e.consecutive_failures > 0 ? "warning" : "success"}>
@@ -130,7 +136,7 @@ function EndpointsSection({ locationId }: { locationId: string }) {
                   )}
                 </Td>
                 <Td className="text-right">
-                  <div className="flex flex-wrap justify-end gap-1">
+                  <div className="flex justify-end gap-1 whitespace-nowrap">
                     <Button size="sm" variant="ghost" onClick={() => setEditing(e)}>
                       {t("edit")}
                       <span className="sr-only"> {e.url}</span>

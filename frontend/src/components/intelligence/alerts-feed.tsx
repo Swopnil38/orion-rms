@@ -42,8 +42,12 @@ export function AlertsFeed({
   });
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" role="group" aria-label={t("filters")}>
+    <div className="flex flex-col gap-6">
+      <div
+        className="grid grid-cols-1 gap-4 rounded-lg border border-border bg-surface p-4 shadow-1 sm:grid-cols-3"
+        role="group"
+        aria-label={t("filters")}
+      >
         <SelectField
           label={t("filterStatus")}
           value={status}
@@ -81,7 +85,7 @@ export function AlertsFeed({
           }
           return (
             <>
-              <ul className="flex flex-col gap-4" aria-label={t("feedLabel")}>
+              <ul className="flex flex-col gap-5" aria-label={t("feedLabel")}>
                 {rows.map((rec) => (
                   <li key={rec.id}>
                     <AlertCard rec={rec} />

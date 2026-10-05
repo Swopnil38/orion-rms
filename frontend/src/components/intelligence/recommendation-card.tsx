@@ -13,6 +13,7 @@ import { Card } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { TextareaField } from "@/components/ui/textarea-field";
 import { toast } from "@/components/ui/toast";
+import { cn } from "@/lib/cn";
 import { useAlertAction, type Recommendation } from "@/lib/api/intelligence";
 import { useSurface } from "@/lib/surface";
 
@@ -80,7 +81,20 @@ export function RecommendationCard({
   const tone = severityTone(rec.severity);
   const live = rec.status === "open" || rec.status === "snoozed";
   return (
-    <Card className="flex flex-col gap-3 p-4" aria-labelledby={`${idBase}-title`} role="article">
+    <Card
+      className={cn(
+        "flex flex-col gap-4 border-l-4 p-5",
+        !live
+          ? "border-l-border-strong"
+          : tone === "danger"
+            ? "border-l-danger"
+            : tone === "warning"
+              ? "border-l-warning"
+              : "border-l-info",
+      )}
+      aria-labelledby={`${idBase}-title`}
+      role="article"
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -99,19 +113,19 @@ export function RecommendationCard({
               </span>
             ) : null}
           </div>
-          <h2 id={`${idBase}-title`} className="text-h3 font-semibold">
+          <h2 id={`${idBase}-title`} className="mt-1 text-h3 font-semibold tracking-tight">
             {rec.title}
           </h2>
         </div>
-        <span className="text-caption text-muted">{fmt.dateTime(rec.created_at)}</span>
+        <span className="text-caption whitespace-nowrap text-muted">{fmt.dateTime(rec.created_at)}</span>
       </div>
 
-      <p className="text-body whitespace-pre-line">{rec.explanation}</p>
+      <p className="max-w-prose text-body leading-relaxed whitespace-pre-line text-muted">{rec.explanation}</p>
       {children}
 
       {evidence.length > 0 ? (
-        <details className="rounded-sm border border-border p-3">
-          <summary className="cursor-pointer text-label font-semibold">
+        <details className="rounded-md bg-surface-sunken/60 p-3">
+          <summary className="cursor-pointer text-label font-medium text-muted">
             {t("evidence", { count: evidence.length })}
           </summary>
           <dl className="mt-2 grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-x-4 gap-y-1 text-label">
@@ -134,7 +148,7 @@ export function RecommendationCard({
       ) : null}
 
       {live ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 border-t border-border pt-4">
           {actions.approve ? (
             <Button
               variant="primary"
