@@ -9,6 +9,8 @@ import {
   ClockIcon,
   GearIcon,
   ListChecksIcon,
+  ShieldCheckIcon,
+  SparkleIcon,
   PackageIcon,
   SquaresFourIcon,
   UsersThreeIcon,
@@ -78,8 +80,10 @@ export function DeskShell({
     { href: `${base}/timesheets`, label: t("timesheets"), icon: ClockIcon, permission: "staff.approve_time" },
     { href: `${base}/guests`, label: t("guests"), icon: AddressBookIcon, permission: "guests.view" },
     { href: `${base}/settings`, label: t("settings"), icon: GearIcon, permission: "orders.manage_settings" },
+    { href: `${base}/assistant`, label: t("assistant"), icon: SparkleIcon, permission: "assistant.use" },
     { href: `${base}/audit`, label: t("audit"), icon: ListChecksIcon, permission: "audit.view" },
     { href: `${base}/devices`, label: t("devices"), icon: DeviceTabletIcon, permission: "devices.manage" },
+    { href: `${base}/security`, label: t("security"), icon: ShieldCheckIcon },
   ].filter((item) => !item.permission || access.permissions.includes(item.permission));
 
   const nav = (showLabels: boolean) => (
