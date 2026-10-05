@@ -323,8 +323,11 @@ def _clean_text(data: dict[str, Any]) -> dict[str, str]:
 
 
 @transaction.atomic
-def add_items(*, check: Check, items: list[dict[str, Any]], actor: Any) -> Check:
+def add_items(
+    *, check: Check, items: list[dict[str, Any]], actor: Any, source: str = "staff"
+) -> Check:
     """Add lines. Each line: item_id, quantity, seat, course, modifiers, notes, allergy, id.
+    ``source`` is ``staff`` or ``guest`` (QR ordering); guests have no ``actor``.
 
     A line whose client ``id`` already exists on this check is skipped (replayed request).
     """
@@ -367,6 +370,7 @@ def add_items(*, check: Check, items: list[dict[str, Any]], actor: Any) -> Check
             added_by=actor if getattr(actor, "pk", None) else None,
             created_by=actor if getattr(actor, "pk", None) else None,
             sort_order=order,
+            source=source,
             **_clean_text(line),
         )
     return _touch(check)

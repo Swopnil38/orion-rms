@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "apps.intelligence",
     "apps.finance",
     "apps.assistant",
+    "apps.public",
 ]
 
 MIDDLEWARE = [
@@ -113,6 +114,14 @@ CELERY_BEAT_SCHEDULE = {
     "send-reservation-reminders": {
         "task": "apps.floor.tasks.send_reservation_reminders",
         "schedule": 900,
+    },
+    "expire-online-payments": {
+        "task": "apps.payments.tasks.expire_online_payments",
+        "schedule": 300,
+    },
+    "expire-unconfirmed-deposits": {
+        "task": "apps.public.tasks.expire_unconfirmed_deposits",
+        "schedule": 300,
     },
     "fire-due-courses": {
         "task": "apps.orders.tasks.fire_due_courses",
@@ -229,6 +238,11 @@ TWILIO_AUTH_TOKEN = env("TWILIO_AUTH_TOKEN", default="")
 TWILIO_FROM_NUMBER = env("TWILIO_FROM_NUMBER", default="")
 STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", default="")
 STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", default="")
+# Shown to guests so the Stripe Payment Element can load (public by design).
+STRIPE_PUBLISHABLE_KEY = env("STRIPE_PUBLISHABLE_KEY", default="pk_test_fake")
+# Cloudflare Turnstile (public booking form CAPTCHA); the site key is for the frontend.
+CAPTCHA_SECRET_KEY = env("CAPTCHA_SECRET_KEY", default="")
+CAPTCHA_SITE_KEY = env("CAPTCHA_SITE_KEY", default="")
 # ORION Assistant (AI-ASSIST-01) on the Anthropic Claude API (INT-06).
 ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY", default="")
 ANTHROPIC_MODEL = env("ANTHROPIC_MODEL", default="claude-sonnet-5-5")
@@ -258,6 +272,9 @@ REST_FRAMEWORK = {
         "device_register": "10/min",
         "webhook": "600/min",
         "public": "60/min",
+        "public_booking": "10/min",
+        "public_order": "20/min",
+        "public_pay": "20/min",
         "assistant": "20/min",
     },
 }
@@ -277,6 +294,8 @@ SPECTACULAR_SETTINGS = {
         "ReasonKindEnum": "apps.orders.models.ReasonKind",
         "ExpenseCategoryEnum": "apps.finance.models.ExpenseCategory",
         "IngredientCategoryEnum": "apps.inventory.models.IngredientCategory",
+        "DepositStatusEnum": "apps.public.models.DepositStatus",
+        "GuestOrderStatusEnum": "apps.public.models.GuestOrderStatus",
     },
 }
 

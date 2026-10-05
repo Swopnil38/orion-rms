@@ -467,6 +467,18 @@ def get_modifier_option(org: Any, option_id: UUID | str) -> ModifierOption:
     return get_or_404(ModifierOption.objects.filter(organization=org), option_id)
 
 
+def allergen_keys() -> list[str]:
+    from .models import Allergen
+
+    return [str(v) for v in Allergen.values]
+
+
+def dietary_keys() -> list[str]:
+    from .models import DietaryTag
+
+    return [str(v) for v in DietaryTag.values]
+
+
 def station_keys() -> list[str]:
     """Kitchen routing keys an item can carry, excluding "none" (KDS-01)."""
     return [key for key in StationKey.values if key != StationKey.NONE]
