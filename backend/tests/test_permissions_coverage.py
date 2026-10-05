@@ -50,9 +50,20 @@ AUTH_FLOW = "sign-in / recovery flow: the caller has no session yet; throttled, 
 DEVICE_BOOT = "device bootstrap: a tablet has no session yet; its own cookie/code is the secret"
 GUEST_BOOKING = "online booking widget (FOH-05): scoped by location slug or signed booking token"
 GUEST_TABLE = "QR table ordering and pay (FOH-06): scoped by signed, expiring table token"
+GUEST_FEEDBACK = "guest survey and unsubscribe links (GST-04/05): scoped by a signed or digested token"
+OPEN_API = "public REST API (INT-10): Bearer API key, per-key scope and rate limit, org-scoped"
 TABLE = "api/v1/public/tables/<str:token>"
 
 PUBLIC_ENDPOINTS: dict[tuple[str, str], str] = {
+    ("get", "api/v1/public/feedback/<str:token>"): GUEST_FEEDBACK,
+    ("post", "api/v1/public/feedback/<str:token>"): GUEST_FEEDBACK,
+    ("get", "api/v1/public/unsubscribe/<str:token>"): GUEST_FEEDBACK,
+    ("post", "api/v1/public/unsubscribe/<str:token>"): GUEST_FEEDBACK,
+    ("get", "api/v1/open/locations"): OPEN_API,
+    ("get", "api/v1/open/menu"): OPEN_API,
+    ("get", "api/v1/open/checks"): OPEN_API,
+    ("get", "api/v1/open/sales"): OPEN_API,
+    ("get", "api/v1/open/inventory"): OPEN_API,
     ("get", "api/v1/auth/csrf"): "issues the CSRF token before any form can post",
     ("post", "api/v1/auth/login"): AUTH_FLOW,
     ("post", "api/v1/auth/pin-login"): AUTH_FLOW + " (device-bound)",
@@ -154,6 +165,8 @@ def test_csrf_opt_out_is_only_for_credential_free_public_views() -> None:
         )
         declared = set((getattr(view, "required_permissions", {}) or {}).values())
         assert declared == {PUBLIC}, f"/{route.pattern}: opts out of CSRF but is not purely public"
+
+
 def _signed_partner_routes():  # type: ignore[no-untyped-def]
     out = []
     for route in api_routes():

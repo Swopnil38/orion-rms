@@ -10,13 +10,12 @@ from functools import cache
 
 from django.conf import settings
 
-from .captcha import CaptchaVerifier, FakeCaptcha, TurnstileCaptcha
 from .accounting import AccountingProvider, FakeAccounting
-from .email import DjangoEmail, EmailSender
-from .outbound_webhooks import FakeWebhookTransport, HttpxTransport, WebhookTransport
+from .captcha import CaptchaVerifier, FakeCaptcha, TurnstileCaptcha
 from .delivery import AggregatorAdapter, FakeAggregator, LiveAggregator
 from .email import DjangoEmail, EmailSender
 from .google_reserve import FakeGoogleReserve, GoogleReserveGateway, LiveGoogleReserve
+from .outbound_webhooks import FakeWebhookTransport, HttpxTransport, WebhookTransport
 from .sms import FakeSms, SmsSender, TwilioSms
 from .stripe_gateway import FakeGateway, PaymentGateway, StripeGateway
 from .weather import FakeWeather, OpenMeteoWeather, WeatherProvider
@@ -118,6 +117,8 @@ def webhook_transport() -> WebhookTransport:
 def fake_webhook_transport() -> FakeWebhookTransport:
     """Records outbound webhook deliveries (tests and local only)."""
     return _fake_webhooks()
+
+
 _LIVE_DELIVERY = {
     "ubereats": ("https://api.uber.com/v1/delivery", "X-Uber-Signature"),
     "doordash": ("https://openapi.doordash.com/marketplace/api/v1", "X-DoorDash-Signature"),
