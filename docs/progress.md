@@ -98,7 +98,7 @@ Update this file in the same PR as the work.
 | GST-05 | R3 | Feedback | Done (backend: survey, ratings, low-score alert; public pages done) | this PR |
 | AI-SAGE | R3 | Menu & pricing | Done (backend; screens next) | this PR |
 | AI-PULSE | R3 | Guests | Done (backend: churn, win-back drafts, sentiment; UI done) | this PR |
-| FIN-06 | R4 | Accounting sync | Done (backend: daily journal, mapping, retry, reconciliation; fakes only; desk screens: connect, account mapping, journal preview and send, sync log, reconciliation) | this PR |
+| FIN-06 | R4 | In-house accounting (QuickBooks/Xero sync is now an optional export) | Backend done: chart of accounts, balanced append-only journal, auto-posting of closed days and expenses, manual entries, reversal, period locks, trial balance / P&L / balance sheet / general ledger with CSV (`accounting/ledger/*`). Sync backend and its desk screens kept. Desk screens for the ledger not built yet | this PR |
 | INT-07 | R4 | Uber Eats / DoorDash | Done (backend: signed webhook, mapping, delivery checks, status updates; live adapters untested; desk screens: delivery stores, menu mapping, delivery order accept and reject list, failure queue) | this PR |
 | INT-08 | R4 | QuickBooks Online / Xero | Done (backend: QuickBooks and Xero adapters with fakes; live untested) | this PR |
 | INT-09 | R4 | Google Reserve | Done (backend: availability, booking, feed, signed requests; live feed upload not built; desk screen: bookable-time settings, connection, Google bookings) | this PR |

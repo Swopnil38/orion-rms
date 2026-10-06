@@ -3,6 +3,24 @@
 Product and implementation decisions made where the docs were silent (CLAUDE.md §2). Newest first.
 Architectural decisions live in `docs/adr/`.
 
+## In-house accounting (2026-10-06)
+
+The owner chose ORION's own books over QuickBooks/Xero integrations (FIN-06). The external sync stays, unchanged and tested, as an optional export; the ledger sits beside it in `apps/accounting`.
+
+- **Where things live.** `ledger_services.py` (posting, chart, locks), `ledger_selectors.py` (reads and the four reports), `ledger_exports.py` (CSV), `chart.py` (default chart and key rules), `handlers.py` (finance events). The sync's `services.py`/`selectors.py` are untouched except that `check_day_closed` is shared.
+- **Double entry, append-only.** An entry needs 2+ lines, one positive side per line, debits = credits. Enforced in the service, by check constraints (no negatives, one side, total > 0) and by a deferred Postgres constraint trigger that rejects an unbalanced entry at commit. Database triggers also refuse UPDATE/DELETE on entries and lines. Mistakes are fixed by a reversing entry (`reverse_entry`); a reversal cannot be reversed; reversing twice returns the first reversal.
+- **Idempotency.** `reference` is unique per location. Daily sales use `day:<location>:<date>`, reversals `reversal:<entry>`, expenses `expense:<expense>:<event>`, manual entries a random one unless the client sends its own. A repeated reference returns the entry already booked. Postings and lock changes at one location are serialised with a Postgres advisory lock, so concurrent workers book a day once.
+- **Chart of accounts.** Per organization; created lazily on first use (and by `seed_demo`) from `chart.DEFAULT_CHART`. Ledger keys map to accounts through `Account.system_key`, so `journal.build()` lines resolve with no mapping step. Sales per menu category get their own account (4010-4089) the first time a day with that category posts; anything else falls back to `4000 Sales`. Codes 5000-5999 are cost of sales (COGS); other expense accounts are operating expenses. Refunds are a contra-revenue account (type revenue, debit-normal in use) so they net inside revenue. An account with a `system_key` or a balance cannot be deactivated. `Retained earnings` exists but no year-end close is built.
+- **Balance sheet.** `current_earnings` is all revenue minus all expense up to the date (no year-end close yet), so assets = liabilities + equity always holds.
+- **Manual entries** need a memo, cannot be future-dated (business day), and may not use inactive accounts. Reports come from the ledger only.
+- **Period lock** per location (`locked_through`): no posting on or before it. Locking only moves forward and only through a finished day; unlocking (back to an earlier date, or fully) needs `accounting.manage` and is audited. A manual reversal into a locked period must be given a later `entry_date`.
+- **Auto-postings never fail on a lock.** Expense entries and their reversals that fall in a locked period land on the first open day with a memo saying so. Daily-sales posting into a locked period is refused (the task skips it and logs).
+- **Expenses.** `finance` now publishes `ExpenseSaved`/`ExpenseVoided`; accounting subscribes (finance cannot import accounting under the layering). Dr the category's expense account / Cr cash, dated at the start of the expense period (the P&L-lite's even per-day spread is not reproduced; the ledger books one entry). An edit reverses the old entry and posts the new one; a void reverses. Event handlers run after commit and swallow errors, so an hourly catch-up task (`post_missing_expenses`) books live expenses that have no entry. Known gap: a failed edit or void event is not repaired by the catch-up (it only finds expenses with no live entry at all).
+- **Daily posting task.** `post_closed_days` runs hourly: per location from the day after the last posted day (or yesterday if none, at most seven days back) to yesterday. Days with nothing to book create no entry, so such days are rebuilt each run until a later day posts; cheap, and bounded to a week.
+- **Permissions.** Reads use `accounting.view` (owner, GM). New `accounting.post` (owner, GM): manual entries, reversals, post a day. `accounting.manage` (owner): chart edits and period locks, as before. `accounting.sync` still covers the external sync.
+- **Reports** take a list of locations of one organization (an org roll-up is the same code); the API is location-scoped only for now. Money is integer minor units; CSV uses decimal amounts and neutralises cells that start with `=`, `+`, `-`, `@`.
+- **Not built.** Desk screens for the ledger, bank reconciliation, accounts payable, multi-currency, year-end close, budgets, an org roll-up endpoint.
+
 ## 2026-10-04 · R0 foundation
 
 **Open owner questions (PRD §7) built on defaults, kept easy to change.**
