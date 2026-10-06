@@ -12,7 +12,7 @@ This document is the source of truth. If code and this document disagree, fix on
 
 1. **Speed first.** Staff surfaces are tools used under pressure with greasy fingers. Common actions are ≤ 2 taps, targets are big, nothing animates in the way.
 2. **Calm by default, loud when it matters.** Mostly neutral UI so that the few urgent signals (allergy, red ticket, offline, declined card) are unmistakable.
-3. **Role-appropriate density.** One design language, two densities: *Touch* (POS, KDS, Host, Staff) and *Desk* (Manager, Kitchen Admin, HQ).
+3. **Role-appropriate density.** One design language, two densities: _Touch_ (POS, KDS, Host, Staff) and _Desk_ (Manager, Kitchen Admin, HQ).
 4. **Intelligence is ambient.** Recommendations appear where the decision is made, always with a "why", never as modal interruptions.
 5. **Never make staff wonder "is this working?"** Every async action has a visible state: pending, saved, failed (with retry), offline-queued.
 6. **Accessible is not optional.** WCAG 2.2 AA everywhere. Colour is never the only signal.
@@ -25,45 +25,45 @@ Tokens are CSS custom properties on `:root`, with a dark theme on `[data-theme="
 
 ### 2.1 Colour — primitives
 
-| Scale | 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 950 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| **navy** (brand) | #F2F5FA | #E1E8F3 | #C3D0E6 | #94A9CF | #6380B3 | #3F5D96 | #2E477A | #233863 | #1A2A4D | #121E38 | #0B1324 |
-| **coral** (accent) | #FFF3F1 | #FFE3DE | #FFC7BD | #FF9F8F | #FF6F59 | #F2513A | #D93B25 | #B32D1B | #8F2517 | #741F15 | #420E08 |
-| **slate** (neutral) | #F8FAFC | #F1F5F9 | #E2E8F0 | #CBD5E1 | #94A3B8 | #64748B | #475569 | #334155 | #1E293B | #0F172A | #020617 |
-| **green** | #F0FDF4 | #DCFCE7 | #BBF7D0 | #86EFAC | #4ADE80 | #22C55E | #16A34A | #15803D | #166534 | #14532D | #052E16 |
-| **amber** | #FFFBEB | #FEF3C7 | #FDE68A | #FCD34D | #FBBF24 | #F59E0B | #D97706 | #B45309 | #92400E | #78350F | #451A03 |
-| **orange** | #FFF7ED | #FFEDD5 | #FED7AA | #FDBA74 | #FB923C | #F97316 | #EA580C | #C2410C | #9A3412 | #7C2D12 | #431407 |
-| **red** | #FEF2F2 | #FEE2E2 | #FECACA | #FCA5A5 | #F87171 | #EF4444 | #DC2626 | #B91C1C | #991B1B | #7F1D1D | #450A0A |
-| **blue** (info) | #EFF6FF | #DBEAFE | #BFDBFE | #93C5FD | #60A5FA | #3B82F6 | #2563EB | #1D4ED8 | #1E40AF | #1E3A8A | #172554 |
+| Scale                     | 50      | 100     | 200     | 300     | 400     | 500     | 600     | 700     | 800     | 900     | 950     |
+| ------------------------- | ------- | ------- | ------- | ------- | ------- | ------- | ------- | ------- | ------- | ------- | ------- |
+| **navy** (brand)          | #F2F5FA | #E1E8F3 | #C3D0E6 | #94A9CF | #6380B3 | #3F5D96 | #2E477A | #233863 | #1A2A4D | #121E38 | #0B1324 |
+| **coral** (accent)        | #FFF3F1 | #FFE3DE | #FFC7BD | #FF9F8F | #FF6F59 | #F2513A | #D93B25 | #B32D1B | #8F2517 | #741F15 | #420E08 |
+| **slate** (neutral)       | #F8FAFC | #F1F5F9 | #E2E8F0 | #CBD5E1 | #94A3B8 | #64748B | #475569 | #334155 | #1E293B | #0F172A | #020617 |
+| **green**                 | #F0FDF4 | #DCFCE7 | #BBF7D0 | #86EFAC | #4ADE80 | #22C55E | #16A34A | #15803D | #166534 | #14532D | #052E16 |
+| **amber**                 | #FFFBEB | #FEF3C7 | #FDE68A | #FCD34D | #FBBF24 | #F59E0B | #D97706 | #B45309 | #92400E | #78350F | #451A03 |
+| **orange**                | #FFF7ED | #FFEDD5 | #FED7AA | #FDBA74 | #FB923C | #F97316 | #EA580C | #C2410C | #9A3412 | #7C2D12 | #431407 |
+| **red**                   | #FEF2F2 | #FEE2E2 | #FECACA | #FCA5A5 | #F87171 | #EF4444 | #DC2626 | #B91C1C | #991B1B | #7F1D1D | #450A0A |
+| **blue** (info)           | #EFF6FF | #DBEAFE | #BFDBFE | #93C5FD | #60A5FA | #3B82F6 | #2563EB | #1D4ED8 | #1E40AF | #1E3A8A | #172554 |
 | **violet** (intelligence) | #F5F3FF | #EDE9FE | #DDD6FE | #C4B5FD | #A78BFA | #8B5CF6 | #7C3AED | #6D28D9 | #5B21B6 | #4C1D95 | #2E1065 |
 
 Coral is the brand accent, used for primary actions and brand moments. It is deliberately distinct from **red**, which is reserved for danger and errors. Violet marks AI-generated content and recommendations so users always know what came from ORION's intelligence.
 
 ### 2.2 Colour — semantic tokens
 
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--bg` | slate-50 | navy-950 | App background |
-| `--surface` | #FFFFFF | navy-900 | Cards, panels, sheets |
-| `--surface-raised` | #FFFFFF | navy-800 | Popovers, menus, dialogs |
-| `--surface-sunken` | slate-100 | #08101F | Wells, table headers, inputs on surface |
-| `--border` | slate-200 | navy-800 | Default borders, dividers |
-| `--border-strong` | slate-300 | navy-700 | Inputs, focusable outlines |
-| `--text` | slate-900 | slate-50 | Primary text |
-| `--text-muted` | slate-600 | slate-400 | Secondary text, labels |
-| `--text-subtle` | slate-500 | slate-500 | Placeholders, disabled (never for essential info) |
-| `--text-inverse` | #FFFFFF | slate-900 | Text on solid brand/status fills |
-| `--brand` | navy-800 | navy-300 | Brand chrome: sidebar, headers, logo |
-| `--brand-fg` | #FFFFFF | navy-950 | Text on `--brand` |
-| `--primary` | coral-600 | coral-500 | Primary buttons, active states |
-| `--primary-hover` | coral-700 | coral-400 | |
-| `--primary-fg` | #FFFFFF | #FFFFFF / navy-950 | Text on primary (verify contrast per theme) |
-| `--focus-ring` | blue-600 | blue-400 | Focus outline (2 px, offset 2 px) |
-| `--success` / `--success-bg` | green-700 / green-50 | green-400 / green-950 | Paid, saved, on time |
-| `--warning` / `--warning-bg` | amber-700 / amber-50 | amber-400 / amber-950 | Attention soon |
-| `--danger` / `--danger-bg` | red-700 / red-50 | red-400 / red-950 | Errors, destructive, allergy |
-| `--info` / `--info-bg` | blue-700 / blue-50 | blue-400 / blue-950 | Neutral information |
-| `--ai` / `--ai-bg` | violet-700 / violet-50 | violet-300 / violet-950 | AI recommendations, assistant |
+| Token                        | Light                  | Dark                    | Use                                               |
+| ---------------------------- | ---------------------- | ----------------------- | ------------------------------------------------- |
+| `--bg`                       | slate-50               | navy-950                | App background                                    |
+| `--surface`                  | #FFFFFF                | navy-900                | Cards, panels, sheets                             |
+| `--surface-raised`           | #FFFFFF                | navy-800                | Popovers, menus, dialogs                          |
+| `--surface-sunken`           | slate-100              | #08101F                 | Wells, table headers, inputs on surface           |
+| `--border`                   | slate-200              | navy-800                | Default borders, dividers                         |
+| `--border-strong`            | slate-300              | navy-700                | Inputs, focusable outlines                        |
+| `--text`                     | slate-900              | slate-50                | Primary text                                      |
+| `--text-muted`               | slate-600              | slate-400               | Secondary text, labels                            |
+| `--text-subtle`              | slate-500              | slate-500               | Placeholders, disabled (never for essential info) |
+| `--text-inverse`             | #FFFFFF                | slate-900               | Text on solid brand/status fills                  |
+| `--brand`                    | navy-800               | navy-300                | Brand chrome: sidebar, headers, logo              |
+| `--brand-fg`                 | #FFFFFF                | navy-950                | Text on `--brand`                                 |
+| `--primary`                  | coral-600              | coral-500               | Primary buttons, active states                    |
+| `--primary-hover`            | coral-700              | coral-400               |                                                   |
+| `--primary-fg`               | #FFFFFF                | #FFFFFF / navy-950      | Text on primary (verify contrast per theme)       |
+| `--focus-ring`               | blue-600               | blue-400                | Focus outline (2 px, offset 2 px)                 |
+| `--success` / `--success-bg` | green-700 / green-50   | green-400 / green-950   | Paid, saved, on time                              |
+| `--warning` / `--warning-bg` | amber-700 / amber-50   | amber-400 / amber-950   | Attention soon                                    |
+| `--danger` / `--danger-bg`   | red-700 / red-50       | red-400 / red-950       | Errors, destructive, allergy                      |
+| `--info` / `--info-bg`       | blue-700 / blue-50     | blue-400 / blue-950     | Neutral information                               |
+| `--ai` / `--ai-bg`           | violet-700 / violet-50 | violet-300 / violet-950 | AI recommendations, assistant                     |
 
 All text/background pairs must meet **4.5:1** (normal text) or **3:1** (≥ 18 px bold / 24 px, UI component boundaries). CI runs an automated contrast check on the token pairs.
 
@@ -73,25 +73,25 @@ Operational states have fixed tokens so every surface reads the same way.
 
 **Ticket age (KDS-03)** — each also changes the ticket header label and icon, never colour alone:
 
-| Token | Fill | Meaning |
-|---|---|---|
-| `--ticket-fresh` | green-600 | 0–5 min |
-| `--ticket-aging` | amber-500 | 5–10 min |
-| `--ticket-late` | orange-600 | 10–15 min |
-| `--ticket-overdue` | red-600 + pulsing border (respects reduced motion) | 15+ min |
+| Token              | Fill                                               | Meaning   |
+| ------------------ | -------------------------------------------------- | --------- |
+| `--ticket-fresh`   | green-600                                          | 0–5 min   |
+| `--ticket-aging`   | amber-500                                          | 5–10 min  |
+| `--ticket-late`    | orange-600                                         | 10–15 min |
+| `--ticket-overdue` | red-600 + pulsing border (respects reduced motion) | 15+ min   |
 
 **Table state (FOH-02)**:
 
-| State | Token | Fill (light) | Icon |
-|---|---|---|---|
-| Available | `--table-available` | slate-100, border slate-300 | none |
-| Reserved soon | `--table-reserved` | blue-100, border blue-500 | clock |
-| Seated | `--table-seated` | navy-100, border navy-500 | users |
-| Ordered | `--table-ordered` | violet-100, border violet-500 | receipt |
-| Mains out | `--table-served` | green-100, border green-600 | fork-knife |
-| Check dropped | `--table-check` | amber-100, border amber-600 | money |
-| Needs cleaning | `--table-dirty` | orange-100, border orange-600 | broom |
-| Paid | `--table-served` | green-100, border green-600 | check-circle |
+| State          | Token               | Fill (light)                  | Icon         |
+| -------------- | ------------------- | ----------------------------- | ------------ |
+| Available      | `--table-available` | slate-100, border slate-300   | none         |
+| Reserved soon  | `--table-reserved`  | blue-100, border blue-500     | clock        |
+| Seated         | `--table-seated`    | navy-100, border navy-500     | users        |
+| Ordered        | `--table-ordered`   | violet-100, border violet-500 | receipt      |
+| Mains out      | `--table-served`    | green-100, border green-600   | fork-knife   |
+| Check dropped  | `--table-check`     | amber-100, border amber-600   | money        |
+| Needs cleaning | `--table-dirty`     | orange-100, border orange-600 | broom        |
+| Paid           | `--table-served`    | green-100, border green-600   | check-circle |
 
 Table fills stay light in both themes; text and icons on a table use `--table-fg` (slate-900).
 
@@ -102,18 +102,18 @@ Table fills stay light in both themes; text and icons on a table use `--table-fg
 - **Font:** Inter (variable, self-hosted via `next/font`), `font-feature-settings: "cv11", "ss01", "tnum"` on numeric contexts (prices, timers, quantities always use tabular numerals).
 - **Mono:** JetBrains Mono for IDs, codes, logs.
 
-| Token | Size / line-height | Weight | Use |
-|---|---|---|---|
-| `--text-display` | 36 / 44 | 700 | Dashboard hero numbers |
-| `--text-h1` | 28 / 36 | 700 | Page title |
-| `--text-h2` | 22 / 30 | 600 | Section title |
-| `--text-h3` | 18 / 26 | 600 | Card title |
-| `--text-body` | 15 / 22 | 400 | Default text (Desk) |
-| `--text-body-touch` | 17 / 24 | 400 | Default text (Touch) |
-| `--text-label` | 13 / 18 | 500 | Form labels, table headers |
-| `--text-caption` | 12 / 16 | 400 | Metadata (min size anywhere) |
-| `--text-kds-item` | 22 / 28 | 600 | KDS item lines (readable at 2 m) |
-| `--text-kds-header` | 26 / 32 | 700 | KDS ticket header (table, timer) |
+| Token               | Size / line-height | Weight | Use                              |
+| ------------------- | ------------------ | ------ | -------------------------------- |
+| `--text-display`    | 36 / 44            | 700    | Dashboard hero numbers           |
+| `--text-h1`         | 28 / 36            | 700    | Page title                       |
+| `--text-h2`         | 22 / 30            | 600    | Section title                    |
+| `--text-h3`         | 18 / 26            | 600    | Card title                       |
+| `--text-body`       | 15 / 22            | 400    | Default text (Desk)              |
+| `--text-body-touch` | 17 / 24            | 400    | Default text (Touch)             |
+| `--text-label`      | 13 / 18            | 500    | Form labels, table headers       |
+| `--text-caption`    | 12 / 16            | 400    | Metadata (min size anywhere)     |
+| `--text-kds-item`   | 22 / 28            | 600    | KDS item lines (readable at 2 m) |
+| `--text-kds-header` | 26 / 32            | 700    | KDS ticket header (table, timer) |
 
 Minimum text size: 12 px anywhere, 15 px for body on Desk, 17 px on Touch.
 
@@ -126,6 +126,7 @@ Minimum text size: 12 px anywhere, 15 px for body on Desk, 17 px on Touch.
 **Radius:** `--radius-sm` 8 px (inputs, chips, nav items) · `--radius-md` 12 px (buttons) · `--radius-lg` 20 px (cards, tables, sheets, dialogs) · `--radius-full` (pills, avatars).
 
 **Elevation** (light; dark uses border + lighter surface instead of heavy shadows):
+
 - `--shadow-1`: 0 1px 2px rgb(15 23 42 / .04), 0 2px 8px rgb(15 23 42 / .05) — cards, tables, primary and secondary buttons
 - `--shadow-2`: 0 6px 16px rgb(15 23 42 / .10) — popovers, dropdowns, chart tooltips
 - `--shadow-3`: 0 16px 40px rgb(15 23 42 / .18) — dialogs, sheets
@@ -149,42 +150,48 @@ Phosphor Icons (`@phosphor-icons/react`), **regular** weight on Desk, **bold** o
 
 ### 3.1 Breakpoints
 
-| Name | Min width | Typical device |
-|---|---|---|
-| `sm` | 640 | Large phone |
-| `md` | 768 | Small tablet portrait |
-| `lg` | 1024 | Tablet landscape (POS default) |
-| `xl` | 1280 | Laptop |
-| `2xl` | 1536 | Desktop, wall-mounted KDS |
+| Name  | Min width | Typical device                 |
+| ----- | --------- | ------------------------------ |
+| `sm`  | 640       | Large phone                    |
+| `md`  | 768       | Small tablet portrait          |
+| `lg`  | 1024      | Tablet landscape (POS default) |
+| `xl`  | 1280      | Laptop                         |
+| `2xl` | 1536      | Desktop, wall-mounted KDS      |
 
 Mobile-first. Every surface works from 360 px wide unless the surface is tablet-only (POS, KDS), which declares a minimum of 1024 × 768 landscape and shows a "rotate device" screen below that.
 
 ### 3.2 Surface layouts
 
 **Desk shell (Manager, Kitchen Admin, HQ)**
+
 - Left sidebar 248 px (collapsible to 64 px icon rail) on `--sidebar-bg`, items grouped under small section labels (Insights, Service, People, Guests, Money, Admin; Today stands alone at the top), the active item filled with `--sidebar-active` and a coral edge, filled icon; top bar 56 px with location switcher, global search (⌘K), alerts bell, assistant button, user menu.
 - Content max width 1440 px, 32 px padding (16 px below `md`). 12-column grid, 24 px gutters.
 - Page anatomy: page header (title, description, primary action at right) → filters bar → content. One primary action per page.
 - Below `lg`: sidebar becomes a drawer; tables become stacked cards.
 
 **POS (Touch, landscape)**
+
 - Three regions: **category rail** (left, 160 px), **item grid** (centre, fluid, 4–6 columns of 120 px+ tiles), **check panel** (right, 380 px) with seats, items, totals and the send/pay buttons pinned at the bottom.
 - Top status strip 48 px: location, server name, table, connectivity/sync indicator, clock.
 - Primary actions (Send, Pay) are full-width in the check panel, 64 px tall, always visible without scrolling.
 - Modifiers open in a right-side sheet over the item grid, never a centred modal that hides the check.
 
 **KDS (Touch, landscape, wall or counter)**
+
 - Horizontal row of ticket columns, each 320 px wide, newest right; wraps to a second row on `2xl`. Header bar 56 px: station name, open ticket count, all-day toggle, clock.
 - High-contrast dark theme is the default for KDS (kitchens are bright; dark reduces glare and burn-in). Text never smaller than `--text-kds-item`.
 - Bump targets are the whole ticket header (64 px) plus per-item rows.
 
 **Host (Touch, landscape)**
+
 - Split: floor map (left, fluid) and a tabbed list (right, 400 px): Upcoming reservations / Waitlist / Seated.
 
 **Staff app (phone PWA)**
+
 - Bottom tab bar (Schedule, Time clock, Requests, Me), 64 px, safe-area aware. Single column, cards.
 
 **Guest web (R3)**
+
 - Brandable per restaurant (logo, accent colour overriding `--primary` only after a contrast check). Single column, max width 560 px, sticky cart/checkout bar.
 
 ### 3.3 Content and data display
@@ -209,13 +216,13 @@ Every interactive component supports: default, hover, active/pressed, focus-visi
 
 ### 4.1 Buttons
 
-| Variant | Fill | Text | Use |
-|---|---|---|---|
-| `primary` | `--primary` | `--primary-fg` | The one main action per view |
-| `secondary` | `--surface` + `--border-strong` | `--text` | Other actions |
-| `ghost` | transparent | `--text` | Toolbars, low emphasis |
-| `danger` | `--danger` | `--text-inverse` | Destructive (void, delete) — always confirmed |
-| `ai` | `--ai-bg` + `--ai` border | `--ai` | Accept an AI recommendation |
+| Variant     | Fill                            | Text             | Use                                           |
+| ----------- | ------------------------------- | ---------------- | --------------------------------------------- |
+| `primary`   | `--primary`                     | `--primary-fg`   | The one main action per view                  |
+| `secondary` | `--surface` + `--border-strong` | `--text`         | Other actions                                 |
+| `ghost`     | transparent                     | `--text`         | Toolbars, low emphasis                        |
+| `danger`    | `--danger`                      | `--text-inverse` | Destructive (void, delete) — always confirmed |
+| `ai`        | `--ai-bg` + `--ai` border       | `--ai`           | Accept an AI recommendation                   |
 
 Sizes: `sm` 32 px · `md` 40 px (Desk default) · `lg` 56 px (Touch default) · `xl` 64 px (POS Send/Pay, KDS bump). Loading state keeps width and shows a spinner in place of the leading icon; the button is disabled while loading to prevent double-submit.
 
@@ -237,7 +244,7 @@ Sizes: `sm` 32 px · `md` 40 px (Desk default) · `lg` 56 px (Touch default) · 
 
 ### 4.4 Data tables (Desk)
 
-TanStack Table. Rounded `--radius-lg` container with `--shadow-1`; sticky header on `--surface-sunken` with caption-size uppercase labels, 48 px rows (36 px compact option), zebra off, row hover `--surface-sunken`. Sortable columns show an arrow; numeric columns right-aligned. Pagination or virtual scroll for > 100 rows. Bulk select with a contextual action bar. Below `lg`, rows render as cards with the 3–4 most important fields.
+TanStack Table. Rounded `--radius-lg` container with `--shadow-1`; sticky header on `--surface-sunken` with caption-size uppercase labels, 48 px rows (36 px compact option), zebra off, row hover `--surface-sunken`. Sortable columns show an arrow; numeric columns right-aligned. A `TFoot` row group carries totals (top rule, sunken fill). Pagination or virtual scroll for > 100 rows. Bulk select with a contextual action bar. Below `lg`, rows render as cards with the 3–4 most important fields.
 
 ### 4.5 Navigation
 
@@ -258,19 +265,19 @@ Sidebar items 40 px, icon + label, active item uses `--primary` 3 px left indica
 
 ### 4.8 Domain components
 
-| Component | Key styling rules |
-|---|---|
-| **MenuItemTile** (POS) | 120 × 96 px min, name (2 lines max, 15 px semibold), price tabular bottom-right, category colour strip top (from a 12-colour category palette derived from primitives), 86'd = 40% opacity + "86" badge + not tappable, allergen icons row when configured |
-| **CheckLine** (POS) | Seat chip, qty, name, modifiers indented muted, price right; unsent items have a dashed left border; sent items solid; voided strikethrough + muted |
-| **Ticket** (KDS) | Header in ticket-age colour with table/order no., server, timer; items 22 px with qty first; modifiers in `--warning` text when they change the dish ("NO ONION"); allergy band; course separators |
-| **FloorTable** (Host/POS) | Shape (round/square/rect) drawn to scale, table number centred 18 px bold, state fill + icon, party size and timer beneath; selected = 3 px `--focus-ring` |
-| **ShiftBlock** (Schedule) | Role colour fill (light tint) with role name, time range, employee; conflict = `--warning` stripe + icon with tooltip listing conflicts |
-| **ForecastChart** | Actual = solid `--brand` line; forecast = dashed `--ai` line with shaded confidence band at 15% opacity |
-| **AssistantPanel** | Right-side sheet 420 px; user messages right-aligned on `--surface-sunken`; assistant messages left with violet sparkle avatar; data tables inline; draft actions shown as recommendation cards |
+| Component                 | Key styling rules                                                                                                                                                                                                                                          |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **MenuItemTile** (POS)    | 120 × 96 px min, name (2 lines max, 15 px semibold), price tabular bottom-right, category colour strip top (from a 12-colour category palette derived from primitives), 86'd = 40% opacity + "86" badge + not tappable, allergen icons row when configured |
+| **CheckLine** (POS)       | Seat chip, qty, name, modifiers indented muted, price right; unsent items have a dashed left border; sent items solid; voided strikethrough + muted                                                                                                        |
+| **Ticket** (KDS)          | Header in ticket-age colour with table/order no., server, timer; items 22 px with qty first; modifiers in `--warning` text when they change the dish ("NO ONION"); allergy band; course separators                                                         |
+| **FloorTable** (Host/POS) | Shape (round/square/rect) drawn to scale, table number centred 18 px bold, state fill + icon, party size and timer beneath; selected = 3 px `--focus-ring`                                                                                                 |
+| **ShiftBlock** (Schedule) | Role colour fill (light tint) with role name, time range, employee; conflict = `--warning` stripe + icon with tooltip listing conflicts                                                                                                                    |
+| **ForecastChart**         | Actual = solid `--brand` line; forecast = dashed `--ai` line with shaded confidence band at 15% opacity                                                                                                                                                    |
+| **AssistantPanel**        | Right-side sheet 420 px; user messages right-aligned on `--surface-sunken`; assistant messages left with violet sparkle avatar; data tables inline; draft actions shown as recommendation cards                                                            |
 
 ### 4.9 Charts
 
-Parts live in `frontend/src/components/charts`. `TrendChart` (area, optional dashed comparison) and `ColumnChart` (peak bar in `--chart-2`) use Recharts; `Sparkline`, `BarList` (ranked bars) and `MixBar` (share of a whole) are plain SVG/HTML. Series colours come from the chart tokens `--chart-1` to `--chart-7` (navy, coral, green, amber, violet, blue, slate; lighter in dark mode), gridlines `--chart-grid`, axis labels `--text-caption` muted, tooltips `--surface-raised` with `--shadow-2`. Every chart sits in a `ChartFrame`: one image with a summary sentence plus the same figures as a visually hidden table. Only chart data a page already loads; never decorate with invented numbers.
+Parts live in `frontend/src/components/charts`. `TrendChart` (area, optional dashed comparison), `ColumnChart` (peak bar in `--chart-2`) and `PairedColumnChart` (two columns per bucket, `--chart-1` then `--chart-2`, with a text legend, used for revenue against expenses) use Recharts; `Sparkline`, `BarList` (ranked bars) and `MixBar` (share of a whole) are plain SVG/HTML. Series colours come from the chart tokens `--chart-1` to `--chart-7` (navy, coral, green, amber, violet, blue, slate; lighter in dark mode), gridlines `--chart-grid`, axis labels `--text-caption` muted, tooltips `--surface-raised` with `--shadow-2`. Every chart sits in a `ChartFrame`: one image with a summary sentence plus the same figures as a visually hidden table. Only chart data a page already loads; never decorate with invented numbers.
 
 ---
 
