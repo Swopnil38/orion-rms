@@ -78,6 +78,7 @@
   },
   "nav": {
     "today": "Today",
+    "accounting": "Accounting",
     "devices": "Devices",
     "switchLocation": "Switch location",
     "alerts": "Alerts",
