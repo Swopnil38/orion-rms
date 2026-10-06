@@ -19,6 +19,11 @@ export function TBody(props: HTMLAttributes<HTMLTableSectionElement>) {
   return <tbody {...props} />;
 }
 
+/** Totals row group; a top rule and a sunken background set it apart from the body. */
+export function TFoot({ className, ...props }: HTMLAttributes<HTMLTableSectionElement>) {
+  return <tfoot className={cn("border-t-2 border-border bg-surface-sunken/70", className)} {...props} />;
+}
+
 export function Tr({ className, ...props }: HTMLAttributes<HTMLTableRowElement>) {
   return (
     <tr

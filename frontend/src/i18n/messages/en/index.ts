@@ -7,6 +7,7 @@ import host from "./host.json";
 import integrations from "./integrations.json";
 import intelligence from "./intelligence.json";
 import kds from "./kds.json";
+import ledger from "./ledger.json";
 import manager from "./manager.json";
 import money from "./money.json";
 import pos from "./pos.json";
@@ -29,6 +30,7 @@ const messages = {
   ...assistant,
   ...money,
   ...integrations,
+  ...ledger,
   ...engagement,
   ...publicGuest,
 };
