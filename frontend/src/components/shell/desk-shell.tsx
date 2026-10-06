@@ -10,6 +10,7 @@ import {
   CoinsIcon,
   HeartbeatIcon,
   MegaphoneIcon,
+  NotebookIcon,
   ChartBarIcon,
   ChartLineUpIcon,
   ClockIcon,
@@ -152,6 +153,12 @@ export function DeskShell({
         key: "money",
         label: t("groupMoney"),
         items: [
+          {
+            href: `${base}/accounting`,
+            label: t("accounting"),
+            icon: NotebookIcon,
+            permission: "accounting.view",
+          },
           {
             href: `${base}/accounts`,
             label: th("navLabel"),
