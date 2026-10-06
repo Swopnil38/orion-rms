@@ -66,6 +66,43 @@ def sell_day(tenant: Any, menu: Any, *, house_account: Any = None) -> list[Any]:
     return closed
 
 
+def chart(tenant: Any) -> dict[str, Any]:
+    """The org's default in-house chart of accounts (FIN-06), keyed by account code."""
+    from apps.accounting import ledger_selectors, ledger_services
+
+    ledger_services.ensure_chart(organization=tenant.org)
+    return {a.code: a for a in ledger_selectors.accounts(tenant.org)}
+
+
+def manual(
+    tenant: Any,
+    debit_code: str,
+    credit_code: str,
+    amount: int,
+    *,
+    day: Any = None,
+    reference: str | None = None,
+    location: Any = None,
+) -> Any:
+    """A two-line manual entry: Dr ``debit_code`` / Cr ``credit_code``. Call inside freeze_time."""
+    from datetime import date
+
+    from apps.accounting import ledger_services
+
+    accounts = chart(tenant)
+    return ledger_services.post_manual_entry(
+        location=location or tenant.location,
+        entry_date=day or date.fromisoformat(DAY),
+        lines=[
+            {"account_id": str(accounts[debit_code].id), "debit": amount},
+            {"account_id": str(accounts[credit_code].id), "credit": amount},
+        ],
+        memo="Test entry",
+        actor=tenant.user("owner"),
+        reference=reference,
+    )
+
+
 def _fresh(tenant: Any, check: Any) -> Any:
     from apps.orders import selectors
 

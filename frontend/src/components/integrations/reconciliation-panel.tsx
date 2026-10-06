@@ -45,6 +45,9 @@ export function ReconciliationPanel({ locationId }: { locationId: string }) {
 
   return (
     <section aria-label={t("reconTitle")}>
+      <p role="note" className="mb-6 rounded-md bg-info-bg p-3 text-label text-info">
+        {t("ownBooksNote")}
+      </p>
       <SectionToolbar title={t("reconTitle")} description={t("reconHelp")} />
       <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 md:max-w-xl">
         <Input label={t("from")} type="date" value={start} max={end} onChange={(e) => setStart(e.target.value)} />

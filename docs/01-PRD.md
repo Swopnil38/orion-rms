@@ -340,7 +340,7 @@ Format: **ID [Release] Name** — description, then acceptance criteria (AC). AC
 
 **FIN-05 [R2] P&L lite.** Revenue, COGS (actual), labor, manually entered operating expenses → prime cost and simple P&L by period and location.
 
-**FIN-06 [R4] Accounting sync.** QuickBooks Online / Xero daily journal entries.
+**FIN-06 [R4] In-house accounting.** ORION keeps its own double-entry books (owner decision 2026-10-06): a chart of accounts per organization (restaurant default seeded), balanced journal entries per location, automatic posting of each closed business day's sales journal and of operating expenses (a void posts a reversal), manual entries and reversals, period locks, and reports (trial balance, profit and loss, balance sheet, general ledger) with CSV export. Ledger rows are append-only. QuickBooks Online / Xero daily journal sync (INT-08) stays as an optional export of the same daily journal, not the main path.
 
 ### 5.10 Intelligence layer (AI)
 
@@ -376,7 +376,7 @@ The seven domains from v1.0, re-scoped to what can be built and trusted incremen
 | INT-05 | R2 | Weather API (Open-Meteo) | ATLAS forecast features |
 | INT-06 | R2 | Anthropic Claude API | ORION Assistant, text generation |
 | INT-07 | R4 | Uber Eats / DoorDash | Order injection, menu sync |
-| INT-08 | R4 | QuickBooks Online / Xero | Accounting sync |
+| INT-08 | R4 | QuickBooks Online / Xero | Optional export of the in-house ledger's daily journal (FIN-06) |
 | INT-09 | R4 | Google Reserve | Bookings from Google |
 | INT-10 | R4 | Public REST API + webhooks | Third-party developers |
 

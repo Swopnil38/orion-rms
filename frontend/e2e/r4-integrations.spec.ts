@@ -150,7 +150,7 @@ test.describe("R4 integrations", () => {
 
   test("FIN-06: accounting is connected, an account is mapped, a day previews and reconciliation shows differences", async () => {
     await ownerAtIntegrations(page);
-    await tab(page, "Accounting").click();
+    await tab(page, "Accounting export (optional)").click();
     const connection = page.getByRole("region", { name: "Accounting connection" });
     const provider = connection.getByRole("definition").first();
     await expect(provider).toContainText("QuickBooks Online");
@@ -181,7 +181,7 @@ test.describe("R4 integrations", () => {
     await expectAccessible(page);
 
     // Reconciliation.
-    await tab(page, "Reconciliation").click();
+    await tab(page, "Export reconciliation (optional)").click();
     await expect(page.getByRole("heading", { name: "Reconciliation", level: 2 })).toBeVisible();
     const recon = page.getByRole("table", { name: "Reconciliation" });
     await expect(recon.getByRole("row")).not.toHaveCount(1);
@@ -261,7 +261,7 @@ test.describe("R4 integrations", () => {
 
   test("FIN-06: the owner disconnects accounting and connects again through the provider sign-in hand-off", async () => {
     await nav(page, "Integrations").click();
-    await tab(page, "Accounting").click();
+    await tab(page, "Accounting export (optional)").click();
     await page.getByRole("button", { name: "Disconnect" }).click();
     await page
       .getByRole("dialog", { name: "Disconnect accounting?" })

@@ -255,6 +255,7 @@ def test_gst04_withdrawn_consent_is_honoured_at_send_time(
 # --- API ----------------------------------------------------------------------------------------
 
 
+@freeze_time(NOW)  # sessions must be created inside the frozen clock too
 def test_gst04_api_flow_permissions_and_send_log(
     tenant_a, tenant_b, client_for, django_capture_on_commit_callbacks
 ) -> None:
