@@ -19,16 +19,28 @@ The owner chose ORION's own books over QuickBooks/Xero integrations (FIN-06). Th
 - **Daily posting task.** `post_closed_days` runs hourly: per location from the day after the last posted day (or yesterday if none, at most seven days back) to yesterday. Days with nothing to book create no entry, so such days are rebuilt each run until a later day posts; cheap, and bounded to a week.
 - **Permissions.** Reads use `accounting.view` (owner, GM). New `accounting.post` (owner, GM): manual entries, reversals, post a day. `accounting.manage` (owner): chart edits and period locks, as before. `accounting.sync` still covers the external sync.
 - **Reports** take a list of locations of one organization (an org roll-up is the same code); the API is location-scoped only for now. Money is integer minor units; CSV uses decimal amounts and neutralises cells that start with `=`, `+`, `-`, `@`.
-- **Not built.** Desk screens for the ledger, bank reconciliation, accounts payable, multi-currency, year-end close, budgets, an org roll-up endpoint.
+- **Not built.** Bank reconciliation, accounts payable, multi-currency, year-end close, budgets, an org roll-up endpoint.
+
+### Accounting desk screens (2026-10-06)
+
+- **Where.** `/m/<location>/accounting` with four tabs: Overview, Chart of accounts, Journal, Reports (code in `frontend/src/components/ledger`, hooks in `lib/api/ledger.ts`, messages in `ledger.json`). The Money group of the desk nav gains "Accounting" (`accounting.view`). The old QuickBooks/Xero tabs stay under Integrations, renamed "Accounting export (optional)" and "Export reconciliation (optional)", each with a note that ORION keeps its own books.
+- **Overview.** Headline strip for the chosen month: revenue, expenses (cost of sales plus operating expenses), net income and cash position. Cash is the balance of the account with ledger key `tender:cash` in today's trial balance; with no such account the tile says so. The chart is revenue against expenses for the last six calendar months (one profit and loss call per month). "Post closed days" posts one chosen business day through `post-day`, and says plainly when the day had nothing to book.
+- **Permissions in the UI.** View everything with `accounting.view`; "New journal entry", Reverse and "Post day" need `accounting.post` (owner, GM); chart edits and the period lock dialog need `accounting.manage` (owner), so a GM sees the lock status but not the button. The server decides in every case.
+- **New entry is a page, not a dialog** (`/accounting/journal/new`): a line table needs more room than a 560 px dialog. Amounts are typed as text and parsed to integer minor units with `parseMoneyInput` (no floats). Save stays disabled until at least two used lines exist, each has an account and exactly one positive side, a memo is present, the date is not in the future, and debits equal credits. Rows with nothing in them are ignored.
+- **Reversal** asks for a memo and an optional reversal date (needed only when the original day is locked). A reversed entry is struck through and badged "Reversed" in lists; the detail sheet links original and reversal both ways.
+- **Reports** keep the tab in the URL (`?tab=pnl|balance|trial|gl`). CSV export goes through the typed client (`?export=csv`, blob download) like the other report exports. The general ledger pages at 50 lines.
+- **Not built.** Bank reconciliation, accounts payable, multi-currency, year-end close, budgets, an org roll-up screen, translations other than English.
 
 ## 2026-10-04 · R0 foundation
 
 **Open owner questions (PRD §7) built on defaults, kept easy to change.**
+
 - Market and currency: US. New locations default to `USD`, `America/New_York`, `en-US` from the `ORION_DEFAULT_*` settings in `.env`; every location stores its own currency, timezone and locale, so changing the default touches no code.
 - SaaS vs single group: multi-tenant SaaS. The Organization → Brand → Location model and the tenant-isolation suite work the same for a single group, which is just one organization.
 - Brand: navy + coral from the design system. All colour lives in `frontend/src/styles/tokens.css`; a rebrand is a token change.
 
 **Implementation choices.**
+
 - **PINs** are stored as an HMAC-SHA256 keyed digest (server secret + organization), unique per organization. A 4–6 digit PIN has too little entropy for slow hashing to help, so lockout carries the defence: 10 wrong PINs per device per 5 minutes. The keyed digest allows an indexed lookup without trying every user's hash.
 - **PIN sessions** last 8 hours, only work while the browser still presents the same device cookie, and only reach the device's own location (even for an org-wide owner).
 - **Login lockout** (PLT-02): 5 failures per 15 minutes per account + IP, counted in the cache. A different IP for the same account is not locked, so one attacker cannot lock a manager out everywhere.
@@ -164,6 +176,7 @@ The owner chose ORION's own books over QuickBooks/Xero integrations (FIN-06). Th
 ## R2 — Intelligence, finance, assistant, transfers and MFA (backend)
 
 **ATLAS and VANGUARD**
+
 - **Forecast** is the weighted mean of the last 8 same weekdays (weights 8 down to 1, newest first). Holidays are left out of the baseline and adjusted for separately (settings-driven US list). The band is the weighted mean absolute deviation, at least ±10%. Rain (≥60% chance) × 0.90, cold (max below 5 °C) × 0.92. With no coordinates, or when the weather service is down, there is no weather adjustment and the forecast still runs. Location coordinates fall back to the labor geofence.
 - **Suggested purchase orders**: need = forecast usage over the supplier's lead time (at least one day) + par − on hand − quantity already on open orders. Prep items are exploded to raw ingredients for the part not already prepped. Quantities round up to the purchase unit; price is the last cost paid. One recommendation per supplier per day; approving creates a draft order.
 - **Prep list**: only direct use by menu items counts, shortfalls round up to whole batches, and a re-run replaces open ATLAS tasks only (never done or manual ones).
@@ -171,43 +184,52 @@ The owner chose ORION's own books over QuickBooks/Xero integrations (FIN-06). Th
 - `forecast.view` is separate from `reports.view` so a chef can see covers and items for prep without sales money.
 
 **NEXUS and HOST**
+
 - Cook time is the rolling median of ticket item sent→done per item per location, with course defaults when there are too few samples.
 - Pacing fires the next course so it lands as the current one finishes; it never touches courses that already have a fire time. Fire-course recommendations are short-lived and take the check and course from the recommendation, not from the approver.
 - Late-ticket alerts are warnings for anyone with `kitchen.view`, one per ticket, and expire when the ticket is bumped.
 - Turn time is the median by party-size bucket and daypart (reservation defaults as fallback). Waitlist ETA is computed live from those and from reservation holds on tables. No-show risk is rule-based (0–100, with the factors listed): guest history and lead time. Only high-risk large parties booked for today raise an alert.
 
 **Finance**
+
 - **Food cost** comes from the stock ledger, each movement valued at the unit cost stamped on it. Theoretical = sales (and sale reversals); actual = theoretical + waste + count adjustments. Receipts, transfers and prep move stock rather than consume it and are excluded. Percentages are of net sales, in basis points, and are empty when net sales are zero. Chefs see food cost through `reports.food_cost` (Architecture §6).
 - **Operating expenses** are entered for a calendar month or a date range and spread evenly per day; proration rounds the running total so adjacent periods add up exactly. Expenses are voided, never deleted. **P&L**: COGS = actual food cost, labor = wages for worked time, prime cost = COGS + labor, net operating income = revenue − prime cost − operating expenses. The org roll-up refuses locations with mixed currencies (no conversion).
 - **House accounts** are org-scoped with a balance from an append-only ledger. A charge needs `payments.house_charge` or a manager approval token, the credit limit is enforced under a row lock (concurrent charges cannot overshoot), tips are charged to the account too, refunds credit it, and a settlement cannot exceed the balance. Lowering a limit below the balance only blocks new charges.
 - Multi-location: `org/overview` and `org/pnl` cover only locations where the caller holds the permission.
 
 **ORION Assistant**
+
 - Defaults to a fake model when no API key is configured, so development works without one. The token budget is per organization per month; over budget the assistant answers politely without calling the model.
 - Tools the user lacks permission for are not offered to the model at all, and a forced call returns an error. Every tool result carries the data range used, and guest-authored text is delimited as untrusted data. Guest details appear only with the guest permission and are redacted in the logged tool summaries.
 - The model cannot write: shift-change and purchase-order drafts are recommendations that a person approves, and approval runs as that person.
 
 **Transfers and MFA**
+
 - Transfers cost lines at the sender's average cost. Sending posts the outgoing movements; receiving posts incoming ones, and any shortfall is a recorded variance on the transfer, not a silent loss. A receipt must cover every line. Cancelling a sent transfer reverses the sender's movements. A destination in another organization is treated as not existing. The commissary flag is a label only.
 - MFA (TOTP) is enforced through a session flag set only by password login, so PIN device logins and test sessions are unaffected. Owners and GMs (setting `MFA_REQUIRED_ROLES`) who have not enrolled can only reach the enrollment screens. The TOTP secret is encrypted, recovery codes are hashed and single-use, a used code cannot be replayed, and wrong codes are limited to 5 per 15 minutes. Enrollment shows the secret and an otpauth link as text (no QR image yet).
 
 ## R1/R2 screens
 
 **KDS**
+
 - Rejected (non-retryable 4xx) KDS writes are dropped with a toast and a refetch. All-day counts are computed on the device. Modifiers that change the dish (no, without, hold, sub, swap, allergy) show as an uppercase warning. The chosen station is remembered per device and location. While the socket is down the board polls every 5 seconds.
 - Device-only waste and prep logging is limited to menu items and today's prep ingredients; prep tasks are created on the desk.
 
 **POS**
+
 - Offline, the order screen shows server state plus the pending outbox, and totals are re-estimated with a TypeScript port of the pricing rules (shared fixture test), labelled "Estimated". Order-taking, send, course changes, cash payment and close queue offline. Void, comp, discount, reopen and refund need a connection and manager approval; card payments need a connection.
 - Card reader and drawer ids are stored per device (servers lack the cash-drawer permission).
 
 **Floor and guests**
+
 - Host actions go through the outbox with optimistic updates; "Clear table" stays disabled while a seating is queued. The outbox retries 409 `request_in_progress`. Floor editor snaps to a grid and supports arrow keys.
 
 **Back office**
+
 - Money and quantities use BigInt decimal helpers, never floats. Availability windows are HH:MM; empty means all day. PO PDFs come from an authenticated endpoint as a blob. Counts record only the ingredients entered; approving a count posts ledger adjustments. Plate cost is round-half-up of qty / yield × unit cost.
 
 **Staff and reports**
+
 - The staff app lives at `/me/[locationId]`, phone first. Clock-in sends geolocation or null after 10 seconds; early or unscheduled clock-ins need a manager PIN. Labour settings are described as configurable defaults, not legal advice. The Today dashboard refreshes every 30 seconds against the same time last week. The audit viewer pages by cursor and diffs before/after on the client.
 
 **Follow-ups:** a stale `IdempotencyRecord` after a client disconnect makes replays return 409 until it expires. No screens yet for forecast, draft schedule, finance, transfers, assistant chat or alerts.
@@ -215,27 +237,34 @@ The owner chose ORION's own books over QuickBooks/Xero integrations (FIN-06). Th
 ## R2 screens, R3 and R4 backends
 
 **Alerts and intelligence screens**
+
 - Alerts, Vault and Forecast are separate desk pages. The server filters each alert by its `view_permission`; the UI only hides pages the person cannot open. Alerts with no executor offer snooze (1, 4 or 24 hours) and "Mark as handled". Approving a suggested purchase order lets the buyer edit quantities first; a line set to 0 is dropped. Host advice (table suggestion, waitlist ETA, no-show badge) is advisory and never blocks seating.
 - The assistant chat finds draft cards through the alerts feed (`source=assistant`), renders answers as plain text with a small markdown subset and no links, and falls back to JSON when the stream cannot open. The security page is read-only because there is no recovery-code regeneration endpoint.
 
 **Finance screens**
+
 - The org overview lives at `/org`, outside the location shell. Void is shown as "Delete expense" (the row is kept for audit). House-account charges at the POS are online only and use the manager-PIN approval when the person lacks the house-charge permission. Transfers can start from any location; commissaries are only flagged in the destination list.
 
 **Public surfaces and markers**
+
 - Three kinds of route skip a session. `PUBLIC` guest routes under `public/` are slug- or token-scoped, throttled, cookie-free and exempt from CSRF; each is listed with a reason in `PUBLIC_ENDPOINTS`. The API-key REST API lives under `open/` (Bearer key, scopes, per-key limit). `SIGNED_PARTNER` routes (delivery webhooks, Google Reserve) verify an HMAC signature and answer an unknown store exactly like a bad signature.
 - The streaming assistant endpoint no longer 500s when a request carries an Idempotency-Key: streams are not stored and free the key.
 - House-account statement entries order by time then id, so two entries in the same instant keep a stable order.
 
 **Online booking and QR ordering (FOH-05, FOH-06)**
+
 - Slug is globally unique and set by an owner or GM. Booking tokens last until a day after the booking; table QR tokens last a year and are revoked by rotating a version. Deposits are authorization holds per cover (released on timely cancel or arrival, captured on late cancel or no-show) and need `booking_max_days_ahead` of 7 or less. Guest QR orders land as unsent lines with source "guest" and wait for a server to confirm unless auto-send is on. Guests cannot pay while an order is unconfirmed.
 
 **Guests (GST-02..05, AI-PULSE)**
+
 - Guest DNA is derived on read; preferences and churn only for guests with marketing consent. Points are net spend (tax and tips excluded) times a per-1.00 rate times the tier multiplier, rounded down; tiers follow lifetime points. A redemption is a capped check discount, with manager approval when the reward requires it. Campaigns need consent, honour quiet hours (21:00 to 09:00 by default) and STOP/unsubscribe, and opt-outs are stored as hashes. Survey comments are untrusted text, never copied into alerts. PULSE win-back creates a draft campaign only.
 
 **Menu intelligence (MNU-06, AI-SAGE, POS-10)**
+
 - The menu matrix uses 28 days of closed checks and needs 50 units. Price suggestions apply to plowhorses only, at most +8% per step rounded up to 25c, as a per-location override, and are approved by an owner or GM. Margin erosion alerts at +8% on a 14-day against 76-day cost. Upsell pairs come from 90 days of closed checks (at least 5 checks and 15% of the base item's checks), top 3 per cart, per-location switch.
 
 **R4 integrations**
+
 - API keys look like `ok_<8 hex>_<token>`, are stored as keyed hashes, shown once, and revoked rather than deleted. Webhooks sign `t=<unix>,v1=<HMAC of "t.body">`, retry at 30 s, 2 m, 10 m, 1 h, 6 h and 24 h, then go dead for a manual redeliver; five dead deliveries in a row disable the endpoint. Accounting builds one journal per finished business day from the end-of-day report, pushes it once under a stable reference, never re-posts a synced day, and shows later changes as variance. Delivery orders with any unmapped item wait for a manager and are never dropped; checks are priced by ORION's menu, not the provider's numbers. Live QuickBooks, Xero, Uber Eats, DoorDash and Google adapters are written but not exercised (they need live credentials, which need the owner's approval).
 
 **Follow-ups:** no screens yet for booking widget, QR table page, loyalty, campaigns, feedback pages, menu engineering, accounting, delivery, partner and API-key management; no ESC/POS print bridge; delivery checks have no external tender yet; a failed deposit capture has no retry job.
@@ -246,7 +275,7 @@ The owner chose ORION's own books over QuickBooks/Xero integrations (FIN-06). Th
 - **`flush()` asks for another pass instead of dropping the call.** A call made while a run is in flight (a retry or discard of a failed head, or a new entry) now sets a flag and the run goes round again when it ends. A run that stopped on a retryable failure keeps its backoff and is not re-run by the flag, so a down server is not hammered.
 - **Persisted entries are flushed when a POS, Host or KDS surface mounts** (`useFlushOnLoad`), not at module load, so the login screens never send a queued write without a session.
 - J-10 is shown as the Alerts feed plus Forecast and prep, because the Today dashboard has no intelligence cards. A dashboard briefing is a product change and is left to the owner.
-**Print bridge (INT-04)**
+  **Print bridge (INT-04)**
 - The architecture's R1 plan (the browser calls the printer's HTTP API) is kept as a possible driver, but printers without HTTP support are served by the bridge now. ORION renders ESC/POS bytes on the server and queues a job; a mini-PC bridge pulls the jobs of one printer over outbound HTTPS with that printer's token, so the restaurant opens no inbound port. One token per printer: the token is shown once, stored as a keyed hash, rotation revokes the old one. Protocol and delivery guarantees: `docs/print-bridge.md`.
 - Delivery is at least once: a lease expires after 60 seconds, failures retry after 10 s, 30 s, 2 min and 10 min, and the fifth failure parks the job as failed until a manager retries it. A receipt can therefore print twice if the bridge dies after the paper came out. A POS retry with the same Idempotency-Key never queues a second job. Customer text is stripped of control characters and forced to CP437 so it cannot carry printer commands. The cash drawer kicks for a receipt when the printer is set to and the check has a cash payment. Bridge calls use the existing `SIGNED_PARTNER` marker (bearer token instead of a signature, same 401 for every failure). New permissions: `print.use` (service roles and kitchen) and `print.manage` (owner, GM).
 - Delivery orders (INT-07) now have a desk list under Integrations: orders waiting for a decision, in progress and finished; accept, reject with an optional reason, ready and picked up. An order with unmatched items cannot be accepted (the server refuses) and links to the mapping screen.
@@ -258,7 +287,7 @@ The owner chose ORION's own books over QuickBooks/Xero integrations (FIN-06). Th
 - **Printers and the print queue are Settings tabs** (`Printers`, `Print queue`), shown to anyone with `print.use`; adding, editing, token rotation and retry buttons need `print.manage`. The bridge token is shown once in the same secret dialog the API keys use, after create and after rotation, and never kept in state afterwards. Cash-drawer kick is a checkbox on receipt printers only; the station picker is on kitchen printers only.
 - **Print buttons go through the offline outbox as independent entries.** "Print receipt" (closed, non-voided check on the POS) and "Print chit" (ticket on the KDS) queue a `POST .../print/receipts|chits` with the outbox entry's own Idempotency-Key, so a retry or reload never queues a second job; a deliberate reprint is a new click and a new key. Outbox entries gained `independent`: if the server refuses one (for example no printer is set up) it waits for a person without blocking the check and kitchen writes queued behind it, which would otherwise stop the whole queue. "Sent" means the job reached ORION's print queue, not that paper came out.
 - **KDS devices get `print.use`** (backend `KDS_DEVICE_PERMISSIONS` and the mirrored frontend list), so a station with no one signed in can reprint a chit for a ticket on its screen at its own location. It also lets the device see printers and send a test page; it still cannot add or change printers. Say if you would rather keep KDS devices read-only for printing.
-**Follow-ups:** no screens yet for booking widget, QR table page, loyalty, campaigns, feedback pages, menu engineering, accounting, partner and API-key management, printer setup or the print queue; no automatic kitchen chit when a KDS screen is offline (chits print on request); delivery checks have no external tender yet; a failed deposit capture has no retry job.
+  **Follow-ups:** no screens yet for booking widget, QR table page, loyalty, campaigns, feedback pages, menu engineering, accounting, partner and API-key management, printer setup or the print queue; no automatic kitchen chit when a KDS screen is offline (chits print on request); delivery checks have no external tender yet; a failed deposit capture has no retry job.
 
 ## Customer display and expo call-out (POS-11, KDS-08)
 
@@ -277,6 +306,7 @@ The owner chose ORION's own books over QuickBooks/Xero integrations (FIN-06). Th
 - **Mixed content is detected up front.** An https page never attempts a plain-http printer; it falls back at once instead of waiting for an opaque network error.
 - **Not verified on hardware.** The Epson and Star XML formats follow the vendors' documentation and are unit tested only. Documented in `docs/print-bridge.md`; no driver is the default.
 - **Not built:** PDF/browser-print fallback (the original sketch in Architecture §8), printer discovery, and automatic chits from KDS.
+
 ## J-11 and J-12 journeys (AI-ASSIST-01, FOH-05, FOH-06, GST-03)
 
 - **The offline assistant has one canned skill.** With no Anthropic key the fake LLM answers every question with its offline notice, except "draft a shift" (optionally with a `YYYY-MM-DD`, default next Monday): it calls `draft_shift_change` for an open server shift 17:00 to 22:00 and then says the draft waits for approval. This is what lets the J-11 journey (and a demo) show draft, review, approve with no API key. The real adapter is untouched, and a user without `staff.schedule` is not offered the tool, so the skill stays quiet for them.
