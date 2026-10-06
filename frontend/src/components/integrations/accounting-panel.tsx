@@ -48,6 +48,9 @@ export function AccountingPanel({ locationId }: { locationId: string }) {
   const connection = useAccountingConnection(locationId);
   return (
     <div className="flex flex-col gap-10">
+      <p role="note" className="rounded-md bg-info-bg p-3 text-label text-info">
+        {t("ownBooksNote")}
+      </p>
       <section aria-label={t("connectionTitle")}>
         <SectionToolbar title={t("connectionTitle")} description={t("connectionHelp")} />
         <QueryState query={connection}>{(c) => <ConnectionCard locationId={locationId} connection={c} />}</QueryState>

@@ -460,6 +460,562 @@ paths:
               schema:
                 $ref: '#/components/schemas/JournalPreview'
           description: ''
+  /api/v1/locations/{location_id}/accounting/ledger/accounts:
+    get:
+      operationId: ledger_accounts_list
+      description: The chart of accounts (created from the restaurant default on first
+        use).
+      parameters:
+      - in: query
+        name: include_inactive
+        schema:
+          type: boolean
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LedgerAccount'
+          description: ''
+    post:
+      operationId: ledger_accounts_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LedgerAccountCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LedgerAccountCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LedgerAccountCreateRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedgerAccount'
+          description: ''
+  /api/v1/locations/{location_id}/accounting/ledger/accounts/{account_id}:
+    patch:
+      operationId: ledger_accounts_update
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: account_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLedgerAccountPatchRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedLedgerAccountPatchRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedLedgerAccountPatchRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedgerAccount'
+          description: ''
+  /api/v1/locations/{location_id}/accounting/ledger/entries:
+    get:
+      operationId: ledger_entries_list
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      - in: query
+        name: source
+        schema:
+          type: string
+          enum:
+          - daily_sales
+          - expense
+          - manual
+          - reversal
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedgerEntryPage'
+          description: ''
+    post:
+      operationId: ledger_entries_create
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LedgerManualEntryWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LedgerManualEntryWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LedgerManualEntryWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedgerEntryDetail'
+          description: ''
+  /api/v1/locations/{location_id}/accounting/ledger/entries/{entry_id}:
+    get:
+      operationId: ledger_entries_get
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: entry_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedgerEntryDetail'
+          description: ''
+  /api/v1/locations/{location_id}/accounting/ledger/entries/{entry_id}/reverse:
+    post:
+      operationId: ledger_entries_reverse
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: entry_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LedgerReverseWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LedgerReverseWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LedgerReverseWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedgerEntryDetail'
+          description: ''
+  /api/v1/locations/{location_id}/accounting/ledger/periods:
+    get:
+      operationId: ledger_period_get
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedgerPeriod'
+          description: ''
+  /api/v1/locations/{location_id}/accounting/ledger/periods/lock:
+    post:
+      operationId: ledger_period_lock
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LedgerLockWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LedgerLockWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LedgerLockWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedgerPeriod'
+          description: ''
+  /api/v1/locations/{location_id}/accounting/ledger/periods/unlock:
+    post:
+      operationId: ledger_period_unlock
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LedgerUnlockWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LedgerUnlockWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LedgerUnlockWriteRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedgerPeriod'
+          description: ''
+  /api/v1/locations/{location_id}/accounting/ledger/post-day:
+    post:
+      operationId: ledger_post_day
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LedgerPostDayWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LedgerPostDayWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LedgerPostDayWriteRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedgerPostDay'
+          description: ''
+  /api/v1/locations/{location_id}/accounting/ledger/reports/balance-sheet:
+    get:
+      operationId: ledger_balance_sheet
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: as_of
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: export
+        schema:
+          type: string
+          enum:
+          - csv
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedgerBalanceSheet'
+            text/csv:
+              schema:
+                type: string
+          description: ''
+  /api/v1/locations/{location_id}/accounting/ledger/reports/general-ledger:
+    get:
+      operationId: ledger_general_ledger
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: account
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: export
+        schema:
+          type: string
+          enum:
+          - csv
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedgerGeneralLedger'
+            text/csv:
+              schema:
+                type: string
+          description: ''
+  /api/v1/locations/{location_id}/accounting/ledger/reports/profit-loss:
+    get:
+      operationId: ledger_profit_loss
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: export
+        schema:
+          type: string
+          enum:
+          - csv
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedgerProfitLoss'
+            text/csv:
+              schema:
+                type: string
+          description: ''
+  /api/v1/locations/{location_id}/accounting/ledger/reports/trial-balance:
+    get:
+      operationId: ledger_trial_balance
+      description: An APIView under ``/locations/{location_id}/``; ``OrionPermission``
+        resolves access.
+      parameters:
+      - in: query
+        name: as_of
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: export
+        schema:
+          type: string
+          enum:
+          - csv
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedgerTrialBalance'
+            text/csv:
+              schema:
+                type: string
+          description: ''
   /api/v1/locations/{location_id}/accounting/mapping:
     get:
       operationId: accounting_mapping_get
@@ -17701,6 +18257,561 @@ components:
             $ref: '#/components/schemas/TableRequest'
       required:
       - tables
+    LedgerAccount:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        system_key:
+          type: string
+        is_active:
+          type: boolean
+      required:
+      - code
+      - id
+      - is_active
+      - name
+      - system_key
+      - type
+    LedgerAccountCreateRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 20
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        system_key:
+          type: string
+          default: ''
+          maxLength: 140
+      required:
+      - code
+      - name
+      - type
+    LedgerAmountRow:
+      type: object
+      properties:
+        account_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        amount:
+          type: integer
+          description: Minor units
+      required:
+      - account_id
+      - amount
+      - code
+      - name
+    LedgerBalanceSheet:
+      type: object
+      properties:
+        as_of:
+          type: string
+          format: date
+        currency:
+          type: string
+        assets:
+          type: array
+          items:
+            $ref: '#/components/schemas/LedgerAmountRow'
+        total_assets:
+          type: integer
+          description: Minor units
+        liabilities:
+          type: array
+          items:
+            $ref: '#/components/schemas/LedgerAmountRow'
+        total_liabilities:
+          type: integer
+          description: Minor units
+        equity:
+          type: array
+          items:
+            $ref: '#/components/schemas/LedgerAmountRow'
+        current_earnings:
+          type: integer
+          description: All revenue minus all expense up to the date (no year-end close
+            yet)
+        total_equity:
+          type: integer
+          description: Equity accounts plus current earnings
+        total_liabilities_and_equity:
+          type: integer
+          description: Minor units
+        balanced:
+          type: boolean
+      required:
+      - as_of
+      - assets
+      - balanced
+      - currency
+      - current_earnings
+      - equity
+      - liabilities
+      - total_assets
+      - total_equity
+      - total_liabilities
+      - total_liabilities_and_equity
+    LedgerEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entry_date:
+          type: string
+          format: date
+        source:
+          $ref: '#/components/schemas/SourceEnum'
+        reference:
+          type: string
+        memo:
+          type: string
+        total:
+          type: integer
+          description: Minor units
+        currency:
+          type: string
+        line_count:
+          type: integer
+        reverses_id:
+          type: string
+          format: uuid
+          nullable: true
+        is_reversed:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        created_by_id:
+          type: integer
+          nullable: true
+      required:
+      - created_at
+      - created_by_id
+      - currency
+      - entry_date
+      - id
+      - is_reversed
+      - line_count
+      - memo
+      - reference
+      - reverses_id
+      - source
+      - total
+    LedgerEntryDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entry_date:
+          type: string
+          format: date
+        source:
+          $ref: '#/components/schemas/SourceEnum'
+        reference:
+          type: string
+        memo:
+          type: string
+        total:
+          type: integer
+          description: Minor units
+        currency:
+          type: string
+        line_count:
+          type: integer
+        reverses_id:
+          type: string
+          format: uuid
+          nullable: true
+        is_reversed:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        created_by_id:
+          type: integer
+          nullable: true
+        reversed_by_id:
+          type: string
+          format: uuid
+          nullable: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LedgerEntryLine'
+      required:
+      - created_at
+      - created_by_id
+      - currency
+      - entry_date
+      - id
+      - is_reversed
+      - line_count
+      - lines
+      - memo
+      - reference
+      - reversed_by_id
+      - reverses_id
+      - source
+      - total
+    LedgerEntryLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        account_id:
+          type: string
+          format: uuid
+        account_code:
+          type: string
+        account_name:
+          type: string
+        debit:
+          type: integer
+          description: Minor units
+        credit:
+          type: integer
+          description: Minor units
+        memo:
+          type: string
+      required:
+      - account_code
+      - account_id
+      - account_name
+      - credit
+      - debit
+      - id
+      - memo
+    LedgerEntryPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/LedgerEntry'
+      required:
+      - count
+      - page
+      - page_size
+      - results
+    LedgerGeneralLedger:
+      type: object
+      properties:
+        account:
+          $ref: '#/components/schemas/LedgerAccount'
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        currency:
+          type: string
+        opening_balance:
+          type: integer
+          description: Minor units
+        closing_balance:
+          type: integer
+          description: Minor units
+        total_debit:
+          type: integer
+          description: Minor units
+        total_credit:
+          type: integer
+          description: Minor units
+        count:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/LedgerGeneralLedgerRow'
+      required:
+      - account
+      - closing_balance
+      - count
+      - currency
+      - end
+      - opening_balance
+      - page
+      - page_size
+      - rows
+      - start
+      - total_credit
+      - total_debit
+    LedgerGeneralLedgerRow:
+      type: object
+      properties:
+        entry_id:
+          type: string
+          format: uuid
+        entry_date:
+          type: string
+          format: date
+        reference:
+          type: string
+        source:
+          $ref: '#/components/schemas/SourceEnum'
+        memo:
+          type: string
+        line_memo:
+          type: string
+        debit:
+          type: integer
+          description: Minor units
+        credit:
+          type: integer
+          description: Minor units
+        balance:
+          type: integer
+          description: Running balance on the account's normal side
+      required:
+      - balance
+      - credit
+      - debit
+      - entry_date
+      - entry_id
+      - line_memo
+      - memo
+      - reference
+      - source
+    LedgerLineWriteRequest:
+      type: object
+      properties:
+        account_id:
+          type: string
+          format: uuid
+        debit:
+          type: integer
+          minimum: 0
+          default: 0
+          description: Minor units
+        credit:
+          type: integer
+          minimum: 0
+          default: 0
+          description: Minor units
+        memo:
+          type: string
+          default: ''
+          maxLength: 300
+      required:
+      - account_id
+    LedgerLockWriteRequest:
+      type: object
+      properties:
+        through:
+          type: string
+          format: date
+      required:
+      - through
+    LedgerManualEntryWriteRequest:
+      type: object
+      properties:
+        entry_date:
+          type: string
+          format: date
+        memo:
+          type: string
+          minLength: 1
+          maxLength: 300
+        reference:
+          type: string
+          maxLength: 200
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LedgerLineWriteRequest'
+          maxItems: 200
+          minItems: 2
+      required:
+      - entry_date
+      - lines
+      - memo
+    LedgerPeriod:
+      type: object
+      properties:
+        locked_through:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - locked_through
+    LedgerPostDay:
+      type: object
+      properties:
+        business_day:
+          type: string
+          format: date
+        posted:
+          type: boolean
+          description: False when the day had nothing to book
+        entry:
+          allOf:
+          - $ref: '#/components/schemas/LedgerEntry'
+          nullable: true
+      required:
+      - business_day
+      - entry
+      - posted
+    LedgerPostDayWriteRequest:
+      type: object
+      properties:
+        business_day:
+          type: string
+          format: date
+      required:
+      - business_day
+    LedgerProfitLoss:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        currency:
+          type: string
+        revenue:
+          type: array
+          items:
+            $ref: '#/components/schemas/LedgerAmountRow'
+        total_revenue:
+          type: integer
+          description: Minor units
+        cogs:
+          type: array
+          items:
+            $ref: '#/components/schemas/LedgerAmountRow'
+        total_cogs:
+          type: integer
+          description: Minor units
+        gross_profit:
+          type: integer
+          description: Minor units
+        expenses:
+          type: array
+          items:
+            $ref: '#/components/schemas/LedgerAmountRow'
+        total_expenses:
+          type: integer
+          description: Minor units
+        net_income:
+          type: integer
+          description: Minor units
+      required:
+      - cogs
+      - currency
+      - end
+      - expenses
+      - gross_profit
+      - net_income
+      - revenue
+      - start
+      - total_cogs
+      - total_expenses
+      - total_revenue
+    LedgerReverseWriteRequest:
+      type: object
+      properties:
+        memo:
+          type: string
+          minLength: 1
+          maxLength: 250
+        entry_date:
+          type: string
+          format: date
+      required:
+      - memo
+    LedgerTrialBalance:
+      type: object
+      properties:
+        as_of:
+          type: string
+          format: date
+        currency:
+          type: string
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/LedgerTrialBalanceRow'
+        total_debit:
+          type: integer
+          description: Minor units
+        total_credit:
+          type: integer
+          description: Minor units
+        balanced:
+          type: boolean
+      required:
+      - as_of
+      - balanced
+      - currency
+      - rows
+      - total_credit
+      - total_debit
+    LedgerTrialBalanceRow:
+      type: object
+      properties:
+        account_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        debit:
+          type: integer
+          description: Minor units
+        credit:
+          type: integer
+          description: Minor units
+      required:
+      - account_id
+      - code
+      - credit
+      - debit
+      - name
+      - type
+    LedgerUnlockWriteRequest:
+      type: object
+      properties:
+        through:
+          type: string
+          format: date
+          nullable: true
     LevelEnum:
       enum:
       - low
@@ -19615,6 +20726,15 @@ components:
           items:
             type: string
             format: uuid
+    PatchedLedgerAccountPatchRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        is_active:
+          type: boolean
     PatchedMappingWriteRequest:
       type: object
       properties:
@@ -22694,6 +23814,18 @@ components:
           format: date-time
       required:
       - until
+    SourceEnum:
+      enum:
+      - daily_sales
+      - expense
+      - manual
+      - reversal
+      type: string
+      description: |-
+        * `daily_sales` - Daily sales
+        * `expense` - Operating expense
+        * `manual` - Manual entry
+        * `reversal` - Reversal
     SplitPart:
       type: object
       properties:
@@ -24518,6 +25650,20 @@ components:
       - minutes
       - party
       - samples
+    TypeEnum:
+      enum:
+      - asset
+      - liability
+      - equity
+      - revenue
+      - expense
+      type: string
+      description: |-
+        * `asset` - Asset
+        * `liability` - Liability
+        * `equity` - Equity
+        * `revenue` - Revenue
+        * `expense` - Expense
     Unclassified:
       type: object
       properties:

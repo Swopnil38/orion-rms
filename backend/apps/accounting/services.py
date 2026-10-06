@@ -251,6 +251,9 @@ def _check_day_closed(location: Any, day: date, built: journal.DayJournal) -> No
         )
 
 
+check_day_closed = _check_day_closed  # shared with the in-house ledger (ledger_services)
+
+
 def preview(*, location: Any, day: date) -> tuple[journal.DayJournal, list[str]]:
     """The journal as it would be posted, and the ledger keys that still have no account."""
     built = journal.build(location, day)

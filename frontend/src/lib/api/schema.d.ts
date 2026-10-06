@@ -312,6 +312,229 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/accounting/ledger/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The chart of accounts (created from the restaurant default on first use). */
+        get: operations["ledger_accounts_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["ledger_accounts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/ledger/accounts/{account_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        patch: operations["ledger_accounts_update"];
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/ledger/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["ledger_entries_list"];
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["ledger_entries_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/ledger/entries/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["ledger_entries_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/ledger/entries/{entry_id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["ledger_entries_reverse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/ledger/periods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["ledger_period_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/ledger/periods/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["ledger_period_lock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/ledger/periods/unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["ledger_period_unlock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/ledger/post-day": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        post: operations["ledger_post_day"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/ledger/reports/balance-sheet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["ledger_balance_sheet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/ledger/reports/general-ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["ledger_general_ledger"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/ledger/reports/profit-loss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["ledger_profit_loss"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/accounting/ledger/reports/trial-balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An APIView under ``/locations/{location_id}/``; ``OrionPermission`` resolves access. */
+        get: operations["ledger_trial_balance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{location_id}/accounting/mapping": {
         parameters: {
             query?: never;
@@ -7517,6 +7740,238 @@ export interface components {
         LayoutWriteRequest: {
             tables: components["schemas"]["TableRequest"][];
         };
+        LedgerAccount: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            type: components["schemas"]["TypeEnum"];
+            system_key: string;
+            is_active: boolean;
+        };
+        LedgerAccountCreateRequest: {
+            code: string;
+            name: string;
+            type: components["schemas"]["TypeEnum"];
+            /** @default  */
+            system_key: string;
+        };
+        LedgerAmountRow: {
+            /** Format: uuid */
+            account_id: string;
+            code: string;
+            name: string;
+            /** @description Minor units */
+            amount: number;
+        };
+        LedgerBalanceSheet: {
+            /** Format: date */
+            as_of: string;
+            currency: string;
+            assets: components["schemas"]["LedgerAmountRow"][];
+            /** @description Minor units */
+            total_assets: number;
+            liabilities: components["schemas"]["LedgerAmountRow"][];
+            /** @description Minor units */
+            total_liabilities: number;
+            equity: components["schemas"]["LedgerAmountRow"][];
+            /** @description All revenue minus all expense up to the date (no year-end close yet) */
+            current_earnings: number;
+            /** @description Equity accounts plus current earnings */
+            total_equity: number;
+            /** @description Minor units */
+            total_liabilities_and_equity: number;
+            balanced: boolean;
+        };
+        LedgerEntry: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            entry_date: string;
+            source: components["schemas"]["SourceEnum"];
+            reference: string;
+            memo: string;
+            /** @description Minor units */
+            total: number;
+            currency: string;
+            line_count: number;
+            /** Format: uuid */
+            reverses_id: string | null;
+            is_reversed: boolean;
+            /** Format: date-time */
+            created_at: string;
+            created_by_id: number | null;
+        };
+        LedgerEntryDetail: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            entry_date: string;
+            source: components["schemas"]["SourceEnum"];
+            reference: string;
+            memo: string;
+            /** @description Minor units */
+            total: number;
+            currency: string;
+            line_count: number;
+            /** Format: uuid */
+            reverses_id: string | null;
+            is_reversed: boolean;
+            /** Format: date-time */
+            created_at: string;
+            created_by_id: number | null;
+            /** Format: uuid */
+            reversed_by_id: string | null;
+            lines: components["schemas"]["LedgerEntryLine"][];
+        };
+        LedgerEntryLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            account_id: string;
+            account_code: string;
+            account_name: string;
+            /** @description Minor units */
+            debit: number;
+            /** @description Minor units */
+            credit: number;
+            memo: string;
+        };
+        LedgerEntryPage: {
+            count: number;
+            page: number;
+            page_size: number;
+            results: components["schemas"]["LedgerEntry"][];
+        };
+        LedgerGeneralLedger: {
+            account: components["schemas"]["LedgerAccount"];
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            currency: string;
+            /** @description Minor units */
+            opening_balance: number;
+            /** @description Minor units */
+            closing_balance: number;
+            /** @description Minor units */
+            total_debit: number;
+            /** @description Minor units */
+            total_credit: number;
+            count: number;
+            page: number;
+            page_size: number;
+            rows: components["schemas"]["LedgerGeneralLedgerRow"][];
+        };
+        LedgerGeneralLedgerRow: {
+            /** Format: uuid */
+            entry_id: string;
+            /** Format: date */
+            entry_date: string;
+            reference: string;
+            source: components["schemas"]["SourceEnum"];
+            memo: string;
+            line_memo: string;
+            /** @description Minor units */
+            debit: number;
+            /** @description Minor units */
+            credit: number;
+            /** @description Running balance on the account's normal side */
+            balance: number;
+        };
+        LedgerLineWriteRequest: {
+            /** Format: uuid */
+            account_id: string;
+            /**
+             * @description Minor units
+             * @default 0
+             */
+            debit: number;
+            /**
+             * @description Minor units
+             * @default 0
+             */
+            credit: number;
+            /** @default  */
+            memo: string;
+        };
+        LedgerLockWriteRequest: {
+            /** Format: date */
+            through: string;
+        };
+        LedgerManualEntryWriteRequest: {
+            /** Format: date */
+            entry_date: string;
+            memo: string;
+            reference?: string;
+            lines: components["schemas"]["LedgerLineWriteRequest"][];
+        };
+        LedgerPeriod: {
+            /** Format: date */
+            locked_through: string | null;
+        };
+        LedgerPostDay: {
+            /** Format: date */
+            business_day: string;
+            /** @description False when the day had nothing to book */
+            posted: boolean;
+            entry: components["schemas"]["LedgerEntry"] | null;
+        };
+        LedgerPostDayWriteRequest: {
+            /** Format: date */
+            business_day: string;
+        };
+        LedgerProfitLoss: {
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            currency: string;
+            revenue: components["schemas"]["LedgerAmountRow"][];
+            /** @description Minor units */
+            total_revenue: number;
+            cogs: components["schemas"]["LedgerAmountRow"][];
+            /** @description Minor units */
+            total_cogs: number;
+            /** @description Minor units */
+            gross_profit: number;
+            expenses: components["schemas"]["LedgerAmountRow"][];
+            /** @description Minor units */
+            total_expenses: number;
+            /** @description Minor units */
+            net_income: number;
+        };
+        LedgerReverseWriteRequest: {
+            memo: string;
+            /** Format: date */
+            entry_date?: string;
+        };
+        LedgerTrialBalance: {
+            /** Format: date */
+            as_of: string;
+            currency: string;
+            rows: components["schemas"]["LedgerTrialBalanceRow"][];
+            /** @description Minor units */
+            total_debit: number;
+            /** @description Minor units */
+            total_credit: number;
+            balanced: boolean;
+        };
+        LedgerTrialBalanceRow: {
+            /** Format: uuid */
+            account_id: string;
+            code: string;
+            name: string;
+            type: components["schemas"]["TypeEnum"];
+            /** @description Minor units */
+            debit: number;
+            /** @description Minor units */
+            credit: number;
+        };
+        LedgerUnlockWriteRequest: {
+            /** Format: date */
+            through?: string | null;
+        };
         /**
          * @description * `low` - low
          *     * `medium` - medium
@@ -8243,6 +8698,10 @@ export interface components {
             sort_order?: number;
             is_active?: boolean;
             modifier_group_ids?: string[];
+        };
+        PatchedLedgerAccountPatchRequest: {
+            name?: string;
+            is_active?: boolean;
         };
         PatchedMappingWriteRequest: {
             /** Format: uuid */
@@ -9470,6 +9929,14 @@ export interface components {
             /** Format: date-time */
             until: string;
         };
+        /**
+         * @description * `daily_sales` - Daily sales
+         *     * `expense` - Operating expense
+         *     * `manual` - Manual entry
+         *     * `reversal` - Reversal
+         * @enum {string}
+         */
+        SourceEnum: "daily_sales" | "expense" | "manual" | "reversal";
         SplitPart: {
             label: string;
             amount: {
@@ -10177,6 +10644,15 @@ export interface components {
             samples: number;
             basis: string;
         };
+        /**
+         * @description * `asset` - Asset
+         *     * `liability` - Liability
+         *     * `equity` - Equity
+         *     * `revenue` - Revenue
+         *     * `expense` - Expense
+         * @enum {string}
+         */
+        TypeEnum: "asset" | "liability" | "equity" | "revenue" | "expense";
         Unclassified: {
             /** Format: uuid */
             item_id: string;
@@ -10861,6 +11337,395 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JournalPreview"];
+                };
+            };
+        };
+    };
+    ledger_accounts_list: {
+        parameters: {
+            query?: {
+                include_inactive?: boolean;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerAccount"][];
+                };
+            };
+        };
+    };
+    ledger_accounts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerAccountCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LedgerAccountCreateRequest"];
+                "multipart/form-data": components["schemas"]["LedgerAccountCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerAccount"];
+                };
+            };
+        };
+    };
+    ledger_accounts_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedLedgerAccountPatchRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedLedgerAccountPatchRequest"];
+                "multipart/form-data": components["schemas"]["PatchedLedgerAccountPatchRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerAccount"];
+                };
+            };
+        };
+    };
+    ledger_entries_list: {
+        parameters: {
+            query?: {
+                end?: string;
+                page?: number;
+                page_size?: number;
+                source?: "daily_sales" | "expense" | "manual" | "reversal";
+                start?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerEntryPage"];
+                };
+            };
+        };
+    };
+    ledger_entries_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerManualEntryWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LedgerManualEntryWriteRequest"];
+                "multipart/form-data": components["schemas"]["LedgerManualEntryWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerEntryDetail"];
+                };
+            };
+        };
+    };
+    ledger_entries_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerEntryDetail"];
+                };
+            };
+        };
+    };
+    ledger_entries_reverse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerReverseWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LedgerReverseWriteRequest"];
+                "multipart/form-data": components["schemas"]["LedgerReverseWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerEntryDetail"];
+                };
+            };
+        };
+    };
+    ledger_period_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerPeriod"];
+                };
+            };
+        };
+    };
+    ledger_period_lock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerLockWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LedgerLockWriteRequest"];
+                "multipart/form-data": components["schemas"]["LedgerLockWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerPeriod"];
+                };
+            };
+        };
+    };
+    ledger_period_unlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["LedgerUnlockWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LedgerUnlockWriteRequest"];
+                "multipart/form-data": components["schemas"]["LedgerUnlockWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerPeriod"];
+                };
+            };
+        };
+    };
+    ledger_post_day: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerPostDayWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LedgerPostDayWriteRequest"];
+                "multipart/form-data": components["schemas"]["LedgerPostDayWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerPostDay"];
+                };
+            };
+        };
+    };
+    ledger_balance_sheet: {
+        parameters: {
+            query?: {
+                as_of?: string;
+                export?: "csv";
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerBalanceSheet"];
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    ledger_general_ledger: {
+        parameters: {
+            query: {
+                account: string;
+                end?: string;
+                export?: "csv";
+                page?: number;
+                page_size?: number;
+                start?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerGeneralLedger"];
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    ledger_profit_loss: {
+        parameters: {
+            query?: {
+                end?: string;
+                export?: "csv";
+                start?: string;
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerProfitLoss"];
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    ledger_trial_balance: {
+        parameters: {
+            query?: {
+                as_of?: string;
+                export?: "csv";
+            };
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerTrialBalance"];
+                    "text/csv": string;
                 };
             };
         };

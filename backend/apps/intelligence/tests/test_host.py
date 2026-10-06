@@ -266,7 +266,8 @@ def test_host_high_risk_large_party_today_raises_one_info_alert(
     with freeze_time(NOW), django_capture_on_commit_callbacks(execute=True):
         big = book(tenant_a, NOW + timedelta(hours=4), 8, "5550007000")
         book(tenant_a, NOW + timedelta(hours=4, minutes=15), 2, "5550007000")  # small party
-    recs = list(selectors.feed(tenant_a.location, FLOOR))
+    with freeze_time(NOW):  # the feed hides recommendations that have expired by the real clock
+        recs = list(selectors.feed(tenant_a.location, FLOOR))
     assert len(recs) == 1
     rec = recs[0]
     assert rec.kind == "host.no_show_risk" and rec.severity == "info" and rec.domain == "host"
@@ -289,6 +290,7 @@ def test_host_no_alert_for_bookings_on_other_days(tenant_a, django_capture_on_co
     assert not selectors.recommendations(tenant_a.location).exists()
 
 
+@freeze_time(NOW)  # sessions must be created inside the frozen clock too
 def test_host_no_show_risk_api(tenant_a, tenant_b, client_for) -> None:
     with freeze_time(NOW):
         r = book(tenant_a, NOW + timedelta(hours=2), 2, "5550009000")

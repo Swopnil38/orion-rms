@@ -102,7 +102,8 @@ API_MANAGE = "api.manage"
 # Accounting sync (FIN-06 / INT-08)
 ACCOUNTING_VIEW = "accounting.view"  # journal preview, sync log, reconciliation, mapping
 ACCOUNTING_SYNC = "accounting.sync"  # push a day or retry a failed sync
-ACCOUNTING_MANAGE = "accounting.manage"  # connect or disconnect the provider, edit the mapping
+ACCOUNTING_MANAGE = "accounting.manage"  # provider connection, mapping, chart, period locks
+ACCOUNTING_POST = "accounting.post"  # in-house ledger: manual entries, reversals, post a day
 
 STAFF_SELF = "staff.self"  # own schedule, availability, time off, swaps, clock
 STAFF_VIEW = "staff.view"
@@ -209,6 +210,7 @@ PERMISSION_ROLES: dict[str, frozenset[str]] = {
     ACCOUNTING_VIEW: frozenset({Role.OWNER, Role.GM}),
     ACCOUNTING_SYNC: frozenset({Role.OWNER, Role.GM}),
     ACCOUNTING_MANAGE: frozenset({Role.OWNER}),
+    ACCOUNTING_POST: frozenset({Role.OWNER, Role.GM}),
     STAFF_SELF: ALL_ROLES,
     STAFF_VIEW: frozenset({Role.OWNER, Role.GM, Role.SHIFT_MANAGER, Role.CHEF}),
     STAFF_MANAGE: frozenset({Role.OWNER, Role.GM}),

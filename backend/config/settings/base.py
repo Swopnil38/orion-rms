@@ -185,6 +185,14 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.accounting.tasks.sync_closed_days",
         "schedule": 1800,
     },
+    "accounting-post-closed-days": {
+        "task": "apps.accounting.tasks.post_closed_days",
+        "schedule": 3600,
+    },
+    "accounting-post-missing-expenses": {
+        "task": "apps.accounting.tasks.post_missing_expenses",
+        "schedule": 3600,
+    },
     "intelligence-live-rules": {
         "task": "apps.intelligence.tasks.run_live_rules",
         "schedule": 60,
