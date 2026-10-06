@@ -11,7 +11,9 @@ from django.utils import timezone
 
 from apps.audit import services as audit
 from apps.core import errors
+from apps.core.events import publish
 
+from .events import ExpenseSaved, ExpenseVoided
 from .models import ExpenseCategory, OperatingExpense
 
 MAX_EXPENSE_DAYS = 366
@@ -111,6 +113,20 @@ def save_expense(
         before=before,
         after=_audit_view(target),
     )
+    publish(
+        ExpenseSaved(
+            organization_id=target.organization_id,
+            location_id=location.id,
+            expense_id=target.id,
+            category=target.category,
+            amount=int(target.amount),
+            period_start=target.period_start,
+            period_end=target.period_end,
+            note=target.note,
+            actor_id=getattr(actor, "pk", None),
+            is_edit=before is not None,
+        )
+    )
     return target
 
 
@@ -131,5 +147,13 @@ def void_expense(*, expense: OperatingExpense, actor: Any) -> OperatingExpense:
         object_type="operating_expense",
         object_id=str(expense.id),
         before=_audit_view(expense),
+    )
+    publish(
+        ExpenseVoided(
+            organization_id=expense.organization_id,
+            location_id=expense.location_id,
+            expense_id=expense.id,
+            actor_id=getattr(actor, "pk", None),
+        )
     )
     return expense
