@@ -18,6 +18,7 @@ from apps.accounts.permissions import Role
 from apps.tenancy import services as tenancy_services
 from apps.tenancy.models import Brand, Location, Organization
 
+from ..seed.accounting import seed_accounting
 from ..seed.assistant import seed_assistant
 from ..seed.engagement import seed_engagement
 from ..seed.finance import seed_finance
@@ -140,7 +141,9 @@ class Command(BaseCommand):
         seed_kitchen(location)
         seed_staff(location)
         seed_intelligence(org, location)
-        seed_finance(org, location, actor=User.objects.filter(email=f"owner@{DEMO_DOMAIN}").first())
+        owner = User.objects.filter(email=f"owner@{DEMO_DOMAIN}").first()
+        seed_accounting(org, actor=owner)
+        seed_finance(org, location, actor=owner)
         seed_engagement(org, location)
         seed_assistant(location)
         seed_public(location)
