@@ -123,7 +123,12 @@ test("J-09: a server clocks in, takes a break and clocks out; the manager fixes 
   await expectAccessible(page);
   await row.getByRole("button", { name: "Edit Sofia Server's time entry" }).click();
   const sheet = page.getByRole("dialog", { name: "Edit Sofia Server's entry" });
-  await sheet.getByRole("group", { name: "Clock in" }).getByLabel("Time").fill("05:00");
+  // Move the clock-in one minute earlier than it is now, so the edit stays on the same business day
+  // whatever time of day the suite runs.
+  const clockIn = sheet.getByRole("group", { name: "Clock in" }).getByLabel("Time");
+  const [hh = 0, mm = 0] = (await clockIn.inputValue()).split(":").map(Number);
+  const earlier = Math.max(0, hh * 60 + mm - 1);
+  await clockIn.fill(`${String(Math.floor(earlier / 60)).padStart(2, "0")}:${String(earlier % 60).padStart(2, "0")}`);
   await sheet.getByRole("button", { name: "Save change" }).click();
   await expect(sheet.getByText("Give a reason for the change.")).toBeVisible();
   await sheet.getByLabel("Reason for the change").fill("Forgot to clock in on time");
