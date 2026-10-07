@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { isoToZoned, minutesSince, nextQuarterHour, todayIn, zonedToIso } from "./zoned-time";
+import {
+  businessDayOfWall,
+  defaultBookingStart,
+  isoToZoned,
+  minutesSince,
+  nextQuarterHour,
+  todayIn,
+  zonedToIso,
+} from "./zoned-time";
 
 describe("zoned time", () => {
   it("converts a New York wall time to UTC in summer and winter", () => {
@@ -29,5 +37,25 @@ describe("zoned time", () => {
     const now = new Date("2026-10-04T18:30:59Z");
     expect(minutesSince("2026-10-04T18:00:00Z", now)).toBe(30);
     expect(minutesSince("2026-10-04T19:00:00Z", now)).toBe(0);
+  });
+});
+
+describe("business day defaults (after midnight, before the cutoff)", () => {
+  const NY = "America/New_York";
+  const lateNight = new Date("2026-10-07T05:40:00Z"); // 01:40 in New York
+
+  it("puts a wall-clock moment before the cutoff on the previous business day", () => {
+    expect(businessDayOfWall("2026-10-07", "01:45", "04:00:00")).toBe("2026-10-06");
+    expect(businessDayOfWall("2026-10-07", "04:00", "04:00:00")).toBe("2026-10-07");
+    expect(businessDayOfWall("2026-10-07", "01:45", "00:00:00")).toBe("2026-10-07");
+  });
+
+  it("books the next quarter hour on the real clock when viewing the current business day", () => {
+    expect(defaultBookingStart(NY, "04:00:00", "2026-10-06", lateNight)).toEqual({ date: "2026-10-07", time: "01:45" });
+    expect(defaultBookingStart(NY, "04:00:00", undefined, lateNight)).toEqual({ date: "2026-10-07", time: "01:45" });
+  });
+
+  it("keeps the viewed day when it is not the current business day", () => {
+    expect(defaultBookingStart(NY, "04:00:00", "2026-10-09", lateNight)).toEqual({ date: "2026-10-09", time: "01:45" });
   });
 });

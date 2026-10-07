@@ -1,0 +1,122 @@
+# Production stack for ONE server (any VPS, Oracle Always Free included). See docs/DEPLOYMENT.md.
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+# Only Caddy publishes ports (80/443). Everything else stays on the private network.
+x-backend-env: &backend-env
+  DJANGO_SETTINGS_MODULE: config.settings.prod
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY in .env.prod}
+  DJANGO_ALLOWED_HOSTS: ${ORION_DOMAIN:?set ORION_DOMAIN in .env.prod},backend
+  DJANGO_CSRF_TRUSTED_ORIGINS: https://${ORION_DOMAIN}
+  DATABASE_URL: postgres://orion:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/orion
+  REDIS_URL: redis://redis:6379
+  ORION_FRONTEND_URL: https://${ORION_DOMAIN}
+  ORION_FIELD_ENCRYPTION_KEY: ${ORION_FIELD_ENCRYPTION_KEY:?set ORION_FIELD_ENCRYPTION_KEY}
+  MEDIA_ROOT: /app/media
+  INTEGRATIONS_MODE: ${INTEGRATIONS_MODE:-fake}
+  ORION_DEFAULT_TIMEZONE: ${ORION_DEFAULT_TIMEZONE:-America/New_York}
+  ORION_DEFAULT_CURRENCY: ${ORION_DEFAULT_CURRENCY:-USD}
+  ORION_OUTBOUND_ALLOWLIST: ${ORION_OUTBOUND_ALLOWLIST:-}
+  EMAIL_HOST: ${EMAIL_HOST:-localhost}
+  EMAIL_PORT: ${EMAIL_PORT:-587}
+  EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+  EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+  EMAIL_USE_TLS: ${EMAIL_USE_TLS:-true}
+  DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-ORION <no-reply@localhost>}
+  STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+  STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-pk_test_fake}
+  STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: orion
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: orion
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orion"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  media-perms:
+    build: ./backend
+    user: root
+    command: chown -R 1000:1000 /app/media
+    volumes: [media:/app/media]
+    restart: "no"
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             gunicorn config.asgi:application -k uvicorn_worker.UvicornWorker -b 0.0.0.0:8000 -w 2"
+    environment: *backend-env
+    volumes: [media:/app/media]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      media-perms: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/readyz')"]
+      interval: 10s
+      retries: 10
+
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    command: celery -A config worker -l info
+    environment: *backend-env
+    volumes: [media:/app/media]
+    depends_on:
+      backend: { condition: service_healthy }
+
+  beat:
+    build: ./backend
+    restart: unless-stopped
+    command: celery -A config beat -l info -s /tmp/celerybeat-schedule
+    environment: *backend-env
+    depends_on:
+      backend: { condition: service_healthy }
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://backend:8000
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: http://backend:8000
+    depends_on:
+      backend: { condition: service_healthy }
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      ORION_DOMAIN: ${ORION_DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    depends_on: [frontend]
+
+volumes:
+  pgdata:
+  redisdata:
+  media:
+  caddydata:
+  caddyconfig:

@@ -1,0 +1,6 @@
+# Caddy gets and renews the HTTPS certificate for ORION_DOMAIN by itself.
+# The Next.js frontend already proxies /api and /ws to Django, so one upstream is enough.
+{$ORION_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy frontend:3000
+}
