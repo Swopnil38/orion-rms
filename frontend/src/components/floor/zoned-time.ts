@@ -64,3 +64,32 @@ export function nextQuarterHour(timeZone: string, now: Date = new Date()): { dat
 export function minutesSince(iso: string, now: Date): number {
   return Math.max(0, Math.floor((now.getTime() - new Date(iso).getTime()) / 60_000));
 }
+
+/**
+ * The business day a wall-clock moment belongs to: before the cutoff (e.g. "04:00:00") it is still
+ * the previous calendar day, matching how the server groups bookings and sales.
+ */
+export function businessDayOfWall(date: string, time: string, cutoff: string): string {
+  const [h = 0, m = 0] = cutoff.split(":").map(Number);
+  const [hh = 0, mm = 0] = time.split(":").map(Number);
+  if (hh * 60 + mm >= h * 60 + m) return date;
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Where a new booking starts by default. Viewing the current business day, it is the next quarter
+ * hour on the real clock (which after midnight is already the next calendar date); viewing any
+ * other day, it is that day at the next quarter hour's time of day.
+ */
+export function defaultBookingStart(
+  timeZone: string,
+  cutoff: string,
+  viewedDay?: string,
+  now: Date = new Date(),
+): { date: string; time: string } {
+  const next = nextQuarterHour(timeZone, now);
+  if (!viewedDay || businessDayOfWall(next.date, next.time, cutoff) === viewedDay) return next;
+  return { date: viewedDay, time: next.time };
+}

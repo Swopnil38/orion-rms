@@ -25,7 +25,7 @@ import { useSurface } from "@/lib/surface";
 
 import { CheckboxField, Stepper, TextAreaField } from "./fields";
 import { durationFor } from "./reservation-logic";
-import { isoToZoned, nextQuarterHour, zonedToIso } from "./zoned-time";
+import { defaultBookingStart, isoToZoned, zonedToIso } from "./zoned-time";
 
 export interface ReservationFormProps {
   /** Edit this booking; leave out to create one. */
@@ -57,7 +57,7 @@ export function ReservationForm({
 
   const start = reservation
     ? isoToZoned(reservation.starts_at, location.timezone)
-    : { ...nextQuarterHour(location.timezone), ...(defaultDate ? { date: defaultDate } : {}) };
+    : defaultBookingStart(location.timezone, location.business_day_cutoff || "00:00", defaultDate);
 
   const [guest, setGuest] = useState<Pick<Guest, "id" | "display_name"> | null>(initialGuest ?? null);
   const [findExisting, setFindExisting] = useState(false);

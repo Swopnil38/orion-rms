@@ -172,6 +172,10 @@ test("AI-HOST: no-show risk on the reservation desk, and table suggestion with w
   await nav(page, "Reservations");
   await expect(page.getByRole("heading", { name: "Reservations", level: 1 })).toBeVisible();
   const row = page.getByRole("row", { name: /Ada Lovelace/ });
+  // The seeded bookings are the next evening slots on the real clock. After midnight (before the
+  // business-day cutoff) the desk still shows last night's service, so step to the day they are on.
+  await expect(row.or(page.getByText("No bookings this day"))).toBeVisible();
+  if (!(await row.isVisible())) await page.getByRole("button", { name: "Next day" }).click();
   await expect(row.getByText(/no-show risk/)).toBeVisible();
   await expect(row.getByText(/^Why: /)).toBeVisible();
   await expectAccessible(page);
