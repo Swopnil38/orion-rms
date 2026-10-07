@@ -40,7 +40,7 @@ import { useCan, useSurface } from "@/lib/surface";
 import { ReservationForm } from "./reservation-form";
 import { canArrive, canCancel, canEdit, canNoShow } from "./reservation-logic";
 import { ReservationSettingsForm } from "./reservation-settings";
-import { todayIn } from "./zoned-time";
+import { businessDayIn } from "@/components/staff/time";
 
 const STATUS_TONE: Record<ReservationStatus, "neutral" | "success" | "warning" | "info" | "danger"> = {
   booked: "neutral",
@@ -51,6 +51,11 @@ const STATUS_TONE: Record<ReservationStatus, "neutral" | "success" | "warning" |
   canceled: "warning",
   no_show: "danger",
 };
+
+/** The current business day: before the cutoff it is still last night's service. */
+function currentDay(location: { timezone: string; business_day_cutoff?: string }): string {
+  return businessDayIn(location.timezone || "UTC", location.business_day_cutoff || "00:00");
+}
 
 function shiftDay(day: string, by: number): string {
   const d = new Date(`${day}T12:00:00Z`);
@@ -66,7 +71,7 @@ export function ReservationsDesk() {
   const { location } = useSurface();
   const canManage = useCan("floor.manage_reservations");
   const canRules = useCan("floor.edit_plan");
-  const [day, setDay] = useState(() => todayIn(location.timezone));
+  const [day, setDay] = useState(() => currentDay(location));
   useFloorLive(location.id);
   const reservations = useReservations(location.id, day);
   const riskQuery = useNoShowRisk(location.id, day, canManage);
@@ -127,7 +132,7 @@ export function ReservationsDesk() {
           icon={<CaretRightIcon aria-hidden className="size-4" />}
           onClick={() => setDay((d) => shiftDay(d, 1))}
         />
-        <Button variant="ghost" onClick={() => setDay(todayIn(location.timezone))}>
+        <Button variant="ghost" onClick={() => setDay(currentDay(location))}>
           {t("today")}
         </Button>
         <p className="tabular ml-auto text-muted" aria-live="polite">
