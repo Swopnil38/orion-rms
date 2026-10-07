@@ -6,6 +6,7 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
+from freezegun import freeze_time
 
 from apps.accounts import permissions as perms
 from apps.core import errors
@@ -21,6 +22,13 @@ from .factories import forecast
 pytestmark = pytest.mark.django_db
 
 DAY = date(2026, 10, 6)
+
+
+@pytest.fixture(autouse=True)
+def _clock():  # type: ignore[no-untyped-def]
+    """Suggestions expire a day or so after the business day they cover; pin the clock to it."""
+    with freeze_time("2026-10-06 12:00:00"):
+        yield
 
 
 def with_prep(tenant, kitchen):  # type: ignore[no-untyped-def]

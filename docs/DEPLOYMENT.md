@@ -16,6 +16,8 @@ Nothing here has been run against a real server yet (the build environment has n
 
 Files: `docker-compose.prod.yml`, `deploy/Caddyfile`, `.env.prod.example`, `deploy/backup.sh`.
 
+Want a free demo instead? See [DEPLOY-RENDER.md](DEPLOY-RENDER.md) (not for real service).
+
 ## 1. Server
 
 - Ubuntu 22.04 or 24.04, at least 2 CPUs and 4 GB RAM (the 4 CPU / 24 GB Oracle Arm shape is plenty). Arm is fine: every image used has an arm64 build.
