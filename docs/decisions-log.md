@@ -342,3 +342,9 @@ The owner judged the UI not up to a high standard and chose a full redesign. Dec
 
 - **Bug found by CI, not by a person:** between midnight and the business-day cutoff (04:00 by default) the Reservations desk opened on the next calendar date, and a new booking defaulted to the next quarter hour on that day (a time already past). Bookings are grouped by business day on the server, so a booking made at 01:45 vanished from the list the desk showed. Two journeys (J-05, J-12) failed whenever CI or a developer ran them in that window.
 - **Fix:** the desk's "today" is now the location's current business day, and a new booking defaults to the next quarter hour on the real clock when the viewed day is the current business day (otherwise the viewed day at that time of day). `AI-HOST` now steps to the next day if the seeded evening bookings are not on the current business day. Unit tests cover the helpers.
+
+## Render demo blueprint (2026-10-07)
+
+- **Why:** the owner picked Render for a free demo. Render's free plan has no workers and no shell, so the API container runs migrations, an optional first-owner bootstrap (`create_restaurant`, from env vars, skipped if it already ran), one Celery worker, beat and the web server together via `backend/render-start.sh`.
+- **Not for real service:** free database expires, no disk for documents, services sleep. `docs/DEPLOY-RENDER.md` says so and points to the VPS guide. The demo seed is deliberately not used (it has a known password).
+- **Unverified:** written without a Render account; first deploy may need a fix.
