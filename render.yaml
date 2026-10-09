@@ -44,6 +44,9 @@ services:
         sync: false
       - key: ORION_OWNER_PASSWORD
         sync: false
+      # Set to "true" to reset the owner's password to ORION_OWNER_PASSWORD on the next start.
+      - key: ORION_RESET_OWNER_PASSWORD
+        value: "false"
 
   - type: web
     name: orion-web
