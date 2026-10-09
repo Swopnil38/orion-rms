@@ -59,7 +59,8 @@ class Command(BaseCommand):
         if Organization.objects.filter(slug=slug).exists():
             raise CommandError("An organization with that name already exists.")
 
-        password = os.environ.get("ORION_OWNER_PASSWORD") or getpass("Owner password: ")
+        # Stray spaces or a trailing newline from a pasted env value would lock the owner out.
+        password = (os.environ.get("ORION_OWNER_PASSWORD") or getpass("Owner password: ")).strip()
         try:
             validate_password(password)
         except DjangoValidationError as exc:
