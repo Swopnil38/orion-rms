@@ -16,6 +16,13 @@ if [ -n "$ORION_BOOTSTRAP_OWNER_EMAIL" ] && [ -n "$ORION_OWNER_PASSWORD" ]; then
     || echo "create_restaurant skipped (already set up or invalid input)"
 fi
 
+# Set ORION_RESET_OWNER_PASSWORD=true (with ORION_OWNER_PASSWORD) if nobody can sign in; turn it
+# off again afterwards so a restart never resets the password.
+if [ "$ORION_RESET_OWNER_PASSWORD" = "true" ] && [ -n "$ORION_BOOTSTRAP_OWNER_EMAIL" ]; then
+  python manage.py reset_owner_password --email "$ORION_BOOTSTRAP_OWNER_EMAIL" \
+    || echo "reset_owner_password skipped (see the error above)"
+fi
+
 celery -A config worker -l info --concurrency 1 &
 celery -A config beat -l info -s /tmp/celerybeat-schedule &
 
