@@ -41,3 +41,11 @@ def test_refuses_weak_password_missing_user_and_non_owner(monkeypatch) -> None: 
     owner.refresh_from_db()
     gm.refresh_from_db()
     assert owner.check_password("old-passphrase-1") and gm.check_password("old-passphrase-1")
+
+
+def test_ignores_stray_whitespace_around_the_password(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    owner = _owner("boss@example.com")
+    monkeypatch.setenv("ORION_OWNER_PASSWORD", "  a-long-unique-passphrase-2026\n")
+    call_command("reset_owner_password", email="boss@example.com")
+    owner.refresh_from_db()
+    assert owner.check_password("a-long-unique-passphrase-2026")

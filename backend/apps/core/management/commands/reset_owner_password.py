@@ -32,7 +32,7 @@ class Command(BaseCommand):
         user = User.objects.filter(email__iexact=email).first()
         if user is None or not Membership.objects.filter(user=user, role=Role.OWNER).exists():
             raise CommandError("No owner account with that email.")
-        password = os.environ.get("ORION_OWNER_PASSWORD", "")
+        password = os.environ.get("ORION_OWNER_PASSWORD", "").strip()
         if not password:
             raise CommandError("Set ORION_OWNER_PASSWORD to the new password.")
         try:
