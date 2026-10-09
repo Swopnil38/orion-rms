@@ -348,3 +348,8 @@ The owner judged the UI not up to a high standard and chose a full redesign. Dec
 - **Why:** the owner picked Render for a free demo. Render's free plan has no workers and no shell, so the API container runs migrations, an optional first-owner bootstrap (`create_restaurant`, from env vars, skipped if it already ran), one Celery worker, beat and the web server together via `backend/render-start.sh`.
 - **Not for real service:** free database expires, no disk for documents, services sleep. `docs/DEPLOY-RENDER.md` says so and points to the VPS guide. The demo seed is deliberately not used (it has a known password).
 - **Unverified:** written without a Render account; first deploy may need a fix.
+
+## Owner password reset for the Render demo (2026-10-09)
+
+- **Why:** on the free plan there is no shell, and the owner is created only on the first start, so a wrong or later-changed `ORION_OWNER_PASSWORD` left nobody able to sign in.
+- **What:** `reset_owner_password` (env-driven, owners only, validated) runs on start only when `ORION_RESET_OWNER_PASSWORD=true`. The sign-in lockout (5 failures per 15 minutes) stays; it is a security rule and is not relaxed for the demo.

@@ -23,12 +23,12 @@ Email, payments and other outside services stay in fake mode (`INTEGRATIONS_MODE
 2. **New > Blueprint**, choose `Swopnil38/orion-rms`, branch `main`. Render reads `render.yaml` and lists the four resources.
 3. Fill the two prompted values:
    - `ORION_BOOTSTRAP_OWNER_EMAIL`: your email for the owner login.
-   - `ORION_OWNER_PASSWORD`: a long password (12+ characters, not common). Do not reuse one you use elsewhere.
+   - `ORION_OWNER_PASSWORD`: a long password (10+ characters, not a common one). Do not reuse one you use elsewhere.
 4. **Apply**. The first build takes several minutes. Deploy order is database and Redis first, then the API, then the website.
 5. Open `https://orion-web.onrender.com`, sign in with the email and password, and set up two-step sign-in with an authenticator app. Save the recovery codes.
 6. Follow the in-app setup order: menu, tables, staff and PINs, devices.
 
-The owner is created once, at the API's first start. Later restarts skip it. You can remove `ORION_OWNER_PASSWORD` from the service settings afterwards.
+The owner is created once, at the API's first start. Later restarts skip it, so changing `ORION_OWNER_PASSWORD` afterwards does not change the password (see Troubleshooting for how to reset it). The password must be 10 or more characters.
 
 ## If the service names are taken
 
@@ -53,6 +53,8 @@ An external pinger (for example UptimeRobot, free) hitting `https://orion-web.on
 - **Website shows 500 or "bad gateway" on `/api`:** `BACKEND_URL` is wrong or the API is still waking. Check the API address, fix the value and redeploy the website.
 - **API fails with "DisallowedHost" or CSRF errors:** the three address values in "If the service names are taken" do not match.
 - **Health check fails:** open the API deploy logs; migration errors show there first.
+- **Locked out ("Too many failed sign-in attempts" or a 429):** five wrong passwords block that email from your address for 15 minutes. Wait, then try once with the right one.
+- **Cannot sign in and the password is lost or unknown:** on `orion-api` Environment set `ORION_OWNER_PASSWORD` (10+ characters) and `ORION_RESET_OWNER_PASSWORD` to `true`, save and redeploy, then sign in and set the flag back to `false`. The owner is created only once, so changing the password variable alone does nothing after the first start.
 - **Cannot sign in as the owner:** the password was rejected as too weak (look for `create_restaurant skipped` in the API logs). Set a stronger `ORION_OWNER_PASSWORD`, then re-run only if no owner exists yet.
 
 ## Moving to a real server later
