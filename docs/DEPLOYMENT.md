@@ -18,6 +18,17 @@ Files: `docker-compose.prod.yml`, `deploy/Caddyfile`, `.env.prod.example`, `depl
 
 Want a free demo instead? See [DEPLOY-RENDER.md](DEPLOY-RENDER.md) (not for real service).
 
+## Quick start (recommended): one command
+
+On a fresh Ubuntu server (a free Oracle Cloud Always Free Arm VM, or any $5 to $10 VPS), after opening ports 80 and 443 in the provider's firewall:
+
+```bash
+sudo git clone https://github.com/Swopnil38/orion-rms.git /opt/orion
+cd /opt/orion && sudo bash deploy/bootstrap.sh
+```
+
+It installs Docker, asks for your domain (press Enter to use a free `<ip>.sslip.io` address with automatic HTTPS), generates the secrets, starts everything and creates your owner account. Back up the `ORION_FIELD_ENCRYPTION_KEY` line from `/opt/orion/.env.prod`. The manual sections below explain each step. If the repository is private, Git asks for your GitHub username and a personal access token.
+
 ## 1. Server
 
 - Ubuntu 22.04 or 24.04, at least 2 CPUs and 4 GB RAM (the 4 CPU / 24 GB Oracle Arm shape is plenty). Arm is fine: every image used has an arm64 build.

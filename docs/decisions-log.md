@@ -353,3 +353,10 @@ The owner judged the UI not up to a high standard and chose a full redesign. Dec
 
 - **Why:** on the free plan there is no shell, and the owner is created only on the first start, so a wrong or later-changed `ORION_OWNER_PASSWORD` left nobody able to sign in.
 - **What:** `reset_owner_password` (env-driven, owners only, validated) runs on start only when `ORION_RESET_OWNER_PASSWORD=true`. The sign-in lockout (5 failures per 15 minutes) stays; it is a security rule and is not relaxed for the demo.
+
+## Move off Render to one server with a bootstrap script (2026-10-23)
+
+- **Why:** the Render free demo could not be made to work reliably (name suffixes, no shell, owner created only once, hours and database limits). The full stack (API, web, Postgres, Redis, worker, beat, media) fits one small VM.
+- **What:** `deploy/bootstrap.sh` installs Docker, opens ports, generates `.env.prod`, starts Compose and creates the owner. The free `<ip>.sslip.io` address gives automatic HTTPS without buying a domain.
+- **Fixes found while writing it (the stack would not have started):** the backend health check called `/readyz` over plain HTTP with host `localhost`, which Django rejected (not an allowed host) or redirected to HTTPS. `localhost` is now allowed and health paths are exempt from the HTTPS redirect. Django's own HTTPS redirect is off in Compose because Caddy redirects and only Caddy is public.
+- **Unverified:** not run on a real server (no Docker in the build environment).

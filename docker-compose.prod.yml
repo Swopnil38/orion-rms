@@ -3,8 +3,11 @@
 # Only Caddy publishes ports (80/443). Everything else stays on the private network.
 x-backend-env: &backend-env
   DJANGO_SETTINGS_MODULE: config.settings.prod
+  # Caddy already redirects HTTP to HTTPS and only Caddy is public; a second redirect inside Django
+  # can loop when the proxy chain rewrites X-Forwarded-Proto.
+  DJANGO_SECURE_SSL_REDIRECT: "false"
   DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY in .env.prod}
-  DJANGO_ALLOWED_HOSTS: ${ORION_DOMAIN:?set ORION_DOMAIN in .env.prod},backend
+  DJANGO_ALLOWED_HOSTS: ${ORION_DOMAIN:?set ORION_DOMAIN in .env.prod},backend,localhost
   DJANGO_CSRF_TRUSTED_ORIGINS: https://${ORION_DOMAIN}
   DATABASE_URL: postgres://orion:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/orion
   REDIS_URL: redis://redis:6379
