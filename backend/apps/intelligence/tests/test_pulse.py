@@ -132,6 +132,7 @@ def test_aipulse_winback_falls_back_to_template_when_llm_fails_or_misbehaves(
     assert "{first_name}" in rec.payload["body"] and "http" not in rec.payload["body"]
 
 
+@freeze_time(NOW)  # the suggestion expires a few days after NOW
 def test_aipulse_approving_creates_a_draft_campaign_with_the_recommended_audience(
     tenant_a, fake_llm
 ) -> None:
