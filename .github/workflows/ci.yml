@@ -50,7 +50,9 @@ jobs:
       - run: make check
       - name: Dependency audit
         run: |
-          cd backend && uv run pip-audit
+          # CVE-2026-106454: Twisted IMAP ReDoS, no fixed release yet. ORION never loads
+          # twisted.mail (Twisted is only Daphne's ASGI transport). Remove once a fix ships.
+          cd backend && uv run pip-audit --ignore-vuln CVE-2026-106454
           cd ../frontend && pnpm audit --prod --audit-level high
 
   e2e:
