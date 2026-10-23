@@ -1,0 +1,86 @@
+# DigitalOcean App Platform spec: the whole of ORION from this repository. See docs/DEPLOY-DIGITALOCEAN.md.
+# One public address; /api and /ws go to the API, everything else to the website, so cookies stay
+# first-party and no cross-service address has to be baked in.
+name: orion
+region: nyc
+
+databases:
+  - name: db
+    engine: PG
+    version: "16"
+    production: false # development database: small, fine for trying ORION; use a managed cluster for real service
+  - name: cache
+    engine: VALKEY
+    version: "8"
+    production: false
+
+# Shared by every component. Secrets are typed in the DigitalOcean screen, never stored in this file.
+envs:
+  - { key: DJANGO_SETTINGS_MODULE, value: config.settings.prod, scope: RUN_TIME }
+  - { key: DJANGO_SECRET_KEY, type: SECRET, scope: RUN_TIME }
+  - { key: DATABASE_URL, value: "${db.DATABASE_URL}", scope: RUN_TIME }
+  - { key: REDIS_URL, value: "${cache.DATABASE_URL}", scope: RUN_TIME }
+  # DigitalOcean's Valkey uses its own certificate authority, reached over the private network.
+  - { key: REDIS_TLS_VERIFY, value: "false", scope: RUN_TIME }
+  # Health checks reach the container by IP, and DigitalOcean's ingress only forwards this app's own domain.
+  - { key: DJANGO_ALLOWED_HOSTS, value: "*", scope: RUN_TIME }
+  - { key: DJANGO_CSRF_TRUSTED_ORIGINS, value: "${APP_URL}", scope: RUN_TIME }
+  - { key: ORION_FRONTEND_URL, value: "${APP_URL}", scope: RUN_TIME }
+  # The platform already redirects HTTP to HTTPS.
+  - { key: DJANGO_SECURE_SSL_REDIRECT, value: "false", scope: RUN_TIME }
+  - { key: INTEGRATIONS_MODE, value: fake, scope: RUN_TIME }
+  - { key: ORION_DEFAULT_TIMEZONE, value: America/New_York, scope: RUN_TIME }
+  - { key: ORION_DEFAULT_CURRENCY, value: USD, scope: RUN_TIME }
+  - { key: ORION_BOOTSTRAP_ORG, value: My Restaurant, scope: RUN_TIME }
+  - { key: ORION_BOOTSTRAP_LOCATION, value: Main, scope: RUN_TIME }
+  - { key: ORION_BOOTSTRAP_OWNER_NAME, value: Owner, scope: RUN_TIME }
+  - { key: ORION_BOOTSTRAP_OWNER_EMAIL, value: CHANGE-ME@example.com, scope: RUN_TIME }
+  - { key: ORION_OWNER_PASSWORD, type: SECRET, scope: RUN_TIME }
+  - { key: ORION_RESET_OWNER_PASSWORD, value: "false", scope: RUN_TIME }
+
+services:
+  - name: api
+    github: { repo: Swopnil38/orion-rms, branch: main, deploy_on_push: true }
+    source_dir: backend
+    dockerfile_path: backend/Dockerfile
+    http_port: 8000
+    run_command: gunicorn config.asgi:application -k uvicorn_worker.UvicornWorker -b 0.0.0.0:8000 -w 1
+    instance_size_slug: apps-s-1vcpu-1gb
+    instance_count: 1
+    health_check: { http_path: /readyz }
+
+  - name: web
+    github: { repo: Swopnil38/orion-rms, branch: main, deploy_on_push: true }
+    source_dir: frontend
+    dockerfile_path: frontend/Dockerfile
+    http_port: 3000
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    instance_count: 1
+
+# Celery worker with the scheduler built in (-B). Keep it at exactly one instance.
+workers:
+  - name: worker
+    github: { repo: Swopnil38/orion-rms, branch: main, deploy_on_push: true }
+    source_dir: backend
+    dockerfile_path: backend/Dockerfile
+    run_command: celery -A config worker -B -l info --concurrency 2
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    instance_count: 1
+
+jobs:
+  - name: migrate
+    kind: PRE_DEPLOY
+    github: { repo: Swopnil38/orion-rms, branch: main }
+    source_dir: backend
+    dockerfile_path: backend/Dockerfile
+    run_command: sh predeploy.sh
+    instance_size_slug: apps-s-1vcpu-0.5gb
+
+ingress:
+  rules:
+    - match: { path: { prefix: /api } }
+      component: { name: api, preserve_path_prefix: true }
+    - match: { path: { prefix: /ws } }
+      component: { name: api, preserve_path_prefix: true }
+    - match: { path: { prefix: / } }
+      component: { name: web }

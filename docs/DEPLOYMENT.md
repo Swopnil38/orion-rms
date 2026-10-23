@@ -16,7 +16,7 @@ Nothing here has been run against a real server yet (the build environment has n
 
 Files: `docker-compose.prod.yml`, `deploy/Caddyfile`, `.env.prod.example`, `deploy/backup.sh`.
 
-Want a free demo instead? See [DEPLOY-RENDER.md](DEPLOY-RENDER.md) (not for real service).
+Prefer a managed platform with no server to look after? See [DEPLOY-DIGITALOCEAN.md](DEPLOY-DIGITALOCEAN.md). The free Render demo ([DEPLOY-RENDER.md](DEPLOY-RENDER.md)) is for trials only.
 
 ## Quick start (recommended): one command
 
