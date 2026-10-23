@@ -369,3 +369,6 @@ The owner judged the UI not up to a high standard and chose a full redesign. Dec
 - **`DJANGO_ALLOWED_HOSTS=*` on this platform:** health checks arrive by container IP and the ingress forwards only this app's domain. CSRF trusted origins stay pinned to the app address.
 - **Single worker with scheduler (`-B`)** to save an instance; must stay at one instance.
 - **Unverified:** no DigitalOcean account in the build environment. Uploaded documents need Spaces (S3) before real use.
+
+## Dependency audit: Twisted CVE-2026-106454 ignored (2026-10-23)
+`pip-audit` flagged Twisted 26.4.0 (IMAP wildcard ReDoS in `twisted.mail`, no fixed release). ORION only uses Twisted as an ASGI transport and never imports `twisted.mail`, so it is not reachable. CI ignores this one ID until a fix ships; remove the ignore then. certifi, djangorestframework and pillow were upgraded to their fixed versions.
