@@ -11,9 +11,7 @@ x-backend-env: &backend-env
   EMAIL_PORT: "1025"
   ORION_FRONTEND_URL: http://localhost:3000
   INTEGRATIONS_MODE: fake
-  AWS_S3_ENDPOINT_URL: http://minio:9000
-  AWS_ACCESS_KEY_ID: orion
-  AWS_SECRET_ACCESS_KEY: orion-minio-local
+  MEDIA_ROOT: /app/media
 
 services:
   postgres:
@@ -37,30 +35,16 @@ services:
       interval: 5s
       retries: 10
 
-  minio:
-    image: minio/minio:latest
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: orion
-      MINIO_ROOT_PASSWORD: orion-minio-local
-    ports: ["9000:9000", "9001:9001"]
-    volumes: [miniodata:/data]
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 5s
-      retries: 10
-
-  minio-init:
-    image: minio/mc:latest
-    depends_on:
-      minio: { condition: service_healthy }
-    entrypoint: >
-      sh -c "mc alias set local http://minio:9000 orion orion-minio-local &&
-             mc mb --ignore-existing local/orion"
-
   mailpit:
     image: axllent/mailpit:latest
     ports: ["8025:8025", "1025:1025"]
+
+  media-perms:
+    build: ./backend
+    user: root
+    command: chown -R 1000:1000 /app/media
+    volumes: [media:/app/media]
+    restart: "no"
 
   backend:
     build: ./backend
@@ -68,10 +52,12 @@ services:
       sh -c "python manage.py migrate --noinput &&
              gunicorn config.asgi:application -k uvicorn_worker.UvicornWorker -b 0.0.0.0:8000 -w 2"
     environment: *backend-env
+    volumes: [media:/app/media]
     ports: ["8000:8000"]
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
+      media-perms: { condition: service_completed_successfully }
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/readyz')"]
       interval: 10s
@@ -81,6 +67,7 @@ services:
     build: ./backend
     command: celery -A config worker -l info
     environment: *backend-env
+    volumes: [media:/app/media]
     depends_on:
       backend: { condition: service_healthy }
 
@@ -88,6 +75,7 @@ services:
     build: ./backend
     command: celery -A config beat -l info
     environment: *backend-env
+    volumes: [media:/app/media]
     depends_on:
       backend: { condition: service_healthy }
 
@@ -108,4 +96,4 @@ services:
 
 volumes:
   pgdata:
-  miniodata:
+  media:

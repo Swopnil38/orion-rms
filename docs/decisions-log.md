@@ -372,3 +372,6 @@ The owner judged the UI not up to a high standard and chose a full redesign. Dec
 
 ## Dependency audit: Twisted CVE-2026-106454 ignored (2026-10-23)
 `pip-audit` flagged Twisted 26.4.0 (IMAP wildcard ReDoS in `twisted.mail`, no fixed release). ORION only uses Twisted as an ASGI transport and never imports `twisted.mail`, so it is not reachable. CI ignores this one ID until a fix ships; remove the ignore then. certifi, djangorestframework and pillow were upgraded to their fixed versions.
+
+## Local stack drops MinIO (2026-10-25)
+`make up` failed with `pull access denied for minio/mc`: MinIO removed its images from Docker Hub. The dev Compose stack now stores uploads on a shared `media` volume (Django's file storage, as the production Compose file already does) and no longer starts MinIO. S3 storage is still used whenever `AWS_S3_ENDPOINT_URL` or AWS keys are set.
