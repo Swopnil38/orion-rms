@@ -23,7 +23,6 @@ from ..seed.assistant import seed_assistant
 from ..seed.engagement import seed_engagement
 from ..seed.finance import seed_finance
 from ..seed.floor import seed_floor
-from ..seed.history import seed_history
 from ..seed.integrations import seed_integrations
 from ..seed.intelligence import seed_intelligence
 from ..seed.inventory import seed_inventory
@@ -79,6 +78,10 @@ class Command(BaseCommand):
             raise CommandError("--days must be at least 1.")
         org, location = self._seed_base()
         if options["history"]:
+            # Imported here: history replays time with freezegun, a dev-only dependency the
+            # production image does not have, and the plain demo seed must still run there.
+            from ..seed.history import seed_history
+
             # Outside the transaction above: events and queued work must fire as each check commits.
             started = time_module.monotonic()
             created = seed_history(org, location, days=options["days"])

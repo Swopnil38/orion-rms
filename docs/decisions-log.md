@@ -384,3 +384,6 @@ In a GitHub Codespace the containers could not connect to each other over the Co
 
 ## Backend image waits longer for package downloads (2026-10-25)
 On a slow Codespace network `uv sync` in the backend image timed out after uv's default 30 s per download. The Dockerfile now sets `UV_HTTP_TIMEOUT=300` and `UV_CONCURRENT_DOWNLOADS=4` for the install step. No effect on image contents.
+
+## `seed_demo` no longer needs dev packages (2026-10-25)
+`manage.py seed_demo` crashed inside the production backend image with `No module named 'freezegun'`, because the history replay imported freezegun (a dev-only dependency) at module load. The history module is now imported only when `--history` is passed, so the plain demo seed works in any image. `--history` still needs freezegun and is for local development.
