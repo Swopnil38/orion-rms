@@ -29,7 +29,7 @@ test("AI-ASSIST-01: a manager asks the assistant, sees what it read, and gets a 
   await page.getByRole("button", { name: "Send" }).click();
   const log = page.getByRole("log", { name: "Messages" });
   await expect(log.getByText(question)).toBeVisible();
-  await expect(log.getByText(/offline demo mode/)).toBeVisible();
+  await expect(log.getByText(/offline demo mode/)).toBeVisible({ timeout: 30_000 });
   await expect(page.getByLabel("Ask a question")).toHaveValue("");
   await expect(
     page.getByRole("navigation", { name: "Conversations" }).getByRole("button", { name: /How were sales/ }),

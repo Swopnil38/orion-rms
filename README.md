@@ -22,7 +22,7 @@ With Docker:
 
 ```bash
 cp .env.example .env
-make up      # Postgres, Redis, MinIO, Mailpit, Django (ASGI), Celery worker + beat, Next.js
+make up      # Postgres, Redis, Mailpit, Django (ASGI), Celery worker + beat, Next.js
 make seed    # Demo Bistro
 ```
 

@@ -69,7 +69,7 @@ Pin exact versions in lockfiles; the table names the line to use.
 | Cache / broker / channel layer | Redis 7 | Separate logical DBs for cache, Celery, Channels |
 | Auth | Django sessions (Redis-backed) + CSRF, custom PIN backend | See §6 |
 | Filtering | django-filter | |
-| Files | django-storages → S3 (MinIO locally) | Signed URLs only |
+| Files | django-storages → S3 (a local media volume in Docker Compose) | Signed URLs only |
 | Money | Integer minor units + location currency | No floats, no `Decimal` for stored money |
 | Server | uvicorn (ASGI) behind gunicorn workers | |
 | Payments | `stripe` Python SDK; Stripe Terminal server-driven integration | No card data touches ORION |
@@ -100,10 +100,10 @@ Pin exact versions in lockfiles; the table names the line to use.
 
 | Concern | Local | Production (reference) |
 |---|---|---|
-| Orchestration | Docker Compose: `web`, `worker`, `beat`, `frontend`, `postgres`, `redis`, `minio`, `mailpit` | Containers on AWS ECS Fargate (or any container host) |
+| Orchestration | Docker Compose: `web`, `worker`, `beat`, `frontend`, `postgres`, `redis`, `mailpit` | Containers on AWS ECS Fargate (or any container host) |
 | Database | Postgres container | Managed Postgres (RDS), PITR backups, daily snapshot |
 | Redis | Container | Managed Redis (ElastiCache) |
-| Files | MinIO | S3 + CloudFront |
+| Files | Local media volume | S3 + CloudFront |
 | Email/SMS | Mailpit, console SMS | SendGrid, Twilio |
 | CI/CD | — | GitHub Actions: lint → typecheck → test → build images → deploy staging → manual promote to prod |
 | Secrets | `.env` (never committed; `.env.example` is) | AWS Secrets Manager → env vars |
