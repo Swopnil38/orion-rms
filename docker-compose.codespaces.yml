@@ -1,0 +1,32 @@
+# Override for GitHub Codespaces and other hosts where containers cannot reach each other over the
+# Compose network (connections between containers time out). Every service talks to the published
+# ports through the host instead. Use it with `make up-codespaces`; it needs CODESPACE_NAME and
+# GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN, which Codespaces sets in the terminal.
+x-host-gateway: &host-gateway
+  extra_hosts: ["host.docker.internal:host-gateway"]
+
+x-host-env: &host-env
+  DATABASE_URL: postgres://orion:orion@host.docker.internal:5432/orion
+  REDIS_URL: redis://host.docker.internal:6379
+  EMAIL_HOST: host.docker.internal
+  DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend,host.docker.internal
+  DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:3000,https://${CODESPACE_NAME:-codespace}-3000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}
+  ORION_FRONTEND_URL: https://${CODESPACE_NAME:-codespace}-3000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}
+
+services:
+  backend:
+    <<: *host-gateway
+    environment: *host-env
+  worker:
+    <<: *host-gateway
+    environment: *host-env
+  beat:
+    <<: *host-gateway
+    environment: *host-env
+  frontend:
+    <<: *host-gateway
+    build:
+      args:
+        BACKEND_URL: http://host.docker.internal:8000
+    environment:
+      BACKEND_URL: http://host.docker.internal:8000
