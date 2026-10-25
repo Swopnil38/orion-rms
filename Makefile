@@ -6,7 +6,7 @@ BE := cd backend &&
 FE := cd frontend &&
 COMPOSE := docker compose
 
-.PHONY: screens help up down logs seed seed-history migrate makemigrations schema schema-check \
+.PHONY: screens help up up-codespaces seed-codespaces down logs seed seed-history migrate makemigrations schema schema-check \
         check check-be check-fe test-be test-fe lint-be lint-fe e2e install
 
 help: ## List commands
@@ -18,6 +18,12 @@ install: ## Install backend and frontend dependencies
 
 up: ## Start the Docker Compose stack
 	$(COMPOSE) up -d --build --wait
+
+up-codespaces: ## Start the stack where containers cannot reach each other (GitHub Codespaces)
+	$(COMPOSE) -f docker-compose.yml -f docker-compose.codespaces.yml up -d --build --wait
+
+seed-codespaces: ## Load the Demo Bistro data inside the running backend container
+	$(COMPOSE) exec backend python manage.py seed_demo
 
 down: ## Stop the Docker Compose stack
 	$(COMPOSE) down

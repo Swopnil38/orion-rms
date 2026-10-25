@@ -26,6 +26,9 @@ make up      # Postgres, Redis, Mailpit, Django (ASGI), Celery worker + beat, Ne
 make seed    # Demo Bistro
 ```
 
+In GitHub Codespaces, or anywhere `make up` fails with the backend timing out on the database, use
+`make up-codespaces` then `make seed-codespaces` instead, and set port 3000 to Public in the Ports tab.
+
 Without Docker (Postgres 16 and Redis 7 running locally, Python 3.12 with `uv`, Node 22 with `pnpm`):
 
 ```bash

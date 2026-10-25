@@ -378,3 +378,12 @@ The owner judged the UI not up to a high standard and chose a full redesign. Dec
 
 ## Dependency audit: more Twisted advisories ignored, filelock upgraded (2026-10-25)
 Five more Twisted advisories (conch telnet, IMAP, XML stream, IRC, HTTP header validation) are only fixed in a 26.10.0 release candidate. Twisted is pulled in by `daphne`, a dev-only dependency that is not installed in the production images, so none of these servers run in production. CI ignores those IDs until a stable Twisted ships. `filelock` was upgraded to 4.2.4 for its three advisories.
+
+## Codespaces start-up override (2026-10-25)
+In a GitHub Codespace the containers could not connect to each other over the Compose network (TCP to the database timed out), though each published port worked from the host. `docker-compose.codespaces.yml` points the backend, worker, beat and frontend at the published ports through `host.docker.internal`, and trusts the Codespace's forwarded URL for CSRF. `make up-codespaces` and `make seed-codespaces` use it. The normal `make up` is unchanged. Not run with Docker here; verified only that the YAML parses.
+
+## Backend image waits longer for package downloads (2026-10-25)
+On a slow Codespace network `uv sync` in the backend image timed out after uv's default 30 s per download. The Dockerfile now sets `UV_HTTP_TIMEOUT=300` and `UV_CONCURRENT_DOWNLOADS=4` for the install step. No effect on image contents.
+
+## `seed_demo` no longer needs dev packages (2026-10-25)
+`manage.py seed_demo` crashed inside the production backend image with `No module named 'freezegun'`, because the history replay imported freezegun (a dev-only dependency) at module load. The history module is now imported only when `--history` is passed, so the plain demo seed works in any image. `--history` still needs freezegun and is for local development.
