@@ -104,11 +104,28 @@ Update this file in the same PR as the work.
 | INT-09 | R4 | Google Reserve | Done (backend: availability, booking, feed, signed requests; live feed upload not built; desk screen: bookable-time settings, connection, Google bookings) | merged (PR number not recorded) |
 | INT-10 | R4 | Public REST API + webhooks | Done (backend: API keys, scoped read API, signed webhooks; desk screens: API keys, webhook endpoints, delivery log) | merged (PR number not recorded) |
 
+## Known gaps (audit of 2026-11-08, `/mnt/project-files/orion-docs/feature-audit-2026-11-08.md`)
+
+Features above are marked Done for their built scope; these acceptance-criteria gaps remain and are open work, not done.
+
+| Gap | Feature | Status |
+|---|---|---|
+| Gift-card tender; split by item, evenly or custom at the POS (only by seat today) | POS-04 | Not started |
+| 30-minute offline soak test (AC says zero loss or duplicates) | POS-09 | Not started |
+| Timing checks: KDS under 1 s p95, menu and customer display under 2 s | KDS-02, MNU-05, POS-11 | Not started |
+| Station-load display on the KDS board | KDS-07, AI-NEXUS | Not started |
+| Automatic kitchen chit when a KDS is offline; printer formats unverified on hardware | POS-07, INT-04 | Not started |
+| Birthday campaign trigger | GST-04 | Not started |
+| Live Google Reserve feed upload; live delivery and accounting adapters untested | INT-09, INT-07, INT-08 | Not started |
+| Cross-tenant tests for org-level endpoints (the harness covers location routes) | PLT-01 | Not started |
+| R4 scope with no feature ID: HQ dashboard, brand-level settings, i18n beyond `en`, custom roles (PLT-03) | R4 | Untracked; the R4 gate is undefined |
+| Nepal: Sunday week start, Nepali UI, Bikram Sambat, eSewa/Khalti/fonepay, Nepal holiday calendar for ATLAS (US only today) | Localisation | Needs owner decision |
+
 ## Journeys (Playwright)
 
 | Journey | Status |
 |---|---|
-| R0 foundation: GM registers a POS tablet, server signs in with PIN (`e2e/r0-foundation.spec.ts`) | In review |
+| R0 foundation: GM registers a POS tablet, server signs in with PIN (`e2e/r0-foundation.spec.ts`) | Done (Playwright) |
 | J-01 Dine-in service | Done (Playwright, server side) |
 | J-02 Counter / quick service (`e2e/pos.spec.ts`: cashier PIN, counter order, cash into the open drawer, close sends the items to the KDS with the order number, bump; the no-drawer warning is its own test) | Done (Playwright, now with the customer display and the expo "call the number" screen in the same journey) |
 | J-03 Void, comp and discount with approval | Done (Playwright) |
