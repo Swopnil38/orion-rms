@@ -110,11 +110,11 @@ Features above are marked Done for their built scope; these acceptance-criteria 
 
 | Gap | Feature | Status |
 |---|---|---|
-| Gift-card tender; split by item, evenly or custom at the POS (only by seat today) | POS-04 | Not started |
+| Gift-card tender (split by seat, evenly, by item and custom amounts already work at the POS; loyalty points are redeemed as a reward discount) | POS-04 | Not started |
 | 30-minute offline soak test (AC says zero loss or duplicates) | POS-09 | Not started |
 | Timing checks: KDS under 1 s p95, menu and customer display under 2 s | KDS-02, MNU-05, POS-11 | Not started |
 | Station-load display on the KDS board | KDS-07, AI-NEXUS | Not started |
-| Automatic kitchen chit when a KDS is offline; printer formats unverified on hardware | POS-07, INT-04 | Not started |
+| Automatic kitchen chit when no KDS screen is online: done (`printing/handlers.py`, tests `TestOfflineKitchenFallback`); printer formats still unverified on hardware | POS-07, INT-04 | Partly done |
 | Birthday campaign trigger | GST-04 | Not started |
 | Live Google Reserve feed upload; live delivery and accounting adapters untested | INT-09, INT-07, INT-08 | Not started |
 | Cross-tenant tests for org-level endpoints | PLT-01 | Done (`tests/test_tenant_isolation_org.py`: org overview, org P&L, notifications) |

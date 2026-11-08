@@ -20,7 +20,7 @@ from apps.orders import selectors as orders_selectors
 from apps.orders import services as orders
 
 from . import selectors
-from .events import TicketCompleted
+from .events import TicketCompleted, TicketCreated
 from .models import Station, Ticket, TicketItem, TicketItemStatus, TicketStatus
 
 logger = logging.getLogger(__name__)
@@ -140,6 +140,14 @@ def create_tickets(
             continue  # already created for this send
         created.append(ticket)
         _changed(ticket, "ticket.created")
+        publish(
+            TicketCreated(
+                organization_id=location.organization_id,
+                location_id=location.id,
+                ticket_id=ticket.id,
+                station_id=ticket.station_id,
+            )
+        )
     return created
 
 

@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+from datetime import datetime, timedelta
 from uuid import UUID
 
 from django.db.models import QuerySet
 
 from apps.core.crypto import keyed_digest
 
-from .models import Device, Location, Organization
+from .models import Device, DeviceKind, Location, Organization
 
 
 def get_location(location_id: UUID | str) -> Location | None:
@@ -44,6 +45,19 @@ def active_device_by_token(token: str) -> Device | None:
 
 def devices_for_location(location: Location) -> QuerySet[Device]:
     return Device.objects.for_location(location).order_by("-created_at")
+
+
+def kds_online(location: Location, *, now: datetime, within_seconds: int = 180) -> bool:
+    """True when a kitchen screen at this location has been seen recently."""
+    return (
+        Device.objects.for_location(location)
+        .filter(
+            kind=DeviceKind.KDS,
+            revoked_at__isnull=True,
+            last_seen_at__gte=now - timedelta(seconds=within_seconds),
+        )
+        .exists()
+    )
 
 
 def get_device_at_location(location: Location, device_id: UUID | str) -> Device | None:
