@@ -93,41 +93,20 @@ DATABASES["default"]["CONN_MAX_AGE"] = env.int("DB_CONN_MAX_AGE", default=60)
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REDIS_URL = env("REDIS_URL", default="redis://localhost:6379")
-# Managed Redis/Valkey (DigitalOcean, Upstash) is rediss:// with the provider's own certificate
-# authority. Set REDIS_TLS_VERIFY=false only inside a provider's private network.
-REDIS_TLS_VERIFY = env.bool("REDIS_TLS_VERIFY", default=True)
-_REDIS_TLS_NO_VERIFY = REDIS_URL.startswith("rediss://") and not REDIS_TLS_VERIFY
 CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
         "LOCATION": f"{REDIS_URL}/1",
-        "OPTIONS": {
-            "CLIENT_CLASS": "django_redis.client.DefaultClient",
-            **(
-                {"CONNECTION_POOL_KWARGS": {"ssl_cert_reqs": "none"}}
-                if _REDIS_TLS_NO_VERIFY
-                else {}
-            ),
-        },
+        "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
     }
 }
 CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
-        "CONFIG": {
-            "hosts": [
-                {"address": f"{REDIS_URL}/2", "ssl_cert_reqs": "none"}
-                if _REDIS_TLS_NO_VERIFY
-                else f"{REDIS_URL}/2"
-            ]
-        },
+        "CONFIG": {"hosts": [f"{REDIS_URL}/2"]},
     }
 }
 CELERY_BROKER_URL = f"{REDIS_URL}/0"
-if _REDIS_TLS_NO_VERIFY:
-    import ssl as _ssl
-
-    CELERY_BROKER_USE_SSL = {"ssl_cert_reqs": _ssl.CERT_NONE}
 CELERY_RESULT_BACKEND = None
 CELERY_TASK_ACKS_LATE = True
 CELERY_TASK_REJECT_ON_WORKER_LOST = True

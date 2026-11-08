@@ -387,3 +387,8 @@ On a slow Codespace network `uv sync` in the backend image timed out after uv's 
 
 ## `seed_demo` no longer needs dev packages (2026-10-25)
 `manage.py seed_demo` crashed inside the production backend image with `No module named 'freezegun'`, because the history replay imported freezegun (a dev-only dependency) at module load. The history module is now imported only when `--history` is passed, so the plain demo seed works in any image. `--history` still needs freezegun and is for local development.
+
+## Codespaces only (2026-11-08)
+
+- **Decision (owner):** hosting is GitHub Codespaces only. Removed Render, DigitalOcean, the VPS installer (`deploy/`, `docker-compose.prod.yml`, `.env.prod.example`), their guides, and the managed-Redis TLS settings added for DigitalOcean. Superseded entries above (VPS guide, Render, DigitalOcean) describe removed files.
+- **Follow-up:** a real production setup will need an owner decision again; none exists in the repo now.

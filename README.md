@@ -10,9 +10,7 @@ ORION is an all-in-one restaurant operating system: POS, kitchen display, floor 
 | [docs/02-DESIGN-SYSTEM.md](docs/02-DESIGN-SYSTEM.md) | Design tokens, layout guidelines, component styling |
 | [docs/03-ARCHITECTURE.md](docs/03-ARCHITECTURE.md) | Tech stack, data flow, system boundaries, conventions |
 | [CLAUDE.md](CLAUDE.md) | Ground rules for AI agents building ORION |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Putting ORION on a server: Docker Compose, HTTPS, first owner, backups, updates |
-| [docs/DEPLOY-DIGITALOCEAN.md](docs/DEPLOY-DIGITALOCEAN.md) | Managed hosting on DigitalOcean App Platform (one spec file, about $35 to $45 a month) |
-| [docs/DEPLOY-RENDER.md](docs/DEPLOY-RENDER.md) | Free demo on Render (Blueprint, limits, troubleshooting) |
+| [docs/DEPLOY-CODESPACES.md](docs/DEPLOY-CODESPACES.md) | Running ORION in GitHub Codespaces (the only supported hosting) |
 | [docs/progress.md](docs/progress.md) | Status of every feature ID |
 | [docs/decisions-log.md](docs/decisions-log.md) · [docs/adr/](docs/adr/) | Product decisions and architecture decisions |
 
