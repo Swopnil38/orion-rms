@@ -98,6 +98,8 @@ Pin exact versions in lockfiles; the table names the line to use.
 
 ### 2.3 Infrastructure
 
+> **Status (2026-11-08):** ORION runs only in GitHub Codespaces (`docs/DEPLOY-CODESPACES.md`). The Production column below is a reference design, not a deployed setup; the production host is undecided and needs an owner decision.
+
 | Concern | Local | Production (reference) |
 |---|---|---|
 | Orchestration | Docker Compose: `web`, `worker`, `beat`, `frontend`, `postgres`, `redis`, `mailpit` | Containers on AWS ECS Fargate (or any container host) |
@@ -146,6 +148,12 @@ orion/
 │   │   ├── intelligence/         # atlas/, nexus/, host/, sage/, vanguard/, pulse/, vault/, Recommendation
 │   │   ├── assistant/            # ORION Assistant: LLM client, tools, conversation log
 │   │   ├── notifications/        # in-app, email, SMS dispatch
+│   │   ├── accounting/           # chart of accounts, immutable journal, period locks, statements; optional QuickBooks/Xero sync
+│   │   ├── finance/              # expenses, cash flow, multi-location P&L
+│   │   ├── printing/             # print bridge: jobs, ESC/POS formats, retries
+│   │   ├── public/               # guest-facing booking, QR ordering, feedback
+│   │   ├── publicapi/            # API keys, webhooks for third parties
+│   │   ├── partners/             # delivery marketplaces and Google booking connections
 │   │   └── integrations/         # adapters: stripe, twilio, email, weather, llm (+ fakes)
 │   └── tests/                    # cross-app tests: tenancy isolation, permissions coverage, E2E API flows
 └── frontend/
@@ -155,12 +163,13 @@ orion/
     │   ├── app/
     │   │   ├── (auth)/login/
     │   │   ├── (manager)/m/[locationId]/...   # Desk shell
-    │   │   ├── (kitchen-admin)/k/[locationId]/...
+    │   │   ├── (org)/org/                     # organisation-wide overview
+    │   │   ├── (display)/display/             # customer-facing display
     │   │   ├── (pos)/pos/                     # Touch, PWA
     │   │   ├── (kds)/kds/[stationId]/         # Touch, PWA, dark (`/kds` until stations land in R1)
     │   │   ├── (host)/host/
-    │   │   ├── (staff)/staff/                 # phone PWA
-    │   │   └── (guest)/r/[slug]/...           # R3 public pages
+    │   │   ├── (staff)/me/                    # phone PWA
+    │   │   └── (public)/{book,t,feedback,unsubscribe}/  # guest pages
     │   ├── components/ui/        # design-system primitives
     │   ├── components/<domain>/  # composite components
     │   ├── lib/api/              # generated schema.d.ts + typed client

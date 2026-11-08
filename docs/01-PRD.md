@@ -403,7 +403,7 @@ Every integration lives behind an adapter interface with a fake implementation u
 ## 7. Assumptions, risks and open questions
 
 **Assumptions (defaults chosen for this document; change them by editing this section):**
-- Primary market is the US (tax, tip, labor-rule defaults); everything is configurable per location.
+- Primary market is Nepal (NPR, Asia/Kathmandu, 13% VAT as an editable starting point; owner decision 2026-11-08); everything is configurable per location. Tip and labor-rule presets are not authoritative for any jurisdiction.
 - Card processing is Stripe only through R3.
 - Hardware: iPads / Android tablets for POS and KDS, network ESC/POS printers.
 
@@ -413,7 +413,7 @@ Every integration lives behind an adapter interface with a fake implementation u
 - *Intelligence trust.* Bad recommendations erode trust fast. Mitigation: explainable rule-based v1s, approval gates, feedback capture.
 
 **Open questions for the owner:**
-1. Target market and currency (US assumed)?
+1. ~~Target market and currency~~ Answered: Nepal (NPR). Still open: Nepali-language UI, Bikram Sambat dates, eSewa/Khalti/fonepay, Sunday week start.
 2. Is ORION a SaaS for many restaurants, or for one specific restaurant group first? (Multi-tenant assumed.)
 3. Brand name/logo direction beyond the colours in the design system?
 
