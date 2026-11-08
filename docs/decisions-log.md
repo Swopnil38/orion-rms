@@ -35,7 +35,7 @@ The owner chose ORION's own books over QuickBooks/Xero integrations (FIN-06). Th
 
 **Open owner questions (PRD §7) built on defaults, kept easy to change.**
 
-- Market and currency: US. New locations default to `USD`, `America/New_York`, `en-US` from the `ORION_DEFAULT_*` settings in `.env`; every location stores its own currency, timezone and locale, so changing the default touches no code.
+- Market and currency: US (superseded by "Nepal as the default market", 2026-11-08). New locations default to `USD`, `America/New_York`, `en-US` from the `ORION_DEFAULT_*` settings in `.env`; every location stores its own currency, timezone and locale, so changing the default touches no code.
 - SaaS vs single group: multi-tenant SaaS. The Organization → Brand → Location model and the tenant-isolation suite work the same for a single group, which is just one organization.
 - Brand: navy + coral from the design system. All colour lives in `frontend/src/styles/tokens.css`; a rebrand is a token change.
 
@@ -331,7 +331,7 @@ The owner judged the UI not up to a high standard and chose a full redesign. Dec
 - **Slow by design.** Each check is about 270 queries (repricing on every change), roughly 0.4 s, so the default 28 days (about 1,900 checks) took 13.5 minutes on the dev VM, not one. Use `--days 7` for a quick fill. Making it faster would mean writing rows around the services, which this project does not do.
 - **Not built (needed hacks).** Table seatings (checks use a table label, so floor turn-time charts stay empty), clock-in/out via the live punch flow (past days have no published shifts, so entries are manager-added and flagged edited), guest-answered surveys (the token is only in the sent message, so answers are written to the survey row as the default seed does), and low-stock alerts beyond what ATLAS raises.
 
-## Deployment guide and production bootstrap (2026-10-07)
+## Deployment guide and production bootstrap (2026-10-07) (superseded: removed 2026-11-08, Codespaces only)
 
 - **One server, Docker Compose, Caddy.** The owner asked how to host ORION on a free cloud provider. Free hosts that sleep or expire their database (Render, Railway, Fly.io) cannot run the web app, worker, scheduler, Redis and Postgres reliably, and a kitchen display must be up at service time. `docker-compose.prod.yml` runs the whole stack on one Linux VPS (Oracle Cloud Always Free's Arm VM fits, as does any small paid VPS) behind Caddy, which obtains HTTPS certificates itself. The Next.js frontend already proxies `/api` and `/ws`, so one domain is enough.
 - **Files, not MinIO, in production.** Employee documents are encrypted and streamed through Django, so no signed public URLs are needed; a media volume replaces MinIO. S3 can be switched on with the existing `AWS_*` settings later.
@@ -343,25 +343,25 @@ The owner judged the UI not up to a high standard and chose a full redesign. Dec
 - **Bug found by CI, not by a person:** between midnight and the business-day cutoff (04:00 by default) the Reservations desk opened on the next calendar date, and a new booking defaulted to the next quarter hour on that day (a time already past). Bookings are grouped by business day on the server, so a booking made at 01:45 vanished from the list the desk showed. Two journeys (J-05, J-12) failed whenever CI or a developer ran them in that window.
 - **Fix:** the desk's "today" is now the location's current business day, and a new booking defaults to the next quarter hour on the real clock when the viewed day is the current business day (otherwise the viewed day at that time of day). `AI-HOST` now steps to the next day if the seeded evening bookings are not on the current business day. Unit tests cover the helpers.
 
-## Render demo blueprint (2026-10-07)
+## Render demo blueprint (2026-10-07) (superseded: removed 2026-11-08, Codespaces only)
 
 - **Why:** the owner picked Render for a free demo. Render's free plan has no workers and no shell, so the API container runs migrations, an optional first-owner bootstrap (`create_restaurant`, from env vars, skipped if it already ran), one Celery worker, beat and the web server together via `backend/render-start.sh`.
 - **Not for real service:** free database expires, no disk for documents, services sleep. `docs/DEPLOY-RENDER.md` says so and points to the VPS guide. The demo seed is deliberately not used (it has a known password).
 - **Unverified:** written without a Render account; first deploy may need a fix.
 
-## Owner password reset for the Render demo (2026-10-09)
+## Owner password reset for the Render demo (2026-10-09) (superseded: removed 2026-11-08, Codespaces only)
 
 - **Why:** on the free plan there is no shell, and the owner is created only on the first start, so a wrong or later-changed `ORION_OWNER_PASSWORD` left nobody able to sign in.
 - **What:** `reset_owner_password` (env-driven, owners only, validated) runs on start only when `ORION_RESET_OWNER_PASSWORD=true`. The sign-in lockout (5 failures per 15 minutes) stays; it is a security rule and is not relaxed for the demo.
 
-## Move off Render to one server with a bootstrap script (2026-10-23)
+## Move off Render to one server with a bootstrap script (2026-10-23) (superseded: removed 2026-11-08, Codespaces only)
 
 - **Why:** the Render free demo could not be made to work reliably (name suffixes, no shell, owner created only once, hours and database limits). The full stack (API, web, Postgres, Redis, worker, beat, media) fits one small VM.
 - **What:** `deploy/bootstrap.sh` installs Docker, opens ports, generates `.env.prod`, starts Compose and creates the owner. The free `<ip>.sslip.io` address gives automatic HTTPS without buying a domain.
 - **Fixes found while writing it (the stack would not have started):** the backend health check called `/readyz` over plain HTTP with host `localhost`, which Django rejected (not an allowed host) or redirected to HTTPS. `localhost` is now allowed and health paths are exempt from the HTTPS redirect. Django's own HTTPS redirect is off in Compose because Caddy redirects and only Caddy is public.
 - **Unverified:** not run on a real server (no Docker in the build environment).
 
-## Managed hosting on DigitalOcean App Platform (2026-10-23)
+## Managed hosting on DigitalOcean App Platform (2026-10-23) (superseded: removed 2026-11-08, Codespaces only)
 
 - **Why:** the owner wants a managed platform that runs the whole stack from the repo, not a server. DigitalOcean App Platform takes one spec file (`.do/app.yaml`) with services, a worker, a pre-deploy migration job, Postgres and Valkey, at fixed prices and without sleeping. Railway is usage-priced with no one-file setup; Fly.io needs CLI work and has no managed Redis of its own.
 - **Routing:** `/api` and `/ws` go to the API and everything else to the website, so cookies are first-party and no address is baked into the website build.

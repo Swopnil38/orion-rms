@@ -100,6 +100,7 @@ git push -u origin feat/POS-04-split-payments
 |---|---|
 | `make up` / `make down` | Start/stop Docker Compose stack |
 | `make seed` | `manage.py seed_demo` |
+| `make up-codespaces` / `make seed-codespaces` | Same as `up` / `seed` for GitHub Codespaces (the only supported hosting) |
 | `make check` | All of: backend lint+format check+mypy+tests, frontend lint+typecheck+unit tests, schema drift check, import-linter |
 | `make test-be` | `uv run pytest` |
 | `make test-fe` | `pnpm vitest run` |
