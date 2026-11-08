@@ -262,7 +262,7 @@ def _send_confirmation(
 
 
 def _money(amount: int, currency: str) -> str:
-    symbol = "$" if currency == "USD" else f"{currency} "
+    symbol = {"USD": "$", "NPR": "Rs "}.get(currency, f"{currency} ")
     return f"{symbol}{int(amount) // 100}.{int(amount) % 100:02d}"
 
 

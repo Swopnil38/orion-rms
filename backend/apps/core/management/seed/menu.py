@@ -118,9 +118,13 @@ def seed_menu(org: Any, location: Any) -> dict[str, Any]:
     existing = {i.name: i for i in menu_selectors.items(org)}
     if existing:
         return existing
-    food = menu.save_tax_category(organization=org, location=location, name="Food", rate_bp=875)
+    # Nepal: 13% VAT is an editable starting point, not tax advice; elsewhere keep US demo rates.
+    nepal = location.currency == "NPR"
+    food = menu.save_tax_category(
+        organization=org, location=location, name="Food", rate_bp=1300 if nepal else 875
+    )
     drink = menu.save_tax_category(
-        organization=org, location=location, name="Alcohol", rate_bp=1000
+        organization=org, location=location, name="Alcohol", rate_bp=1300 if nepal else 1000
     )
     groups = {
         name: menu.save_modifier_group(

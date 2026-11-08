@@ -6,6 +6,11 @@ os.environ.setdefault("DATABASE_URL", "postgres://orion:orion@localhost:5432/ori
 from .base import *  # noqa: F403
 from .base import REST_FRAMEWORK
 
+# Tests assume the original USD / New York fixtures regardless of the product's Nepal defaults.
+ORION_DEFAULT_CURRENCY = "USD"
+ORION_DEFAULT_TIMEZONE = "America/New_York"
+ORION_DEFAULT_LOCALE = "en-US"
+
 DEBUG = False
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}

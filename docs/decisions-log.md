@@ -387,3 +387,15 @@ On a slow Codespace network `uv sync` in the backend image timed out after uv's 
 
 ## `seed_demo` no longer needs dev packages (2026-10-25)
 `manage.py seed_demo` crashed inside the production backend image with `No module named 'freezegun'`, because the history replay imported freezegun (a dev-only dependency) at module load. The history module is now imported only when `--history` is passed, so the plain demo seed works in any image. `--history` still needs freezegun and is for local development.
+
+## Codespaces only (2026-11-08)
+
+- **Decision (owner):** hosting is GitHub Codespaces only. Removed Render, DigitalOcean, the VPS installer (`deploy/`, `docker-compose.prod.yml`, `.env.prod.example`), their guides, and the managed-Redis TLS settings added for DigitalOcean. Superseded entries above (VPS guide, Render, DigitalOcean) describe removed files.
+- **Follow-up:** a real production setup will need an owner decision again; none exists in the repo now.
+
+## Nepal as the default market (2026-11-08)
+
+- **Decision (owner):** set ORION up on a Nepal basis. New locations default to NPR, `Asia/Kathmandu` and the `en-NP` locale (`ORION_DEFAULT_*` in settings and `.env.example`). Receipts and guest emails show NPR as "Rs".
+- **VAT:** the demo menu seeds 13% VAT (Nepal's standard rate) when the location currency is NPR. It is an editable starting point, not tax advice; the owner must confirm the rate and invoicing rules with their accountant.
+- **Tests and journeys** stay on USD / New York fixtures: `config/settings/test.py` and the CI e2e job pin them explicitly.
+- **Not done (needs owner decision):** week starts Monday in scheduling and reports (Nepal's week starts Sunday, weekly off Saturday); Bikram Sambat calendar; Nepali-language UI (`ne-NP`); eSewa, Khalti and fonepay payments; IRD/CBMS invoice integration. PRD §7 "market/currency" is answered as Nepal.
