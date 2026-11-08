@@ -117,7 +117,7 @@ Features above are marked Done for their built scope; these acceptance-criteria 
 | Automatic kitchen chit when a KDS is offline; printer formats unverified on hardware | POS-07, INT-04 | Not started |
 | Birthday campaign trigger | GST-04 | Not started |
 | Live Google Reserve feed upload; live delivery and accounting adapters untested | INT-09, INT-07, INT-08 | Not started |
-| Cross-tenant tests for org-level endpoints (the harness covers location routes) | PLT-01 | Not started |
+| Cross-tenant tests for org-level endpoints | PLT-01 | Done (`tests/test_tenant_isolation_org.py`: org overview, org P&L, notifications) |
 | R4 scope with no feature ID: HQ dashboard, brand-level settings, i18n beyond `en`, custom roles (PLT-03) | R4 | Untracked; the R4 gate is undefined |
 | Nepal: Sunday week start, Nepali UI, Bikram Sambat, eSewa/Khalti/fonepay, Nepal holiday calendar for ATLAS (US only today) | Localisation | Needs owner decision |
 
