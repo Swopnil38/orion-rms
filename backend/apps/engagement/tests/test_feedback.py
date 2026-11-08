@@ -167,7 +167,8 @@ def test_gst05_low_score_alerts_managers_once_without_the_comment(
         .status_code
         == 403
     )
-    summary = manager.get(f"/api/v1/locations/{tenant_a.location.id}/feedback/summary").json()
+    with freeze_time(SEND):  # the summary covers the last 30 days; keep it relative to the survey
+        summary = manager.get(f"/api/v1/locations/{tenant_a.location.id}/feedback/summary").json()
     assert summary["responses"] == 1 and summary["distribution"]["1"] == 1
 
 
