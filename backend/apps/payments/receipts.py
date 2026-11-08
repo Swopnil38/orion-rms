@@ -13,7 +13,7 @@ from . import selectors
 
 def _fmt(amount: int, currency: str) -> str:
     sign = "-" if amount < 0 else ""
-    symbol = "$" if currency == "USD" else f"{currency} "
+    symbol = {"USD": "$", "NPR": "Rs "}.get(currency, f"{currency} ")
     return f"{sign}{symbol}{abs(amount) // 100}.{abs(amount) % 100:02d}"
 
 

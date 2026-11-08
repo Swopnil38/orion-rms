@@ -241,7 +241,7 @@ ORION_FRONTEND_URL = env("ORION_FRONTEND_URL", default="http://localhost:3000")
 
 # Product defaults that are still open questions with the owner (PRD §7). Locations
 # override these; they only seed new locations.
-ORION_DEFAULT_CURRENCY = env("ORION_DEFAULT_CURRENCY", default="USD")
+ORION_DEFAULT_CURRENCY = env("ORION_DEFAULT_CURRENCY", default="NPR")
 # Fernet key for encrypted documents; derived from SECRET_KEY when empty (local/test only).
 ORION_FIELD_ENCRYPTION_KEY = env("ORION_FIELD_ENCRYPTION_KEY", default="")
 
@@ -260,8 +260,8 @@ STORAGES = {
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
 MEDIA_ROOT = env("MEDIA_ROOT", default=str(BASE_DIR / "media"))
-ORION_DEFAULT_TIMEZONE = env("ORION_DEFAULT_TIMEZONE", default="America/New_York")
-ORION_DEFAULT_LOCALE = env("ORION_DEFAULT_LOCALE", default="en-US")
+ORION_DEFAULT_TIMEZONE = env("ORION_DEFAULT_TIMEZONE", default="Asia/Kathmandu")
+ORION_DEFAULT_LOCALE = env("ORION_DEFAULT_LOCALE", default="en-NP")
 
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
