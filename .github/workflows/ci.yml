@@ -80,6 +80,9 @@ jobs:
           --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
     env:
       DJANGO_DEBUG: "true"
+      # uvicorn runs sync views on a thread pool; persistent connections pile up per thread and
+      # exhaust Postgres' 100 connections late in the suite ("too many clients already").
+      DB_CONN_MAX_AGE: "0"
       # The journey tests assert US-style fixtures ($, New York time); Nepal is the product default.
       ORION_DEFAULT_CURRENCY: USD
       ORION_DEFAULT_TIMEZONE: America/New_York
