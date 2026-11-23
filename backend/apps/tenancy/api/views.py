@@ -19,18 +19,35 @@ from .serializers import (
     DeviceRegisterSerializer,
     DeviceSerializer,
     LocationSerializer,
+    LocationUpdateSerializer,
 )
 
 LOCATION_VIEW = "location.view"
+LOCATION_MANAGE = "location.manage"
 DEVICES_MANAGE = "devices.manage"
 
 
 class LocationDetailView(APIView):
-    required_permissions = {"get": LOCATION_VIEW}
+    required_permissions = {"get": LOCATION_VIEW, "patch": LOCATION_MANAGE}
 
     @extend_schema(responses=LocationSerializer, operation_id="locations_retrieve")
     def get(self, request: Request, location_id: str) -> Response:
         return Response(LocationSerializer(request.access.location).data)  # type: ignore[attr-defined]
+
+    @extend_schema(
+        request=LocationUpdateSerializer,
+        responses=LocationSerializer,
+        operation_id="locations_update",
+    )
+    def patch(self, request: Request, location_id: str) -> Response:
+        data = LocationUpdateSerializer(data=request.data, partial=True)
+        data.is_valid(raise_exception=True)
+        location = services.update_location_profile(
+            location=request.access.location,  # type: ignore[attr-defined]
+            actor=request.user,
+            changes=dict(data.validated_data),
+        )
+        return Response(LocationSerializer(location).data)
 
 
 class DeviceListView(APIView):

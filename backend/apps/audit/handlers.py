@@ -2,7 +2,7 @@
 
 from apps.accounts.events import MfaEnrolled, MfaReset, PinChanged, RoleGranted
 from apps.core.events import subscribe
-from apps.tenancy.events import DeviceRegistered, DeviceRevoked
+from apps.tenancy.events import DeviceRegistered, DeviceRevoked, LocationProfileUpdated
 
 from . import services
 
@@ -78,4 +78,18 @@ def on_mfa_reset(event: MfaReset) -> None:
         action="auth.mfa_reset",
         object_type="user",
         object_id=str(event.user_id),
+    )
+
+
+@subscribe(LocationProfileUpdated)
+def on_location_profile_updated(event: LocationProfileUpdated) -> None:
+    services.record(
+        organization_id=event.organization_id,
+        location_id=event.location_id,
+        actor_id=event.actor_id,
+        action="location.profile_updated",
+        object_type="location",
+        object_id=str(event.location_id),
+        before=event.before,
+        after=event.after,
     )

@@ -20,6 +20,8 @@ export const testLocation: Location = {
   business_day_cutoff: "04:00:00",
   prices_include_tax: false,
   is_commissary: false,
+  address: "",
+  phone: "",
 };
 
 /** Renders with translations, a surface context (all floor/guest permissions) and a query client. */

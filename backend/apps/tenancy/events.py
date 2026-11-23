@@ -19,3 +19,12 @@ class DeviceRevoked(DomainEvent):
     location_id: UUID
     device_id: UUID
     actor_id: int | None
+
+
+@dataclass(frozen=True, kw_only=True)
+class LocationProfileUpdated(DomainEvent):
+    organization_id: UUID
+    location_id: UUID
+    actor_id: int | None
+    before: dict[str, str]
+    after: dict[str, str]

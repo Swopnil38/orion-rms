@@ -3,7 +3,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, unwrap, type Schemas } from "./client";
+import { queryKeys } from "./hooks";
 
+export type LocationProfileWrite = Schemas["PatchedLocationUpdateRequest"];
 export type TaxCategory = Schemas["TaxCategory"];
 export type OrderSettings = Schemas["OrderSettings"];
 export type Discount = Schemas["Discount"];
@@ -167,5 +169,17 @@ export function useCreateCashDrawer(locationId: string) {
     mutationFn: async (name: string) =>
       unwrap(await api.POST("/api/v1/locations/{location_id}/drawers", { ...path(locationId), body: { name } })),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: settingsKeys.drawers(locationId) }),
+  });
+}
+
+// --- Location profile (PLT-01) ------------------------------------------------------------------
+
+/** Edits the location's name, timezone, currency, business-day cutoff and contact details. */
+export function useUpdateLocationProfile(locationId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: LocationProfileWrite) =>
+      unwrap(await api.PATCH("/api/v1/locations/{location_id}", { ...path(locationId), body })),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.session }),
   });
 }

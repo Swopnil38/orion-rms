@@ -17,6 +17,19 @@ class LocationSerializer(serializers.Serializer):
     business_day_cutoff = serializers.TimeField()
     prices_include_tax = serializers.BooleanField()
     is_commissary = serializers.BooleanField()
+    address = serializers.CharField()
+    phone = serializers.CharField()
+
+
+class LocationUpdateSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=200, required=False)
+    timezone = serializers.CharField(max_length=64, required=False)
+    currency = serializers.CharField(max_length=3, required=False)
+    locale = serializers.CharField(max_length=16, required=False)
+    business_day_cutoff = serializers.TimeField(required=False)
+    prices_include_tax = serializers.BooleanField(required=False)
+    address = serializers.CharField(required=False, allow_blank=True)
+    phone = serializers.CharField(max_length=32, required=False, allow_blank=True)
 
 
 class DeviceSerializer(serializers.Serializer):
