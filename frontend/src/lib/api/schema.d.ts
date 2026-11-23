@@ -239,7 +239,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        patch: operations["locations_update"];
         trace?: never;
     };
     "/api/v1/locations/{location_id}/accounting/accounts": {
@@ -7997,6 +7997,8 @@ export interface components {
             business_day_cutoff: string;
             prices_include_tax: boolean;
             is_commissary: boolean;
+            address: string;
+            phone: string;
         };
         LocationAccess: {
             location: components["schemas"]["Location"];
@@ -8702,6 +8704,17 @@ export interface components {
         PatchedLedgerAccountPatchRequest: {
             name?: string;
             is_active?: boolean;
+        };
+        PatchedLocationUpdateRequest: {
+            name?: string;
+            timezone?: string;
+            currency?: string;
+            locale?: string;
+            /** Format: time */
+            business_day_cutoff?: string;
+            prices_include_tax?: boolean;
+            address?: string;
+            phone?: string;
         };
         PatchedMappingWriteRequest: {
             /** Format: uuid */
@@ -11195,6 +11208,33 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"];
+                };
+            };
+        };
+    };
+    locations_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedLocationUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedLocationUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedLocationUpdateRequest"];
+            };
+        };
         responses: {
             200: {
                 headers: {

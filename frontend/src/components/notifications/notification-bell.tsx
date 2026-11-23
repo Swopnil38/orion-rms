@@ -2,6 +2,7 @@
 
 import { BellIcon, BellSimpleSlashIcon, ChecksIcon } from "@phosphor-icons/react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -16,6 +17,7 @@ import { cn } from "@/lib/cn";
 export function NotificationBell() {
   const t = useTranslations("notificationCenter");
   const tc = useTranslations("common");
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const notifications = useNotifications();
   const unread = notifications.data?.unread ?? 0;
@@ -45,6 +47,15 @@ export function NotificationBell() {
       </span>
       <Sheet open={open} onOpenChange={setOpen} title={t("title")} closeLabel={tc("close")}>
         <NotificationList onNavigate={() => setOpen(false)} />
+        {pathname.startsWith("/m/") ? (
+          <Link
+            href={`/m/${pathname.split("/")[2]}/notifications`}
+            onClick={() => setOpen(false)}
+            className="mt-4 inline-block text-label font-medium text-primary underline-offset-2 hover:underline"
+          >
+            {t("viewAll")}
+          </Link>
+        ) : null}
       </Sheet>
     </>
   );

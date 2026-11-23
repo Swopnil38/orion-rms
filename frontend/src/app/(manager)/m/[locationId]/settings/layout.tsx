@@ -15,6 +15,7 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
   const can = (p: string) => permissions.includes(p);
   const base = `/m/${locationId}/settings`;
   const items: TabNavItem[] = [
+    ...(can("location.view") ? [{ href: `${base}/location`, label: t("tabLocation") }] : []),
     ...(can("menu.view") ? [{ href: base, label: t("tabTaxes"), exact: true }] : []),
     ...(can("orders.view") ? [{ href: `${base}/orders`, label: t("tabOrders") }] : []),
     ...(can("orders.view") ? [{ href: `${base}/discounts`, label: t("tabDiscounts") }] : []),

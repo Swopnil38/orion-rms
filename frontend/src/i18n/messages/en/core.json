@@ -115,7 +115,8 @@
     "groupPeople": "People",
     "groupGuests": "Guests",
     "groupMoney": "Money",
-    "groupAdmin": "Admin"
+    "groupAdmin": "Admin",
+    "notifications": "Notifications"
   },
   "today": {
     "title": "Today",

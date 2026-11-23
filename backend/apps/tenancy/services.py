@@ -14,7 +14,7 @@ from apps.core import errors
 from apps.core.crypto import keyed_digest, new_code, new_token
 from apps.core.events import publish
 
-from .events import DeviceRegistered, DeviceRevoked
+from .events import DeviceRegistered, DeviceRevoked, LocationProfileUpdated
 from .models import Brand, Device, DeviceKind, DeviceRegistrationCode, Location, Organization
 
 
@@ -82,6 +82,60 @@ def set_location_coordinates(
         raise errors.ValidationError(fields={"latitude": ["Coordinates are out of range."]})
     location.latitude, location.longitude = latitude, longitude
     location.save(update_fields=["latitude", "longitude", "updated_at"])
+    return location
+
+
+_PROFILE_FIELDS = (
+    "name",
+    "timezone",
+    "currency",
+    "locale",
+    "business_day_cutoff",
+    "prices_include_tax",
+    "address",
+    "phone",
+)
+
+
+@transaction.atomic
+def update_location_profile(*, location: Location, actor: Any, changes: dict[str, Any]) -> Location:
+    """PLT-01: a GM edits the location's timezone, currency, business-day cutoff and contact.
+
+    Changing the timezone, currency or cutoff moves what "today" means, so it is audited with
+    before/after values.
+    """
+    from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+    unknown = set(changes) - set(_PROFILE_FIELDS)
+    if unknown:
+        raise errors.ValidationError(fields={k: ["Not editable."] for k in sorted(unknown)})
+    if "timezone" in changes:
+        try:
+            ZoneInfo(changes["timezone"])
+        except (ZoneInfoNotFoundError, ValueError):
+            raise errors.ValidationError(fields={"timezone": ["Unknown timezone."]}) from None
+    if "currency" in changes:
+        code = str(changes["currency"]).upper()
+        if len(code) != 3 or not code.isalpha():
+            raise errors.ValidationError(fields={"currency": ["Use a 3-letter currency code."]})
+        changes["currency"] = code
+    if "name" in changes and not str(changes["name"]).strip():
+        raise errors.ValidationError(fields={"name": ["Name is required."]})
+    before = {k: str(getattr(location, k)) for k in changes}
+    for field, value in changes.items():
+        setattr(location, field, value)
+    location.save(update_fields=[*changes, "updated_at"])
+    after = {k: str(getattr(location, k)) for k in changes}
+    if before != after:
+        publish(
+            LocationProfileUpdated(
+                organization_id=location.organization_id,
+                location_id=location.id,
+                actor_id=getattr(actor, "id", None),
+                before=before,
+                after=after,
+            )
+        )
     return location
 
 

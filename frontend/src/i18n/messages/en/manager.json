@@ -8,7 +8,9 @@
     "allRead": "All read",
     "markAllRead": "Mark all read",
     "markRead": "Mark read",
-    "unread": "Unread"
+    "unread": "Unread",
+    "viewAll": "View all notifications",
+    "pageDescription": "Everything ORION has flagged for you: approvals, stock, schedules and guests."
   },
   "menuAdmin": {
     "title": "Menu",
@@ -731,6 +733,23 @@
     "drawerName": "Drawer name",
     "drawerNamePlaceholder": "e.g. Front till",
     "addDrawer": "Add drawer",
-    "drawerSaved": "{name} added."
+    "drawerSaved": "{name} added.",
+    "tabLocation": "Location",
+    "locationTitle": "Location profile",
+    "locationHelp": "The name, timezone, currency and business-day cutoff this location trades by. Changing the cutoff moves which day a late sale belongs to.",
+    "locName": "Location name",
+    "locTimezone": "Timezone",
+    "locCurrency": "Currency code",
+    "locLocale": "Locale",
+    "locCutoff": "Business day starts at",
+    "locCutoffHelp": "Sales before this time count toward the previous business day.",
+    "locAddress": "Address",
+    "locPhone": "Phone",
+    "locPricesIncludeTax": "Menu prices include tax",
+    "locSaved": "Location saved",
+    "locTimezoneInvalid": "Enter a valid timezone, like America/New_York.",
+    "locCurrencyInvalid": "Use a 3-letter currency code, like USD.",
+    "locNameRequired": "Enter a location name.",
+    "locCutoffRequired": "Enter a start time."
   }
 }
