@@ -256,6 +256,16 @@ def test_stf03_publish_notifies_everyone_scheduled(tenant_a) -> None:
 
 
 @freeze_time(NOW)
+def test_stf03_publish_notification_links_open_a_real_screen(tenant_a) -> None:
+    """The notification link goes to the staff home, not a route the app does not have."""
+    shift(tenant_a, "server", 0, 17, 22)
+    shift(tenant_a, None, 1, 17, 22)
+    services.publish_week(location=tenant_a.location, week_start=WEEK, actor=tenant_a.user("gm"))
+    links = set(Notification.objects.values_list("link", flat=True))
+    assert links == {f"/me/{tenant_a.location.id}"}
+
+
+@freeze_time(NOW)
 def test_stf03_editing_a_published_shift_tells_the_person(tenant_a) -> None:
     s = shift(tenant_a, "server", 0, 17, 22)
     services.publish_week(location=tenant_a.location, week_start=WEEK, actor=tenant_a.user("gm"))

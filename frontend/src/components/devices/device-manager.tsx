@@ -112,7 +112,7 @@ export function DeviceManager({ locationId }: { locationId: string }) {
                 <dl className="flex items-center justify-between gap-2 border-t border-border pt-4 text-label">
                   <dt className="text-muted">{t("lastSeen")}</dt>
                   <dd className="font-medium">
-                    {device.last_seen_at ? format.relativeTime(new Date(device.last_seen_at)) : t("never")}
+                    {device.last_seen_at ? format.relativeTime(new Date(device.last_seen_at), new Date()) : t("never")}
                   </dd>
                 </dl>
                 {!device.revoked_at ? (

@@ -194,7 +194,7 @@ def _alert_managers(row: Feedback, rating: int) -> None:
         kind="feedback.low_score",
         title=f"Low rating ({rating}/5) at {row.location.name}",
         body="A guest left a low score after their visit. Open feedback to read it.",
-        link=f"/m/{row.location_id}/feedback",
+        link=f"/m/{row.location_id}/pulse",
     )
 
 

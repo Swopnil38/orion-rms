@@ -112,7 +112,7 @@ export function EightySixList({ locationId }: { locationId: string }) {
                     dateTime={entry.since}
                     title={format.dateTime(new Date(entry.since), { dateStyle: "medium", timeStyle: "short" })}
                   >
-                    {format.relativeTime(new Date(entry.since))}
+                    {format.relativeTime(new Date(entry.since), new Date())}
                   </time>
                 </Td>
                 <Td className="text-muted">{entry.reason || t("reasonManual")}</Td>

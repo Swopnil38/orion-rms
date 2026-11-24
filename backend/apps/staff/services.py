@@ -537,7 +537,12 @@ def publish_week(*, location: Any, week_start: date, actor: Any) -> ScheduleWeek
     week.save()
     label = week_start.strftime("%d %b")
     for uid in user_ids:
-        _tell(location, uid, f"Your schedule for the week of {label} is out", link="/staff")
+        _tell(
+            location,
+            uid,
+            f"Your schedule for the week of {label} is out",
+            link=f"/me/{location.id}",
+        )
     open_count = Shift.objects.filter(week=week, user__isnull=True).count()
     if open_count:
         for member in accounts_selectors.staff_at_location(location):
@@ -547,7 +552,7 @@ def publish_week(*, location: Any, week_start: date, actor: Any) -> ScheduleWeek
                     member.user.pk,
                     f"{open_count} open shifts to pick up",
                     f"Week of {label}",
-                    link="/staff",
+                    link=f"/me/{location.id}",
                 )
     publish(
         ShiftPublished(
@@ -621,7 +626,7 @@ def claim(
             location,
             manager_id,
             f"{actor.full_name} wants to pick up a shift",
-            link="/manage/staff",
+            link=f"/m/{location.id}/schedule",
         )
     return swap
 
