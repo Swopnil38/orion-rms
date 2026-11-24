@@ -655,3 +655,70 @@ class TestBrowserDriver:
             url(tenant_a, f"printers/{r.json()['id']}"), {"driver": "bridge"}, format="json"
         )
         assert patched.status_code == 200 and patched.json()["driver"] == "bridge"
+
+
+# --- POS-07: kitchen chits print by themselves when no KDS screen is online ----------------------
+
+
+class TestOfflineKitchenFallback:
+    def send(self, tenant: Any, menu: Any, capture: Any) -> None:
+        server = tenant.user("server")
+        with capture(execute=True):
+            check = orders.open_check(location=tenant.location, actor=server, table_label="7")
+            check = orders.add_items(check=check, items=[{"item_id": menu.fries.id}], actor=server)
+            orders.send_items(check=check, actor=server)
+
+    def kds_screen(self, tenant: Any, *, seen_ago: timedelta) -> None:
+        from apps.tenancy import services as tenancy
+        from apps.tenancy.models import Device
+
+        issued = tenancy.issue_device_code(location=tenant.location, kind="kds", actor=None)
+        registered = tenancy.register_device(code=issued.code, name="Fry screen")
+        Device.objects.filter(pk=registered.device.pk).update(
+            last_seen_at=timezone.now() - seen_ago
+        )
+
+    def test_pos07_chit_prints_when_no_kds_screen_is_online(
+        self, tenant_a, menu, django_capture_on_commit_callbacks
+    ) -> None:
+        make_stations(tenant_a, expo=False)
+        printer, _ = make_printer(tenant_a, name="Pass", kind="kitchen")
+        self.send(tenant_a, menu, django_capture_on_commit_callbacks)
+        jobs = PrintJob.objects.filter(printer=printer, kind="chit")
+        assert jobs.count() == 1
+        assert "Fries" in text_of(jobs.get())
+
+    def test_pos07_no_chit_while_a_kds_screen_is_online(
+        self, tenant_a, menu, django_capture_on_commit_callbacks
+    ) -> None:
+        make_stations(tenant_a, expo=False)
+        make_printer(tenant_a, name="Pass", kind="kitchen")
+        self.kds_screen(tenant_a, seen_ago=timedelta(seconds=20))
+        self.send(tenant_a, menu, django_capture_on_commit_callbacks)
+        assert not PrintJob.objects.filter(kind="chit").exists()
+
+    def test_pos07_chit_prints_once_the_kds_screen_goes_quiet(
+        self, tenant_a, menu, django_capture_on_commit_callbacks
+    ) -> None:
+        make_stations(tenant_a, expo=False)
+        make_printer(tenant_a, name="Pass", kind="kitchen")
+        self.kds_screen(tenant_a, seen_ago=timedelta(minutes=10))
+        self.send(tenant_a, menu, django_capture_on_commit_callbacks)
+        assert PrintJob.objects.filter(kind="chit").count() == 1
+
+    def test_pos07_no_printer_means_no_chit_and_no_error(
+        self, tenant_a, menu, django_capture_on_commit_callbacks
+    ) -> None:
+        make_stations(tenant_a, expo=False)
+        self.send(tenant_a, menu, django_capture_on_commit_callbacks)
+        assert not PrintJob.objects.exists()
+        assert Ticket.objects.count() == 1
+
+    def test_pos07_another_locations_screen_does_not_count(
+        self, tenant_a, tenant_b, menu, django_capture_on_commit_callbacks
+    ) -> None:
+        make_stations(tenant_a, expo=False)
+        make_printer(tenant_a, name="Pass", kind="kitchen")
+        self.kds_screen(tenant_b, seen_ago=timedelta(seconds=5))
+        self.send(tenant_a, menu, django_capture_on_commit_callbacks)
+        assert PrintJob.objects.filter(kind="chit").count() == 1

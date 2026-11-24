@@ -399,3 +399,9 @@ On a slow Codespace network `uv sync` in the backend image timed out after uv's 
 - **VAT:** the demo menu seeds 13% VAT (Nepal's standard rate) when the location currency is NPR. It is an editable starting point, not tax advice; the owner must confirm the rate and invoicing rules with their accountant.
 - **Tests and journeys** stay on USD / New York fixtures: `config/settings/test.py` and the CI e2e job pin them explicitly.
 - **Not done (needs owner decision):** week starts Monday in scheduling and reports (Nepal's week starts Sunday, weekly off Saturday); Bikram Sambat calendar; Nepali-language UI (`ne-NP`); eSewa, Khalti and fonepay payments; IRD/CBMS invoice integration. PRD §7 "market/currency" is answered as Nepal.
+
+## Kitchen chits print when no KDS is online (2026-11-08)
+
+- **Rule (POS-07):** when a ticket is created and no kitchen-screen device at the location has been seen in the last 3 minutes, a chit is queued on the station's kitchen printer (or the location's all-stations kitchen printer). With no kitchen printer set up nothing happens, so locations that run on screens alone are unchanged.
+- **Why 3 minutes:** a device's last-seen time is refreshed at most once a minute, so 3 minutes tolerates a missed refresh without printing while the screen is fine.
+- **Replays:** the chit is keyed by ticket id, so a repeated event never prints twice.
