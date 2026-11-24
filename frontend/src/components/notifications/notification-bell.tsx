@@ -104,7 +104,7 @@ export function NotificationList({ onNavigate }: { onNavigate?: () => void }) {
           <NotificationRow
             key={n.id}
             notification={n}
-            when={format.relativeTime(new Date(n.created_at))}
+            when={format.relativeTime(new Date(n.created_at), new Date())}
             whenTitle={format.dateTime(new Date(n.created_at), { dateStyle: "medium", timeStyle: "short" })}
             onRead={() => read([n.id])}
             onNavigate={() => {
